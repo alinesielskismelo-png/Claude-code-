@@ -101,3 +101,7 @@ a.btn,a.round{text-decoration:none}
 .lrow .sel{max-width:62%;min-width:0;text-overflow:ellipsis}
 .home{align-items:start}
 @media (max-width:760px){.bento{overflow-x:auto!important}.tools{overflow-x:auto!important}}
+.root input.metain{width:64px!important;min-width:0!important;display:inline-block!important;padding:2px 6px!important;margin:0 3px!important;height:auto!important}
+.bt.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:inherit}
+.folder.new .front b,.folder.new .front small{text-align:center;width:100%}
+.root .ph{display:block}
