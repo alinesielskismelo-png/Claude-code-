@@ -105,3 +105,15 @@ a.btn,a.round{text-decoration:none}
 .bt.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-family:inherit}
 .folder.new .front b,.folder.new .front small{text-align:center;width:100%}
 .root .ph{display:block}
+/* v5: enfeites nunca bloqueiam clique; vitrola com links; volta da Fototeca antiga */
+.root *::before,.root *::after{pointer-events:none}
+.vitrola > *{position:relative;z-index:1}
+.ctrl a.pl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--r3);color:var(--navy);text-decoration:none}
+.ctrl a.pl svg{width:16px;height:16px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.onde{display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:12.5px}
+.onde a{color:var(--r3);text-decoration:none;font-weight:600;border-bottom:1px solid rgba(252,227,236,.35)}
+.onde a:hover{color:#fff}
+.velha{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--r1);border:1px solid var(--r3);border-radius:14px;padding:10px 14px}
+.velha span{font-size:13.5px;color:var(--ink2)}
+.vform .btn.p{background:var(--r3);color:var(--navy);border-color:var(--r3)}

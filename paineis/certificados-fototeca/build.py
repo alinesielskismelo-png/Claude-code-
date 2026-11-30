@@ -1,6 +1,6 @@
 import re, os, json
 D = os.path.dirname(os.path.abspath(__file__))
-src = open(os.path.join(D, "v3.css")).read() + "\n" + open(os.path.join(D, "extra.css")).read()
+src = open(os.path.join(D, "../v3/v3.css")).read() + "\n" + open(os.path.join(D, "extra.css")).read()
 src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
 
 DROP = re.compile(r"^(\*|html|body|main|\.top\b|\.app\b|\.side\b|\.me\b|\.nv\b|\.sec\b|\.mbar\b|\.hg\b|\.agenda\b|\.ev\b|svg\b)")

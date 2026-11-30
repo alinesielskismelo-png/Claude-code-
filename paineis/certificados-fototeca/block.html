@@ -514,6 +514,18 @@
 .cf-folder.cf-new .cf-front b{text-align:center;width:100%}
 .cf-folder.cf-new .cf-front small{text-align:center;width:100%}
 .cf-root .cf-ph{display:block}
+.cf-root *::before{pointer-events:none}
+.cf-root *::after{pointer-events:none}
+.cf-vitrola > *{position:relative;z-index:1}
+.cf-ctrl a.cf-pl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--r3);color:var(--navy);text-decoration:none}
+.cf-ctrl a.cf-pl svg{width:16px;height:16px}
+.cf-ctrl button:disabled{opacity:.35;cursor:default}
+.cf-onde{display:flex;justify-content:center;gap:14px;margin-top:8px;font-size:12.5px}
+.cf-onde a{color:var(--r3);text-decoration:none;font-weight:600;border-bottom:1px solid rgba(252,227,236,.35)}
+.cf-onde a:hover{color:#fff}
+.cf-velha{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--r1);border:1px solid var(--r3);border-radius:14px;padding:10px 14px}
+.cf-velha span{font-size:13.5px;color:var(--ink2)}
+.cf-vform .cf-btn.cf-p{background:var(--r3);color:var(--navy);border-color:var(--r3)}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -650,7 +662,7 @@ const S = { certs:{}, fotos:{}, pastas:{}, cfg:{} };
 const U = {
   cat:"all", puc:false, ano:"all", ord:"rec", q:"", vit:0, cert:null, ctab:"mem", addMem:null, edit:false,
   up:null,
-  ftab:"pastas", pasta:null, ano2:null, mes:null, openRec:null, recEdit:false, foto:null, fq:"", modal:null, mostrar:false, track:0, addSong:false
+  ftab:"pastas", pasta:null, ano2:null, mes:null, openRec:null, recEdit:false, foto:null, fq:"", modal:null, mostrar:false, track:0, addSong:false, velha:null, tdraft:{}
 };
 const url = id => id ? (AS && AS.url ? AS.url(id) : "/_blob/" + id) : "";
 const certs = () => Object.values(S.certs);
@@ -871,15 +883,21 @@ function bento(){
   return `<section class="card mural"><div class="ch pad"><div><div class="eb">Você escolhe até 5 · aparecem também no Início <span class="sp">✦</span></div><h2>Meus <em>destaques</em></h2></div><div class="acts"><button class="btn sm" data-act="trocarDest">Trocar destaques</button></div></div>
     <div class="bento">${tiles.join("")}</div>${strip}</section>`;
 }
+function ouvirUrl(m, onde){
+  const q = encodeURIComponent(((m.nome||"") + " " + (m.artista||"")).trim());
+  if (onde === "yt") return "https://www.youtube.com/results?search_query=" + q;
+  return m.link || ("https://open.spotify.com/search/" + q);
+}
 function vitrola(){
   const t = trilha(); if (U.track >= t.length) U.track = 0;
   const cur = t[U.track];
   return `<section class="card vitrola pad"><div class="eb">Trilha ao lado dos destaques</div><h2>Minha vitrola</h2>
   <div class="deck"><div class="platter"><div class="record"></div></div><span class="arm"></span></div>
   <div class="now">${cur ? `<b>${esc(cur.nome)}</b><span>${esc(cur.artista||"")}</span>` : `<b>Sem músicas</b><span>adicione a trilha dos seus destaques</span>`}</div>
-  ${t.length>1?`<div class="ctrl"><button data-act="trk" data-d="-1">${I.prev}</button><button class="pl" data-act="ouvir">${I.play}</button><button data-act="trk" data-d="1">${I.next}</button></div>`:cur?`<div class="ctrl"><button class="pl" data-act="ouvir">${I.play}</button></div>`:""}
+  ${cur?`<div class="ctrl"><button data-act="trk" data-d="-1" title="Anterior" ${t.length>1?"":"disabled"}>${I.prev}</button><a class="pl" href="${esc(ouvirUrl(cur,"sp"))}" target="_blank" rel="noopener" title="Ouvir">${I.play}</a><button data-act="trk" data-d="1" title="Próxima" ${t.length>1?"":"disabled"}>${I.next}</button></div>
+  <div class="onde"><a href="${esc(ouvirUrl(cur,"sp"))}" target="_blank" rel="noopener">${cur.link?"Abrir o link":"Ouvir no Spotify"}</a><a href="${esc(ouvirUrl(cur,"yt"))}" target="_blank" rel="noopener">YouTube</a></div>`:""}
   <div class="queue">${t.map((m,i) => i===U.track?"":`<div><em>${i+1}</em><b>${esc(m.nome)}</b><small>${esc(m.artista||"")}</small><button class="qx" data-act="tirarTrk" data-i="${i}" title="Tirar">×</button></div>`).join("")}</div>
-  ${U.addSong?`<div class="vform"><input class="inp" data-in="tnome" placeholder="Nome da música"><input class="inp" data-in="tart" placeholder="Artista"><div class="acts"><button class="btn sm p" data-act="salvarTrk">Guardar</button><button class="btn sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)" data-act="cancelTrk">Cancelar</button></div></div>`:""}
+  ${U.addSong?`<div class="vform"><input class="inp" data-in="tnome" placeholder="Nome da música" value="${esc(U.tdraft.tnome||"")}"><input class="inp" data-in="tart" placeholder="Artista" value="${esc(U.tdraft.tart||"")}"><input class="inp" data-in="tlink" placeholder="Link do Spotify ou YouTube (opcional)" value="${esc(U.tdraft.tlink||"")}"><div class="acts"><button class="btn sm p" data-act="salvarTrk">Guardar</button><button class="btn sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)" data-act="cancelTrk">Cancelar</button></div></div>`:""}
   <div class="vfoot"><button class="btn sm" data-act="addTrk">${I.plus}Música</button>${cur?`<button class="btn sm" data-act="tirarTrk" data-i="${U.track}">Tirar esta</button>`:""}</div></section>`;
 }
 function folder(p, i){
@@ -929,7 +947,7 @@ function fotoPage(){
   if (U.pasta && S.pastas[U.pasta]) return pastaPage(S.pastas[U.pasta]);
   const tabs = [["pastas","Pastas"],["tempo","Linha do tempo"],["todas","Todas as fotos"],["fav","♥ Favoritas"]];
   return `<div class="head"><div><div class="eb">Fototeca <span class="sp">✦</span></div><h1>Minhas <em>memórias</em></h1><p class="lede">As recordações ficam guardadas atrás do <b style="color:var(--vinho)">+</b> de cada foto. No dia a dia, você vê só as fotos.</p></div>
-  <div class="acts"><label class="search">${I.search}<input data-in="fq" placeholder="Buscar foto ou recordação" value="${esc(U.fq)}"></label><button class="btn" data-act="novaPasta">${I.fold}Nova pasta</button><label class="btn p">${I.plus}Adicionar fotos<input type="file" accept="image/*" multiple data-in="fotosNovas" hidden></label></div></div>
+  <div class="acts"><label class="search">${I.search}<input data-in="fq" placeholder="Buscar foto ou recordação" value="${esc(U.fq)}"></label><button class="btn" data-act="posts">${I.note}Planejar posts</button><button class="btn" data-act="novaPasta">${I.fold}Nova pasta</button><label class="btn p">${I.plus}Adicionar fotos<input type="file" accept="image/*" multiple data-in="fotosNovas" hidden></label></div></div>
   <div class="top2" style="grid-template-columns:minmax(0,1fr) 320px">${bento()}${vitrola()}</div>
   <section class="card"><div class="tb"><div class="ctabs">${tabs.map(([k,t]) => `<button class="${U.ftab===k||(U.fq&&k==="todas"&&U.ftab!=="fav")?"on":""}" data-act="ftab" data-t="${k}">${t}</button>`).join("")}</div><span class="grow"></span>${U.ftab==="pastas"?`<button class="round" data-act="fl">${I.l}</button><button class="round dk" data-act="fr">${I.r}</button>`:U.ftab==="tempo"?`<span class="acts"><button class="round" data-act="ano2" data-d="-1">${I.l}</button><b style="font-size:18px">${U.ano2||""}</b><button class="round dk" data-act="ano2" data-d="1">${I.r}</button></span>`:""}</div>
   ${tabBody()}</section>`;
@@ -1020,12 +1038,23 @@ function route(){
   mount();
   const h = pageFromHash();
   $("#cf-view-cert").hidden = true; $("#cf-view-foto").hidden = true;
+  if (h !== "fototeca") U.velha = null;
+  if (h === "fototeca" && U.velha) { abrirVelha(); return; }
+  const bar = $("#cf-velha-bar"); if (bar) bar.parentNode.removeChild(bar);
   if (!MY[h]) return;
   $$("main > .page").forEach(p => { if (p.id !== MY[h]) p.hidden = true; });
   $("#" + MY[h]).hidden = false;
   $$("#nav a[data-page]").forEach(a => { if (a.dataset.page === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (h === "fototeca" && U.pasta && !S.pastas[U.pasta]) U.pasta = null;
   render();
+}
+function abrirVelha(){
+  const v = $("#view-fototeca"); if (!v) { U.velha = null; toast("Não achei o planejamento de posts"); return; }
+  $$("main > .page").forEach(p => { if (p !== v) p.hidden = true; });
+  v.hidden = false;
+  if (!$("#cf-velha-bar")) v.insertAdjacentHTML("afterbegin", PX(`<div id="cf-velha-bar" class="root" data-cf><div class="velha"><button class="btn" data-act="voltarNova">${I.l}Voltar para a Fototeca</button><span>Planejamento de posts e ideias. Tudo o que você já tinha continua aqui.</span></div></div>`));
+  const t = v.querySelector('[data-ft="' + U.velha + '"]'); if (t) t.click();
+  window.scrollTo(0, 0);
 }
 let raf = 0;
 function render(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
@@ -1165,10 +1194,17 @@ async function onAct(act, el, ev){
     case "editRec": U.recEdit = true; break;
     case "salvarRec": { const t = ($('[data-in="rectxt"]', root.foto) || {}).value || ""; const f = S.fotos[U.openRec]; f.recordacao = t.trim(); await put("fotos", f.id, { recordacao:f.recordacao }); U.recEdit = false; toast("Recordação guardada"); break; }
     case "trk": { const n = trilha().length; U.track = (U.track + Number(el.dataset.d) + n) % n; break; }
-    case "ouvir": { const t = trilha()[U.track]; if (t) window.open("https://open.spotify.com/search/" + encodeURIComponent((t.nome + " " + (t.artista||"")).trim()), "_blank"); return; }
-    case "addTrk": U.addSong = true; break;
-    case "cancelTrk": U.addSong = false; break;
-    case "salvarTrk": { const n = ($('[data-in="tnome"]', root.foto)||{}).value||"", a = ($('[data-in="tart"]', root.foto)||{}).value||""; if (!n.trim()) return; await setCfg({ trilha:trilha().concat([{ nome:n.trim(), artista:a.trim() }]) }); U.addSong = false; break; }
+    case "addTrk": U.addSong = true; U.tdraft = {}; break;
+    case "cancelTrk": U.addSong = false; U.tdraft = {}; break;
+    case "salvarTrk": {
+      const g = k => (($(`[data-in="${k}"]`, root.foto)||{}).value || U.tdraft[k] || "").trim();
+      const n = g("tnome"), a = g("tart"), l = g("tlink");
+      if (!n) { toast("Escreva o nome da música"); return; }
+      const m = { nome:n, artista:a }; if (/^https?:\/\//i.test(l)) m.link = l;
+      const t = trilha().concat([m]); await setCfg({ trilha:t }); U.track = t.length - 1; U.addSong = false; U.tdraft = {}; toast("Música guardada na vitrola"); break;
+    }
+    case "posts": U.velha = "posts"; route(); return;
+    case "voltarNova": U.velha = null; route(); window.scrollTo(0, 0); return;
     case "tirarTrk": { await setCfg({ trilha:trilha().filter((_,i) => i !== Number(el.dataset.i)) }); break; }
     case "ftab": U.ftab = el.dataset.t; U.mostrar = false; if (U.fq && el.dataset.t !== "todas") U.fq = ""; break;
     case "fl": case "fr": { const r = $("[data-frail]", root.foto); if (r) r.scrollBy({ left: act==="fr"?500:-500, behavior:"smooth" }); return; }
@@ -1244,6 +1280,7 @@ function bind(){
   document.addEventListener("input", ev => {
     const k = ev.target.dataset && ev.target.dataset.in; if (!k || !ev.target.closest(".cf-root")) return;
     if (k === "q") { U.q = ev.target.value; const r = $("[data-rail]", root.cert); if (r) r.innerHTML = PX(railHtml()); }
+    if (k === "tnome" || k === "tart" || k === "tlink") U.tdraft[k] = ev.target.value;
     if (k === "fq") { U.fq = ev.target.value; if (U.ftab !== "fav") U.ftab = "todas"; clearTimeout(bind.t); bind.t = setTimeout(render, 250); }
   });
   document.addEventListener("change", async ev => {
