@@ -1825,10 +1825,15 @@ document.addEventListener("click",e=>{ const b=e.target.closest('[data-esp="vers
 
 /* entrada de texto (data-bind) */
 app.addEventListener("input",e=>{ const el=e.target, path=el.dataset&&el.dataset.bind; if(!path) return; const doc=path.split(".")[0]; if(!ok(doc)) return; set(path,el.value); salvar(doc,900); });
-/* rota: mostra a página e desenha */
-function mostrar(){ if(vista()!=="espiritualidade") return; try{ route(); }catch(e){} render(); }
-addEventListener("hashchange",()=>{ if(vista()==="espiritualidade"){ render(); window.scrollTo(0,0); } });
-if(vista()==="espiritualidade") mostrar();
+/* rota: o Painel guarda PAGES/route() dentro do próprio escopo, então este bloco mostra a sua página por conta própria */
+function aplicar(){
+  if(vista()!=="espiritualidade") return;
+  document.querySelectorAll("main > .page").forEach(v=>{ v.hidden=(v.id!=="view-esp"); });
+  document.querySelectorAll("#nav a").forEach(a=>{ if(a.dataset.page==="espiritualidade") a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  render();
+}
+addEventListener("hashchange",()=>{ if(vista()==="espiritualidade"){ aplicar(); window.scrollTo(0,0); } });
+setTimeout(aplicar,0); setTimeout(aplicar,600);
 /* dados: mesmo db do Painel; sem ele, fica salvo neste navegador */
 (async()=>{
   let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db").catch(()=>null); }catch(e){}
