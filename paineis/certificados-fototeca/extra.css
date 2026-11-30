@@ -117,3 +117,7 @@ a.btn,a.round{text-decoration:none}
 .velha{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--r1);border:1px solid var(--r3);border-radius:14px;padding:10px 14px}
 .velha span{font-size:13.5px;color:var(--ink2)}
 .vform .btn.p{background:var(--r3);color:var(--navy);border-color:var(--r3)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 16px}
+.head > div:first-child{flex:1 1 440px;min-width:0}
+.head h1{white-space:nowrap}
+.head .acts{flex:0 1 auto;flex-wrap:wrap}
