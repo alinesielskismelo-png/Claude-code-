@@ -1,0 +1,75 @@
+import re, os, json
+D = os.path.dirname(os.path.abspath(__file__))
+src = open(os.path.join(D, "v3.css")).read() + "\n" + open(os.path.join(D, "extra.css")).read()
+src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+
+DROP = re.compile(r"^(\*|html|body|main|\.top\b|\.app\b|\.side\b|\.me\b|\.nv\b|\.sec\b|\.mbar\b|\.hg\b|\.agenda\b|\.ev\b|svg\b)")
+
+def prefix_sel(sel):
+    sel = sel.strip()
+    if sel == ":root": return ".cf-root"
+    s = re.sub(r"\.([a-zA-Z][\w-]*)", lambda m: ".cf-" + m.group(1) if not m.group(1).startswith("cf-") else "." + m.group(1), sel)
+    if not s.startswith(".cf-"): s = ".cf-root " + s
+    return s
+
+def parse(block):
+    out = []
+    i = 0
+    while i < len(block):
+        j = block.find("{", i)
+        if j < 0: break
+        head = block[i:j].strip()
+        if head.startswith("@media"):
+            depth, k = 1, j + 1
+            while depth and k < len(block):
+                if block[k] == "{": depth += 1
+                elif block[k] == "}": depth -= 1
+                k += 1
+            out.append(("media", head, block[j+1:k-1]))
+            i = k
+        else:
+            k = block.find("}", j)
+            out.append(("rule", head, block[j+1:k]))
+            i = k + 1
+    return out
+
+desk, mob = [], []
+def handle(head, body, target):
+    sels = []
+    for s in head.split(","):
+        s = s.strip()
+        if not s: continue
+        is_mob = s.startswith(".mob ")
+        if is_mob: s = s[5:].strip()
+        if DROP.match(s): continue
+        (mob if is_mob else target).append((prefix_sel(s), body.strip()))
+
+for kind, head, body in parse(src):
+    if kind == "media":
+        for k2, h2, b2 in parse(body):
+            handle(h2, b2, mob)
+    else:
+        handle(head, body, desk)
+
+# PRUNE: tira regras de classes que o JS nunca usa
+jsrc = open(os.path.join(D, "cf.js")).read()
+used = set()
+for m in re.finditer(r'class(?:Name)?\s*=\s*"([^"]*)"', jsrc):
+    for tok in re.split(r"\s+", re.sub(r"\$\{[^}]*\}", " ", m.group(1))): used.add(tok)
+for m in re.finditer(r'"([a-z][a-z0-9-]*)"', jsrc): used.add(m.group(1))
+used |= {"root","on","done","open","dk","r","l","p","g","sm","ic","no","zero","pink","new","isimg","chosen","more","pl","a","b","c","d","puc","arrow","in","cn","orn","k","t","cf","n","ln","ros","img","ph","mo","yb","th","cnt","col","quote","songpill","minivinyl","rec","vin"}
+def keep(sel):
+    for c in re.findall(r"\.cf-([\w-]+)", sel):
+        if c not in used: return False
+    return True
+desk = [(s,b) for s,b in desk if keep(s)]
+mob = [(s,b) for s,b in mob if keep(s)]
+css = "\n".join(f"{s}{{{b}}}" for s, b in desk)
+css += "\n@media (max-width:760px){\n" + "\n".join(f"{s}{{{b}}}" for s, b in mob) + "\n}\n"
+# overlays: tela cheia dentro do Painel
+css = css.replace("inset:40px 0 0 0", "inset:0").replace("top:40px;right:0", "top:0;right:0")
+js = open(os.path.join(D, "cf.js")).read()
+assert "</script" not in js and "</style" not in css
+block = "<!--CERTFOTO:INICIO-->\n<style id=\"cf-style\">\n" + css + "\n</style>\n<script id=\"cf-script\">\n" + js + "\n</script>\n<!--CERTFOTO:FIM-->"
+open(os.path.join(D, "block.html"), "w").write(block)
+print("block", len(block), "css rules", len(desk), "mobile", len(mob))
