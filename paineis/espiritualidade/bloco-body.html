@@ -1833,41 +1833,43 @@ if(!ESP_SENHORA.some(x=>x[0]==="descoberta")){
 function _e8D(t,corpo,aberto){ return `<details class="esp-card e7-dob"${aberto?" open":""}><summary><h3>${t}</h3><span class="e7-mais" aria-hidden="true">+</span></summary><div>${corpo}</div></details>`; }
 function _e8L(a){ return `<ul class="esp-bul">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
 
-const ESP_PADILHA_SVG=`<svg viewBox="0 0 240 300" role="img" aria-label="Ilustração em traço fino: mulher coroada, de cabelos longos, com rosas e uma lua rosada ao fundo" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2B2750" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-<defs><radialGradient id="e8g" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#FFF4F8"/><stop offset="1" stop-color="#F8D3E3"/></radialGradient></defs>
-<circle cx="120" cy="140" r="108" fill="url(#e8g)" stroke="#E58AB3" stroke-width="1"/>
-<circle cx="120" cy="140" r="99" stroke="#E58AB3" stroke-width=".7" stroke-dasharray="1.5 5"/>
-<path d="M34 80v10M29 85h10M206 100v10M201 105h10M40 190v8M36 194h8M200 50v6M197 53h6M60 40v6M57 43h6" stroke="#E58AB3"/>
-<path d="M120 42C70 42 50 92 54 144C56 182 44 206 52 238C70 246 170 246 188 238C196 206 184 182 186 144C190 92 170 42 120 42Z" fill="#2B1A3A"/>
-<path d="M62 150C60 178 54 204 60 230M178 150C180 178 186 204 180 230" stroke="#5A3A6E" stroke-width=".8"/>
-<path d="M109 168V194C109 202 102 206 94 210H146C138 206 131 202 131 194V168Z" fill="#E5B392"/>
-<path d="M50 262C54 232 76 214 100 208L140 208C164 214 186 232 190 262Z" fill="#E5B392"/>
-<path d="M54 300C54 258 72 234 96 229C108 242 132 242 144 229C168 234 186 258 186 300Z" fill="#B83A6B"/>
-<path d="M66 246C74 232 86 236 96 229C108 242 132 242 144 229C154 236 166 232 174 246" stroke="#FBEFF1" stroke-width="1"/>
-<path d="M72 256C80 244 90 248 98 242C108 254 132 254 142 242C150 248 160 244 168 256" stroke="#FBEFF1" stroke-width=".7" opacity=".7"/>
-<path d="M120 266V300M110 274l10 8 10-8M110 286l10 8 10-8" stroke="#FBEFF1" stroke-width=".8" opacity=".75"/>
-<path d="M120 256V268M120 262L112 256M120 262L128 256" stroke="#F0D68A" stroke-width="1.4"/>
-<path d="M84 118C84 92 100 78 120 78C140 78 156 92 156 118C156 148 142 172 120 178C98 172 84 148 84 118Z" fill="#E5B392"/>
-<path d="M120 76C98 78 86 94 84 122C96 104 108 98 122 94C136 98 148 106 156 122C154 94 142 78 120 76Z" fill="#2B1A3A"/>
-<path d="M84 114C80 142 82 168 72 192C66 208 70 222 80 230C74 214 82 198 90 180C95 160 90 142 92 120Z" fill="#2B1A3A"/>
-<path d="M156 114C160 142 158 168 168 192C174 208 170 222 160 230C166 214 158 198 150 180C145 160 150 142 148 120Z" fill="#2B1A3A"/>
-<path d="M96 126q8-7 16 0q-8 5-16 0ZM128 126q8-7 16 0q-8 5-16 0Z" fill="#fff" stroke-width=".9"/>
-<circle cx="104" cy="125" r="2.7" fill="#3A1E2B" stroke="none"/><circle cx="136" cy="125" r="2.7" fill="#3A1E2B" stroke="none"/>
-<path d="M95 126q9-9 18 0M127 126q9-9 18 0" stroke-width="1.7"/>
-<path d="M95 126l-3-2M145 126l3-2" stroke-width=".9"/>
-<path d="M94 114q10-8 20-1M126 113q10-7 20 1" stroke-width="1"/>
-<path d="M120 132q-3 11-4 15q4 3 8 0" stroke-width=".8"/>
-<path d="M108 158q6-4 12-1q6-3 12 1q-12 10-24 0Z" fill="#B3174F" stroke="#7A0F3C" stroke-width=".8"/>
-<circle cx="97" cy="145" r="6" fill="#F28FB0" opacity=".35" stroke="none"/><circle cx="143" cy="145" r="6" fill="#F28FB0" opacity=".35" stroke="none"/>
-<path d="M84 142v7M156 142v7" stroke="#C9A24D"/><circle cx="84" cy="153" r="3.3" fill="#F0D68A" stroke="#C9A24D"/><circle cx="156" cy="153" r="3.3" fill="#F0D68A" stroke="#C9A24D"/>
-<path d="M107 184C114 190 126 190 133 184" stroke="#7A0F3C" stroke-width="1.8"/><circle cx="120" cy="189" r="3.2" fill="#C2185B" stroke="#7A0F3C"/>
-<path d="M92 82L96 60L106 74L120 52L134 74L144 60L148 82C136 88 104 88 92 82Z" fill="#F0D68A" stroke="#C9A24D"/>
-<path d="M94 76C106 82 134 82 146 76" stroke="#C9A24D" stroke-width=".8"/>
-<circle cx="96" cy="59" r="2.6" fill="#C2185B" stroke="none"/><circle cx="120" cy="51" r="2.8" fill="#C2185B" stroke="none"/><circle cx="144" cy="59" r="2.6" fill="#C2185B" stroke="none"/>
-<circle cx="108" cy="82" r="1.3" fill="#FBEFF1" stroke="none"/><circle cx="120" cy="84" r="1.3" fill="#FBEFF1" stroke="none"/><circle cx="132" cy="82" r="1.3" fill="#FBEFF1" stroke="none"/>
-<path d="M164 100C176 96 184 102 186 110C176 108 168 106 164 100ZM160 106C154 112 156 120 162 124C166 116 166 110 160 106Z" fill="#CDE9DA" stroke="#2E7D5B"/>
-<circle cx="158" cy="98" r="11" fill="#C2185B" stroke="#7A0F3C"/><path d="M150 98c0-6 6-8 9-6s5 7 0 9-8 0-7-5M154 104c4 3 9 2 11-3" stroke="#FBEFF1" stroke-width=".9"/>
-<circle cx="82" cy="104" r="6.5" fill="#E94B8A" stroke="#7A0F3C" stroke-width=".9"/><path d="M78 104c0-3 4-4 6-3s3 4 0 5" stroke="#FBEFF1" stroke-width=".8"/>
+const ESP_PADILHA_SVG=`<svg viewBox="0 0 240 240" role="img" aria-label="Ilustração sem rosto: mulher de cabelos pretos longos, cercada de rosas vermelhas, segurando uma taça de vinho" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2B2750" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+<defs><symbol id="e8rose" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#8E1B2E" stroke="#4A0E1A"/><path d="M20 8c-8 0-11 9-6 14s13 2 12-5-8-8-11-4 0 7 5 6" stroke="#E58A96" stroke-width="1.1"/><path d="M9 20c1 8 9 12 16 10M31 14c-3-5-9-6-13-3" stroke="#C9444E" stroke-width="1"/><circle cx="20" cy="20" r="2.2" fill="#4A0E1A" stroke="none"/></symbol></defs>
+<path d="M44 196C20 130 54 52 130 36" stroke="#C9444E" stroke-width="13" opacity=".7"/>
+<path d="M52 204C32 140 62 70 128 48" stroke="#E58A96" stroke-width="5" opacity=".7"/>
+<path d="M196 62C226 112 214 170 176 204" stroke="#C9444E" stroke-width="12" opacity=".7"/>
+<path d="M204 76C228 120 216 168 188 198" stroke="#E58A96" stroke-width="4" opacity=".7"/>
+<g fill="#9B1B2A" stroke="none"><circle cx="30" cy="70" r="1.6"/><circle cx="24" cy="92" r="1.1"/><circle cx="214" cy="48" r="1.5"/><circle cx="222" cy="150" r="1.3"/><circle cx="18" cy="150" r="1.5"/><circle cx="60" cy="30" r="1.2"/><circle cx="196" cy="30" r="1.1"/><circle cx="226" cy="100" r="1"/><circle cx="14" cy="120" r="1"/><circle cx="40" cy="214" r="1.3"/></g>
+<path d="M120 20C68 22 50 70 56 120C60 160 48 190 38 218C70 232 92 216 102 198L138 198C148 216 170 232 202 218C192 190 180 160 184 120C190 70 172 22 120 20Z" fill="#1A1216"/>
+<path d="M66 70C60 110 70 150 58 200M174 70C180 110 170 150 182 200" stroke="#4A3440" stroke-width=".8"/>
+<path d="M108 122V160C108 170 100 176 92 180H148C140 176 132 170 132 160V122Z" fill="#D9996F"/>
+<path d="M70 218C74 192 94 180 110 178H130C146 180 166 192 170 218Z" fill="#D9996F"/>
+<path d="M72 240C72 206 92 188 108 186C116 196 124 196 132 186C148 188 168 206 168 240Z" fill="#A62A2E" stroke="#6E1620"/>
+<path d="M106 180C114 192 126 192 134 180" stroke="#E3A23B" stroke-width="3"/>
+<ellipse cx="120" cy="92" rx="26" ry="36" fill="#D9996F"/>
+<path d="M110 116q10 12 24 2" stroke="#B87850" stroke-width=".8"/>
+<path d="M120 52C100 54 90 76 92 100C96 84 106 70 120 64C134 70 146 84 148 100C150 76 140 54 120 52Z" fill="#1A1216"/>
+<path d="M94 100C88 130 90 160 76 190C70 206 78 220 92 224C84 204 94 184 100 164C104 140 98 118 98 100Z" fill="#1A1216"/>
+<path d="M146 100C152 130 150 160 164 190C170 206 162 220 148 224C156 204 146 184 140 164C136 140 142 118 142 100Z" fill="#1A1216"/>
+<circle cx="95" cy="118" r="5" stroke="#2B2750" stroke-width="1.2"/>
+<path d="M160 168C150 190 146 208 148 228L186 228C186 206 184 186 180 168Z" fill="#D9996F"/>
+<path d="M153 186h30" stroke="#E3A23B" stroke-width="2"/>
+<path d="M152 94C152 128 188 128 188 94Z" fill="#FFFFFF" fill-opacity=".9"/>
+<path d="M153 106C154 126 187 126 187 106Z" fill="#8E1B2E" stroke="none"/>
+<path d="M170 126V152" stroke="#2B2750" stroke-width="1.4"/>
+<path d="M160 150C160 144 182 144 182 150V166C182 172 160 172 160 166Z" fill="#D9996F"/>
+<path d="M163 150l2-3M168 149l2-3M173 149l2-3M178 150l2-3" stroke="#A62A2E" stroke-width="1.6"/>
+<path d="M164 158h14" stroke="#E3A23B" stroke-width="1.3"/>
+<path d="M62 32c6-8 16-6 18 2-8 2-14 2-18-2ZM100 34c-4-8-14-10-20-4 8 4 14 6 20 4Z" fill="#4FA37E" stroke="#2E6B4D"/>
+<path d="M14 66c4-8 14-8 18 0-8 4-12 4-18 0ZM12 104c8-4 14 0 16 8-8 0-14-2-16-8Z" fill="#4FA37E" stroke="#2E6B4D"/>
+<path d="M200 80c8-4 14 0 16 8-8 0-14-2-16-8ZM206 118c6-6 14-4 18 4-8 2-14 0-18-4Z" fill="#4FA37E" stroke="#2E6B4D"/>
+<path d="M10 164c6-8 16-6 20 2-8 4-14 4-20-2ZM64 214c6-8 16-6 20 2-8 4-14 4-20-2Z" fill="#4FA37E" stroke="#2E6B4D"/>
+<path d="M150 218c6-8 16-6 20 2-8 4-14 4-20-2ZM208 190c-4-8-14-8-20-2 8 4 14 4 20 2Z" fill="#4FA37E" stroke="#2E6B4D"/>
+<use href="#e8rose" x="66" y="24" width="38" height="38"/>
+<use href="#e8rose" x="8" y="78" width="30" height="30"/>
+<use href="#e8rose" x="198" y="88" width="30" height="30"/>
+<use href="#e8rose" x="12" y="170" width="52" height="52"/>
+<use href="#e8rose" x="164" y="190" width="50" height="50"/>
 </svg>`;
 function _e8Retrato(){
   return `<section class="esp-card e8-ret"><figure class="e8-fig">${ESP_PADILHA_SVG}<figcaption>Ilustração inspirada na falange. Não é o retrato da sua guia: cada casa e cada médium a veem de um jeito.</figcaption></figure>
