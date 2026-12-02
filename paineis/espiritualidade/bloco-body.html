@@ -1173,7 +1173,7 @@ function viewEsp(){
   const dt=new Date(hoje+"T12:00:00Z"), sem=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"][dt.getUTCDay()];
   const mesN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][dt.getUTCMonth()];
   const pf=ESP_POMBA.filter(m=>(d.pomba||{})[m.id]&&d.pomba[m.id].feito).length;
-  const tabs=[["hoje","Hoje","carta e leitura","rosa"],["astro","Astrologia","mapa, semestre e ano","azul"],["caminho","Meu caminho","trabalhar e desenvolver","amarelo"],["estudo","Trilha",`${espFeitos()} de ${ESP_MODS.length} módulos`,"verde"],["pombagiras","Pombagiras",`${pf} de ${ESP_POMBA.length} lições`,"rosa"],["diario","Diário",`${d.diario.length} registro${d.diario.length===1?"":"s"}`,"lilas"],["oferendas","Oferendas","e datas da casa","pessego"],["senhora","A Senhora","o que você percebe","azul"]];
+  const tabs=[["hoje","Hoje","carta e leitura","rosa"],["astro","Astrologia","mapa, semestre e ano","azul"],["caminho","Meu caminho","trabalhar e desenvolver","amarelo"],["estudo","Trilha",`${espFeitos()} de ${ESP_MODS.length} módulos`,"verde"],["pombagiras","Pombagiras",`${pf} de ${ESP_POMBA.length} lições`,"rosa"],["diario","Diário",`${d.diario.length} registro${d.diario.length===1?"":"s"}`,"lilas"],["oferendas","Oferendas","e datas da casa","pessego"],["senhora","Maria Padilha","sua Pombagira","azul"]];
   const nome=esc(espPerfil().nome);
   const head=`<header class="e7-head"><div><p class="e7-date">${sem}, ${dt.getUTCDate()} de ${mesN} de ${dt.getUTCFullYear()} · ${lua[0].toLowerCase()}</p><h1>Espiritualidade, <em>${nome}</em></h1></div>
     <div class="e7-pills"><span class="e7-pill"><b>${mp.diaP}</b> dia pessoal</span><span class="e7-pill"><b>${espFeitos()}/${ESP_MODS.length}</b> módulos</span><button class="e7-pill" type="button" data-esp="tab" data-k="diario">Diário</button></div></header>
@@ -1822,6 +1822,65 @@ function espVersiculo(){
 }
 document.addEventListener("click",e=>{ const b=e.target.closest('[data-esp="vers-diario"]'); if(!b||!app.contains(b)||!espOk()) return; const d=espD();
   d.diario.unshift({id:espUid(),data:espHoje(),tipo:"intuicao",senhora:false,texto:`Versículo do dia (${b.dataset.k}): “${b.dataset.t}” O que ele me diz hoje: `,criada:Date.now()}); state.esp.tab="diario"; espSalvar(); window.scrollTo(0,0); });
+
+/* ===== v8 · Maria Padilha (a Pombagira da Aline, descoberta em 02/12/2026) ===== */
+if(!ESP_SENHORA.some(x=>x[0]==="descoberta")){
+  ESP_SENHORA.unshift(
+    ["descoberta","Como descobri que ela é Maria Padilha","Quem confirmou, onde e quando. Escreva com as suas palavras."],
+    ["nome","Nome completo, se ela deu","Algumas Pombagiras da falange Maria Padilha têm um nome que acompanha o nome da falange. Só preencha se ela ou a sua casa confirmarem."]
+  );
+}
+function _e8D(t,corpo,aberto){ return `<details class="esp-card e7-dob"${aberto?" open":""}><summary><h3>${t}</h3><span class="e7-mais" aria-hidden="true">+</span></summary><div>${corpo}</div></details>`; }
+function _e8L(a){ return `<ul class="esp-bul">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
+function espSenhora(){
+  const d=espD(), s=d.senhora;
+  const momentos=d.diario.filter(x=>x.senhora).sort((a,b)=>(b.data||"").localeCompare(a.data||"")).slice(0,5);
+  const quem=_e8L([
+    "<b>Maria Padilha</b> é o nome de uma das falanges de Pombagira mais conhecidas na Umbanda e na Quimbanda. Falange é um grupo de espíritos que trabalham com o mesmo nome. Muitas médiuns têm uma Maria Padilha, e cada uma é um espírito diferente.",
+    "Ela é chamada de <b>rainha da encruzilhada</b> e de <b>dama da madrugada</b>. Os devotos a descrevem como uma mulher livre, firme, que protege e que ajuda em questões de amor, de justiça e de caminhos.",
+    "Na Umbanda, a Pombagira é uma guia da esquerda: trabalha dentro da lei e do livre-arbítrio, em benefício da caridade e sob a orientação do dirigente da casa.",
+    "O que está acima é o que se diz da falange em geral. <b>O que ela é para você</b>, o que pede e como trabalha com você, só ela, você e a sua casa podem dizer."
+  ]);
+  const nome=_e8L([
+    "O nome vem de <b>María de Padilla</b>, mulher real do século XIV, companheira do rei Pedro I de Castela. O nome dela entrou em rezas e feitiçarias populares da Península Ibérica e chegou ao Brasil colonial.",
+    "A forma mais antiga da entidade que se conhece no Rio de Janeiro aparece no início do século XX, em pontos cantados e na imprensa carioca. Os estudiosos tratam a Maria Padilha de terreiro como uma figura afro-brasileira e urbana.",
+    "<b>Isto não é doutrina nem consenso:</b> não há prova de que a Maria Padilha de terreiro seja o espírito da mulher histórica. O babalorixá e antropólogo Pai Rodney diz que isso pouco importa para o culto. Há casas que a veem como espírito de mulher que viveu, e outras como força ligada a divindades ou como servidora sagrada.",
+    "As histórias que contam a vida de María de Padilla têm muita lenda. Trate-as como narrativa popular, não como fato."
+  ]);
+  const casa=`<p>Cores, flores, bebidas, dias da semana, oferendas, saudações e pontos cantados <b>mudam de casa para casa</b> e de dirigente para dirigente. Por isso este app não lista nada disso como regra para a sua Maria Padilha. Pergunte à sua casa e registre aqui o que ela orientar.</p><p class="esp-sub">Oferendas e datas que você combinar com a casa ficam na aba Oferendas.</p>`;
+  const perg=_e8L([
+    "Como o nome Maria Padilha foi confirmado, e por quem?",
+    "Ela tem um nome que acompanha o da falange?",
+    "Qual é o campo de atuação dela na minha vida?",
+    "Como devo saudá-la e chamá-la?",
+    "Existe algum dia, cuidado ou restrição que eu deva respeitar?",
+    "Posso oferecer algo em casa? O quê, e como?",
+    "Quais pontos cantados são dela na nossa casa?",
+    "O que eu não devo pedir a ela?"
+  ]);
+  const fontes=_e8L([
+    "Pai Rodney, “Maria Padilha: ela é bonita, ela é mulher”, coluna Diálogos da Fé, <i>CartaCapital</i> (2018, atualizado em 2021)",
+    "Alexander Martins Vianna, “Os sagrados femininos da pombagira nas encruzilhadas morfológicas de Maria Padilha”, <i>Afro-Ásia</i>, n. 66, 2022",
+    "Marlyse Meyer, <i>Maria Padilha e toda a sua quadrilha</i> (Duas Cidades, 1993)",
+    "Reginaldo Prandi, “Pombagira e as faces inconfessas do Brasil”, em <i>Herdeiras do axé</i> (Hucitec, 1996)"
+  ]);
+  return `<section class="esp-senhora"><span class="esp-s-orn" aria-hidden="true">${ESP_ORN.rosas}</span><div class="eyebrow">Minha Pombagira · descoberta em dezembro de 2026</div><h2>Maria Padilha</h2>
+    <p>Você descobriu que a sua Pombagira é Maria Padilha. Aqui você estuda a falange dela e guarda o que viveu com ela, com as suas palavras. O app não fala por ela, e o tratamento que a casa usa (como “a Senhora”) continua valendo.</p></section>
+  ${_e8D("Quem é Maria Padilha na Umbanda",quem,true)}
+  ${_e8D("De onde vem o nome (e o que não é consenso)",nome)}
+  ${_e8D("O que depende da sua casa",casa)}
+  ${_e8D("Perguntas para levar ao seu dirigente",perg)}
+  <div class="esp-campos">${ESP_SENHORA.map(([k,t,dica])=>`<section class="esp-card esp-campo"><h3><i>${ESP_IC.flor}</i>${t}</h3><p class="esp-sub">${dica}</p>
+    <textarea id="esp-s-${k}" aria-label="${esc(t)}" data-bind="espiritualidade.senhora.${k}"${espDis()}>${esc(s[k]||"")}</textarea></section>`).join("")}</div>
+  <div class="esp-2">
+    <section class="esp-card"><h2>Momentos com ela no diário</h2>
+      ${momentos.length?`<ul class="esp-list">${momentos.map(x=>`<li class="esp-item"><div class="esp-item-h"><time datetime="${esc(x.data)}">${espDataBR(x.data)}</time><span class="esp-chip">${esc(espNomeTipo(ESP_TIPOS,x.tipo))}</span></div><p class="esp-item-t">${esc(x.texto)}</p></li>`).join("")}</ul>`:`<p class="esp-vazio">Quando escrever no Diário, marque “Tem a ver com a Senhora” e o registro aparece aqui.</p>`}
+      <div class="esp-form-acts"><button class="btn" type="button" data-esp="ir-diario">Abrir o diário</button></div></section>
+    <section class="esp-card"><h2>Para estudar a falange</h2><p class="esp-sub">A lição 2 da aba Pombagiras fala do nome e da história, e a 3, das falanges. O módulo 5 da trilha explica Exu e Pombagira.</p>
+      <div class="esp-form-acts"><button class="btn primary" type="button" data-esp="ir-mod" data-id="m5">Estudar Exu e Pombagira</button></div></section>
+  </div>
+  ${_e8D("Fontes e transparência",fontes+`<p class="esp-sub">O que vem da tradição da sua casa não está nestas fontes, e o app avisa quando algo não é doutrina.</p>`)}`;
+}
 
 /* entrada de texto (data-bind) */
 app.addEventListener("input",e=>{ const el=e.target, path=el.dataset&&el.dataset.bind; if(!path) return; const doc=path.split(".")[0]; if(!ok(doc)) return; set(path,el.value); salvar(doc,900); });
