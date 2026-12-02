@@ -1801,4 +1801,19 @@
 
 #view-esp .esp-senhora h2{color:#FBEFF1!important;margin:0}
 
+/* v8 retrato e linha do tempo */
+#view-esp .e8-ret{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:center}
+#view-esp .e8-fig{margin:0;display:flex;flex-direction:column;gap:8px;align-items:center}
+#view-esp .e8-fig svg{width:100%;max-width:210px;height:auto}
+#view-esp .e8-fig figcaption{font-size:13px;line-height:1.45;color:var(--muted);text-align:center}
+#view-esp .e8-ret-t h2{margin:2px 0 8px}
+#view-esp .e8-ret-t p{margin:0 0 10px}
+#view-esp .e8-tl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:0}
+#view-esp .e8-tl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+#view-esp .e8-tl li:last-child{border-bottom:0}
+#view-esp .e8-when{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#C2185B}
+#view-esp .e8-tl h4{margin:0 0 4px;font-size:16px}
+#view-esp .e8-tl p{margin:0;line-height:1.55}
+@media (max-width:640px){#view-esp .e8-ret{grid-template-columns:1fr}#view-esp .e8-tl li{grid-template-columns:1fr;gap:4px}}
+
 </style><!--ESP:FIM-->

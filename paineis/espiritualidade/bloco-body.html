@@ -1832,6 +1832,46 @@ if(!ESP_SENHORA.some(x=>x[0]==="descoberta")){
 }
 function _e8D(t,corpo,aberto){ return `<details class="esp-card e7-dob"${aberto?" open":""}><summary><h3>${t}</h3><span class="e7-mais" aria-hidden="true">+</span></summary><div>${corpo}</div></details>`; }
 function _e8L(a){ return `<ul class="esp-bul">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
+
+const ESP_PADILHA_SVG=`<svg viewBox="0 0 220 284" role="img" aria-label="Ilustração em traço fino: mulher coroada com uma rosa no ombro, diante da lua, sobre uma encruzilhada" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#263463" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="110" cy="124" r="100" fill="#FCE4EE" stroke="#EC6AA3" stroke-width="1.1"/>
+<circle cx="110" cy="124" r="91" stroke="#EC6AA3" stroke-width=".7" stroke-dasharray="1.5 5"/>
+<path d="M30 70v10M25 75h10M190 92v10M185 97h10M36 176v8M32 180h8M184 40v6M181 43h6" stroke="#EC6AA3"/>
+<path d="M82 100C64 126 70 166 60 200C55 220 66 240 84 250L86 242C79 224 85 206 87 188H133C135 206 141 224 134 242L136 250C154 240 165 220 160 200C150 166 156 126 138 100Z" fill="#263463"/>
+<path d="M60 266C62 226 84 200 110 196C136 200 158 226 160 266Z" fill="#EC6AA3"/>
+<path d="M84 208C96 220 124 220 136 208" stroke="#FBEFF1" stroke-width="1.1"/>
+<path d="M72 240C86 232 94 236 110 244C126 236 134 232 148 240" stroke="#FBEFF1" stroke-width=".8" opacity=".7"/>
+<path d="M102 172C102 186 100 192 95 198C104 205 116 205 125 198C120 192 118 186 118 172Z" fill="#D9A98F"/>
+<path d="M89 140C89 120 98 110 110 110C122 110 131 120 131 140C131 160 122 174 110 174C98 174 89 160 89 140Z" fill="#D9A98F"/>
+<path d="M87 138C85 110 98 99 110 99C124 99 135 110 133 138C130 122 122 116 110 114C98 116 90 122 87 138Z" fill="#263463"/>
+<path d="M98 141q4 3 8 0M114 141q4 3 8 0" stroke-width="1"/>
+<path d="M97 135q5-3 9-1M114 134q5-2 9 1" stroke-width=".8"/>
+<path d="M104 155q6 4 12 0" stroke="#C2185B" stroke-width="1.6"/>
+<circle cx="88" cy="150" r="2.4" fill="#C2185B" stroke="none"/><circle cx="132" cy="150" r="2.4" fill="#C2185B" stroke="none"/>
+<path d="M88 104L92 84L101 95L110 78L119 95L128 84L132 104Z" fill="#F0D68A"/>
+<circle cx="92" cy="83" r="2.4" fill="#C2185B" stroke="none"/><circle cx="110" cy="77" r="2.4" fill="#C2185B" stroke="none"/><circle cx="128" cy="83" r="2.4" fill="#C2185B" stroke="none"/>
+<path d="M146 222C158 220 166 214 168 206C158 206 150 212 146 222ZM136 226C128 216 120 214 114 216C118 226 126 230 136 226Z" fill="#CDE9DA" stroke="#2E7D5B"/>
+<circle cx="140" cy="214" r="10" fill="#C2185B" stroke="#7A0F3C"/><path d="M133 214c0-5 5-7 8-6s4 6 0 7-6 0-5-4" stroke="#FBEFF1"/>
+<path d="M110 266V284M110 273L88 284M110 273L132 284" stroke="#263463"/>
+</svg>`;
+function _e8Retrato(){
+  return `<section class="esp-card e8-ret"><figure class="e8-fig">${ESP_PADILHA_SVG}<figcaption>Ilustração inspirada na falange. Não é o retrato da sua guia: cada casa e cada médium a veem de um jeito.</figcaption></figure>
+  <div class="e8-ret-t"><div class="eyebrow">Em poucas palavras</div><h2>A mulher que virou rainha da encruzilhada</h2>
+  <p>O nome Maria Padilha atravessou mais de seiscentos anos. Começa numa mulher real da Castela medieval, passa por rezas e feitiçarias populares da Península Ibérica, chega ao Brasil colonial e se firma nos terreiros do Rio de Janeiro no início do século XX.</p>
+  <p>Hoje é uma das Pombagiras mais conhecidas, descrita por seus devotos como uma mulher livre, firme e protetora. Abaixo está a linha do tempo, com o que é fato histórico e o que é narrativa.</p></div></section>`;
+}
+function _e8Tempo(){
+  const it=[
+   ["Século XIV","<b>María de Padilla</b>","Viveu em Castela, por volta de 1334 a 1361, e foi companheira do rei <b>Pedro I</b>. Teve quatro filhos com ele. Depois da morte dela, foi reconhecida como a esposa legítima do rei. <i>Fato histórico.</i>"],
+   ["Depois da morte","<b>Lendas e difamação</b>","Textos posteriores a pintaram como feiticeira e como responsável pela ruína da rainha Branca de Bourbon. A própria fonte trata isso como <b>narrativa difamatória</b>, não como fato."],
+   ["Séculos seguintes","<b>O nome nas rezas e feitiçarias</b>","O nome de Maria Padilha aparece em rezas e orações populares de Portugal e da Espanha, ligadas ao amor e à proteção. A pesquisadora Marlyse Meyer encontrou esse nome até em processos da Inquisição. O estudioso Alexander Vianna liga a figura aos “espíritos auxiliares” evocados por feiticeiras ibéricas, algumas degredadas no Brasil colonial."],
+   ["Brasil colonial","<b>Do calundu ao Brasil</b>","O nome chega ao Brasil junto com essas mulheres e se mistura às práticas de calundu e às heranças africanas, como a figura bantu dos caminhos (Pambu Njila)."],
+   ["Início do século XX","<b>Rio de Janeiro</b>","A forma mais antiga da entidade que se conhece, a Maria Padilha de terreiro, aparece em pontos cantados e na imprensa carioca."],
+   ["Cultura popular","<b>A imagem se espalha</b>","A ópera <i>Carmen</i>, a figura da cigana sedutora, canções e novelas reforçaram a imagem de uma mulher livre e que não se curva. Pai Rodney lembra que a presença da Padilha varia por região."],
+   ["Hoje","<b>A falange</b>","Muitas médiuns recebem uma Maria Padilha, cada uma um espírito diferente. Os estudiosos veem nos estigmas de “bruxa” e “diaba” construções machistas e racistas, e nos enredos da Pombagira, uma forma de autonomia feminina."]
+  ];
+  return `<ol class="e8-tl">${it.map(([q,t,x])=>`<li><span class="e8-when">${q}</span><div><h4>${t}</h4><p>${x}</p></div></li>`).join("")}</ol><p class="esp-sub">Se a Maria Padilha de terreiro é o espírito da mulher histórica, ninguém prova, e isso não é doutrina. Cada casa conta a sua história.</p>`;
+}
 function espSenhora(){
   const d=espD(), s=d.senhora;
   const momentos=d.diario.filter(x=>x.senhora).sort((a,b)=>(b.data||"").localeCompare(a.data||"")).slice(0,5);
@@ -1862,11 +1902,14 @@ function espSenhora(){
     "Pai Rodney, “Maria Padilha: ela é bonita, ela é mulher”, coluna Diálogos da Fé, <i>CartaCapital</i> (2018, atualizado em 2021)",
     "Alexander Martins Vianna, “Os sagrados femininos da pombagira nas encruzilhadas morfológicas de Maria Padilha”, <i>Afro-Ásia</i>, n. 66, 2022",
     "Marlyse Meyer, <i>Maria Padilha e toda a sua quadrilha</i> (Duas Cidades, 1993)",
+    "Kelly E. Hayes, <i>Holy harlots</i> (2011)",
     "Reginaldo Prandi, “Pombagira e as faces inconfessas do Brasil”, em <i>Herdeiras do axé</i> (Hucitec, 1996)"
   ]);
   return `<section class="esp-senhora"><span class="esp-s-orn" aria-hidden="true">${ESP_ORN.rosas}</span><div class="eyebrow">Minha Pombagira · descoberta em dezembro de 2026</div><h2>Maria Padilha</h2>
     <p>Você descobriu que a sua Pombagira é Maria Padilha. Aqui você estuda a falange dela e guarda o que viveu com ela, com as suas palavras. O app não fala por ela, e o tratamento que a casa usa (como “a Senhora”) continua valendo.</p></section>
-  ${_e8D("Quem é Maria Padilha na Umbanda",quem,true)}
+  ${_e8Retrato()}
+  ${_e8D("A história dela, em linha do tempo",_e8Tempo())}
+  ${_e8D("Quem é Maria Padilha na Umbanda",quem)}
   ${_e8D("De onde vem o nome (e o que não é consenso)",nome)}
   ${_e8D("O que depende da sua casa",casa)}
   ${_e8D("Perguntas para levar ao seu dirigente",perg)}
