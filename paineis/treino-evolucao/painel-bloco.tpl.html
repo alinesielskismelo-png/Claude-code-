@@ -1,0 +1,57 @@
+<!--TREINO:INICIO-->
+<style id="tr-style">
+#view-treino .tr-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+#view-treino .tr-tabs button{font:inherit;font-weight:600;font-size:15px;padding:10px 18px;border-radius:999px;border:1px solid #EFE6D2;background:#FFFDF5;color:#16215E;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+#view-treino .tr-tabs button:hover{border-color:#E9B6C9}
+#view-treino .tr-tabs button[aria-pressed="true"]{background:#16215E;color:#fff;border-color:#16215E}
+#view-treino .tr-tabs button:focus-visible{outline:3px solid #E6006F;outline-offset:2px}
+#view-treino .tr-frame{width:100%;border:0;display:block;min-height:480px;background:transparent}
+#view-treino .tr-aviso{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#FFF6D8;color:#4A4F72;font-size:14px}
+#view-treino .tr-aviso[hidden]{display:none}
+</style>
+<script>
+(function(){
+"use strict";
+var SRC=/*__SRC__*/"";
+var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
+var mainEl=document.querySelector("main"); if(!mainEl) return;
+var app=document.getElementById("view-treino");
+if(!app){
+  app=document.createElement("div"); app.className="page"; app.id="view-treino"; app.hidden=true;
+  app.innerHTML='<header class="greet"><div><div class="eyebrow">Para você</div><h1>Treino e evolução</h1><p>Treinos para a semana corrida e para o fim de semana, com adaptação ao ciclo, comida sem regra e um painel de suplementos. Em Desenvolvimento ficam metas, hábitos e a sua evolução.</p></div></header>'
+   +'<div class="tr-tabs" role="tablist" aria-label="Áreas"><button type="button" role="tab" data-tr="saude-programa" aria-pressed="true">Saúde e treino</button><button type="button" role="tab" data-tr="dev" aria-pressed="false">Desenvolvimento</button></div>'
+   +'<p class="tr-aviso" id="trAviso" hidden>O banco do Painel não respondeu, então o que você registrar aqui fica salvo só neste navegador por enquanto.</p>'
+   +'<iframe class="tr-frame" id="trFrame" title="Treino e evolução"></iframe>';
+  mainEl.appendChild(app);
+}
+try{ PAGES.treino="Treino e evolução"; VIEWS.treino="view-treino"; }catch(e){}
+var nav=document.getElementById("nav");
+if(nav&&!nav.querySelector('[data-page="treino"]')){
+  var a=document.createElement("a"); a.className="sub"; a.dataset.parent="pessoal"; a.href="#treino"; a.dataset.page="treino"; a.innerHTML=ICON+"Treino e evolução";
+  var ref=nav.querySelector('a[data-page="saude"]'); if(ref) ref.after(a); else nav.appendChild(a);
+}
+var frame=document.getElementById("trFrame"), carregado=false;
+function abrirNoFrame(h,forcar){
+  if(!carregado){ frame.name="treino:"+h; frame.srcdoc=SRC; carregado=true; return; }
+  if(forcar){ try{ frame.contentWindow.location.hash="#"+h; }catch(e){} }
+}
+function marcar(h){ app.querySelectorAll(".tr-tabs button").forEach(function(b){ var on=(b.dataset.tr==="dev")?/^dev/.test(h):/^saude/.test(h); b.setAttribute("aria-pressed",on?"true":"false"); }); }
+app.querySelector(".tr-tabs").addEventListener("click",function(e){ var b=e.target.closest("button[data-tr]"); if(!b) return; marcar(b.dataset.tr); abrirNoFrame(b.dataset.tr,true); });
+addEventListener("message",function(e){
+  if(!e.data||!e.data.treino) return;
+  if(frame.contentWindow&&e.source!==frame.contentWindow) return;
+  if(e.data.treino==="h"&&e.data.v){ frame.style.height=Math.max(480,Math.ceil(e.data.v)+8)+"px"; try{ document.getElementById("trAviso").hidden=!frame.contentWindow.__treinoLocal; }catch(x){} }
+  if(e.data.treino==="hash") marcar(e.data.h||"");
+});
+function aplicar(){
+  if(location.hash.replace(/^#/,"")!=="treino") return;
+  document.querySelectorAll("main > .page").forEach(function(v){ v.hidden=(v.id!=="view-treino"); });
+  document.querySelectorAll("#nav a").forEach(function(x){ if(x.dataset.page==="treino") x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); });
+  abrirNoFrame("saude-programa");
+  app.hidden=false;
+}
+addEventListener("hashchange",function(){ if(location.hash.replace(/^#/,"")==="treino"){ aplicar(); window.scrollTo(0,0); } else { app.hidden=true; } });
+setTimeout(aplicar,0);
+})();
+</script>
+<!--TREINO:FIM-->
