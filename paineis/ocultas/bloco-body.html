@@ -1,0 +1,251 @@
+<!--OCULTAS:INICIO--><script>
+/* ===== Arquivo (abas ocultas) · Painel da Aline · bloco isolado (oc-) =====
+   Guarda abas fora do menu. Elas só aparecem no "Arquivo", que abre com senha numérica.
+   Dados: db "painel/ocultas" = { abas:[ids], pin:{salt,hash} }. Sem db, fica neste navegador. */
+(function(){
+"use strict";
+const mainEl=document.querySelector("main"), nav=document.getElementById("nav");
+if(!mainEl||!nav) return;
+const DOC="painel/ocultas", CACHE="painel:ocultas:cache", LOCAL="painel:ocultas";
+const IDLE_MIN=10;
+const IC={
+  arquivo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
+  guardar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 5 9 7a8.6 8.6 0 0 1-2.3 3.4M6.6 6.6C4.4 8 3 10.4 3 12c0 2 4 7 9 7a9.3 9.3 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  fechar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  seta:'<svg class="oc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  folha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'
+};
+/* telas de cada aba (as que não seguem o padrão view-<id>) e o que elas põem no Início */
+const TELAS={ espiritualidade:["view-esp"], certificados:["cf-view-cert"], fototeca:["cf-view-foto","view-fototeca"] };
+const NO_INICIO={ fototeca:["#cf-home"] };
+
+const S={ abas:[], pin:null, carregado:false, aberto:false, etapa:"", digitado:"", primeira:"", erro:"", tentativas:0, esperaAte:0, pendente:null, msg:"" };
+let ref=null, idleT=null, escT=0;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function pagina(){ return (location.hash||"").replace(/^#\/?/,"").split(/[\/?&]/)[0]; }
+function linkInicio(){ const a=nav.querySelector('a[data-page="inicio"]')||nav.querySelector("a[data-page]"); return a?a.getAttribute("href")||"#inicio":"#inicio"; }
+function limpa(p){ return String(p).replace(/[^a-z0-9_-]/gi,""); }
+
+/* ---------- lista de abas lida do próprio menu ---------- */
+function abasDoMenu(){
+  const out=[];
+  nav.querySelectorAll("a[data-page]").forEach(a=>{
+    const id=a.dataset.page; if(!id||id==="inicio"||a.classList.contains("oc-entrada")) return;
+    const c=a.cloneNode(true); c.querySelectorAll("button,svg,.badge,small,[class*=badge],[class*=pill]").forEach(x=>x.remove());
+    const nome=c.textContent.replace(/\s+/g," ").replace(/\s*(em breve|\d+\+?)\s*$/i,"").trim()||id;
+    const svg=a.querySelector("svg");
+    out.push({ id, nome, sub:a.classList.contains("sub"), pai:a.dataset.parent||"", icone:svg?svg.outerHTML:IC.folha });
+  });
+  return out;
+}
+function nomeDe(id){ const x=abasDoMenu().find(t=>t.id===id); return x?x.nome:id; }
+function guardada(id){ if(S.abas.includes(id)) return true; const a=nav.querySelector('a[data-page="'+limpa(id)+'"]'); return !!(a&&a.dataset.parent&&S.abas.includes(a.dataset.parent)); }
+
+/* ---------- aplicar no menu e nas telas ---------- */
+function telasDe(p){ const ids=new Set(TELAS[p]||[]); try{ if(typeof VIEWS==="object"&&VIEWS&&VIEWS[p]) ids.add(VIEWS[p]); }catch(e){} ids.add("view-"+p); return [...ids]; }
+function aplicar(){
+  const todas=new Set(S.abas);
+  nav.querySelectorAll("a[data-parent]").forEach(a=>{ if(S.abas.includes(a.dataset.parent)) todas.add(a.dataset.page); });
+  nav.querySelectorAll("a[data-page]").forEach(a=>{ if(a.classList.contains("oc-entrada")) return; a.classList.toggle("oc-fora",todas.has(a.dataset.page)); });
+  /* telas: trancado = invisíveis mesmo se alguém digitar o endereço */
+  let css="";
+  if(!S.aberto&&todas.size){
+    const sel=[]; todas.forEach(p=>{ telasDe(p).forEach(v=>sel.push("#"+limpa(v))); (NO_INICIO[p]||[]).forEach(s=>sel.push(s)); });
+    css=sel.join(",")+"{display:none!important}";
+  } else if(S.aberto){ /* aberto: some só o que elas põem no Início */
+    const sel=[]; todas.forEach(p=>(NO_INICIO[p]||[]).forEach(s=>sel.push(s))); if(sel.length) css=sel.join(",")+"{display:none!important}";
+  }
+  let st=document.getElementById("oc-tranca"); if(!st){ st=document.createElement("style"); st.id="oc-tranca"; document.head.appendChild(st); } st.textContent=css;
+  const pre=document.getElementById("oc-pre"); if(pre&&S.carregado) pre.remove();
+  try{ localStorage.setItem(CACHE,JSON.stringify(S.abas)); }catch(e){}
+  montarEntrada(); botaoFechar();
+}
+let montando=false;
+function montarEntrada(){
+  montando=true;
+  let e=nav.querySelector("a.oc-entrada");
+  if(!e){ e=document.createElement("a"); e.className="oc-entrada"; e.href="#arquivo"; e.dataset.page="arquivo"; e.innerHTML=IC.arquivo+"<span>Arquivo</span>"; nav.appendChild(e); }
+  else if(e!==nav.lastElementChild&&!(nav.lastElementChild&&nav.lastElementChild.classList.contains("oc-dentro"))) nav.appendChild(e);
+  nav.querySelectorAll("a.oc-dentro").forEach(x=>x.remove());
+  if(S.aberto){
+    let depois=e;
+    S.abas.forEach(id=>{ const t=abasDoMenu().find(x=>x.id===id); const a=document.createElement("a"); a.className="sub oc-dentro"; a.href="#"+limpa(id); a.dataset.oc=id; a.innerHTML=(t?t.icone:IC.folha)+"<span>"+esc(t?t.nome:id)+"</span>"; if(pagina()===id) a.setAttribute("aria-current","page"); depois.after(a); depois=a; });
+  }
+  /* botãozinho "guardar" em cada aba do menu */
+  nav.querySelectorAll("a[data-page]").forEach(a=>{
+    const id=a.dataset.page; if(id==="inicio"||a.classList.contains("oc-entrada")||a.querySelector(".oc-guardar")) return;
+    const b=document.createElement("button"); b.type="button"; b.className="oc-guardar"; b.title="Guardar no Arquivo"; b.setAttribute("aria-label","Guardar "+nomeDe(id)+" no Arquivo"); b.innerHTML=IC.guardar; b.dataset.ocGuardar=id; a.classList.add("oc-item"); a.appendChild(b);
+  });
+  setTimeout(()=>{ montando=false; },0);
+}
+function botaoFechar(){
+  let b=document.getElementById("oc-fechar");
+  if(!b){ b=document.createElement("button"); b.id="oc-fechar"; b.type="button"; b.innerHTML=IC.fechar+"<span>Fechar</span>"; b.title="Fecha e esconde (atalho: Esc duas vezes)"; b.addEventListener("click",()=>trancar(true)); document.body.appendChild(b); }
+  const p=pagina(); b.hidden=!(S.aberto&&p!=="arquivo"&&guardada(p)); document.body.classList.toggle("oc-com-fechar",!b.hidden);
+}
+
+/* ---------- guardar, devolver, trancar ---------- */
+function guardar(id){
+  if(!S.pin){ S.pendente=id; location.hash="#arquivo"; return; }
+  if(!S.abas.includes(id)) S.abas.push(id);
+  /* filhos de uma aba guardada vão junto: não precisam de entrada própria */
+  nav.querySelectorAll('a[data-parent="'+limpa(id)+'"]').forEach(a=>{ const i=S.abas.indexOf(a.dataset.page); if(i>=0) S.abas.splice(i,1); });
+  salvar(); aplicar();
+  if(guardada(pagina())&&!S.aberto) location.replace(linkInicio());
+  render();
+}
+function devolver(id){ S.abas=S.abas.filter(x=>x!==id); salvar(); aplicar(); render(); }
+function trancar(sair){
+  S.aberto=false; S.etapa=""; S.digitado=""; S.erro=""; clearTimeout(idleT);
+  aplicar();
+  const p=pagina();
+  if(sair||p==="arquivo"||guardada(p)){ if(p==="arquivo"||guardada(p)) location.replace(linkInicio()); window.scrollTo(0,0); }
+  render();
+}
+function mexeu(){ if(!S.aberto) return; clearTimeout(idleT); idleT=setTimeout(()=>trancar(true),IDLE_MIN*60000); }
+["pointerdown","keydown","scroll"].forEach(ev=>addEventListener(ev,mexeu,{passive:true}));
+/* atalho: Esc duas vezes seguidas fecha na hora */
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ const t=Date.now(); if(t-escT<700){ escT=0; if(S.aberto||guardada(pagina())) trancar(true); } else escT=t; }
+});
+
+/* ---------- senha ---------- */
+function sal(){ const a=new Uint8Array(12); (crypto&&crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0)); return [...a].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+async function resumo(salt,pin){
+  const txt=salt+":"+pin;
+  try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+  catch(e){ let h=5381; for(let i=0;i<txt.length;i++) h=((h<<5)+h+txt.charCodeAt(i))|0; return "d"+(h>>>0).toString(16); }
+}
+async function confirmar(){
+  const d=S.digitado; if(d.length<4) return;
+  if(!S.pin){
+    if(!S.primeira){ S.primeira=d; S.digitado=""; S.erro=""; render(); return; }
+    if(d!==S.primeira){ S.primeira=""; S.digitado=""; S.erro="As duas não bateram. Vamos de novo."; render(true); return; }
+    const salt=sal(); S.pin={ salt, hash:await resumo(salt,d) }; S.primeira=""; S.digitado="";
+    if(S.pendente&&!S.abas.includes(S.pendente)) S.abas.push(S.pendente); S.pendente=null;
+    salvar(); S.aberto=true; S.msg="Senha criada."; aplicar(); mexeu(); render(); return;
+  }
+  if(S.etapa==="trocar-atual"||S.etapa==="trocar-nova"||S.etapa==="trocar-conf") return trocar(d);
+  if(Date.now()<S.esperaAte) return;
+  if(await resumo(S.pin.salt,d)===S.pin.hash){ S.aberto=true; S.tentativas=0; S.digitado=""; S.erro=""; S.msg=""; aplicar(); mexeu(); render(); }
+  else{ S.tentativas++; S.digitado="";
+    if(S.tentativas>=5){ S.esperaAte=Date.now()+30000; S.tentativas=0; S.erro="Muitas tentativas. Espere 30 segundos."; setTimeout(()=>{ S.erro=""; render(); },30000); }
+    else S.erro="Senha errada."; render(true); }
+}
+async function trocar(d){
+  if(S.etapa==="trocar-atual"){ if(await resumo(S.pin.salt,d)!==S.pin.hash){ S.digitado=""; S.erro="Essa não é a senha atual."; return render(true); } S.etapa="trocar-nova"; }
+  else if(S.etapa==="trocar-nova"){ S.primeira=d; S.etapa="trocar-conf"; }
+  else if(S.etapa==="trocar-conf"){ if(d!==S.primeira){ S.etapa="trocar-nova"; S.primeira=""; S.digitado=""; S.erro="As duas não bateram. Digite a nova de novo."; return render(true); }
+    const salt=sal(); S.pin={ salt, hash:await resumo(salt,d) }; S.primeira=""; S.etapa=""; salvar(); S.msg="Senha trocada."; }
+  S.digitado=""; S.erro=""; render();
+}
+
+/* ---------- tela do Arquivo ---------- */
+let view=document.getElementById("oc-view");
+if(!view){ view=document.createElement("div"); view.className="page"; view.id="oc-view"; view.hidden=true; mainEl.appendChild(view); }
+try{ if(typeof PAGES==="object"&&PAGES) PAGES.arquivo="Arquivo"; }catch(e){}
+function teclado(titulo,texto,botao){
+  const n=Math.max(4,Math.min(6,S.digitado.length+(S.digitado.length<6?1:0)));
+  const bolas=Array.from({length:6},(_,i)=>i<S.digitado.length?'<i class="on"></i>':(i<n?"<i></i>":'<i class="vazio"></i>')).join("");
+  const espera=Date.now()<S.esperaAte;
+  const t=[1,2,3,4,5,6,7,8,9].map(k=>`<button type="button" class="oc-tecla" data-oc-tecla="${k}"${espera?" disabled":""}>${k}</button>`).join("");
+  return `<div class="oc-cofre"><div class="oc-pin" role="group" aria-label="${esc(titulo)}">
+    <p class="oc-eyebrow">Arquivo</p><h2>${esc(titulo)}</h2><p>${texto}</p>
+    <div class="oc-bolas" aria-live="polite" aria-label="${S.digitado.length} números digitados">${bolas}</div>
+    <div class="oc-erro" role="alert">${esc(S.erro)}</div>
+    <div class="oc-teclado">${t}
+      <button type="button" class="oc-tecla fn" data-oc-tecla="apagar" aria-label="Apagar">Apagar</button>
+      <button type="button" class="oc-tecla" data-oc-tecla="0"${espera?" disabled":""}>0</button>
+      <button type="button" class="oc-tecla ok" data-oc-tecla="ok"${S.digitado.length<4||espera?" disabled":""}>${esc(botao)}</button>
+    </div></div></div>`;
+}
+function telaAberta(){
+  const menu=abasDoMenu();
+  const guard=S.abas.map(id=>menu.find(t=>t.id===id)||{id,nome:id,icone:IC.folha});
+  const cards=guard.length?`<div class="oc-grade">${guard.map(t=>`<button type="button" class="oc-card-aba" data-oc-abrir="${esc(t.id)}"><span class="oc-ic">${t.icone}</span><b>${esc(t.nome)}</b><small>Abrir</small></button>`).join("")}</div>`
+    :`<div class="oc-vazio">Nada guardado ainda. Passe o mouse numa aba do menu e toque no olhinho, ou escolha abaixo em “Organizar o menu”.</div>`;
+  let grupo=""; const lis=menu.map(t=>{
+    const herdou=t.pai&&S.abas.includes(t.pai), on=S.abas.includes(t.id);
+    let cab=""; if(!t.sub&&menu.some(x=>x.pai===t.id)) grupo=t.id;
+    return `<li class="${t.sub?"sub":""}"><span class="oc-nome">${esc(t.nome)}</span>${herdou?`<small class="oc-sub">vai junto com ${esc(nomeDe(t.pai))}</small>`:
+      `<button type="button" class="oc-chave" aria-pressed="${on}" data-oc-chave="${esc(t.id)}" aria-label="${esc(t.nome)}: ${on?"no Arquivo":"no menu"}"><span>No menu</span><span>No Arquivo</span></button>`}</li>`;
+  }).join("");
+  const trocando=S.etapa.startsWith("trocar");
+  return `<div class="oc-wrap">
+    <div class="oc-topo"><div><p class="oc-eyebrow">Só você vê</p><h1 class="oc-h1">Seu <em>arquivo</em></h1>
+      <p class="oc-sub">O que está aqui não aparece no menu, nem no Início. Quando fechar, some de novo.</p></div>
+      <button type="button" class="oc-btn pri" data-oc="trancar">${IC.fechar}Fechar agora</button></div>
+    ${S.msg?`<p class="oc-ok" role="status">${esc(S.msg)}</p>`:""}
+    <section class="oc-card"><h2>Abas guardadas</h2>${cards}</section>
+    <div class="oc-dica"><span>✦</span><span><b>Para esconder rápido:</b> numa aba guardada, o botão <b>Fechar</b> fica no canto de baixo da tela. No computador, aperte <span class="oc-kbd">Esc</span> duas vezes. Também fecha sozinho depois de ${IDLE_MIN} minutos parada.</span></div>
+    <details class="oc-det"${S.abas.length?"":" open"}><summary><span><b>Organizar o menu</b><small>Escolha o que fica à vista e o que fica guardado.</small></span>${IC.seta}</summary>
+      <div class="oc-det-corpo"><ul class="oc-lista">${lis}</ul></div></details>
+    <details class="oc-det"${trocando?" open":""}><summary><span><b>Senha</b><small>Trocar a senha de números.</small></span>${IC.seta}</summary>
+      <div class="oc-det-corpo">${trocando?teclado(S.etapa==="trocar-atual"?"Senha atual":S.etapa==="trocar-nova"?"Nova senha":"Repita a nova","De 4 a 6 números.","Continuar")
+        :`<div class="oc-linha"><button type="button" class="oc-btn" data-oc="trocar">Trocar senha</button><span class="oc-sub">Ela fica guardada embaralhada. Nem quem abre o código consegue lê-la.</span></div>`}</div></details>
+  </div>`;
+}
+function render(tremer){
+  botaoFechar();
+  if(pagina()!=="arquivo") return;
+  if(S.falhou&&!S.pin){ view.innerHTML='<div class="oc-wrap"><p class="oc-erro">Não consegui abrir o Arquivo agora. Recarregue a página em instantes.</p></div>'; return; }
+  if(!S.carregado){ view.innerHTML='<div class="oc-wrap"><p class="oc-sub">Abrindo…</p></div>'; return; }
+  if(!S.pin) view.innerHTML=`<div class="oc-wrap">${teclado(S.primeira?"Repita a senha":"Crie sua senha",S.primeira?"Para ter certeza.":(S.pendente?`Antes de guardar <b>${esc(nomeDe(S.pendente))}</b>, escolha uma senha de 4 a 6 números.`:"Escolha de 4 a 6 números. Ela abre o Arquivo."),S.primeira?"Criar":"Continuar")}</div>`;
+  else if(!S.aberto) view.innerHTML=`<div class="oc-wrap">${teclado("Digite sua senha","Para abrir o Arquivo.","Abrir")}</div>`;
+  else view.innerHTML=telaAberta();
+  if(tremer){ const p=view.querySelector(".oc-pin"); if(p){ p.classList.add("oc-shake"); } }
+}
+view.addEventListener("click",e=>{
+  const t=e.target.closest("[data-oc-tecla],[data-oc],[data-oc-chave],[data-oc-abrir]"); if(!t) return;
+  if(t.dataset.ocTecla){ const k=t.dataset.ocTecla;
+    if(k==="apagar") S.digitado=S.digitado.slice(0,-1); else if(k==="ok") return confirmar(); else if(S.digitado.length<6){ S.digitado+=k; S.erro=""; }
+    return render(); }
+  if(t.dataset.oc==="trancar") return trancar(true);
+  if(t.dataset.oc==="trocar"){ S.etapa="trocar-atual"; S.digitado=""; S.msg=""; return render(); }
+  if(t.dataset.ocChave){ const id=t.dataset.ocChave; S.msg=""; return S.abas.includes(id)?devolver(id):guardar(id); }
+  if(t.dataset.ocAbrir){ location.hash="#"+limpa(t.dataset.ocAbrir); }
+});
+addEventListener("keydown",e=>{
+  if(pagina()!=="arquivo"||!view.querySelector(".oc-pin")) return;
+  if(/^[0-9]$/.test(e.key)){ if(S.digitado.length<6){ S.digitado+=e.key; S.erro=""; render(); } e.preventDefault(); }
+  else if(e.key==="Backspace"){ S.digitado=S.digitado.slice(0,-1); render(); e.preventDefault(); }
+  else if(e.key==="Enter"){ confirmar(); e.preventDefault(); }
+});
+nav.addEventListener("click",e=>{ const b=e.target.closest("[data-oc-guardar]"); if(!b) return; e.preventDefault(); e.stopPropagation(); guardar(b.dataset.ocGuardar); },true);
+
+/* ---------- rota ---------- */
+function rota(){
+  const p=pagina();
+  if(!S.aberto&&guardada(p)){ location.replace(linkInicio()); return; }
+  if(p==="arquivo"){
+    document.querySelectorAll("main > .page").forEach(v=>{ v.hidden=(v!==view); });
+    nav.querySelectorAll("a[data-page],a.oc-dentro").forEach(a=>{ if(a.classList.contains("oc-entrada")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+    S.digitado=""; render();
+  } else { view.hidden=true; }
+  montarEntrada(); botaoFechar();
+  nav.querySelectorAll("a.oc-dentro").forEach(a=>{ if(a.dataset.oc===p) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+}
+addEventListener("hashchange",()=>{ rota(); setTimeout(rota,0); });
+/* outros blocos põem abas no menu depois: o observador mantém tudo no lugar */
+new MutationObserver(()=>{ if(!montando) aplicar(); }).observe(nav,{childList:true,subtree:true});
+
+/* ---------- dados ---------- */
+function salvar(){
+  const dado={ abas:S.abas.slice(), pin:S.pin, v:1 };
+  try{ localStorage.setItem(CACHE,JSON.stringify(S.abas)); }catch(e){}
+  if(ref){ try{ (ref.set?ref.set(dado):ref.update(dado)); }catch(e){} }
+  else{ try{ localStorage.setItem(LOCAL,JSON.stringify(dado)); }catch(e){} }
+}
+function receber(d){ S.abas=Array.isArray(d&&d.abas)?d.abas.filter(x=>typeof x==="string"):[]; S.pin=d&&d.pin&&d.pin.hash?d.pin:null; S.carregado=true; aplicar(); rota(); }
+/* começa trancado, com o que estava guardado neste aparelho */
+try{ S.abas=JSON.parse(localStorage.getItem(CACHE)||"[]")||[]; }catch(e){}
+aplicar(); rota(); setTimeout(rota,0); setTimeout(()=>{ aplicar(); rota(); },600);
+(async()=>{
+  let db=null; try{ if(window.claude&&typeof window.claude.use==="function") db=await window.claude.use("db").catch(()=>null); }catch(e){}
+  if(!db){ let d=null; try{ d=JSON.parse(localStorage.getItem(LOCAL)||"null"); }catch(e){} return receber(d||{}); }
+  try{ ref=db.doc(DOC); }catch(e){ return receber({}); }
+  ref.onSnapshot(snap=>receber(snap.exists?snap.data():{}), ()=>{ S.falhou=true; S.carregado=true; aplicar(); render(); });
+})();
+})();
+</script><!--OCULTAS:FIM-->

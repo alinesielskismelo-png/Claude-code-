@@ -1,0 +1,91 @@
+<!--OCULTAS:INICIO--><style id="oc-css">
+/* ===== Arquivo (abas ocultas) · Painel da Aline · escopo oc- ===== */
+.oc-fora{display:none!important}
+#nav a.oc-item{position:relative}
+#nav a .oc-guardar{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:8px;background:#16215E;box-shadow:-8px 0 8px #16215E;color:inherit;opacity:0;display:grid;place-items:center;cursor:pointer;flex:none}
+#nav a .oc-guardar svg{width:16px;height:16px}
+@media (hover:hover){#nav a:hover .oc-guardar,#nav a .oc-guardar:focus-visible{opacity:.75}#nav a .oc-guardar:hover{opacity:1;background:rgba(255,255,255,.14)}}
+#nav a[aria-current] .oc-guardar{background:#fff;box-shadow:-8px 0 8px #fff}#nav a[aria-current] .oc-guardar:hover{background:#FCE3EC}
+#nav a.oc-entrada svg{opacity:.9}
+#nav a.oc-dentro{font-size:14px}
+#oc-view{--oc-navy:#16215E;--oc-tit:#141B4D;--oc-mag:#E6006F;--oc-vinho:#9E1F55;--oc-card:#FFFDF5;--oc-borda:#EFE6D2;--oc-rosa:#FCE3EC;--oc-creme:#FDF5E8;--oc-cinza:#5B6178;font-family:Inter,system-ui,sans-serif;color:var(--oc-tit)}
+#oc-view *{box-sizing:border-box}
+.oc-wrap{max-width:1080px;display:flex;flex-direction:column;gap:20px}
+.oc-eyebrow{font-size:13px;font-weight:700;color:var(--oc-vinho);margin:0}
+.oc-h1{font-size:clamp(30px,3.4vw,40px);font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;color:var(--oc-tit)}
+.oc-h1 em{color:var(--oc-mag);font-style:italic}
+.oc-sub{margin:0;font-size:15.5px;line-height:1.55;color:var(--oc-cinza)}
+.oc-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.oc-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--oc-borda);background:#fff;color:var(--oc-tit);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.oc-btn svg{width:18px;height:18px}
+.oc-btn.pri{background:var(--oc-navy);border-color:var(--oc-navy);color:#fff}
+.oc-btn:focus-visible,.oc-tecla:focus-visible,.oc-chave:focus-visible,.oc-card-aba:focus-visible{outline:3px solid #F7A8C8;outline-offset:2px}
+.oc-card{background:var(--oc-card);border:1px solid var(--oc-borda);border-radius:14px;padding:22px}
+.oc-card h2{font-size:19px;font-weight:700;margin:0;color:var(--oc-tit)}
+/* cadeado */
+.oc-cofre{display:grid;place-items:center;padding:24px 0 40px}
+.oc-pin{width:min(380px,100%);background:var(--oc-card);border:1px solid var(--oc-borda);border-radius:18px;padding:30px 26px 26px;text-align:center;position:relative;overflow:hidden}
+.oc-pin::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1px solid #F3C9DA;right:-150px;top:-150px;pointer-events:none}
+.oc-pin::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;border:1px dashed #F3D9C9;left:-130px;bottom:-120px;pointer-events:none}
+.oc-pin h2{font-size:22px;font-weight:800;margin:6px 0 4px}
+.oc-pin p{margin:0;font-size:15px;color:var(--oc-cinza);line-height:1.5}.oc-pin p.oc-eyebrow{color:var(--oc-vinho);font-size:13px}
+.oc-bolas{display:flex;justify-content:center;gap:12px;margin:22px 0 8px;min-height:18px}
+.oc-bolas i{width:16px;height:16px;border-radius:50%;border:2px solid #C9B9D6;display:block}
+.oc-bolas i.on{background:var(--oc-mag);border-color:var(--oc-mag)}
+.oc-bolas i.vazio{border-style:dashed;border-color:#E3D6C0}
+.oc-erro{min-height:22px;font-size:14px;font-weight:600;color:#C62828;margin:4px 0 6px}
+.oc-teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;position:relative;z-index:1}
+.oc-tecla{height:58px;border-radius:14px;border:1px solid var(--oc-borda);background:#fff;font:600 22px Inter,system-ui,sans-serif;color:var(--oc-tit);cursor:pointer}
+.oc-tecla:hover{background:var(--oc-rosa);border-color:#F4C3D6}
+.oc-tecla.fn{font-size:14px;font-weight:600;color:var(--oc-cinza);background:transparent;border-color:transparent}
+.oc-tecla.ok{background:var(--oc-navy);border-color:var(--oc-navy);color:#fff;font-size:15px}
+.oc-tecla:disabled{opacity:.4;cursor:default}
+.oc-shake{animation:oc-shake .35s}
+@keyframes oc-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.oc-shake{animation:none}}
+/* abas guardadas */
+.oc-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
+.oc-card-aba{display:flex;flex-direction:column;gap:10px;text-align:left;padding:18px;border-radius:14px;border:1px solid var(--oc-borda);background:#fff;cursor:pointer;color:var(--oc-tit);font:inherit;min-height:120px}
+.oc-card-aba:hover{border-color:#F1BCD1;box-shadow:0 4px 14px rgba(22,33,94,.06)}
+.oc-card-aba .oc-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--oc-rosa);color:var(--oc-vinho)}
+.oc-card-aba:nth-child(4n+2) .oc-ic{background:#E7F0FB;color:#364F91}
+.oc-card-aba:nth-child(4n+3) .oc-ic{background:#E3F4F3;color:#03735F}
+.oc-card-aba:nth-child(4n+4) .oc-ic{background:#FDE6E3;color:#9E1F55}
+.oc-card-aba .oc-ic svg{width:20px;height:20px}
+.oc-card-aba b{font-size:16.5px}
+.oc-card-aba small{font-size:13.5px;color:var(--oc-cinza)}
+.oc-vazio{padding:26px;border:1px dashed #E3D6C0;border-radius:14px;text-align:center;color:var(--oc-cinza);font-size:15px;margin-top:14px}
+/* organizar */
+.oc-det{background:var(--oc-card);border:1px solid var(--oc-borda);border-radius:14px}
+.oc-det>summary{list-style:none;cursor:pointer;padding:18px 22px;display:flex;align-items:center;gap:12px}
+.oc-det>summary::-webkit-details-marker{display:none}
+.oc-det>summary b{font-size:17px;font-weight:700}
+.oc-det>summary small{display:block;font-size:14px;color:var(--oc-cinza);font-weight:400;margin-top:2px}
+.oc-det>summary .oc-seta{margin-left:auto;width:20px;height:20px;transition:transform .2s;color:var(--oc-cinza)}
+.oc-det[open]>summary .oc-seta{transform:rotate(180deg)}
+.oc-det-corpo{padding:0 22px 20px}
+.oc-lista{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto;border-top:1px solid var(--oc-borda)}
+.oc-lista li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid #F4EDDD}
+.oc-lista li.sub{padding-left:26px}
+.oc-lista .oc-nome{flex:1;font-size:15.5px;font-weight:500}
+.oc-lista .oc-grupo{font-size:12.5px;font-weight:700;color:var(--oc-vinho);padding:14px 4px 4px;border-bottom:0}
+.oc-chave{display:inline-flex;border:1px solid var(--oc-borda);border-radius:999px;padding:3px;background:#fff;gap:2px;cursor:pointer;font:600 13.5px Inter,system-ui,sans-serif}
+.oc-chave span{padding:6px 12px;border-radius:999px;color:var(--oc-cinza)}
+.oc-chave[aria-pressed="false"] span:first-child{background:#E7F0FB;color:#16215E}
+.oc-chave[aria-pressed="true"] span:last-child{background:var(--oc-rosa);color:var(--oc-vinho)}
+.oc-dica{display:flex;gap:12px;align-items:flex-start;background:#FFF6D8;border-left:5px solid var(--oc-mag);border-radius:10px;padding:14px 16px;font-size:14.5px;line-height:1.5;color:#3A3F5C}
+.oc-dica b{color:var(--oc-tit)}
+.oc-kbd{display:inline-block;border:1px solid #DCCFB5;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:600 12.5px Inter,system-ui,sans-serif;background:#fff}
+.oc-linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.oc-ok{color:#2E7D32;font-weight:600;font-size:14px}
+/* botão Fechar flutuante (só aparece numa aba guardada) */
+#oc-fechar{position:fixed;right:22px;bottom:22px;z-index:9998;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;border:1px solid #E7D9BF;background:#FFFDF5;color:#16215E;font:600 15px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgba(22,33,94,.14);cursor:pointer}
+#oc-fechar svg{width:18px;height:18px;color:#9E1F55}
+#oc-fechar:hover{background:#FCE3EC}
+#oc-fechar[hidden]{display:none}
+body.oc-com-fechar main{padding-bottom:96px!important}
+@media (max-width:640px){.oc-card{padding:18px}.oc-pin{padding:26px 18px 20px}.oc-tecla{height:56px}#oc-fechar{right:14px;bottom:14px}.oc-det>summary{padding:16px}.oc-det-corpo{padding:0 16px 16px}}
+</style><script>
+/* aplica o que já estava guardado ANTES do menu aparecer (nada de piscar) */
+(function(){try{var o=JSON.parse(localStorage.getItem("painel:ocultas:cache")||"null");if(!o||!o.length)return;var s=document.createElement("style");s.id="oc-pre";s.textContent=o.map(function(p){p=String(p).replace(/[^a-z0-9_-]/gi,"");return '#nav a[data-page="'+p+'"],#nav a[data-parent="'+p+'"]';}).join(",")+"{display:none!important}";document.head.appendChild(s);}catch(e){}})();
+</script><!--OCULTAS:FIM-->
