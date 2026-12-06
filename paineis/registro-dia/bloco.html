@@ -44,7 +44,7 @@
 .rd-ok{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#2F6B4F;background:#E3F4EA;border-radius:999px;padding:4px 10px}
 .rd-btn{border:1px solid #E2D6C0;background:#fff;color:#16215E;border-radius:999px;padding:8px 14px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .rd-btn svg{width:15px;height:15px}
-.rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px}
+.rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:14px;align-items:start}
 .rd-tile{border-radius:14px;padding:11px 13px;min-width:0}
 .rd-tile h4{margin:0 0 6px;font-size:13px;display:flex;align-items:center;gap:7px;color:#16215E}
 .rd-tile h4 svg{width:16px;height:16px}
@@ -218,16 +218,17 @@ function atualizarResumos(hf){ if(!hf) return; hf.querySelectorAll(".rd-pn").for
     pn.classList.toggle("tem",!!t); }); }
 
 /* ---------- resumo do dia (depois de salvo) ---------- */
+const EPN={hipomania:"Hipomania",depressivo:"Depressivo",misto:"Misto",ansiedade:"Crise de ansiedade",panico:"Crise de pânico",agitacao:"Agitação no corpo",irritabilidade:"Irritabilidade forte",sobrecarga:"Sobrecarga (TDAH)",choro:"Crise de choro"};
 function mostrarResumo(hf,recem){
   let res=hf.previousElementSibling; if(!res||!res.classList.contains("rd-res")){ res=document.createElement("div"); res.className="rd-res"; hf.before(res); }
   const k=diaDe(hf); const tiles=[];
   hf.querySelectorAll(".rd-pn").forEach(pn=>{ let L=lerBloco(pn.querySelector(".rd-bd")); const cx=pn.querySelector("[data-rd-ciclo]"); if(cx) L=L.concat(linhasCiclo(lerCiclo(cx))); if(!L.length) return;
     const s=SECM[pn.dataset.rdSec]||[pn.dataset.rdSec,"notas","#FBF4E4","#8A6A2B"];
-    tiles.push(`<div class="rd-tile" style="background:${s[2]}"><h4><span style="color:${s[3]};display:inline-flex">${IC[s[1]]||IC.notas}</span>${esc(pn.dataset.rdSec.replace(" da noite passada","").replace(" ou de se machucar",""))}</h4><ul>${L.slice(0,4).map(([a,b])=>`<li>${a?`<span>${esc(a)}:</span> `:""}${esc(b)}</li>`).join("")}</ul>${L.length>4?`<div class="rd-mais">+${L.length-4} no registro</div>`:""}</div>`); });
+    tiles.push(`<div class="rd-tile" style="background:${s[2]}"><h4><span style="color:${s[3]};display:inline-flex">${IC[s[1]]||IC.notas}</span>${esc(pn.dataset.rdSec.replace(" da noite passada","").replace(" ou de se machucar",""))}</h4><ul>${L.slice(0,4).map(([a,b])=>`<li>${a?`<span>${esc(a)}${/[?:]$/.test(a)?"":":"}</span> `:""}${esc(b)}</li>`).join("")}</ul>${L.length>4?`<div class="rd-mais">+${L.length-4} no registro</div>`:""}</div>`); });
   const eps=(window.__ep&&window.__ep.S?window.__ep.S.lista.filter(e=>e.data===k):[]);
-  if(eps.length) tiles.push(`<div class="rd-tile" style="background:#FDE6E3"><h4><span style="color:#B4553E;display:inline-flex">${IC.cuidado}</span>Episódio</h4><ul>${eps.map(e=>`<li>Registrado${e.int?` <span>· intensidade ${esc({leve:"leve",moderada:"moderada",forte:"forte",muito:"muito forte"}[e.int])}</span>`:""}</li>`).join("")}</ul></div>`);
+  if(eps.length) tiles.push(`<div class="rd-tile" style="background:#FDE6E3"><h4><span style="color:#B4553E;display:inline-flex">${IC.cuidado}</span>Episódio</h4><ul>${eps.map(e=>`<li>${esc((e.tipos||[]).map(t=>EPN[t]||"Outro").join(" + ")||"Registrado")}${e.int?` <span>· intensidade ${esc({leve:"leve",moderada:"moderada",forte:"forte",muito:"muito forte"}[e.int])}</span>`:""}</li>`).join("")}</ul></div>`);
   const ci=cicloInfo(k);
-  res.innerHTML=`<div class="rd-res-top"><div><div class="eyebrow">Seu dia${ci?` · dia ${ci.dia} do ciclo`:""}</div><h3>${recem?"Registro salvo":"Já registrado"}</h3></div>
+  res.innerHTML=`<div class="rd-res-top"><div><div class="eyebrow">Seu dia${ci?` · dia ${ci.dia} do ciclo · próxima por volta de ${dm(ci.prox)}`:""}</div><h3>${recem?"Registro salvo":"Já registrado"}</h3></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${recem?`<span class="rd-ok">${IC.ok}Guardado</span>`:""}<button type="button" class="rd-btn" data-rd-editar>${IC.lapis}Editar registro</button></div></div>
     ${tiles.length?`<div class="rd-grid">${tiles.join("")}</div>`:`<p class="rd-vazio">Nada marcado neste dia ainda.</p>`}`;
   res.hidden=false; hf.hidden=true;
