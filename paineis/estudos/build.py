@@ -18,18 +18,14 @@ if(nav&&!nav.querySelector('[data-page="estudos"]')){
   var ref=nav.querySelector('a[data-page="estagio"]');
   if(ref) ref.before(a); else nav.appendChild(a);
 }
-/* "Organizar abas" do Painel só conhece as abas que existiam no carregamento (NAV_DEFAULT): encaixa Estudos lá, antes de Estágio */
-function encaixarNav(){ try{
-  if(typeof NAV_DEFAULT==="undefined") return;
-  var el=nav&&nav.querySelector('[data-page="estudos"]'); if(el) el.dataset.k="p:estudos";
-  if(NAV_DEFAULT.indexOf("p:estudos")<0){
-    var j=NAV_DEFAULT.indexOf("p:estagio");
-    if(j<0){ j=NAV_DEFAULT.indexOf("p:faculdade"); j=j<0?NAV_DEFAULT.length:j+1; while(j<NAV_DEFAULT.length&&/^p:(monitorias|pesquisa|liga)$/.test(NAV_DEFAULT[j])) j++; }
-    NAV_DEFAULT.splice(j,0,"p:estudos");
-  }
-  if(typeof navApply==="function") navApply((typeof NAV!=="undefined"&&NAV.ordem)||null);
+/* o Painel reordena o menu pela ordem salva (Organizar abas) e não conhece Estudos: mantém a aba logo abaixo do grupo Faculdade */
+function posicionar(){ try{
+  var el=nav&&nav.querySelector('a[data-page="estudos"]'), fac=nav&&nav.querySelector('a[data-page="faculdade"]'); if(!el||!fac) return;
+  var last=fac, n=fac.nextElementSibling;
+  while(n&&(n.dataset.parent==="faculdade"||n===el)){ if(n!==el) last=n; n=n.nextElementSibling; }
+  if(last.nextElementSibling!==el) last.after(el);
 }catch(e){} }
-encaixarNav(); setTimeout(encaixarNav,1200); setTimeout(encaixarNav,4000);
+if(nav){ posicionar(); new MutationObserver(posicionar).observe(nav,{childList:true}); }
 var montado=false;
 function eh(){ return location.hash.replace(/^#/,"")==="estudos"; }
 function aplicar(){
