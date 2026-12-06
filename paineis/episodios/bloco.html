@@ -1,0 +1,352 @@
+<!--EPISODIO:INICIO-->
+<style id="ep-css">
+.ep-box{margin:14px 0 4px;border:1px solid #EFE3CF;border-radius:16px;background:#FFFDF6;padding:14px 16px}
+.ep-chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.ep-chk input{width:20px;height:20px;margin:2px 0 0;accent-color:#16215E;flex:none;cursor:pointer}
+.ep-chk b{display:block;font-size:15px;color:#16215E}
+.ep-chk small{display:block;color:#5A6380;font-size:13.5px;line-height:1.45;margin-top:2px}
+.ep-campos{display:grid;gap:14px;margin-top:14px;padding-top:14px;border-top:1px dashed #E8D9BF}
+.ep-campos[hidden]{display:none}
+.ep-lbl{display:block;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#9E1F55;margin:0 0 7px}
+.ep-chips{display:flex;flex-wrap:wrap;gap:7px}
+.ep-chip{border:1px solid #E6DCC8;background:#fff;color:#16215E;border-radius:999px;padding:7px 13px;font:500 14px/1.2 Inter,system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.ep-chip i{width:9px;height:9px;border-radius:50%;flex:none}
+.ep-chip[aria-pressed="true"]{background:#16215E;border-color:#16215E;color:#fff}
+.ep-chip:focus-visible,.ep-x:focus-visible,.ep-btn:focus-visible{outline:2px solid #EC6AA3;outline-offset:2px}
+.ep-int{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.ep-int .ep-chip{justify-content:center;border-radius:12px;padding:9px 6px}
+.ep-int .ep-chip[data-v="leve"][aria-pressed="true"]{background:#E7F0FB;border-color:#B9CBEA;color:#16215E}
+.ep-int .ep-chip[data-v="moderada"][aria-pressed="true"]{background:#EEE6FA;border-color:#CDBDEB;color:#16215E}
+.ep-int .ep-chip[data-v="forte"][aria-pressed="true"]{background:#FDE3EF;border-color:#F0B5CF;color:#7A1844}
+.ep-int .ep-chip[data-v="muito"][aria-pressed="true"]{background:#F8CFE0;border-color:#E58FB5;color:#7A1844}
+.ep-ta,.ep-in{width:100%;box-sizing:border-box;border:1px solid #E6DCC8;border-radius:12px;background:#fff;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;color:#16215E}
+.ep-ta{min-height:78px;resize:vertical}
+.ep-dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ep-sub{margin-top:10px;display:grid;gap:10px}
+.ep-sub[hidden]{display:none}
+.ep-apoio{background:#FFF6D8;border-left:3px solid #EC6AA3;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;color:#3A2A1C}
+.ep-apoio[hidden]{display:none}
+.ep-fotos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ep-add{display:inline-flex;align-items:center;gap:7px;border:1px dashed #D9C7A6;border-radius:12px;padding:9px 13px;color:#16215E;font-weight:600;font-size:14px;cursor:pointer;position:relative;background:#FFFDF6}
+.ep-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.ep-th{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid #EFE3CF;background:#F6EFE0}
+.ep-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ep-th.up{opacity:.55}
+.ep-th button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(22,33,94,.8);color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer}
+.ep-msg{font-size:13px;color:#5A6380}
+.ep-hoje{font-size:13.5px;color:#5A6380;margin:10px 0 0}
+.ep-hoje b{color:#16215E}
+/* área à parte, no Humor */
+.ep-card{margin-bottom:16px}
+.ep-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ep-top h2{margin:2px 0 4px}
+.ep-top p{margin:0;color:#5A6380;font-size:14px;line-height:1.5;max-width:46ch}
+.ep-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #16215E;background:#16215E;color:#fff;border-radius:999px;padding:9px 16px;font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer}
+.ep-btn.claro{background:#fff;color:#16215E;border-color:#E2D6C0}
+.ep-btn.perigo{background:#fff;color:#B4232C;border-color:#EBC5C8}
+.ep-btn svg{width:16px;height:16px}
+.ep-resumo{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.ep-tile{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 12px;font-size:13.5px;color:#16215E;background:#FBF4E4}
+.ep-tile i{width:9px;height:9px;border-radius:50%}
+.ep-lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ep-scroll{max-height:330px;overflow:auto;padding-right:4px;scrollbar-width:thin}
+.ep-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid #F0E6D3;border-radius:14px;background:#fff;padding:10px 12px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.ep-item:hover{border-color:#E7CFDA;background:#FFFBFD}
+.ep-dia{width:46px;text-align:center;border-radius:10px;background:#FDE3EF;padding:5px 0;line-height:1.1}
+.ep-dia b{display:block;font-size:17px;color:#7A1844}
+.ep-dia small{font-size:11.5px;color:#9E1F55;text-transform:lowercase}
+.ep-tit{font-weight:600;color:#16215E;font-size:15px;display:flex;align-items:center;gap:8px}
+.ep-tit i{width:9px;height:9px;border-radius:50%;flex:none}
+.ep-meta{font-size:13px;color:#5A6380;margin-top:2px}
+.ep-int-tag{font-size:12.5px;border-radius:999px;padding:4px 10px;background:#F4EEE2;color:#5A4A33;white-space:nowrap}
+.ep-int-tag.forte,.ep-int-tag.muito{background:#FDE3EF;color:#7A1844}
+.ep-int-tag.moderada{background:#EEE6FA;color:#3C2E6B}
+.ep-int-tag.leve{background:#E7F0FB;color:#1F3A6B}
+.ep-mais{margin-top:10px;background:none;border:0;color:#9E1F55;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:6px 0}
+.ep-vazio{border:1px dashed #E6D7BC;border-radius:14px;padding:16px;color:#5A6380;font-size:14px;line-height:1.5;margin-top:12px;background:#FFFDF6}
+/* janela */
+.ep-veu{position:fixed;inset:0;background:rgba(20,27,77,.38);z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
+.ep-jan{background:#FFFDF5;border-radius:20px;max-width:640px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(20,27,77,.25);position:relative}
+.ep-jan h2{margin:2px 0 4px;font-size:24px;color:#16215E}
+.ep-jan .ep-sub-t{color:#5A6380;font-size:14px;margin:0 0 14px;line-height:1.5}
+.ep-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#5A6380;font-size:22px;cursor:pointer}
+.ep-acoes{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.ep-det{display:grid;gap:12px}
+.ep-det section{background:#fff;border:1px solid #F0E6D3;border-radius:14px;padding:11px 13px}
+.ep-det h4{margin:0 0 4px;font-size:12.5px;color:#9E1F55;letter-spacing:.02em}
+.ep-det p{margin:0;white-space:pre-wrap;line-height:1.55;color:#16215E;font-size:15px}
+.ep-det .ep-fotos img{width:96px;height:96px;object-fit:cover;border-radius:12px;display:block}
+.ep-lb{position:fixed;inset:0;z-index:9100;background:rgba(10,14,40,.85);display:flex;align-items:center;justify-content:center;padding:20px}
+.ep-lb img{max-width:100%;max-height:100%;border-radius:12px}
+@media (max-width:640px){.ep-dupla{grid-template-columns:1fr}.ep-int{grid-template-columns:repeat(2,1fr)}.ep-jan{padding:18px 16px 14px;border-radius:18px}.ep-veu{padding:12px 8px}.ep-top .ep-btn{width:100%;justify-content:center}}
+</style>
+<script id="ep-js">
+(function(){
+"use strict";
+const TZ="America/Sao_Paulo";
+const TIPOS=[
+  ["hipomania","Hipomania (para cima)","#F6B89E"],
+  ["depressivo","Depressivo (para baixo)","#9DB7E3"],
+  ["misto","Misto","#C3AEE8"],
+  ["ansiedade","Crise de ansiedade","#8FD0C9"],
+  ["panico","Crise de pânico","#EC6AA3"],
+  ["agitacao","Agitação no corpo","#F2CF6B"],
+  ["irritabilidade","Irritabilidade forte","#E89C8C"],
+  ["sobrecarga","Sobrecarga (TDAH)","#B7A6DD"],
+  ["choro","Crise de choro","#A9C6EC"],
+  ["outro","Outro","#C9C2B4"]];
+const TIPO=Object.fromEntries(TIPOS.map(t=>[t[0],t]));
+const INT=[["leve","Leve"],["moderada","Moderada"],["forte","Forte"],["muito","Muito forte"]];
+const INTL=Object.fromEntries(INT);
+const DUR=[["minutos","Alguns minutos"],["horas","Algumas horas"],["dia","O dia todo"],["dias","Vários dias"],["agora","Ainda está acontecendo"]];
+const DURL=Object.fromEntries(DUR);
+const MEDS=[["carbolitium","Carbolitium"],["lamitor","Lamitor"],["aripiprazol","Aripiprazol"],["ritalina","Ritalina"],["outro","Outro"]];
+const MEDL=Object.fromEntries(MEDS);
+const AJ=[["sim","Ajudou"],["pouco","Ajudou um pouco"],["nao","Não ajudou"],["cedo","Ainda não sei"]];
+const AJL=Object.fromEntries(AJ);
+const CONTEI=[["medica","Médica"],["psico","Psicóloga"],["alguem","Alguém de confiança"],["ninguem","Ainda não contei"]];
+const CONTL=Object.fromEntries(CONTEI);
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MESF=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const APOIO="Obrigada por registrar. Quando um episódio vem forte, vale avisar a sua médica ainda hoje. Se sentir que pode se machucar, ligue 192 (SAMU) ou vá a um pronto-socorro. O CVV atende 24 horas pelo 188.";
+const I={mais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  foto:'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 6l1.5-2h4l1.5 2"/></svg>'};
+
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arr=x=>Array.isArray(x)?x:[];
+const hojeK=()=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const horaAgora=()=>new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}).format(new Date());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function dataLonga(k){ const [y,m,d]=k.split("-").map(Number); const wd=new Date(y,m-1,d).toLocaleDateString("pt-BR",{weekday:"long"}); return `${wd}, ${d} de ${MESF[m-1]}`; }
+
+/* ---------- dados: db "humor/episodios" (sem db, fica neste navegador) ---------- */
+const S={lista:[],ok:false,ref:null};
+const LKEY="ep:episodios";
+async function carregar(){
+  try{ if(window.claude&&window.claude.use){ const db=await window.claude.use("db"); S.ref=db.doc("humor/episodios"); const s=await S.ref.get(); S.lista=arr(s.exists?(s.data()||{}).lista:[]); S.ok=true; return; } }catch(e){ console.error("episodios: db",e); S.ref=null; }
+  try{ S.lista=arr(JSON.parse(localStorage.getItem(LKEY)||"{}").lista); }catch(e){ S.lista=[]; }
+  S.ok=true;
+}
+function salvar(){
+  const data={lista:S.lista,atualizado:Date.now()};
+  if(S.ref) return S.ref.set(JSON.parse(JSON.stringify(data))).catch(e=>console.error("episodios: salvar",e));
+  try{ localStorage.setItem(LKEY,JSON.stringify(data)); }catch(e){}
+  return Promise.resolve();
+}
+const ordenados=()=>S.lista.slice().sort((a,b)=>(b.data+(b.hora||"")).localeCompare(a.data+(a.hora||"")));
+const doDia=k=>S.lista.filter(e=>e.data===k);
+
+/* ---------- fotos (mesmo jeito do Atravessar o término) ---------- */
+let AS=null;
+async function assets(){ if(AS) return AS; try{ if(window.claude&&window.claude.use) AS=await Promise.resolve(window.claude.use("assets")); }catch(e){ AS=null; } return AS; }
+function comprimir(file){ return new Promise((ok,no)=>{ const u=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const M=1600, r=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)), c=document.createElement("canvas");
+    c.width=Math.round(im.naturalWidth*r); c.height=Math.round(im.naturalHeight*r); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(u); c.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.82); };
+  im.onerror=()=>{ URL.revokeObjectURL(u); no(new Error("img")); }; im.src=u; }); }
+function blobUrl(b){ return new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(b); }); }
+
+/* ---------- formulário do episódio (usado no registro do dia e na janela à parte) ---------- */
+function chips(name,list,multi,cores){
+  return `<div class="ep-chips" data-ep-g="${name}"${multi?' data-multi="1"':""}>${list.map(([v,l,c])=>`<button type="button" class="ep-chip" data-v="${v}" aria-pressed="false">${cores&&c?`<i style="background:${c}"></i>`:""}${esc(l)}</button>`).join("")}</div>`;
+}
+function camposHtml(opt){
+  return `
+  ${opt.comData?`<div class="ep-dupla"><label><span class="ep-lbl">Dia</span><input class="ep-in" type="date" data-ep="data"></label><label><span class="ep-lbl">Começou por volta de</span><input class="ep-in" type="time" data-ep="hora"></label></div>`:`<label><span class="ep-lbl">Começou por volta de</span><input class="ep-in" type="time" data-ep="hora" style="max-width:180px"></label>`}
+  <div><span class="ep-lbl">Qual episódio você reconheceu</span>${chips("tipos",TIPOS,true,true)}
+    <input class="ep-in" data-ep="outro" placeholder="Dê um nome com as suas palavras" style="margin-top:8px" hidden></div>
+  <div><span class="ep-lbl">Intensidade</span><div class="ep-int" data-ep-g="int">${INT.map(([v,l])=>`<button type="button" class="ep-chip" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</div>
+    <p class="ep-apoio" data-ep-apoio hidden style="margin:10px 0 0">${esc(APOIO)}</p></div>
+  <div><span class="ep-lbl">Quanto tempo durou</span>${chips("dur",DUR)}</div>
+  <label><span class="ep-lbl">Como foi</span><textarea class="ep-ta" data-ep="como" placeholder="O que você sentiu no corpo e na cabeça, do jeito que vier."></textarea></label>
+  <label><span class="ep-lbl">O que aconteceu</span><textarea class="ep-ta" data-ep="ocorridos" placeholder="Antes e durante: situações, conversas, sono, o que ajudou ou piorou."></textarea></label>
+  <div><span class="ep-lbl">Medicação por causa do episódio</span>${chips("tomou",[["nao","Não tomei nada a mais"],["sim","Tomei"]])}
+    <div class="ep-sub" data-ep-med hidden>
+      ${chips("meds",MEDS,true)}
+      <input class="ep-in" data-ep="medOutro" placeholder="Qual outro remédio" hidden>
+      <div class="ep-dupla"><label><span class="ep-lbl">Horário</span><input class="ep-in" type="time" data-ep="medHora"></label>
+      <label><span class="ep-lbl">Observação</span><input class="ep-in" data-ep="medObs" placeholder="Ex.: a médica orientou"></label></div>
+      <div><span class="ep-lbl">Ajudou?</span>${chips("ajudou",AJ)}</div>
+    </div></div>
+  <div><span class="ep-lbl">Contei para</span>${chips("contei",CONTEI,true)}</div>
+  <div><span class="ep-lbl">Fotos</span><div class="ep-fotos"><label class="ep-add">${I.foto}<span>Adicionar foto</span><input type="file" accept="image/*" multiple data-ep-foto aria-label="Adicionar foto"></label><span class="ep-pend" style="display:contents"></span></div>
+    <small class="ep-msg" data-ep-fmsg>Até 4 fotos. Ficam só aqui, não vão para a Fototeca.</small></div>`;
+}
+/* liga os comportamentos de um bloco de campos; devolve {ler(), preencher(ep), limpar()} */
+function ligar(root){
+  const st={pend:[]};
+  const grupo=n=>root.querySelector(`[data-ep-g="${n}"]`);
+  const sel=n=>[...grupo(n).querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.v);
+  const set=(n,vals)=>grupo(n).querySelectorAll(".ep-chip").forEach(b=>b.setAttribute("aria-pressed",String(vals.includes(b.dataset.v))));
+  const campo=n=>root.querySelector(`[data-ep="${n}"]`);
+  function sync(){
+    campo("outro").hidden=!sel("tipos").includes("outro");
+    const it=sel("int")[0]; root.querySelector("[data-ep-apoio]").hidden=!(it==="forte"||it==="muito");
+    const tom=sel("tomou")[0]; root.querySelector("[data-ep-med]").hidden=tom!=="sim";
+    campo("medOutro").hidden=!sel("meds").includes("outro");
+  }
+  root.addEventListener("click",ev=>{
+    const b=ev.target.closest(".ep-chip"); if(!b||!root.contains(b)) return;
+    const g=b.closest("[data-ep-g]"); if(!g) return; ev.preventDefault();
+    if(g.dataset.multi){ b.setAttribute("aria-pressed",String(b.getAttribute("aria-pressed")!=="true")); }
+    else{ const on=b.getAttribute("aria-pressed")==="true"; g.querySelectorAll(".ep-chip").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed",String(!on)); }
+    sync();
+  });
+  const pendBox=root.querySelector(".ep-pend"), fmsg=root.querySelector("[data-ep-fmsg]");
+  function desenharPend(){ pendBox.innerHTML=st.pend.map((f,i)=>`<span class="ep-th${f.st==="up"?" up":""}"><img src="${esc(f.url)}" alt=""><button type="button" data-ep-px="${i}" aria-label="Tirar esta foto">×</button></span>`).join(""); }
+  pendBox.addEventListener("click",ev=>{ const x=ev.target.closest("[data-ep-px]"); if(!x) return; ev.preventDefault(); st.pend.splice(+x.dataset.epPx,1); desenharPend(); });
+  root.querySelector("[data-ep-foto]").addEventListener("change",async ev=>{
+    const inp=ev.target, files=[...inp.files]; inp.value="";
+    if(st.pend.length+files.length>4) fmsg.textContent="Cabem até 4 fotos por episódio. Fiquei com as primeiras.";
+    for(const f of files.slice(0,Math.max(0,4-st.pend.length))){
+      if(!/^image\//.test(f.type)){ fmsg.textContent="Esse arquivo não é uma imagem."; continue; }
+      const item={st:"up",url:URL.createObjectURL(f)}; st.pend.push(item); desenharPend();
+      try{ const b=await comprimir(f); const as=await assets();
+        if(as&&as.upload){ const r=await as.upload(b); item.id=r.id; item.url=r.url||(as.url?as.url(r.id):item.url); }
+        else{ item.url=await blobUrl(b); }
+        item.st="ok"; }
+      catch(e){ st.pend.splice(st.pend.indexOf(item),1); fmsg.textContent="Não consegui guardar essa foto. Tente de novo daqui a pouco."; }
+      desenharPend(); }
+  });
+  return {
+    algo(){ return sel("tipos").length||campo("como").value.trim()||campo("ocorridos").value.trim(); },
+    ler(dataPadrao){
+      const tom=sel("tomou")[0]||null;
+      return { tipos:sel("tipos"), outro:campo("outro").value.trim(), int:sel("int")[0]||null, dur:sel("dur")[0]||null,
+        hora:campo("hora").value||"", como:campo("como").value.trim(), ocorridos:campo("ocorridos").value.trim(),
+        med:{tomou:tom, quais:tom==="sim"?sel("meds"):[], outro:campo("medOutro").value.trim(), hora:campo("medHora").value||"", obs:campo("medObs").value.trim(), ajudou:tom==="sim"?(sel("ajudou")[0]||null):null},
+        contei:sel("contei"), fotos:st.pend.filter(f=>f.st==="ok").map(f=>({id:f.id||null,url:f.url})),
+        data:(campo("data")&&/^\d{4}-\d{2}-\d{2}$/.test(campo("data").value))?campo("data").value:dataPadrao };
+    },
+    preencher(e){ set("tipos",arr(e.tipos)); set("int",e.int?[e.int]:[]); set("dur",e.dur?[e.dur]:[]);
+      const m=e.med||{}; set("tomou",m.tomou?[m.tomou]:[]); set("meds",arr(m.quais)); set("ajudou",m.ajudou?[m.ajudou]:[]); set("contei",arr(e.contei));
+      campo("outro").value=e.outro||""; campo("hora").value=e.hora||""; campo("como").value=e.como||""; campo("ocorridos").value=e.ocorridos||"";
+      campo("medOutro").value=m.outro||""; campo("medHora").value=m.hora||""; campo("medObs").value=m.obs||"";
+      if(campo("data")) campo("data").value=e.data||hojeK();
+      st.pend=arr(e.fotos).map(f=>({...f,st:"ok"})); desenharPend(); sync(); },
+    sync
+  };
+}
+
+/* ---------- 1) caixinha "Registrar episódio" dentro do registro do dia ---------- */
+function diaDoForm(hf){
+  if(hf.dataset.dia) return hf.dataset.dia;
+  const h=(hf.closest(".sheet,[role=dialog]")||document).querySelector("h2");
+  const scope=hf.closest("#view-humor")?document.getElementById("huDay"):h;
+  const t=(scope&&scope.textContent||"").toLowerCase(); const m=t.match(/(\d{1,2}) de ([a-zç]+)/);
+  if(!m) return hojeK();
+  const mi=MESF.indexOf(m[2]); if(mi<0) return hojeK();
+  const hoje=hojeK(); let y=+hoje.slice(0,4); const k=`${y}-${String(mi+1).padStart(2,"0")}-${String(+m[1]).padStart(2,"0")}`;
+  return k>hoje?`${y-1}${k.slice(4)}`:k;
+}
+function montarNoForm(hf){
+  if(hf.querySelector(".ep-box")) return;
+  const acoes=hf.querySelector(".sheet-actions"); if(!acoes) return;
+  const box=document.createElement("div"); box.className="ep-box";
+  const k=diaDoForm(hf), ja=doDia(k);
+  box.innerHTML=`<label class="ep-chk"><input type="checkbox" data-ep-liga><span><b>Registrar episódio</b><small>Marque se você reconheceu um episódio neste dia, além dos sintomas acima.</small></span></label>
+    ${ja.length?`<p class="ep-hoje">Já registrado neste dia: <b>${ja.map(e=>esc(nomeTipos(e))).join(" · ")}</b>. <a href="#humor" data-ep-ver>Ver em Episódios</a></p>`:""}
+    <div class="ep-campos" hidden>${camposHtml({comData:false})}</div>`;
+  acoes.before(box);
+  const campos=box.querySelector(".ep-campos"), api=ligar(campos);
+  box.querySelector("[data-ep-liga]").addEventListener("change",ev=>{ campos.hidden=!ev.target.checked; });
+  const verLink=box.querySelector("[data-ep-ver]"); if(verLink) verLink.addEventListener("click",()=>setTimeout(()=>{ const c=document.querySelector(".ep-card"); if(c) c.scrollIntoView({behavior:"smooth",block:"start"}); },60));
+  const salvarBtn=[...acoes.querySelectorAll("button")].find(b=>b.classList.contains("primary"));
+  if(salvarBtn) salvarBtn.addEventListener("click",()=>{
+    if(!box.querySelector("[data-ep-liga]").checked||!api.algo()) return;
+    const ep={id:uid(),origem:"dia",criado:Date.now(),...api.ler(diaDoForm(hf))};
+    S.lista.push(ep); salvar(); renderArea();
+  },true);
+}
+function nomeTipos(e){ const t=arr(e.tipos).map(v=>v==="outro"?(e.outro||"Outro"):(TIPO[v]?TIPO[v][1]:v)); return t.length?t.join(" + "):"Episódio"; }
+function corDe(e){ const t=arr(e.tipos)[0]; return TIPO[t]?TIPO[t][2]:"#C9C2B4"; }
+
+/* ---------- 2) área à parte no Humor ---------- */
+const UI={todos:false};
+function areaHtml(){
+  const L=ordenados(), mostrar=UI.todos?L:L.slice(0,5);
+  const mes=hojeK().slice(0,7), doMes=L.filter(e=>e.data.slice(0,7)===mes);
+  const cont={}; doMes.forEach(e=>arr(e.tipos).forEach(t=>cont[t]=(cont[t]||0)+1));
+  const tiles=Object.keys(cont).map(t=>`<span class="ep-tile"><i style="background:${TIPO[t]?TIPO[t][2]:"#ccc"}"></i>${esc(TIPO[t]?TIPO[t][1]:t)}${cont[t]>1?` · ${cont[t]} vezes`:""}</span>`).join("");
+  const item=e=>{ const [y,m,d]=e.data.split("-"); const meds=e.med&&e.med.tomou==="sim"?arr(e.med.quais).map(q=>q==="outro"?(e.med.outro||"outro"):MEDL[q]).join(", "):"";
+    return `<li><button type="button" class="ep-item" data-ep-abrir="${esc(e.id)}"><span class="ep-dia"><b>${+d}</b><small>${MES[+m-1]}</small></span>
+      <span><span class="ep-tit"><i style="background:${corDe(e)}"></i>${esc(nomeTipos(e))}</span>
+      <span class="ep-meta">${[e.hora?`por volta das ${esc(e.hora)}`:"",e.dur?esc(DURL[e.dur]).toLowerCase():"",meds?`tomou ${esc(meds)}`:"",arr(e.fotos).length?"com foto":""].filter(Boolean).join(" · ")||"toque para ver"}</span></span>
+      ${e.int?`<span class="ep-int-tag ${e.int}">${INTL[e.int]}</span>`:"<span></span>"}</button></li>`; };
+  return `<div class="ep-top"><div><div class="eyebrow">Além dos sintomas</div><h2>Episódios</h2>
+      <p>Quando você mesma reconhece um episódio, ele fica aqui com o que aconteceu, a medicação e as fotos. Ajuda a contar para a médica com clareza.</p></div>
+    <button type="button" class="ep-btn" data-ep-novo>${I.mais}Registrar episódio</button></div>
+    ${L.length?`${tiles?`<div class="ep-resumo" aria-label="Neste mês">${tiles}</div>`:""}
+      <div class="${UI.todos?"ep-scroll":""}"><ul class="ep-lista">${mostrar.map(item).join("")}</ul></div>
+      ${L.length>5?`<button type="button" class="ep-mais" data-ep-todos>${UI.todos?"Mostrar só os recentes":"Ver anteriores"}</button>`:""}`
+    :`<div class="ep-vazio">Nenhum episódio registrado ainda. Você pode registrar aqui a qualquer momento, ou marcar “Registrar episódio” no registro do dia.</div>`}`;
+}
+function renderArea(){
+  const v=document.getElementById("view-humor"); if(!v) return;
+  let card=v.querySelector(".ep-card");
+  if(!card){ const col=v.querySelector(".hu-col"); if(!col) return;
+    card=document.createElement("section"); card.className="card hu-card ep-card";
+    const an=col.querySelector("#huAnalysis"); if(an) an.after(card); else col.prepend(card);
+    card.addEventListener("click",ev=>{
+      if(ev.target.closest("[data-ep-novo]")) return janela(null);
+      if(ev.target.closest("[data-ep-todos]")){ UI.todos=!UI.todos; return renderArea(); }
+      const a=ev.target.closest("[data-ep-abrir]"); if(a){ const e=S.lista.find(x=>x.id===a.dataset.epAbrir); if(e) detalhe(e); } });
+  }
+  const h=areaHtml(); if(card.__h!==h){ card.__h=h; card.innerHTML=h; }
+}
+
+/* ---------- janelas ---------- */
+function abrirVeu(html){
+  const veu=document.createElement("div"); veu.className="ep-veu";
+  veu.innerHTML=`<div class="ep-jan" role="dialog" aria-modal="true">${html}<button type="button" class="ep-x" data-ep-fechar aria-label="Fechar">×</button></div>`;
+  const fechar=()=>{ veu.remove(); document.removeEventListener("keydown",esc_); };
+  const esc_=ev=>{ if(ev.key==="Escape") fechar(); };
+  veu.addEventListener("click",ev=>{ if(ev.target===veu||ev.target.closest("[data-ep-fechar]")) fechar(); });
+  document.addEventListener("keydown",esc_);
+  document.body.append(veu); return {veu,fechar};
+}
+function janela(ep){
+  const {veu,fechar}=abrirVeu(`<div class="eyebrow">Humor · episódio</div><h2>${ep?"Editar episódio":"Registrar episódio"}</h2>
+    <p class="ep-sub-t">Só você vê. Preencha o que fizer sentido agora; dá para voltar e completar depois.</p>
+    <div class="ep-campos" style="margin:0;border:0;padding:0">${camposHtml({comData:true})}</div>
+    <div class="ep-acoes"><button type="button" class="ep-btn claro" data-ep-fechar>Cancelar</button><button type="button" class="ep-btn" data-ep-ok>Salvar episódio</button></div>`);
+  const api=ligar(veu.querySelector(".ep-campos"));
+  api.preencher(ep||{data:hojeK(),hora:horaAgora()});
+  veu.querySelector("[data-ep-ok]").addEventListener("click",()=>{
+    if(!api.algo()){ veu.querySelector('[data-ep-g="tipos"]').scrollIntoView({block:"center"}); return; }
+    const novo=api.ler(hojeK());
+    if(ep) Object.assign(ep,novo,{editado:Date.now()}); else S.lista.push({id:uid(),origem:"manual",criado:Date.now(),...novo});
+    salvar(); renderArea(); fechar();
+  });
+}
+function detalhe(e){
+  const m=e.med||{}; const meds=arr(m.quais).map(q=>q==="outro"?(m.outro||"Outro"):MEDL[q]);
+  const sec=(t,c)=>c?`<section><h4>${t}</h4><p>${c}</p></section>`:"";
+  const {veu,fechar}=abrirVeu(`<div class="eyebrow">${esc(dataLonga(e.data))}${e.hora?` · ${esc(e.hora)}`:""}</div>
+    <h2>${esc(nomeTipos(e))}</h2>
+    <p class="ep-sub-t">${[e.int?`Intensidade ${INTL[e.int].toLowerCase()}`:"",e.dur?DURL[e.dur].toLowerCase():"",e.origem==="dia"?"registrado junto com o dia":""].filter(Boolean).map(esc).join(" · ")}</p>
+    <div class="ep-det">
+      ${sec("Como foi",esc(e.como))}
+      ${sec("O que aconteceu",esc(e.ocorridos))}
+      ${sec("Medicação",m.tomou==="sim"?esc([meds.join(", "),m.hora?`às ${m.hora}`:"",m.ajudou?AJL[m.ajudou].toLowerCase():"",m.obs].filter(Boolean).join(" · ")):m.tomou==="nao"?"Não tomou nada a mais.":"")}
+      ${sec("Contou para",esc(arr(e.contei).map(c=>CONTL[c]).join(", ")))}
+      ${arr(e.fotos).length?`<section><h4>Fotos</h4><div class="ep-fotos">${e.fotos.map(f=>`<button type="button" class="ep-th" style="width:96px;height:96px;padding:0;cursor:zoom-in" data-ep-lb="${esc(f.url)}"><img src="${esc(f.url)}" alt=""></button>`).join("")}</div></section>`:""}
+    </div>
+    <div class="ep-acoes"><button type="button" class="ep-btn perigo" data-ep-apagar>Apagar</button><button type="button" class="ep-btn claro" data-ep-editar>Editar</button><button type="button" class="ep-btn" data-ep-fechar>Fechar</button></div>`);
+  veu.addEventListener("click",ev=>{
+    const lb=ev.target.closest("[data-ep-lb]"); if(lb){ const o=document.createElement("div"); o.className="ep-lb"; o.innerHTML=`<img src="${esc(lb.dataset.epLb)}" alt="">`; o.onclick=()=>o.remove(); document.body.append(o); return; }
+    if(ev.target.closest("[data-ep-editar]")){ fechar(); janela(e); return; }
+    const ap=ev.target.closest("[data-ep-apagar]");
+    if(ap){ if(ap.dataset.armado){ S.lista=S.lista.filter(x=>x!==e); salvar(); renderArea(); fechar(); } else { ap.dataset.armado="1"; ap.textContent="Toque de novo para apagar"; } }
+  });
+}
+
+/* ---------- ligar na página ---------- */
+function varrer(){ document.querySelectorAll(".hf").forEach(montarNoForm); const v=document.getElementById("view-humor"); if(v&&!v.hidden) renderArea(); }
+let agendado=false;
+new MutationObserver(()=>{ if(agendado) return; agendado=true; requestAnimationFrame(()=>{ agendado=false; varrer(); }); }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+carregar().then(varrer);
+window.__ep={S,janela,renderArea};
+})();
+</script>
+<!--EPISODIO:FIM-->
