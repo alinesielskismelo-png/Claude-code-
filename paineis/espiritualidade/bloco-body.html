@@ -1180,7 +1180,7 @@ function viewEsp(){
   <nav class="e7-tiles esp-tabs" aria-label="Espiritualidade">${tabs.map(([k,l,s,c])=>`<a href="#espiritualidade" class="e7-tile ${c}" data-esp="tab" data-k="${k}"${S.tab===k?' aria-current="page"':""}><span class="e7-tile-ic" aria-hidden="true">${E7_IC[k]}</span><b>${l}</b><small>${s}</small></a>`).join("")}</nav>
   ${espAviso()}${S.msg?`<p class="esp-note ok" aria-live="polite">${esc(S.msg)}</p>`:""}${S.err?`<p class="esp-note err" aria-live="polite">${esc(S.err)}</p>`:""}`;
   const corpo=S.tab==="hoje"?espVersiculo()+espDiaCards():S.tab==="astro"?espAstro():S.tab==="caminho"?_e7CamWrap(espCaminho()):S.tab==="imperatriz"?espImperatriz():S.tab==="pombagiras"?espPomba():S.tab==="diario"?espDiario():S.tab==="oferendas"?espOferendas():S.tab==="senhora"?espSenhora().replace(/<section class="esp-card esp-campo"><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/section>/g,(m,h,b)=>`<details class="esp-card esp-campo e7-dob"><summary><h3>${h}</h3><span class="e7-mais" aria-hidden="true">+</span></summary>${b}</details>`):espEstudo();
-  return `<div class="esp e6 e7">${head}${corpo}</div>`;
+  return `<div class="esp e6 e7">${head}${e9Catalogar(corpo)}</div>`;
 }
 try{ const t=localStorage.getItem("hub.espTab"); if(["astro","caminho"].includes(t)) state.esp.tab=t; }catch(e){}
 
@@ -2106,6 +2106,23 @@ function espImperatriz(){
   return `<div class="e9-imp">${hero}${sig}${pos}${neg}${ident}${vida}${bloq}${prat}${perg}${ciclo}${fontes}</div>`;
 }
 document.addEventListener("click",e=>{ const b=e.target.closest('[data-esp="imp-diario"]'); if(!b||!app.contains(b)) return; const S=state.esp; S.tab="diario"; S.edit=null; S.preTexto="Minha carta de nascimento, A Imperatriz.\nO que isso me diz hoje: "; render(); window.scrollTo(0,0); });
+/* ---------- v9d: registros do diário catalogados por mês, em caixa com rolagem, cada um fechado (título e data) ---------- */
+function e9Catalogar(html){
+  const MN=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"], MA=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  return String(html).replace(/<ul class="esp-list">([\s\S]*?)<\/ul>/g,(m,inner)=>{
+    const lis=[...inner.matchAll(/<li class="esp-item">([\s\S]*?)<\/li>/g)].map(x=>x[1]);
+    if(!lis.length||lis.some(x=>!/<time datetime="\d{4}-\d{2}-\d{2}"/.test(x))) return m;
+    const it=lis.map(b=>{
+      const d=(b.match(/<time datetime="(\d{4})-(\d{2})-(\d{2})"/)||[]).slice(1,4);
+      const t=(b.match(/<p class="esp-item-t">([\s\S]*?)<\/p>/)||[])[1]||(b.match(/<p class="esp-item-m">([\s\S]*?)<\/p>/)||[])[1]||"Registro sem texto";
+      const w=t.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().split(" "), tit=w.slice(0,9).join(" ")+(w.length>9?"…":"");
+      const chips=[...b.matchAll(/<span class="esp-chip[^"]*">[\s\S]*?<\/span>/g)].slice(0,2).map(x=>x[0]).join("");
+      return {y:d[0],m:d[1],d:d[2],tit,chips,b};
+    }).sort((a,b)=>(b.y+b.m+b.d).localeCompare(a.y+a.m+a.d));
+    const grupos=[]; it.forEach(x=>{ const k=x.y+"-"+x.m; let g=grupos[grupos.length-1]; if(!g||g.k!==k){ g={k,y:x.y,m:+x.m,itens:[]}; grupos.push(g); } g.itens.push(x); });
+    return `<div class="e9-reg"><p class="e9-reg-n">${it.length} registro${it.length===1?"":"s"} · organizados por mês. Role a caixa para ver os anteriores.</p><div class="e9-reg-box" tabindex="0" role="region" aria-label="Registros do diário">${grupos.map(g=>`<h4 class="e9-reg-mes"><span>${MN[g.m-1]} de ${g.y}</span><small>${g.itens.length}</small></h4>${g.itens.map(x=>`<details class="e9-reg-i"><summary><span class="e9-reg-d"><b>${x.d}</b><small>${MA[+x.m-1]}</small></span><span class="e9-reg-t"><b>${x.tit}</b><span class="e9-reg-c">${x.chips}</span></span><span class="e7-mais" aria-hidden="true">+</span></summary><div class="e9-reg-b">${x.b}</div></details>`).join("")}`).join("")}</div></div>`;
+  });
+}
 
 /* entrada de texto (data-bind) */
 app.addEventListener("input",e=>{ const el=e.target, path=el.dataset&&el.dataset.bind; if(!path) return; const doc=path.split(".")[0]; if(!ok(doc)) return; set(path,el.value); salvar(doc,900); });
