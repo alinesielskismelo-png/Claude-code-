@@ -170,8 +170,19 @@ function fixArgs(server, args){
   }
   return args;
 }
+/* Pedidos iguais feitos ao mesmo tempo viram um só (o Painel pede a mesma caixa duas vezes ao abrir). */
+var inflight = Object.create(null);
 function callTool(server, tool, args){
-  return rpc("mcp", [String(server), String(tool), fixArgs(server, args)]);
+  var a = fixArgs(server, args), key;
+  try { key = String(server) + "|" + String(tool) + "|" + JSON.stringify(a); } catch (e) { key = null; }
+  if (key && inflight[key]) return inflight[key];
+  var p = rpc("mcp", [String(server), String(tool), a]);
+  if (key) {
+    inflight[key] = p;
+    var clear = function(){ if (inflight[key] === p) delete inflight[key]; };
+    p.then(clear, clear);
+  }
+  return p;
 }
 function runWatcher(w){
   callTool(w.server, w.tool, w.args).then(function(r){
