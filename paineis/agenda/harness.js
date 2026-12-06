@@ -41,7 +41,7 @@ PV.load = async (o) => {
   const kv = JSON.parse(JSON.stringify(PV.kv));
   if (o.kvPatch) Object.assign(kv, o.kvPatch);
   window.__PVBOOT = { kv, port: ch.port2 };
-  const boot = "<script>window.__ART_BOOT=parent.__PVBOOT;" + (o.pre || "") + "<\/script><script>" + PV.shim + "<\/script>";
+  const boot = '<base href="' + location.origin + '/">' + "<script>window.__ART_BOOT=parent.__PVBOOT;" + (o.pre || "") + "<\/script><script>" + PV.shim + "<\/script>";
   const hm = code.match(/<head(\s[^>]*)?>/i); const at = hm.index + hm[0].length;
   code = code.slice(0, at) + boot + code.slice(at);
   document.body.innerHTML = ""; document.body.style.cssText = "margin:0;overflow:hidden;background:#ddd";
