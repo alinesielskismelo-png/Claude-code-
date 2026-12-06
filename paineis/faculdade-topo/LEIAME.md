@@ -3,7 +3,7 @@
 Bloco de CSS que entra no Painel da Aline antes do ÚLTIMO `</body>`, entre os marcadores
 `<!--FXTOP:INICIO-->` e `<!--FXTOP:FIM-->`.
 
-- Logo oficial da PUC Goiás (imagem que a Aline mandou), só sem o fundo branco de FORA. O branco de dentro (livro VERITAS, faixa) fica igual. Letras azuis como no original. Arquivo: logo-puc-sem-fundo.png (embutido no CSS).
+- Logo oficial da PUC Goiás com letras brancas (imagem que a Aline mandou em 06/12), sem fundo inclusive nos vazados (entre as chaves, dentro das argolas e das letras). O branco do livro VERITAS, da faixa e das letras fica. Arquivo: logo-puc-sem-fundo.png (embutido no CSS).
 - Cartões de Sites e apps (`#fcAcc .fx-app`) em vidro azul translúcido, barrinha rosa à esquerda,
   ícones em chip translúcido e seta rosa que vira magenta ao passar o mouse.
 
