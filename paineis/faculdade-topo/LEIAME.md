@@ -8,3 +8,4 @@ Bloco de CSS que entra no Painel da Aline antes do ÚLTIMO `</body>`, entre os m
   ícones em chip translúcido e seta rosa que vira magenta ao passar o mouse.
 
 Para atualizar: baixar a versão atual do Painel, apagar o bloco FXTOP antigo (se houver) e inserir este.
+- Título "Faculdade de Direito" menor, em uma linha.
