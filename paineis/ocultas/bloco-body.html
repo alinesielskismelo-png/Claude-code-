@@ -43,7 +43,11 @@ function nomeDe(id){ const x=abasDoMenu().find(t=>t.id===id); return x?x.nome:id
 function guardada(id){ if(S.abas.includes(id)) return true; const a=nav.querySelector('a[data-page="'+limpa(id)+'"]'); return !!(a&&a.dataset.parent&&S.abas.includes(a.dataset.parent)); }
 
 /* ---------- aplicar no menu e nas telas ---------- */
-function telasDe(p){ const ids=new Set(TELAS[p]||[]); try{ if(typeof VIEWS==="object"&&VIEWS&&VIEWS[p]) ids.add(VIEWS[p]); }catch(e){} ids.add("view-"+p); return [...ids]; }
+function telasDe(p){ const ids=new Set(TELAS[p]||[]); let V=null; try{ if(typeof VIEWS==="object"&&VIEWS) V=VIEWS; }catch(e){}
+  if(V&&V[p]) ids.add(V[p]); ids.add("view-"+p);
+  /* telas compartilhadas (ex.: view-stub) ficam de fora: o redirecionamento já protege */
+  if(V) [...ids].forEach(v=>{ if(Object.keys(V).some(k=>k!==p&&V[k]===v)) ids.delete(v); });
+  return [...ids]; }
 function aplicar(){
   const todas=new Set(S.abas);
   nav.querySelectorAll("a[data-parent]").forEach(a=>{ if(S.abas.includes(a.dataset.parent)) todas.add(a.dataset.page); });
