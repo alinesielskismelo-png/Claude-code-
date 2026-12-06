@@ -59,7 +59,8 @@
 .ep-dia small{font-size:11.5px;color:#9E1F55;text-transform:lowercase}
 .ep-tit{font-weight:600;color:#16215E;font-size:15px;display:flex;align-items:center;gap:8px}
 .ep-tit i{width:9px;height:9px;border-radius:50%;flex:none}
-.ep-meta{font-size:13px;color:#5A6380;margin-top:2px}
+.ep-corpo{min-width:0;display:block}
+.ep-meta{display:block;font-size:13px;color:#5A6380;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ep-int-tag{font-size:12.5px;border-radius:999px;padding:4px 10px;background:#F4EEE2;color:#5A4A33;white-space:nowrap}
 .ep-int-tag.forte,.ep-int-tag.muito{background:#FDE3EF;color:#7A1844}
 .ep-int-tag.moderada{background:#EEE6FA;color:#3C2E6B}
@@ -80,7 +81,7 @@
 .ep-det .ep-fotos img{width:96px;height:96px;object-fit:cover;border-radius:12px;display:block}
 .ep-lb{position:fixed;inset:0;z-index:9100;background:rgba(10,14,40,.85);display:flex;align-items:center;justify-content:center;padding:20px}
 .ep-lb img{max-width:100%;max-height:100%;border-radius:12px}
-@media (max-width:640px){.ep-dupla{grid-template-columns:1fr}.ep-int{grid-template-columns:repeat(2,1fr)}.ep-jan{padding:18px 16px 14px;border-radius:18px}.ep-veu{padding:12px 8px}.ep-top .ep-btn{width:100%;justify-content:center}}
+@media (max-width:640px){.ep-item{grid-template-columns:auto 1fr;row-gap:6px}.ep-item>.ep-int-tag{grid-column:2;justify-self:start}.ep-item>span:empty{display:none}.ep-dia{align-self:start}.ep-tile{font-size:13px;padding:6px 10px}.ep-dupla{grid-template-columns:1fr}.ep-int{grid-template-columns:repeat(2,1fr)}.ep-jan{padding:18px 16px 14px;border-radius:18px}.ep-veu{padding:12px 8px}.ep-top .ep-btn{width:100%;justify-content:center}}
 </style>
 <script id="ep-js">
 (function(){
@@ -275,7 +276,7 @@ function areaHtml(){
   const tiles=Object.keys(cont).map(t=>`<span class="ep-tile"><i style="background:${TIPO[t]?TIPO[t][2]:"#ccc"}"></i>${esc(TIPO[t]?TIPO[t][1]:t)}${cont[t]>1?` · ${cont[t]} vezes`:""}</span>`).join("");
   const item=e=>{ const [y,m,d]=e.data.split("-"); const meds=e.med&&e.med.tomou==="sim"?arr(e.med.quais).map(q=>q==="outro"?(e.med.outro||"outro"):MEDL[q]).join(", "):"";
     return `<li><button type="button" class="ep-item" data-ep-abrir="${esc(e.id)}"><span class="ep-dia"><b>${+d}</b><small>${MES[+m-1]}</small></span>
-      <span><span class="ep-tit"><i style="background:${corDe(e)}"></i>${esc(nomeTipos(e))}</span>
+      <span class="ep-corpo"><span class="ep-tit"><i style="background:${corDe(e)}"></i>${esc(nomeTipos(e))}</span>
       <span class="ep-meta">${[e.hora?`por volta das ${esc(e.hora)}`:"",e.dur?esc(DURL[e.dur]).toLowerCase():"",meds?`tomou ${esc(meds)}`:"",arr(e.fotos).length?"com foto":""].filter(Boolean).join(" · ")||"toque para ver"}</span></span>
       ${e.int?`<span class="ep-int-tag ${e.int}">${INTL[e.int]}</span>`:"<span></span>"}</button></li>`; };
   return `<div class="ep-top"><div><div class="eyebrow">Além dos sintomas</div><h2>Episódios</h2>
