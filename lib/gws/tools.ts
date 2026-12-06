@@ -295,12 +295,25 @@ async function searchThreads(a: Args) {
   const meta = "format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Date";
   // Cada conversa custa 10 "unidades" e o Gmail aceita ~250 por segundo: poucas por vez, com pausa,
   // e cache por historyId (a conversa só é buscada de novo quando muda).
-  const threads = await pool(list.threads || [], 2, async (t) => {
+  // Se o Google pedir calma no meio do caminho, devolve as conversas que já vieram em vez de falhar tudo.
+  const deadline = Date.now() + 14_000;
+  let limited: GwsError | null = null;
+  const got = await pool(list.threads || [], 2, async (t) => {
     const key = `${t.id}:${t.historyId || ""}`;
     const hit = threadCache.get(key);
     if (hit) return hit;
+    if (limited || Date.now() > deadline) return null;
     const started = Date.now();
-    const th = (await g(`${GMAIL}/threads/${enc(t.id)}?${meta}`)) as { id: string; messages?: GMsg[] };
+    let th: { id: string; messages?: GMsg[] };
+    try {
+      th = (await g(`${GMAIL}/threads/${enc(t.id)}?${meta}`)) as { id: string; messages?: GMsg[] };
+    } catch (e) {
+      if (e instanceof GwsError && e.code === "rate_limited") {
+        limited = e;
+        return null;
+      }
+      throw e;
+    }
     const msgs = th.messages || [];
     const out = { id: th.id, messageCount: msgs.length, viewUrl: viewUrl(th.id), messages: msgs.map((m) => msgOut(m, false)) };
     if (t.historyId) {
@@ -311,6 +324,8 @@ async function searchThreads(a: Args) {
     if (wait > 0) await sleep(wait);
     return out;
   });
+  const threads = got.filter((x) => x !== null);
+  if (!threads.length && limited) throw limited;
   return { threads, nextPageToken: list.nextPageToken };
 }
 
