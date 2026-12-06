@@ -386,9 +386,19 @@ painelF.addEventListener("click", e => {
   const c = e.target.closest(".ag-cel[data-d]"); if (c) { fSel = fSel === c.dataset.d ? null : c.dataset.d; desenharFeitos(); }
 });
 
+/* ---------- perfil: ações como ícones com nome ao passar o mouse ---------- */
+function perfilIcones(){
+  const pc = document.getElementById("profileCard"); if (!pc) return;
+  const lixo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+  pc.querySelectorAll(".p-actions>*, #coverBtn").forEach(b => {
+    const nome = (b.textContent || "").trim();
+    if (nome && b.getAttribute("title") !== nome) { b.setAttribute("title", nome); b.setAttribute("aria-label", nome); }
+    if (!b.querySelector("svg") && /remover/i.test(nome)) b.insertAdjacentHTML("afterbegin", lixo);
+  });
+}
 /* ---------- vigia: o Painel redesenha, a gente reaplica ---------- */
 let tick = false;
-function tudo(){ tick = false; botaoAgendas(); abaFeitos(); acoes(); pintar(); const fl = document.getElementById("filters"); if (fl && !root.querySelector("#ag-filtros").contains(fl) && root.classList.contains("gaveta")) montarGaveta(); }
+function tudo(){ tick = false; perfilIcones(); botaoAgendas(); abaFeitos(); acoes(); pintar(); const fl = document.getElementById("filters"); if (fl && !root.querySelector("#ag-filtros").contains(fl) && root.classList.contains("gaveta")) montarGaveta(); }
 new MutationObserver(() => { if (!tick) { tick = true; requestAnimationFrame(tudo); } }).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["aria-selected","hidden","class"] });
 abrirDb(); tudo();
 window.__AGUI = { entrarFeitos, sairFeitos, abrirGaveta, fecharGaveta, abrirModal, concluir, FEITOS:() => FEITOS };
