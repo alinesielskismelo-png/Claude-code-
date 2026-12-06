@@ -1,11 +1,15 @@
 <!--REGDIA:INICIO-->
 <style id="rd-css">
 .hf.rd-on .hf-block{margin:0}
+.hf.quick .rd-pn.only-full{display:none}
 .rd-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:4px 0 6px;scrollbar-width:thin}
 .rd-nav button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid #EFE3CF;background:#FFFDF6;color:#16215E;border-radius:999px;padding:6px 11px;font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
 .rd-nav button i{width:8px;height:8px;border-radius:50%;background:#E6DCC8}
 .rd-nav button.tem i{background:#EC6AA3}
-.rd-pn{border:1px solid #F0E6D3;border-radius:16px;background:#FFFDF8;margin:0 0 10px;overflow:hidden}
+.rd-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin:8px 0 4px}
+.rd-pn{border:1px solid #F0E6D3;border-radius:16px;background:#FFFDF8;margin:0;overflow:hidden;min-width:0}
+.rd-pn.aberto{grid-column:1/-1;border-color:#EBD3DF;box-shadow:0 2px 10px rgba(158,31,85,.06)}
+.rd-pn.tem .rd-hd .rd-tt::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#EC6AA3;margin-left:8px;vertical-align:middle}
 .rd-hd{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;border:0;background:transparent;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:#16215E}
 .rd-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
 .rd-ic svg{width:20px;height:20px}
@@ -87,7 +91,7 @@ const SEC=[
   ["Agitação no corpo","corpo","#FFF3D6","#9A6A10",0],
   ["Sinais para cima","cima","#FDE6E3","#B4553E",0],
   ["Sinais para baixo","baixo","#E7F0FB","#3E5C9A",0],
-  ["Pensamentos de morte ou de se machucar","cuidado","#FDE3EF","#9E1F55",1],
+  ["Pensamentos de morte ou de se machucar","cuidado","#FDE3EF","#9E1F55",0],
   ["Remédios","remedio","#EEE6FA","#5B3FA0",0],
   ["Estimulantes","cafe","#F6EBDD","#8A5A2B",0],
   ["Rotina e corpo","rotina","#E3F4EA","#2F6B4F",0],
@@ -185,18 +189,17 @@ function montar(hf){
   blocos.forEach(b=>{ const h=b.querySelector(":scope > .hs-sec-wrap .hs-sec"); let t=h?h.textContent.trim():null;
     if(!t&&b.querySelector("label.f textarea")&&/Notas/.test(b.textContent)) t="Notas";
     if(t||!atual){ atual={t:t||"Registro",bl:[]}; grupos.push(atual); } atual.bl.push(b); });
-  const nav=document.createElement("div"); nav.className="rd-nav"; nav.setAttribute("aria-label","Seções do registro");
-  const primeiro=grupos[0]&&grupos[0].bl[0]; if(primeiro) primeiro.before(nav);
+  const grade=document.createElement("div"); grade.className="rd-grade";
+  const primeiro=grupos[0]&&grupos[0].bl[0]; if(primeiro) primeiro.before(grade);
   grupos.forEach((g,i)=>{ const s=SECM[g.t]||[g.t,"notas","#FBF4E4","#8A6A2B",0];
     const pn=document.createElement("section"); pn.className="rd-pn"+(s[4]?" aberto":""); pn.dataset.rdSec=g.t;
     if(g.bl.every(b=>b.classList.contains("only-full"))) pn.classList.add("only-full");
     pn.innerHTML=`<button type="button" class="rd-hd" aria-expanded="${s[4]?"true":"false"}"><span class="rd-ic" style="background:${s[2]};color:${s[3]}">${IC[s[1]]||IC.notas}</span><span style="min-width:0"><span class="rd-tt">${esc(g.t)}</span><span class="rd-sm">nada marcado</span></span>${IC.seta}</button><div class="rd-bd"></div>`;
-    g.bl[0].before(pn); const bd=pn.querySelector(".rd-bd"); g.bl.forEach(b=>bd.append(b));
+    grade.append(pn); const bd=pn.querySelector(".rd-bd"); g.bl.forEach(b=>bd.append(b));
     if(g.t==="Ciclo") bd.append(cicloExtra(diaDe(hf)));
-    pn.querySelector(".rd-hd").addEventListener("click",()=>{ const ab=pn.classList.toggle("aberto"); pn.querySelector(".rd-hd").setAttribute("aria-expanded",String(ab)); });
-    const nb=document.createElement("button"); nb.type="button"; nb.innerHTML=`<i></i>${esc(g.t.replace(" da noite passada","").replace(" ou de se machucar",""))}`; nb.dataset.rdIr=g.t;
-    nb.addEventListener("click",()=>{ pn.classList.add("aberto"); pn.querySelector(".rd-hd").setAttribute("aria-expanded","true"); pn.scrollIntoView({behavior:"smooth",block:"start"}); });
-    if(pn.classList.contains("only-full")) nb.classList.add("only-full"); nav.append(nb); });
+    pn.querySelector(".rd-hd").addEventListener("click",()=>{ const ab=!pn.classList.contains("aberto");
+      grade.querySelectorAll(".rd-pn.aberto").forEach(o=>{ if(o!==pn){ o.classList.remove("aberto"); o.querySelector(".rd-hd").setAttribute("aria-expanded","false"); } });
+      pn.classList.toggle("aberto",ab); pn.querySelector(".rd-hd").setAttribute("aria-expanded",String(ab)); if(ab) setTimeout(()=>pn.scrollIntoView({behavior:"smooth",block:"nearest"}),30); }); });
   hf.addEventListener("click",()=>setTimeout(()=>atualizarResumos(hf),0));
   hf.addEventListener("input",()=>atualizarResumos(hf));
   atualizarResumos(hf);
@@ -212,7 +215,7 @@ function montar(hf){
 function diaDe(hf){ if(hf.dataset.dia) return hf.dataset.dia; const t=((document.getElementById("huDay")||{}).textContent||"").toLowerCase(); const m=t.match(/(\d{1,2}) de ([a-zç]+)/); if(!m) return hojeK(); const mi=MESF.indexOf(m[2]); const h=hojeK(); let k=`${h.slice(0,4)}-${String(mi+1).padStart(2,"0")}-${String(+m[1]).padStart(2,"0")}`; return k>h?`${+h.slice(0,4)-1}${k.slice(4)}`:k; }
 function atualizarResumos(hf){ if(!hf) return; hf.querySelectorAll(".rd-pn").forEach(pn=>{ let L=lerBloco(pn.querySelector(".rd-bd")); const cx=pn.querySelector("[data-rd-ciclo]"); if(cx) L=L.concat(linhasCiclo(lerCiclo(cx)));
     const sm=pn.querySelector(".rd-sm"); const t=resumoTexto(L); sm.textContent=t||"nada marcado"; sm.classList.toggle("tem",!!t);
-    const nb=hf.querySelector(`.rd-nav [data-rd-ir="${CSS.escape(pn.dataset.rdSec)}"]`); if(nb) nb.classList.toggle("tem",!!t); }); }
+    pn.classList.toggle("tem",!!t); }); }
 
 /* ---------- resumo do dia (depois de salvo) ---------- */
 function mostrarResumo(hf,recem){
