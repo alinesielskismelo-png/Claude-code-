@@ -20,8 +20,10 @@
 .ep-int .ep-chip[data-v="forte"][aria-pressed="true"]{background:#FDE3EF;border-color:#F0B5CF;color:#7A1844}
 .ep-int .ep-chip[data-v="muito"][aria-pressed="true"]{background:#F8CFE0;border-color:#E58FB5;color:#7A1844}
 .ep-ta,.ep-in{width:100%;box-sizing:border-box;border:1px solid #E6DCC8;border-radius:12px;background:#fff;padding:10px 12px;font:15px/1.5 Inter,system-ui,sans-serif;color:#16215E}
-.ep-ta{min-height:78px;resize:vertical}
+.ep-ta{min-height:96px;resize:vertical}
 .ep-dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ep-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 22px;align-items:start}
+.ep-col{display:grid;gap:14px;min-width:0}
 .ep-sub{margin-top:10px;display:grid;gap:10px}
 .ep-sub[hidden]{display:none}
 .ep-apoio{background:#FFF6D8;border-left:3px solid #EC6AA3;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;color:#3A2A1C}
@@ -66,7 +68,7 @@
 .ep-vazio{border:1px dashed #E6D7BC;border-radius:14px;padding:16px;color:#5A6380;font-size:14px;line-height:1.5;margin-top:12px;background:#FFFDF6}
 /* janela */
 .ep-veu{position:fixed;inset:0;background:rgba(20,27,77,.38);z-index:9000;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px;overflow:auto}
-.ep-jan{background:#FFFDF5;border-radius:20px;max-width:640px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(20,27,77,.25);position:relative}
+.ep-jan{background:#FFFDF5;border-radius:20px;max-width:880px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(20,27,77,.25);position:relative}
 .ep-jan h2{margin:2px 0 4px;font-size:24px;color:#16215E}
 .ep-jan .ep-sub-t{color:#5A6380;font-size:14px;margin:0 0 14px;line-height:1.5}
 .ep-x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:#5A6380;font-size:22px;cursor:pointer}
@@ -153,11 +155,14 @@ function chips(name,list,multi,cores){
 function camposHtml(opt){
   return `
   ${opt.comData?`<div class="ep-dupla"><label><span class="ep-lbl">Dia</span><input class="ep-in" type="date" data-ep="data"></label><label><span class="ep-lbl">Começou por volta de</span><input class="ep-in" type="time" data-ep="hora"></label></div>`:`<label><span class="ep-lbl">Começou por volta de</span><input class="ep-in" type="time" data-ep="hora" style="max-width:180px"></label>`}
+  <div class="ep-cols"><div class="ep-col">
   <div><span class="ep-lbl">Qual episódio você reconheceu</span>${chips("tipos",TIPOS,true,true)}
     <input class="ep-in" data-ep="outro" placeholder="Dê um nome com as suas palavras" style="margin-top:8px" hidden></div>
   <div><span class="ep-lbl">Intensidade</span><div class="ep-int" data-ep-g="int">${INT.map(([v,l])=>`<button type="button" class="ep-chip" data-v="${v}" aria-pressed="false">${l}</button>`).join("")}</div>
     <p class="ep-apoio" data-ep-apoio hidden style="margin:10px 0 0">${esc(APOIO)}</p></div>
   <div><span class="ep-lbl">Quanto tempo durou</span>${chips("dur",DUR)}</div>
+  <div><span class="ep-lbl">Contei para</span>${chips("contei",CONTEI,true)}</div>
+  </div><div class="ep-col">
   <label><span class="ep-lbl">Como foi</span><textarea class="ep-ta" data-ep="como" placeholder="O que você sentiu no corpo e na cabeça, do jeito que vier."></textarea></label>
   <label><span class="ep-lbl">O que aconteceu</span><textarea class="ep-ta" data-ep="ocorridos" placeholder="Antes e durante: situações, conversas, sono, o que ajudou ou piorou."></textarea></label>
   <div><span class="ep-lbl">Medicação por causa do episódio</span>${chips("tomou",[["nao","Não tomei nada a mais"],["sim","Tomei"]])}
@@ -168,9 +173,9 @@ function camposHtml(opt){
       <label><span class="ep-lbl">Observação</span><input class="ep-in" data-ep="medObs" placeholder="Ex.: a médica orientou"></label></div>
       <div><span class="ep-lbl">Ajudou?</span>${chips("ajudou",AJ)}</div>
     </div></div>
-  <div><span class="ep-lbl">Contei para</span>${chips("contei",CONTEI,true)}</div>
   <div><span class="ep-lbl">Fotos</span><div class="ep-fotos"><label class="ep-add">${I.foto}<span>Adicionar foto</span><input type="file" accept="image/*" multiple data-ep-foto aria-label="Adicionar foto"></label><span class="ep-pend" style="display:contents"></span></div>
-    <small class="ep-msg" data-ep-fmsg>Até 4 fotos. Ficam só aqui, não vão para a Fototeca.</small></div>`;
+    <small class="ep-msg" data-ep-fmsg>Até 4 fotos. Ficam só aqui, não vão para a Fototeca.</small></div>
+  </div></div>`;
 }
 /* liga os comportamentos de um bloco de campos; devolve {ler(), preencher(ep), limpar()} */
 function ligar(root){
