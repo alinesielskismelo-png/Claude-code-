@@ -206,7 +206,7 @@ function telaSemana(){
      :(ps.length||rs.length?'<div class="es-mchips">'+ps.map(function(p){return '<span class="es-chip '+matCat(p.mat)+'" style="font-size:11.5px;padding:2px 8px">'+dot(p.mat)+esc(curto(matNome(p.mat)))+'</span>'}).join('')+'</div>':''))+'</div>'}).join('');
  }
  return resumo()+tb+vaz+'<div class="es-week">'+dias.map(function(d){var rs=regsDia(d),ps=planoDia(d),ehh=d===h;
-  return '<div class="es-day'+(ehh?' hoje':'')+'"><div class="es-dh"><span class="w">'+(ehh?'<span class="es-hj">HOJE</span>':'')+SEMANA[dt(d).getDay()]+'</span><span class="es-row" style="gap:6px"><span class="n">'+dt(d).getDate()+'</span><button class="es-exp" data-dia="'+d+'" aria-label="Abrir o dia">'+ic('exp')+'</button></span></div>'
+  return '<div class="es-day'+(ehh?' hoje':'')+'"><div class="es-dh"><span class="w">'+(ehh?'<span class="es-hj">HOJE</span>':SEMANA[dt(d).getDay()])+'</span><span class="es-row" style="gap:6px"><span class="n">'+dt(d).getDate()+'</span><button class="es-exp" data-dia="'+d+'" aria-label="Abrir o dia">'+ic('exp')+'</button></span></div>'
   +'<div class="es-lbl">Estudado</div>'+(rs.length?rs.map(regPill).join(''):'<div class="es-vazio">nada ainda</div>')
   +'<div class="es-lbl">Planejado</div>'+ps.map(plItem).join('')+'<button class="es-add" data-dia="'+d+'" data-addfoco="1">+ planejar</button></div>'}).join('')+'</div>';
 }
