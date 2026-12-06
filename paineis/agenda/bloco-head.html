@@ -1,4 +1,29 @@
-<!--AGENDA:INICIO--><script id="ag-ponte">
+<!--AGENDA:INICIO--><style id="ag-css">
+/* ===== Agenda do Início · escopo ag- ===== */
+/* cores mais calmas: fundo clarinho da cor da agenda, texto escuro, filete à esquerda */
+#calCard .ev,#myWeek .mw-ev,#tCalCard .ev{background:color-mix(in srgb,var(--c,#16215E) 12%,#FFFDF8)!important;color:color-mix(in srgb,var(--c,#16215E) 45%,#141B4D)!important;border:0!important;border-left:3px solid color-mix(in srgb,var(--c,#16215E) 62%,#FFFDF8)!important;box-shadow:none!important}
+#calCard .ev *,#myWeek .mw-ev *{color:inherit!important}
+#calCard .ev:hover,#myWeek .mw-ev:hover{background:color-mix(in srgb,var(--c,#16215E) 20%,#FFFDF8)!important}
+/* concluído: continua lá, riscadinho */
+.ag-feito{opacity:.62}
+.ag-feito,.ag-feito *{text-decoration:line-through;text-decoration-color:color-mix(in srgb,currentColor 70%,transparent);text-decoration-thickness:1.5px}
+#calCard .ev.ag-feito,#myWeek .mw-ev.ag-feito{background:#F3F1EA!important;border-left-color:#B9B6AA!important;color:#6B6F80!important}
+/* nada alongado: rolagem por dentro */
+#calBody{max-height:660px;overflow:auto;overscroll-behavior:contain}
+#calCard .wkc-l{max-height:330px;overflow:auto;scrollbar-width:thin}
+#myWeek .mw-items{max-height:290px;overflow:auto;scrollbar-width:thin;padding-right:2px}
+#myWeek .mw-ev span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#remGrid{max-height:390px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+/* agendas conectadas saem da faixa (ficam na gaveta); Visão geral e Saúde ficam */
+#calTabs .ctab:not(:first-child):not(.saude):not(.ag-ct):not([aria-selected="true"]){display:none}
+#calCard>#filters{display:none}
+/* perfil: idade e instituição em texto simples, um embaixo do outro */
+#profileBody .p-facts{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;grid-template-columns:none!important;border:0!important;padding:0!important;margin-top:14px}
+#profileBody .p-facts>div{display:flex!important;align-items:baseline;gap:6px;border:0!important;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;min-width:0;text-align:left!important}
+#profileBody .p-facts dt{margin:0!important;font-size:15px!important;letter-spacing:0!important;text-transform:none!important;font-weight:600!important;color:#F5B8CF!important}
+#profileBody .p-facts dt::after{content:":"}
+#profileBody .p-facts dd{margin:0!important;font-size:15px!important;font-weight:400!important;color:#fff!important;text-align:left!important}
+</style><script id="ag-ponte">
 /* ===== Agenda do Início · Painel da Aline · escopo ag- =====
    Ponte com o Google Agenda: marca cada evento com um código invisível (calendário + id)
    para os botões Concluir, Editar horário, Excluir e "Outro no mesmo horário" saberem
@@ -6,12 +31,12 @@
 (function(){
 "use strict";
 var AG = window.__AG = window.__AG || { ev:{}, cals:{}, server:null, mcp:null, log:[] };
-var DIG = ["​","‌","‍","⁠"], MARK = "⁣";
+var DIG = ["\u200B","\u200C","\u200D","\u2060"], MARK = "\u2063";
 function hash(s){ var h = 0x811c9dc5; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
 function token(key){ var h = hash(key), h2 = hash(key + "#"), out = MARK; for (var i=0;i<16;i++){ var v = i < 8 ? (h >>> (i*4)) & 3 : (h2 >>> ((i-8)*4)) & 3; out += DIG[v]; } return out; }
 AG.token = token;
-AG.TOKRE = /⁣[​‌‍⁠]{16}/;
-AG.TOKRE_G = /⁣[​‌‍⁠]{16}/g;
+AG.TOKRE = /\u2063[\u200B\u200C\u200D\u2060]{16}/;
+AG.TOKRE_G = /\u2063[\u200B\u200C\u200D\u2060]{16}/g;
 AG.limpa = function(s){ return String(s == null ? "" : s).replace(AG.TOKRE_G, ""); };
 function eventsOf(r){ if (!r) return null; if (Array.isArray(r.events)) return r.events; if (r.payload && Array.isArray(r.payload.events)) return r.payload.events; return null; }
 function calsOf(r){ if (!r) return null; if (Array.isArray(r.calendars)) return r.calendars; if (r.payload && Array.isArray(r.payload.calendars)) return r.payload.calendars; return null; }

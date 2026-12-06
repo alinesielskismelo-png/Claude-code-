@@ -1,0 +1,390 @@
+<!--AGENDA:INICIO--><style id="ag-css2">
+#ag-root{--ag-navy:#16215E;--ag-tit:#141B4D;--ag-mag:#E6006F;--ag-vinho:#9E1F55;--ag-card:#FFFDF5;--ag-borda:#EFE6D2;--ag-rosa:#FCE3EC;--ag-creme:#FDF5E8;--ag-cinza:#5B6178;--ag-verde:#03937A;--ag-erro:#C0392B;font-family:Inter,system-ui,sans-serif;color:var(--ag-tit)}
+#ag-root *,.ag-acts *,#ag-done *{box-sizing:border-box}
+.ag-btn{font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:10px;border:1px solid #E6DCC6;background:#FFFDF8;color:#141B4D;cursor:pointer;white-space:nowrap}
+.ag-btn:hover{background:#FBF3E4}
+.ag-btn svg{width:16px;height:16px;flex:none}
+.ag-btn.pri{background:#16215E;border-color:#16215E;color:#fff}.ag-btn.pri:hover{background:#222E78}
+.ag-btn.ok{color:#03735F;border-color:#BFE3D9;background:#F2FAF7}
+.ag-btn.del{color:#B23A3A;border-color:#F1D2D2;background:#FFF8F8}
+.ag-btn.sm{min-height:32px;font-size:13px;padding:0 10px;border-radius:8px}
+.ag-btn.ic{width:38px;padding:0;justify-content:center}
+/* ações no detalhe do compromisso */
+.ag-acts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;padding-top:14px;border-top:1px solid #EFE6D2}
+.ag-acts .ag-nota{flex-basis:100%;font-size:13px;color:#5B6178;margin:2px 0 0}
+.ag-feito-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#03735F;background:#E9F6F1;border-radius:99px;padding:3px 10px;margin-top:8px}
+/* janela própria (editar, outro no mesmo horário, excluir) */
+#ag-modal{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,27,77,.32)}
+#ag-modal.on{display:flex}
+.ag-box{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#FFFDF5;border:1px solid #EFE6D2;border-radius:16px;padding:22px;box-shadow:0 20px 50px rgba(20,27,77,.18)}
+.ag-eye{font-size:13px;font-weight:700;color:#9E1F55;margin:0}
+.ag-box h3{font-size:21px;font-weight:800;margin:4px 0 6px;letter-spacing:-.01em}
+.ag-box p{font-size:14.5px;line-height:1.5;color:#5B6178;margin:0 0 14px}
+.ag-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 16px}
+.ag-campos label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#5B6178}
+.ag-campos label.full{grid-column:1/-1}
+.ag-campos input,.ag-campos select{font:inherit;font-size:15px;min-height:42px;padding:0 12px;border:1px solid #E6DCC6;border-radius:10px;background:#fff;color:#141B4D}
+.ag-campos .chk{flex-direction:row;align-items:center;gap:8px;grid-column:1/-1;font-size:14px;color:#141B4D}
+.ag-campos .chk input{min-height:auto;width:18px;height:18px;accent-color:#16215E}
+.ag-pe{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.ag-msg{font-size:13.5px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#FFF1F1;color:#B23A3A}
+.ag-msg.info{background:#F4F1FB;color:#3A3F6B}
+/* botão Agendas e gaveta lateral */
+.ag-agbtn{position:relative}
+.ag-agbtn .ag-qt{font-size:11.5px;font-weight:700;background:#FCE3EC;color:#9E1F55;border-radius:99px;padding:1px 7px}
+#ag-veil{position:fixed;inset:0;z-index:8000;background:rgba(20,27,77,.18);opacity:0;pointer-events:none;transition:opacity .18s}
+#ag-drawer{position:fixed;top:0;right:0;bottom:0;z-index:8001;width:min(360px,92vw);background:#FFFDF5;border-left:1px solid #EFE6D2;box-shadow:-18px 0 40px rgba(20,27,77,.12);transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column}
+#ag-root.gaveta #ag-veil{opacity:1;pointer-events:auto}
+#ag-root.gaveta #ag-drawer{transform:none}
+.ag-dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:20px 20px 12px;border-bottom:1px solid #EFE6D2}
+.ag-dhead h3{margin:3px 0 0;font-size:20px;font-weight:800}
+.ag-dbody{flex:1;overflow:auto;padding:6px 20px 24px}
+.ag-sec{padding:16px 0;border-bottom:1px dashed #EADFC8}
+.ag-sec:last-child{border-bottom:0}
+.ag-sec h4{margin:0 0 10px;font-size:13px;font-weight:700;color:#9E1F55}
+.ag-sec .ag-dica{font-size:13px;color:#5B6178;margin:-4px 0 10px;line-height:1.45}
+.ag-vis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ag-vis button{font:inherit;font-size:13.5px;font-weight:600;min-height:38px;border-radius:9px;border:1px solid #E6DCC6;background:#fff;color:#141B4D;cursor:pointer}
+.ag-vis button[aria-pressed="true"]{background:#16215E;border-color:#16215E;color:#fff}
+.ag-lista{display:flex;flex-direction:column;gap:4px}
+.ag-lista button{font:inherit;font-size:14px;text-align:left;display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:none;color:#141B4D;cursor:pointer}
+.ag-lista button:hover{background:#FBF3E4}
+.ag-lista button[aria-selected="true"]{background:#FCE3EC;border-color:#F5C9DA;font-weight:600}
+.ag-lista i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--c,#16215E)}
+.ag-lista span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ag-drawer #filters{display:flex!important;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;background:none}
+#ag-drawer #filters .eyebrow{display:none}
+/* aba Concluídos */
+#calTabs .ag-ct{display:inline-flex;align-items:center;gap:6px}
+#calTabs .ag-ct svg{width:14px;height:14px}
+#calCard.ag-modo-feitos #calBody,#calCard.ag-modo-feitos #saudeBar,#calCard.ag-modo-feitos #bannerSlot,#calCard.ag-modo-feitos #sync{display:none!important}
+#ag-done{display:none;margin-top:14px}
+#calCard.ag-modo-feitos #ag-done{display:block}
+.ag-dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ag-dtop h3{margin:0;font-size:18px;font-weight:800}
+.ag-dtop small{display:block;font-size:13px;color:#5B6178;font-weight:500;margin-top:2px}
+.ag-dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ag-seg{display:inline-flex;background:#F6EEDD;border-radius:10px;padding:3px}
+.ag-seg button{font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;color:#5B6178;padding:6px 12px;border-radius:8px;cursor:pointer}
+.ag-seg button[aria-pressed="true"]{background:#fff;color:#141B4D;box-shadow:0 1px 2px rgba(20,27,77,.08)}
+.ag-sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.ag-dia{background:#FFFDF8;border:1px solid #EFE6D2;border-radius:12px;padding:10px 8px;min-width:0;display:flex;flex-direction:column}
+.ag-dia.hoje{border-color:#E6006F;box-shadow:inset 0 0 0 1px #E6006F}
+.ag-dia header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.ag-dia header span{font-size:11.5px;font-weight:700;color:#5B6178;text-transform:uppercase;letter-spacing:.04em}
+.ag-dia header b{font-size:18px;font-weight:800}
+.ag-itens{display:flex;flex-direction:column;gap:5px;max-height:250px;overflow:auto;scrollbar-width:thin}
+.ag-it{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;line-height:1.3;padding:6px 7px;border-radius:8px;background:color-mix(in srgb,var(--c,#16215E) 10%,#fff);border-left:3px solid color-mix(in srgb,var(--c,#16215E) 60%,#fff)}
+.ag-it svg{width:13px;height:13px;flex:none;color:#03937A;margin-top:1px}
+.ag-it .t{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ag-it small{display:block;color:#5B6178;font-size:11.5px}
+.ag-it .x{border:0;background:none;color:#8A8FA3;cursor:pointer;padding:0 2px;font-size:15px;line-height:1}
+.ag-it .x:hover{color:#B23A3A}
+.ag-vazio{font-size:12.5px;color:#9A9DAD;padding:4px 2px}
+.ag-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ag-mes .wd{font-size:11.5px;font-weight:700;color:#5B6178;text-transform:uppercase;letter-spacing:.04em;padding:0 4px}
+.ag-cel{min-height:74px;border:1px solid #EFE6D2;border-radius:10px;background:#FFFDF8;padding:6px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.ag-cel.fora{opacity:.4}
+.ag-cel.hoje{border-color:#E6006F}
+.ag-cel.sel{background:#FCE3EC;border-color:#F0B3CB}
+.ag-cel b{font-size:13.5px}
+.ag-cel .pts{display:flex;flex-wrap:wrap;gap:3px}
+.ag-cel .pts i{width:7px;height:7px;border-radius:50%;background:var(--c,#16215E)}
+.ag-cel .qt{font-size:11.5px;font-weight:700;color:#03735F}
+.ag-mlista{margin-top:12px;background:#FFFDF8;border:1px solid #EFE6D2;border-radius:12px;padding:12px}
+.ag-mlista h4{margin:0 0 8px;font-size:14px}
+.ag-mlista .ag-itens{max-height:220px}
+@media (max-width:720px){
+  #calBody{max-height:70vh}
+  .ag-sem{grid-template-columns:1fr;gap:6px}
+  .ag-dia{flex-direction:row;gap:10px;align-items:flex-start}
+  .ag-dia header{flex-direction:column;align-items:flex-start;min-width:46px;margin:0}
+  .ag-dia .ag-itens{flex:1;max-height:160px}
+  .ag-sem{max-height:62vh;overflow:auto}
+  .ag-cel{min-height:52px;padding:5px}
+  .ag-cel .qt{display:none}
+  .ag-campos{grid-template-columns:1fr}
+  .ag-agbtn .ag-lbl{display:none}
+}
+</style>
+<script id="ag-js">
+/* ===== Agenda do Início · Painel da Aline · escopo ag- =====
+   Concluir (fica riscado), Editar horário, Excluir, Outro no mesmo horário,
+   aba Concluídos (semana/mês) e gaveta lateral com as agendas conectadas.
+   Dados: db "agenda/concluidos" = { itens: { "<agenda>|<id>": {t, ag, c, ini, fim, dia, em} } } */
+(function(){
+"use strict";
+const AG = window.__AG; const card = document.getElementById("calCard");
+if (!AG || !card) return;
+const DOC = "agenda/concluidos";
+const IC = {
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  rel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  mais:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  lixo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  camadas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+  fechar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  esq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  dir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  feitos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M9 15l2 2 4-4"/></svg>'
+};
+const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const SEM = ["dom","seg","ter","qua","qui","sex","sáb"];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+function quando(x){ if (!x) return null; if (x.dateTime) return { d:new Date(x.dateTime), dia:false }; if (x.date) { const p = x.date.split("-"); return { d:new Date(+p[0], p[1]-1, +p[2]), dia:true }; } return null; }
+function nomeAg(cal){ const c = AG.cals[cal]; return c ? (c.summaryOverride || c.summary || "Agenda") : (cal === "primary" ? "Pessoal" : "Agenda"); }
+function corAg(cal){ const c = AG.cals[cal]; return (c && c.backgroundColor) || "#16215E"; }
+function podeMudar(cal){ if (cal === "primary") return true; const c = AG.cals[cal]; return !c || c.accessRole === "owner" || c.accessRole === "writer"; }
+function setA(el, k, v){ if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
+function tokenEm(el){ const m = (el.textContent || "").match(AG.TOKRE); return m ? m[0] : null; }
+
+/* ---------- dados: concluídos ---------- */
+let db = null, FEITOS = {};
+const LOCAL = "painel:agenda:concluidos";
+try { FEITOS = JSON.parse(localStorage.getItem(LOCAL) || "{}").itens || {}; } catch (e) {}
+async function abrirDb(){
+  try {
+    db = await window.claude.use("db");
+    db.doc(DOC).onSnapshot(s => { const v = s.exists ? (s.data() || {}) : {}; FEITOS = v.itens || {}; try { localStorage.setItem(LOCAL, JSON.stringify({ itens:FEITOS })); } catch (e) {} pintar(); if (modoFeitos) desenharFeitos(); });
+  } catch (e) { db = null; }
+}
+function salvar(){
+  try { localStorage.setItem(LOCAL, JSON.stringify({ itens:FEITOS })); } catch (e) {}
+  if (db) db.doc(DOC).set({ itens:FEITOS, atualizado:new Date().toISOString() }).catch(() => {});
+  pintar(); if (modoFeitos) desenharFeitos();
+}
+function concluir(tk){
+  const e = AG.ev[tk]; if (!e) return;
+  const a = quando(e.start), b = quando(e.end);
+  FEITOS[e.key] = { t:e.summary, ag:nomeAg(e.cal), c:corAg(e.cal), ini:a ? a.d.toISOString() : null, fim:b ? b.d.toISOString() : null, dia:a ? a.dia : false, data:a ? ymd(a.d) : ymd(new Date()), em:new Date().toISOString() };
+  salvar();
+}
+function desfazer(key){ delete FEITOS[key]; salvar(); }
+
+/* ---------- riscar o que foi concluído, em qualquer visão ---------- */
+let pend = false;
+function pintar(){
+  if (pend) return; pend = true;
+  requestAnimationFrame(() => {
+    pend = false;
+    const raiz = document.querySelector("main") || document.body;
+    const vistos = new Set();
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.indexOf("⁣") >= 0 ? 1 : 3 });
+    let n; while ((n = w.nextNode())) {
+      const m = n.nodeValue.match(AG.TOKRE); if (!m) continue;
+      const el = n.parentElement && (n.parentElement.closest(".ev,.mw-ev,button,li,a") || n.parentElement);
+      if (!el || vistos.has(el) || el.closest("#ag-root,#sheet")) continue;
+      vistos.add(el);
+      const e = AG.ev[m[0]];
+      el.classList.toggle("ag-feito", !!(e && FEITOS[e.key]));
+    }
+    document.querySelectorAll(".ag-feito").forEach(el => { if (!vistos.has(el) && !el.closest("#ag-root,#sheet")) el.classList.remove("ag-feito"); });
+  });
+}
+
+/* ---------- ações no detalhe do compromisso ---------- */
+function fecharSheet(){ const s = document.getElementById("sheet"); if (!s) return; const b = [...s.querySelectorAll("button")].find(x => /fechar/i.test(x.textContent)); if (b) b.click(); }
+function acoes(){
+  const s = document.getElementById("sheet"); if (!s) return;
+  const tk = tokenEm(s); const velho = s.querySelector(".ag-acts");
+  if (!tk || !AG.ev[tk]) { if (velho) velho.remove(); return; }
+  if (velho && velho.dataset.tk === tk && velho.dataset.f === String(!!FEITOS[AG.ev[tk].key])) return;
+  if (velho) velho.remove();
+  const e = AG.ev[tk], feito = !!FEITOS[e.key], muda = podeMudar(e.cal);
+  const box = document.createElement("div"); box.className = "ag-acts"; box.dataset.tk = tk; box.dataset.f = String(feito);
+  box.innerHTML =
+    (feito ? '<span class="ag-feito-tag">' + IC.ok + 'Concluído</span><span style="flex-basis:100%"></span>' : '') +
+    (feito ? '<button class="ag-btn sm" data-a="desfazer">Desfazer conclusão</button>' : '<button class="ag-btn sm ok" data-a="concluir">' + IC.ok + 'Concluir</button>') +
+    '<button class="ag-btn sm" data-a="editar"' + (muda ? '' : ' disabled') + '>' + IC.rel + 'Editar horário</button>' +
+    '<button class="ag-btn sm" data-a="outro"' + (muda ? '' : ' disabled') + '>' + IC.mais + 'Outro neste horário</button>' +
+    '<button class="ag-btn sm del" data-a="excluir"' + (muda ? '' : ' disabled') + '>' + IC.lixo + 'Excluir</button>' +
+    (muda ? '' : '<p class="ag-nota">Esta agenda é só de leitura no Google (' + esc(nomeAg(e.cal)) + '). Dá para concluir, mas não mudar.</p>');
+  box.addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-a]"); if (!b || b.disabled) return;
+    const a = b.dataset.a;
+    if (a === "concluir") { concluir(tk); acoes(); }
+    else if (a === "desfazer") { desfazer(e.key); acoes(); }
+    else { fecharSheet(); abrirModal(a, tk); }
+  });
+  const pe = [...s.querySelectorAll("button")].find(x => /fechar/i.test(x.textContent));
+  const alvo = pe ? pe.parentElement : null;
+  if (alvo && alvo.parentElement) alvo.parentElement.insertBefore(box, alvo); else (s.firstElementChild || s).appendChild(box);
+}
+
+/* ---------- janela: editar / outro / excluir ---------- */
+const root = document.createElement("div"); root.id = "ag-root";
+root.innerHTML = '<div id="ag-modal" role="dialog" aria-modal="true"><div class="ag-box" id="ag-box"></div></div>' +
+  '<div id="ag-veil"></div><aside id="ag-drawer" aria-label="Agendas conectadas"><div class="ag-dhead"><div><p class="ag-eye">Calendário geral</p><h3>Agendas conectadas</h3></div><button class="ag-btn ic" id="ag-dx" aria-label="Fechar">' + IC.fechar + '</button></div><div class="ag-dbody">' +
+  '<section class="ag-sec"><h4>Visualização</h4><div class="ag-vis" id="ag-vis"></div></section>' +
+  '<section class="ag-sec"><h4>Ver uma agenda só</h4><p class="ag-dica">Abre só os compromissos dela. Para voltar a ver tudo, toque em Visão geral.</p><div class="ag-lista" id="ag-lista"></div></section>' +
+  '<section class="ag-sec"><h4>Aparecem na Visão geral</h4><p class="ag-dica">Toque para esconder ou mostrar uma agenda no calendário de tudo.</p><div id="ag-filtros"></div></section>' +
+  '</div></aside>';
+document.body.appendChild(root);
+const modal = root.querySelector("#ag-modal"), boxM = root.querySelector("#ag-box");
+function fecharModal(){ modal.classList.remove("on"); boxM.innerHTML = ""; }
+modal.addEventListener("click", e => { if (e.target === modal) fecharModal(); });
+function campoHora(d){ return d ? hm(d) : "09:00"; }
+function abrirModal(tipo, tk){
+  const e = AG.ev[tk]; if (!e) return;
+  const a = quando(e.start), b = quando(e.end);
+  const dia = a ? a.dia : false, d0 = a ? a.d : new Date();
+  let d1 = b ? b.d : new Date(d0.getTime() + 3600e3);
+  if (dia && b) d1 = new Date(b.d.getTime() - 86400e3);
+  const dataTxt = d0.toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" });
+  const horaTxt = dia ? "dia inteiro" : hm(d0) + "–" + hm(d1);
+  let h = "";
+  if (tipo === "excluir") {
+    h = '<p class="ag-eye">' + esc(nomeAg(e.cal)) + '</p><h3>Excluir “' + esc(e.summary) + '”?</h3>' +
+      '<p>' + esc(dataTxt) + ' · ' + esc(horaTxt) + '. Ele sai do Painel e do Google Agenda' + (e.recurring ? ' (só esta vez; as outras repetições ficam)' : '') + '. Não dá para desfazer.</p>' +
+      '<div id="ag-m"></div><div class="ag-pe"><button class="ag-btn" data-x>Cancelar</button><button class="ag-btn del" data-go>' + IC.lixo + 'Excluir</button></div>';
+  } else {
+    const ed = tipo === "editar";
+    const opts = Object.values(AG.cals).filter(c => podeMudar(c.id)).map(c => '<option value="' + esc(c.id) + '"' + (c.id === e.cal ? ' selected' : '') + '>' + esc(c.summaryOverride || c.summary) + '</option>').join("") || '<option value="' + esc(e.cal) + '">' + esc(nomeAg(e.cal)) + '</option>';
+    h = '<p class="ag-eye">' + (ed ? 'Editar horário' : 'Outro compromisso neste horário') + '</p><h3>' + (ed ? esc(e.summary) : 'Mesmo horário de “' + esc(e.summary) + '”') + '</h3>' +
+      '<div class="ag-campos">' +
+      (ed ? '' : '<label class="full">Título<input id="ag-ti" placeholder="O que é?" autocomplete="off"></label><label class="full">Agenda<select id="ag-ca">' + opts + '</select></label>') +
+      '<label class="full">Dia<input type="date" id="ag-di" value="' + ymd(d0) + '"></label>' +
+      '<label>Começa<input type="time" id="ag-hi" value="' + campoHora(dia ? null : d0) + '"' + (dia ? ' disabled' : '') + '></label>' +
+      '<label>Termina<input type="time" id="ag-hf" value="' + (dia ? "10:00" : hm(d1)) + '"' + (dia ? ' disabled' : '') + '></label>' +
+      '<label class="chk"><input type="checkbox" id="ag-in"' + (dia ? ' checked' : '') + '>Dia inteiro</label></div>' +
+      '<div id="ag-m"></div><div class="ag-pe"><button class="ag-btn" data-x>Cancelar</button><button class="ag-btn pri" data-go>' + (ed ? 'Salvar horário' : IC.mais + 'Adicionar') + '</button></div>';
+  }
+  boxM.innerHTML = h; modal.classList.add("on");
+  const inp = boxM.querySelector("#ag-in");
+  if (inp) inp.addEventListener("change", () => { boxM.querySelector("#ag-hi").disabled = inp.checked; boxM.querySelector("#ag-hf").disabled = inp.checked; });
+  boxM.querySelector("[data-x]").onclick = fecharModal;
+  boxM.querySelector("[data-go]").onclick = () => executar(tipo, tk);
+  const f = boxM.querySelector("#ag-ti") || boxM.querySelector("[data-go]"); setTimeout(() => f.focus(), 30);
+}
+function aviso(txt, info){ const m = boxM.querySelector("#ag-m"); if (m) m.innerHTML = '<p class="ag-msg' + (info ? ' info' : '') + '">' + esc(txt) + '</p>'; }
+function lerHorario(){
+  const di = boxM.querySelector("#ag-di").value, todo = boxM.querySelector("#ag-in").checked;
+  if (!di) return { erro:"Escolha o dia." };
+  if (todo) { const p = di.split("-"); const f = new Date(+p[0], p[1]-1, +p[2] + 1); return { allDay:true, startTime:di, endTime:ymd(f) }; }
+  const hi = boxM.querySelector("#ag-hi").value, hf = boxM.querySelector("#ag-hf").value;
+  if (!hi || !hf) return { erro:"Preencha o começo e o fim." };
+  if (hf <= hi) return { erro:"O fim precisa ser depois do começo." };
+  return { allDay:false, startTime:di + "T" + hi, endTime:di + "T" + hf };
+}
+async function chamar(tool, args){
+  if (!AG.mcp) throw new Error("O Google Agenda não respondeu.");
+  const r = await AG.mcp.callTool(AG.server || "Google Calendar", tool, args);
+  if (r && r.error) throw new Error(r.error.message || "Não deu certo.");
+  return r;
+}
+function atualizar(){ try { AG.mcp.invalidate(AG.server || "Google Calendar"); } catch (e) {} }
+async function executar(tipo, tk){
+  const e = AG.ev[tk]; const go = boxM.querySelector("[data-go]"); if (!e || !go) return;
+  try {
+    if (tipo === "excluir") {
+      go.disabled = true; aviso("Excluindo…", true);
+      await chamar("delete_event", { calendarId:e.cal, eventId:e.id });
+      if (FEITOS[e.key]) { delete FEITOS[e.key]; salvar(); }
+    } else {
+      const h = lerHorario(); if (h.erro) return aviso(h.erro);
+      if (tipo === "outro") {
+        const ti = boxM.querySelector("#ag-ti").value.trim(); if (!ti) return aviso("Dê um título para o compromisso.");
+        go.disabled = true; aviso("Adicionando…", true);
+        await chamar("create_event", Object.assign({ calendarId:boxM.querySelector("#ag-ca").value, summary:ti }, h));
+      } else {
+        go.disabled = true; aviso("Salvando…", true);
+        /* o site não tem "editar" no Google: cria o novo horário e depois apaga o antigo */
+        const novo = await chamar("create_event", Object.assign({ calendarId:e.cal, summary:e.summary, location:e.location, description:e.description }, h));
+        await chamar("delete_event", { calendarId:e.cal, eventId:e.id });
+        const nid = novo && (novo.id || (novo.payload && novo.payload.id));
+        if (FEITOS[e.key] && nid) { FEITOS[e.cal + "|" + nid] = FEITOS[e.key]; delete FEITOS[e.key]; salvar(); }
+      }
+    }
+    fecharModal(); atualizar();
+  } catch (err) { go.disabled = false; aviso(err && err.message ? err.message : "Não deu certo. Tente de novo."); }
+}
+
+/* ---------- gaveta das agendas ---------- */
+const drawer = root.querySelector("#ag-drawer");
+function abrirGaveta(){ montarGaveta(); root.classList.add("gaveta"); setTimeout(() => root.querySelector("#ag-dx").focus(), 60); }
+function fecharGaveta(){ root.classList.remove("gaveta"); }
+root.querySelector("#ag-veil").onclick = fecharGaveta; root.querySelector("#ag-dx").onclick = fecharGaveta;
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (modal.classList.contains("on")) fecharModal(); else if (root.classList.contains("gaveta")) fecharGaveta(); });
+function montarGaveta(){
+  const vis = root.querySelector("#ag-vis");
+  vis.innerHTML = [...card.querySelectorAll(".cal-top .seg button[data-view]")].map(b => '<button data-v="' + b.dataset.view + '" aria-pressed="' + (b.getAttribute("aria-pressed") === "true" || b.classList.contains("on") ? "true" : "false") + '">' + esc(b.textContent.trim()) + '</button>').join("");
+  vis.onclick = ev => { const b = ev.target.closest("button[data-v]"); if (!b) return; sairFeitos(); const o = card.querySelector('.cal-top .seg button[data-view="' + b.dataset.v + '"]'); if (o) o.click(); montarGaveta(); };
+  const tabs = [...document.querySelectorAll("#calTabs .ctab")].filter((t, i) => i > 0 && !t.classList.contains("saude") && !t.classList.contains("ag-ct"));
+  const lista = root.querySelector("#ag-lista");
+  lista.innerHTML = tabs.map((t, i) => '<button data-i="' + i + '" aria-selected="' + t.getAttribute("aria-selected") + '" style="' + esc(t.getAttribute("style") || "") + '"><i></i><span>' + esc(t.textContent.trim()) + '</span></button>').join("") || '<p class="ag-dica">Nenhuma agenda conectada ainda.</p>';
+  lista.onclick = ev => { const b = ev.target.closest("button[data-i]"); if (!b) return; sairFeitos(); const t = tabs[+b.dataset.i]; if (t) t.click(); fecharGaveta(); };
+  const fl = document.getElementById("filters"), box = root.querySelector("#ag-filtros");
+  if (fl && fl.parentElement !== box) box.appendChild(fl);
+}
+function botaoAgendas(){
+  const top = card.querySelector(".cal-top"); if (!top || top.querySelector(".ag-agbtn")) return;
+  const n = document.querySelectorAll("#calTabs .ctab").length - 2;
+  const b = document.createElement("button"); b.className = "btn ag-agbtn"; b.type = "button"; b.setAttribute("aria-label", "Agendas conectadas");
+  b.innerHTML = IC.camadas + '<span class="ag-lbl">Agendas</span>' + (n > 0 ? '<span class="ag-qt">' + n + '</span>' : '');
+  b.onclick = abrirGaveta;
+  const novo = top.querySelector("#btnNew"); top.insertBefore(b, novo || null);
+}
+
+/* ---------- aba Concluídos ---------- */
+let modoFeitos = false, fModo = "semana", fRef = new Date(), fSel = null;
+const painelF = document.createElement("div"); painelF.id = "ag-done";
+(function(){ const corpo = document.getElementById("calBody"); if (corpo) corpo.parentElement.insertBefore(painelF, corpo.nextSibling); else card.appendChild(painelF); })();
+function abaFeitos(){
+  const tabs = document.getElementById("calTabs"); if (!tabs) return;
+  let t = tabs.querySelector(".ag-ct");
+  if (!t) {
+    t = document.createElement("button"); t.className = "ctab ag-ct"; t.type = "button"; t.setAttribute("role", "tab"); t.innerHTML = IC.feitos + "Concluídos";
+    t.onclick = entrarFeitos;
+    const saude = tabs.querySelector(".ctab.saude"); tabs.insertBefore(t, saude ? saude.nextSibling : tabs.children[1] || null);
+  }
+  setA(t, "aria-selected", modoFeitos ? "true" : "false");
+  if (modoFeitos) tabs.querySelectorAll(".ctab:not(.ag-ct)").forEach(x => setA(x, "aria-selected", "false"));
+}
+function entrarFeitos(){ modoFeitos = true; card.classList.add("ag-modo-feitos"); abaFeitos(); desenharFeitos(); }
+function sairFeitos(){ if (!modoFeitos) return; modoFeitos = false; card.classList.remove("ag-modo-feitos"); const t = document.querySelector("#calTabs .ag-ct"); if (t) t.setAttribute("aria-selected", "false"); }
+document.getElementById("calTabs") && document.getElementById("calTabs").addEventListener("click", e => { const t = e.target.closest(".ctab"); if (t && !t.classList.contains("ag-ct")) sairFeitos(); }, true);
+card.querySelector(".cal-top") && card.querySelector(".cal-top").addEventListener("click", e => { if (e.target.closest(".seg button, #btnToday, #btnPrev, #btnNext")) sairFeitos(); }, true);
+function inicioSemana(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - x.getDay()); return x; }
+function porDia(){ const m = {}; Object.keys(FEITOS).forEach(k => { const v = FEITOS[k]; (m[v.data] = m[v.data] || []).push(Object.assign({ key:k }, v)); }); Object.values(m).forEach(l => l.sort((a, b) => (a.dia ? "" : a.ini || "").localeCompare(b.dia ? "" : b.ini || ""))); return m; }
+function itemHtml(v){ const h = v.dia || !v.ini ? "dia inteiro" : hm(new Date(v.ini)); return '<div class="ag-it" style="--c:' + esc(v.c) + '">' + IC.ok + '<span class="t" title="' + esc(v.t) + '"><small>' + esc(h) + ' · ' + esc(v.ag) + '</small>' + esc(v.t) + '</span><button class="x" data-k="' + esc(v.key) + '" title="Desmarcar" aria-label="Desmarcar">×</button></div>'; }
+function desenharFeitos(){
+  const m = porDia(), hoje = ymd(new Date());
+  let corpo = "", titulo = "", sub = "", total = 0;
+  if (fModo === "semana") {
+    const ini = inicioSemana(fRef), fim = new Date(ini); fim.setDate(fim.getDate() + 6);
+    titulo = ini.getDate() + (ini.getMonth() !== fim.getMonth() ? " de " + MES[ini.getMonth()] : "") + " a " + fim.getDate() + " de " + MES[fim.getMonth()];
+    corpo = '<div class="ag-sem">';
+    for (let i = 0; i < 7; i++) { const d = new Date(ini); d.setDate(d.getDate() + i); const k = ymd(d), l = m[k] || []; total += l.length;
+      corpo += '<div class="ag-dia' + (k === hoje ? ' hoje' : '') + '"><header><span>' + SEM[d.getDay()] + '</span><b>' + d.getDate() + '</b></header><div class="ag-itens">' + (l.length ? l.map(itemHtml).join("") : '<span class="ag-vazio">—</span>') + '</div></div>'; }
+    corpo += '</div>';
+  } else {
+    const y = fRef.getFullYear(), mo = fRef.getMonth(), p1 = new Date(y, mo, 1), st = inicioSemana(p1);
+    titulo = MES[mo].charAt(0).toUpperCase() + MES[mo].slice(1) + " " + y;
+    corpo = '<div class="ag-mes">' + SEM.map(s => '<span class="wd">' + s + '</span>').join("");
+    for (let i = 0; i < 42; i++) { const d = new Date(st); d.setDate(d.getDate() + i); if (i >= 35 && d.getMonth() !== mo) break; const k = ymd(d), l = m[k] || []; if (d.getMonth() === mo) total += l.length;
+      corpo += '<button class="ag-cel' + (d.getMonth() !== mo ? ' fora' : '') + (k === hoje ? ' hoje' : '') + (k === fSel ? ' sel' : '') + '" data-d="' + k + '"><b>' + d.getDate() + '</b><span class="pts">' + l.slice(0, 6).map(v => '<i style="--c:' + esc(v.c) + '"></i>').join("") + '</span>' + (l.length ? '<span class="qt">' + l.length + (l.length > 1 ? ' feitos' : ' feito') + '</span>' : '') + '</button>'; }
+    corpo += '</div>';
+    if (fSel && fSel.slice(0, 7) === ymd(p1).slice(0, 7)) { const l = m[fSel] || []; const ds = new Date(fSel + "T12:00");
+      corpo += '<div class="ag-mlista"><h4>' + esc(ds.toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" })) + '</h4><div class="ag-itens">' + (l.length ? l.map(itemHtml).join("") : '<span class="ag-vazio">Nada concluído neste dia.</span>') + '</div></div>'; }
+  }
+  sub = total ? total + (total > 1 ? " compromissos concluídos" : " compromisso concluído") : "Nada concluído ainda neste período";
+  painelF.innerHTML = '<div class="ag-dtop"><div><h3>' + esc(titulo) + '</h3><small>' + esc(sub) + '</small></div><div class="ag-dnav"><div class="ag-seg"><button data-m="semana" aria-pressed="' + (fModo === "semana") + '">Semana</button><button data-m="mes" aria-pressed="' + (fModo === "mes") + '">Mês</button></div><button class="ag-btn sm" data-n="0">Hoje</button><button class="ag-btn sm ic" data-n="-1" aria-label="Anterior">' + IC.esq + '</button><button class="ag-btn sm ic" data-n="1" aria-label="Próximo">' + IC.dir + '</button></div></div>' + corpo;
+}
+painelF.addEventListener("click", e => {
+  const x = e.target.closest(".x[data-k]"); if (x) { desfazer(x.dataset.k); return; }
+  const mm = e.target.closest("[data-m]"); if (mm) { fModo = mm.dataset.m; desenharFeitos(); return; }
+  const n = e.target.closest("[data-n]"); if (n) { const k = +n.dataset.n; if (!k) fRef = new Date(); else if (fModo === "semana") fRef = new Date(fRef.getFullYear(), fRef.getMonth(), fRef.getDate() + 7 * k); else fRef = new Date(fRef.getFullYear(), fRef.getMonth() + k, 1); desenharFeitos(); return; }
+  const c = e.target.closest(".ag-cel[data-d]"); if (c) { fSel = fSel === c.dataset.d ? null : c.dataset.d; desenharFeitos(); }
+});
+
+/* ---------- vigia: o Painel redesenha, a gente reaplica ---------- */
+let tick = false;
+function tudo(){ tick = false; botaoAgendas(); abaFeitos(); acoes(); pintar(); const fl = document.getElementById("filters"); if (fl && !root.querySelector("#ag-filtros").contains(fl) && root.classList.contains("gaveta")) montarGaveta(); }
+new MutationObserver(() => { if (!tick) { tick = true; requestAnimationFrame(tudo); } }).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["aria-selected","hidden","class"] });
+abrirDb(); tudo();
+window.__AGUI = { entrarFeitos, sairFeitos, abrirGaveta, fecharGaveta, abrirModal, concluir, FEITOS:() => FEITOS };
+})();
+</script><!--AGENDA:FIM-->
