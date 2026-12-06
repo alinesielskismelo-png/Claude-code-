@@ -1,0 +1,58 @@
+<!--AGENDA:INICIO--><script id="ag-ponte">
+/* ===== Agenda do Início · Painel da Aline · escopo ag- =====
+   Ponte com o Google Agenda: marca cada evento com um código invisível (calendário + id)
+   para os botões Concluir, Editar horário, Excluir e "Outro no mesmo horário" saberem
+   exatamente qual compromisso é. Não muda nada no Google sozinho. */
+(function(){
+"use strict";
+var AG = window.__AG = window.__AG || { ev:{}, cals:{}, server:null, mcp:null, log:[] };
+var DIG = ["​","‌","‍","⁠"], MARK = "⁣";
+function hash(s){ var h = 0x811c9dc5; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function token(key){ var h = hash(key), h2 = hash(key + "#"), out = MARK; for (var i=0;i<16;i++){ var v = i < 8 ? (h >>> (i*4)) & 3 : (h2 >>> ((i-8)*4)) & 3; out += DIG[v]; } return out; }
+AG.token = token;
+AG.TOKRE = /⁣[​‌‍⁠]{16}/;
+AG.TOKRE_G = /⁣[​‌‍⁠]{16}/g;
+AG.limpa = function(s){ return String(s == null ? "" : s).replace(AG.TOKRE_G, ""); };
+function eventsOf(r){ if (!r) return null; if (Array.isArray(r.events)) return r.events; if (r.payload && Array.isArray(r.payload.events)) return r.payload.events; return null; }
+function calsOf(r){ if (!r) return null; if (Array.isArray(r.calendars)) return r.calendars; if (r.payload && Array.isArray(r.payload.calendars)) return r.payload.calendars; return null; }
+function tag(tool, args, r){
+  var t = String(tool).replace(/^.*__/, "");
+  if (t === "list_calendars") { (calsOf(r) || []).forEach(function(c){ if (c && c.id) AG.cals[c.id] = c; }); return r; }
+  if (t !== "list_events") return r;
+  var cal = (args && args.calendarId) || "primary";
+  (eventsOf(r) || []).forEach(function(e){
+    if (!e || !e.id) return;
+    var key = cal + "|" + e.id, tk = token(key);
+    var base = AG.limpa(e.summary);
+    AG.ev[tk] = { key:key, cal:cal, id:e.id, summary:base, start:e.start, end:e.end, location:e.location || "", description:e.description || "", htmlLink:e.htmlLink || "", recurring: !!e.recurringEventId };
+    e.summary = (base || "(sem título)") + tk;
+  });
+  return r;
+}
+function wrap(api){
+  if (!api || api.__ag) return api;
+  AG.mcp = api;
+  var w = Object.assign({}, api);
+  w.__ag = true;
+  w.callTool = function(server, tool, args){
+    AG.log.push("call " + tool);
+    if (/calendar|agenda/i.test(server)) AG.server = server;
+    return api.callTool(server, tool, args).then(function(r){ return tag(tool, args, r); });
+  };
+  w.watchTool = function(server, tool, args, cb, opts){
+    AG.log.push("watch " + tool);
+    if (/calendar|agenda/i.test(server)) AG.server = server;
+    return api.watchTool(server, tool, args, function(ev){ if (ev && ev.type === "data") tag(tool, args, ev.result); cb(ev); }, opts);
+  };
+  return w;
+}
+if (window.claude && typeof window.claude.use === "function" && !window.claude.__ag) {
+  var use = window.claude.use;
+  window.claude.use = function(name){
+    var p = use.apply(this, arguments);
+    return name === "mcp" ? Promise.resolve(p).then(wrap) : p;
+  };
+  window.claude.__ag = true;
+}
+})();
+</script><!--AGENDA:FIM-->
