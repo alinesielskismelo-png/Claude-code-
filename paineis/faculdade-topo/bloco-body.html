@@ -20,4 +20,34 @@
 @media (max-width:820px){#view-faculdade .fx-top .fx-crest img{height:96px!important}#view-faculdade .fx-top .fx-crest::after{font-size:32px}}
 @media (max-width:620px){#view-faculdade .fx-top .fx-crest img{height:84px!important}#view-faculdade .fx-top .fx-crest::after{font-size:28px}}
 </style>
+<script id="fxtop-js">
+/* Brasão da PUC: devolve o branco de dentro (livro VERITAS etc.) que ficou transparente; o fundo de fora continua transparente */
+(function(){
+  var orig=null, done=null, busy=false;
+  function make(src){
+    busy=true;
+    var im=new Image();
+    im.onload=function(){
+      var w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+      var x=c.getContext('2d');x.drawImage(im,0,0);
+      var d=x.getImageData(0,0,w,h),p=d.data,out=new Uint8Array(w*h),q=[];
+      function push(i){if(!out[i]&&p[i*4+3]<200){out[i]=1;q.push(i);}}
+      for(var i=0;i<w;i++){push(i);push((h-1)*w+i);}
+      for(var j=0;j<h;j++){push(j*w);push(j*w+w-1);}
+      while(q.length){var k=q.pop(),cx=k%w;if(cx>0)push(k-1);if(cx<w-1)push(k+1);if(k>=w)push(k-w);if(k<w*(h-1))push(k+w);}
+      for(var k=0;k<w*h;k++){if(!out[k]&&p[k*4+3]<255){var a=p[k*4+3]/255;p[k*4]=Math.round(p[k*4]*a+255*(1-a));p[k*4+1]=Math.round(p[k*4+1]*a+255*(1-a));p[k*4+2]=Math.round(p[k*4+2]*a+255*(1-a));p[k*4+3]=255;}}
+      x.putImageData(d,0,0);done=c.toDataURL('image/png');busy=false;apply();
+    };
+    im.src=src;
+  }
+  function apply(){
+    if(!orig){var f=document.getElementById('fcPuc');if(f&&f.getAttribute('src'))orig=f.getAttribute('src');else return;}
+    if(!done){if(!busy)make(orig);return;}
+    var imgs=document.getElementsByTagName('img');
+    for(var i=0;i<imgs.length;i++){if(imgs[i].getAttribute('src')===orig)imgs[i].src=done;}
+  }
+  setInterval(apply,800);
+  document.addEventListener('click',function(){setTimeout(apply,60);},true);
+})();
+</script>
 <!--FXTOP:FIM-->
