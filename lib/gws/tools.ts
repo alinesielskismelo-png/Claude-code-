@@ -20,9 +20,9 @@ async function g(url: string, init: RequestInit = {}): Promise<unknown> {
     if (r.status === 204) return {};
     if (r.ok) return r.json();
     const body = await r.text().catch(() => "");
-    // Limite de velocidade do Google: espera um pouco e tenta de novo (até 3 vezes).
-    if (isRateLimit(r.status, body) && attempt < 3) {
-      await sleep(400 * 2 ** attempt + Math.random() * 200);
+    // Limite de velocidade do Google: espera cada vez mais e tenta de novo (até 4 vezes, ~10 s no total).
+    if (isRateLimit(r.status, body) && attempt < 4) {
+      await sleep(700 * 2 ** attempt + Math.random() * 400);
       continue;
     }
     throw httpError(r.status, body);
@@ -235,11 +235,22 @@ const viewUrl = (threadId: string) => `https://mail.google.com/mail/u/0/#all/${t
 function splitAddrs(v: string): string[] {
   return v ? v.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((x) => x.trim()).filter(Boolean) : [];
 }
-function displayNames(addrs: string[]): Record<string, string> {
-  const out: Record<string, string> = {};
+/** "Nome <email>" → email puro, como os conectores do claude.ai devolvem. */
+function bareEmail(a: string): string {
+  const m = a.match(/<([^>]+)>/);
+  return (m ? m[1] : a).replace(/^"|"$/g, "").trim();
+}
+/** Lista {emailAddress, displayName}, o formato que os artefatos esperam. */
+function displayNames(addrs: string[]): { emailAddress: string; displayName: string }[] {
+  const out: { emailAddress: string; displayName: string }[] = [];
+  const seen = new Set<string>();
   for (const a of addrs) {
     const m = a.match(/^\s*"?([^"<]*)"?\s*<([^>]+)>/);
-    if (m && m[1].trim()) out[m[2].trim()] = m[1].trim();
+    if (!m || !m[1].trim()) continue;
+    const email = m[2].trim();
+    if (seen.has(email.toLowerCase())) continue;
+    seen.add(email.toLowerCase());
+    out.push({ emailAddress: email, displayName: m[1].trim() });
   }
   return out;
 }
@@ -264,11 +275,11 @@ function msgOut(m: GMsg, full: boolean) {
     threadId: m.threadId,
     subject: header(m, "subject"),
     snippet: m.snippet || "",
-    sender: from,
+    sender: bareEmail(from),
     date: m.internalDate ? new Date(Number(m.internalDate)).toISOString() : header(m, "date"),
     labelIds: m.labelIds || [],
-    toRecipients: to,
-    ccRecipients: cc,
+    toRecipients: to.map(bareEmail),
+    ccRecipients: cc.map(bareEmail),
     addressDisplayNames: displayNames([from, ...to, ...cc]),
     ...(full ? { plaintextBody: plain(m.payload).slice(0, 200_000) } : {}),
   };
@@ -284,7 +295,7 @@ async function searchThreads(a: Args) {
   const meta = "format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Cc&metadataHeaders=Date";
   // Cada conversa custa 10 "unidades" e o Gmail aceita ~250 por segundo: poucas por vez, com pausa,
   // e cache por historyId (a conversa só é buscada de novo quando muda).
-  const threads = await pool(list.threads || [], 3, async (t) => {
+  const threads = await pool(list.threads || [], 2, async (t) => {
     const key = `${t.id}:${t.historyId || ""}`;
     const hit = threadCache.get(key);
     if (hit) return hit;
