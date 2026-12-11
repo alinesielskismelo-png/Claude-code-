@@ -282,3 +282,4 @@ select.es-inp{appearance:auto}
 .es-cust span{color:#fff;font-weight:800;font-size:14px;line-height:1;text-shadow:0 0 3px #0006}
 .es-cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .es-sw{display:grid!important;grid-template-columns:repeat(8,24px);gap:9px}
+.es-fp{gap:4px 10px;font-size:11.5px}.es-fp span{white-space:nowrap}

@@ -284,6 +284,7 @@ select.es-inp{appearance:auto}
 .es-cust span{color:#fff;font-weight:800;font-size:14px;line-height:1;text-shadow:0 0 3px #0006}
 .es-cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
 .es-sw{display:grid!important;grid-template-columns:repeat(8,24px);gap:9px}
+.es-fp{gap:4px 10px;font-size:11.5px}.es-fp span{white-space:nowrap}
 
 </style>
 <script>
@@ -502,7 +503,7 @@ function resumo(){
  var pf_=tot?Math.round(fac/tot*100):0;
  if(estreito())return '<div class="es-sum" style="grid-template-columns:1fr 1fr 1fr"><div class="es-card"><div class="es-k">Semana</div><div class="es-v">'+hm(tot)+'</div>'+(mt?'<div class="es-split"><i style="width:'+Math.min(100,tot/(mt*36))+'%;background:var(--es-mar)"></i></div>':'')+'</div><div class="es-card"><div class="es-k">Estrelas</div><div class="es-v" style="color:var(--es-mag)">'+st_(true,20)+'<span style="color:var(--es-tit)">'+est+'</span></div></div><div class="es-card"><div class="es-k">Seguidos</div><div class="es-v"><span class="es-fogo">'+ic('fire')+'</span>'+seq+'<small>'+(seq===1?'dia':'dias')+'</small></div></div></div>';
  return '<div class="es-sum">'
- +'<div class="es-card"><div class="es-k">Nesta semana</div><div class="es-v">'+hm(tot)+(mt?'<small>de '+mt+'h de meta</small>':'')+'</div>'+(mt?'<div class="es-split"><i style="width:'+Math.min(100,tot/(mt*36))+'%;background:var(--es-mar)"></i></div>':'<div class="es-split">'+split+'</div>')+(tot?'<div class="es-fp"><span><i style="background:#9FB4E6"></i>Faculdade '+pf_+'%</span><span><i style="background:#F2A9C6"></i>Pessoal '+(100-pf_)+'%</span></div>':'')+'</div>'
+ +'<div class="es-card"><div class="es-k">Nesta semana</div><div class="es-v">'+hm(tot)+(mt?'<small>de '+mt+'h de meta</small>':'')+'</div>'+(mt?'<div class="es-split"><i style="width:'+Math.min(100,tot/(mt*36))+'%;background:var(--es-mar)"></i></div>':'<div class="es-split">'+split+'</div>')+(tot?'<div class="es-fp">'+(pf_?'<span><i style="background:#9FB4E6"></i>Faculdade '+pf_+'%</span>':'')+(100-pf_?'<span><i style="background:#F2A9C6"></i>Pessoal '+(100-pf_)+'%</span>':'')+'</div>':'')+'</div>'
  +'<div class="es-card"><div class="es-k">Estrelas da semana</div><div class="es-v" style="color:var(--es-mag)">'+st_(true,22)+'<span style="color:var(--es-tit)">'+est+'</span><small>uma a cada 30 min</small></div></div>'
  +'<div class="es-card"><div class="es-k">Dias seguidos estudando</div><div class="es-v"><span class="es-fogo">'+ic('fire')+'</span>'+seq+'<small>'+(seq===1?'dia':'dias')+'</small></div>'+(seq&&!DB.reg.some(function(r){return r.data===hoje()})?'<div class="es-muted" style="margin-top:6px">Estude hoje para manter a sequência.</div>':seq?'<div class="es-muted" style="margin-top:6px">Hoje já conta.</div>':'<div class="es-muted" style="margin-top:6px">Um estudo hoje começa a sequência.</div>')+'</div>'
  +'<div class="es-card"><div class="es-k">Planejado feito</div><div class="es-v">'+pf+'<small>de '+pl.length+(pl.length===1?' item':' itens')+'</small></div><div class="es-split">'+(pl.length?'<i style="width:'+(pf/pl.length*100)+'%;background:var(--es-verde)"></i>':'')+'</div></div></div>';
