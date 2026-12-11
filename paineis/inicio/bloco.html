@@ -164,7 +164,7 @@ var HUB="https://sielskis-workspace.vercel.app/view/f5eacb40-32e5-4eda-834e-c97f
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var TIPOS=[["lembrete","Lembrete","vai para os lembretes"],["prazo","Prazo","data final de algo"],["tarefa","Tarefa","algo para fazer"],["evento","Evento","tem hora e lugar"]];
 var NOME={lembrete:"Lembrete",prazo:"Prazo",tarefa:"Tarefa",evento:"Evento",feriado:"Feriado"};
-var S={tipos:{},humor:{},mail:null,db:null,demo:W.__IN_DEMO||null};
+var S={estado:{},tipos:{},humor:{},mail:null,db:null,demo:W.__IN_DEMO||null};
 function $(s,r){return (r||D).querySelector(s)}
 function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -273,6 +273,12 @@ function renderMail(){
   var cont=$("#inCont .in-ml-r b"); if(cont) cont.textContent=m?m.pend.length:"–";
 }
 function de(x){var a=(x.addressDisplayNames||[])[0];return (a&&a.displayName)||String(x.sender||"").replace(/<.*/,"").trim()}
+function tem(c,id){if(!c)return false;if(Array.isArray(c))return c.indexOf(id)>=0;return Object.prototype.hasOwnProperty.call(c,id)}
+/* mesma regra da caixa de e-mails: não lido no Gmail e não aberto no Painel; "marcar como não lido" devolve */
+function pendente(x){var es=S.estado||{},ids=[x.id,x.threadId];
+  if(ids.some(function(i){return tem(es.naoLidos,i)}))return true;
+  if((x.labelIds||[]).indexOf("UNREAD")<0)return false;
+  return !ids.some(function(i){return tem(es.abertos,i)})}
 async function contarMail(){
   if(S.demo){S.mail=S.demo.mail;renderMail();return}
   try{
@@ -280,7 +286,7 @@ async function contarMail(){
     var r=await api.callTool("Gmail","search_threads",{query:"in:inbox newer_than:2d -in:spam",pageSize:100});
     var th=(r&&(r.threads||(r.payload&&r.payload.threads)))||[]; var tot=0,pend=[];
     th.forEach(function(t){(t.messages||[]).forEach(function(x){var dt=new Date(x.date);if(!(dt>=hoje0))return;var lb=x.labelIds||[];if(lb.indexOf("SENT")>=0||lb.indexOf("CATEGORY_PROMOTIONS")>=0||lb.indexOf("SPAM")>=0)return;tot++;
-      if((x.labelIds||[]).indexOf("UNREAD")>=0)pend.push({de:de(x),assunto:x.subject||"(sem assunto)",dt:dt})})});
+      if(pendente(x))pend.push({de:de(x),assunto:x.subject||"(sem assunto)",dt:dt})})});
     pend.sort(function(a,b){return b.dt-a.dt});
     S.mail={total:tot,pend:pend,em:Date.now()};
   }catch(e){ if(!S.mail) S.mail={total:0,pend:[],erro:true}; }
@@ -424,6 +430,7 @@ function boot(){
   if(c&&typeof c.use==="function"){
     c.use("db").then(function(db){S.db=db;
       db.doc("inicio/tipos").onSnapshot(function(d){var x=d&&d.exists?d.data():null;S.tipos=(x&&x.mapa)||{};agenda()},function(){});
+      db.doc("emails/estado").onSnapshot(function(d){S.estado=(d&&d.exists?d.data():null)||{};if(S.mail)contarMail()},function(){});
       db.collection("saude").onSnapshot(function(s){var o={};s.docs.forEach(function(d){o[d.id]=d.data()});S.humor=o;renderHumor()},function(){});
     }).catch(function(){});
   }
