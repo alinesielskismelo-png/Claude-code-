@@ -117,7 +117,7 @@ textarea.sn-in{min-height:70px;resize:vertical}
 #view-saude .sn-acp-t svg{width:19px;height:19px}
 #view-saude .sn-acp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #view-saude .sn-box{background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:13px 15px;min-width:0;display:flex;flex-direction:column}
-#view-saude .sn-box .sn-h3{margin-bottom:8px}
+#view-saude .sn-box .sn-h3{margin-bottom:8px}#view-saude .sn-box .sn-bars{margin-top:auto}
 #view-saude .sn-cl{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
 #view-saude .sn-cl label{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--sn-txt)}
 #view-saude .sn-cl input{width:16px;height:16px;accent-color:#03937A;flex:none}
@@ -559,7 +559,7 @@ function blocoAcomp(qual, link) {
    <div class="sn-box"><span class="sn-h3">Hora de acordar</span><p style="margin:0 0 4px;font-size:13.5px">Toque quando levantar. Horário parecido todo dia deixa o resto mais estável.</p><div class="sn-bars">${dias14.map(k => { const t = D.acordar[k]; if (!t) return `<i style="height:3px;background:#F4E9D7"></i>`; const [x, y] = t.split(":").map(Number); const mi = x * 60 + y; const hgt = Math.max(8, Math.min(100, 100 - (mi - 300) / 6)); return `<i class="${medA != null && Math.abs(mi - medA) > 60 ? "fora" : ""}" style="height:${hgt}%" title="${dCurta(k)}: ${t}"></i>`; }).join("")}</div><div class="sn-foot" style="margin-top:2px"><span>${medA != null ? "média " + pad(Math.floor(medA / 60)) + ":" + pad(medA % 60) + (fora ? " · " + fora + (fora === 1 ? " dia" : " dias") + " fora" : "") : "últimos 14 dias"}</span><button class="sn-b soft" data-sn="acordei">${D.acordar[hj] ? "Hoje: " + D.acordar[hj] : "Acordei agora"}</button></div></div>
    <div class="sn-box"><span class="sn-h3">Âncoras de hoje</span>${cl(anc, D.ancoras.feitos, "ancoras", false)}<div class="sn-foot" style="margin-top:auto;padding-top:8px"><span>${D.ancoras.feitos.length} de ${anc.length}</span><a class="sn-b link" href="#humor">Abrir Humor ›</a></div></div>
   </div>`;
-  return `<div class="sn-ch"><div><div class="sn-eb">Ferramentas do dia</div><div class="sn-h2">${qual === "b" ? "Ritmo e estabilidade" : "Foco e rotina"}</div><p>${qual === "b" ? "O que ajuda a manter o dia estável. Fica salvo e você mexe quando quiser." : "Para sair de casa sem esquecer nada, destravar o que parou e escolher uma coisa só."}</p></div>${link ? `<button class="sn-b soft" data-sn="aba" data-v="${qual === "b" ? "tab" : "tdah"}">Página completa ${I.right}</button>` : ""}</div>${qual === "b" ? b : a}`;
+  return `<div class="sn-ch"><div><div class="sn-eb">Ferramentas do dia</div><div class="sn-h2">${qual === "b" ? "Ritmo e estabilidade" : "Foco e rotina"}</div><p>${qual === "b" ? "O que ajuda a manter o dia estável. Fica salvo e você mexe quando quiser." : "Sair sem esquecer nada, destravar o que parou e escolher uma coisa só."}</p></div>${link ? `<button class="sn-b soft" data-sn="aba" data-v="${qual === "b" ? "tab" : "tdah"}">Página completa ${I.right}</button>` : ""}</div>${qual === "b" ? b : a}`;
 }
 function blocoAreas() {
   return `<div class="sn-ch"><div><div class="sn-eb">Tudo da Saúde</div><div class="sn-h2">Cada área tem sua página</div><p>O conteúdo completo de cada uma, com as ferramentas. Toque para abrir.</p></div></div>
