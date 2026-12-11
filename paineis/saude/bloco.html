@@ -15,8 +15,8 @@
 #view-saude .sn-tab[aria-selected="true"]{background:var(--sn-nav);color:#fff}
 #view-saude .sn-sp{flex:1}
 #view-saude .sn-div{width:1px;height:22px;background:var(--sn-bd);margin:0 4px;flex:none}
-#view-saude .sn-tab.sn-tabico{display:inline-grid;place-items:center;padding:0;width:36px;height:33px}
-#view-saude .sn-tab.sn-tabico svg{width:17px;height:17px}
+#view-saude .sn-tab.sn-tabico{display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;align-self:stretch}
+#view-saude .sn-tab.sn-tabico svg{width:17px;height:17px;display:block}
 #view-saude .sn-tab:not([aria-selected="true"]):hover{background:var(--sn-rosa3)}
 #view-saude .sn-areas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #view-saude .sn-area{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:13px 14px;text-align:left;cursor:pointer;font-family:inherit;min-height:76px}
@@ -35,7 +35,7 @@
 #view-saude .sn-card{background:var(--sn-card);border:1px solid var(--sn-bd);border-radius:14px;padding:20px 22px;min-width:0}
 #view-saude .sn-full{margin-bottom:18px}
 #view-saude .sn-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-#view-saude .sn-ch p{margin:4px 0 0;color:var(--sn-mut);font-size:14px;max-width:560px}
+#view-saude .sn-ch p{margin:4px 0 0;color:var(--sn-mut);font-size:14px;max-width:720px;text-wrap:pretty}
 #view-saude .sn-eb{color:var(--sn-vin);font-weight:700;font-size:13px}
 #view-saude .sn-h2{margin:2px 0 0;color:var(--sn-tit);font-size:20px;font-weight:700}
 #view-saude .sn-h3{margin:0;color:var(--sn-tit);font-size:15.5px;font-weight:700}
@@ -122,7 +122,9 @@ textarea.sn-in{min-height:70px;resize:vertical}
 #view-saude .sn-cl input{width:16px;height:16px;accent-color:#03937A;flex:none}
 #view-saude .sn-cl input:checked+span{text-decoration:line-through;color:var(--sn-mut)}
 #view-saude .sn-cl .x{margin-left:auto;border:0;background:none;color:var(--sn-mut);cursor:pointer;font-size:15px;padding:0 4px}
-#view-saude .sn-add{display:flex;gap:6px;margin-top:8px}
+#view-saude .sn-add{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+#view-saude .sn-box .sn-nota{margin:-4px 0 8px;font-size:12.5px;color:var(--sn-mut)}
+#view-saude .sn-box .sn-txt{margin:0 0 8px;font-size:13.5px;min-height:38px}
 #view-saude .sn-add .sn-in{padding:6px 9px;font-size:13px}
 #view-saude .sn-bars{display:flex;gap:4px;align-items:flex-end;height:58px;margin:6px 0}
 #view-saude .sn-bars i{flex:1;border-radius:4px 4px 2px 2px;background:var(--sn-rosa2);min-height:3px}
@@ -543,9 +545,9 @@ function blocoAcomp(qual) {
   const fora = dias14.filter(k => { const t = D.acordar[k]; if (!t || medA == null) return false; const [a, b] = t.split(":").map(Number); return Math.abs(a * 60 + b - medA) > 60; }).length;
   const cl = (lista, feitos, g, remov) => `<div class="sn-cl">${lista.map((t, i) => `<label><input type="checkbox" data-sn-ck="${g}" data-i="${i}" ${feitos.includes(i) ? "checked" : ""}><span>${esc(t)}</span>${remov ? `<button class="x" data-sn="rm-${g}" data-i="${i}" aria-label="Tirar">×</button>` : ""}</label>`).join("")}</div>`;
   const a = `<div class="sn-acp">
-   <div class="sn-box"><span class="sn-h3">Saída de casa</span>${cl(saida, D.saida.feitos, "saida", true)}<div class="sn-add"><input class="sn-in" data-sn-in="addsaida" placeholder="Acrescentar item"><button class="sn-b" data-sn="add-saida">${I.plus}</button></div><div class="sn-foot" style="margin-top:auto;padding-top:8px"><span>zera sozinha todo dia</span></div></div>
-   <div class="sn-box"><span class="sn-h3">O que travou</span>${D.travou.length ? `<div class="sn-cl">${D.travou.map((t, i) => `<label><input type="checkbox" data-sn-ck="travou" data-i="${i}"><span>${esc(t)}</span><button class="sn-mini" data-sn="passo-de" data-i="${i}" style="margin-left:auto">1º passo</button></label>`).join("")}</div>` : `<p style="margin:0;font-size:13.5px;color:#7A7E95">Anote aqui o que está parado. Marcar tira da lista.</p>`}<div class="sn-add"><input class="sn-in" data-sn-in="addtravou" placeholder="O que está parado?"><button class="sn-b" data-sn="add-travou">${I.plus}</button></div></div>
-   <div class="sn-box"><span class="sn-h3">Uma coisa agora</span><p style="margin:0 0 8px;font-size:13.5px">Quando tudo parece urgente, escolha só uma. O resto espera aqui embaixo.</p><input class="sn-in" data-sn-in="agora" placeholder="A única coisa de agora" value="${esc(D.agora || "")}"><div class="sn-foot" style="margin-top:auto;padding-top:8px"><span>${D.agora ? "fica salva até você trocar" : ""}</span>${D.agora ? `<button class="sn-b link" data-sn="agora-feito">Feito ✓</button>` : ""}</div></div>
+   <div class="sn-box"><span class="sn-h3">Saída de casa</span><p class="sn-nota">zera sozinha todo dia</p>${cl(saida, D.saida.feitos, "saida", true)}<div class="sn-add"><input class="sn-in" data-sn-in="addsaida" placeholder="Acrescentar item"><button class="sn-b" data-sn="add-saida">${I.plus}</button></div></div>
+   <div class="sn-box"><span class="sn-h3">O que travou</span><p class="sn-nota">marcar tira da lista</p>${D.travou.length ? `<div class="sn-cl">${D.travou.map((t, i) => `<label><input type="checkbox" data-sn-ck="travou" data-i="${i}"><span>${esc(t)}</span><button class="sn-mini" data-sn="passo-de" data-i="${i}" style="margin-left:auto">1º passo</button></label>`).join("")}</div>` : `<p class="sn-txt">Anote aqui o que está parado.</p>`}<div class="sn-add"><input class="sn-in" data-sn-in="addtravou" placeholder="O que está parado?"><button class="sn-b" data-sn="add-travou">${I.plus}</button></div></div>
+   <div class="sn-box"><span class="sn-h3">Uma coisa agora</span><p class="sn-nota">${D.agora ? "fica salva até você trocar" : "escolha só uma"}</p><p class="sn-txt">Quando tudo parece urgente, o resto espera aqui embaixo.</p><div class="sn-add"><input class="sn-in" data-sn-in="agora" placeholder="A única coisa de agora" value="${esc(D.agora || "")}">${D.agora ? `<button class="sn-b" data-sn="agora-feito" title="Feito">✓</button>` : ""}</div></div>
   </div>`;
   const b = `<div class="sn-acp">
    <div class="sn-box"><span class="sn-h3">Meu plano de sinais</span><div class="sn-plano"><label><b>O que eu noto primeiro</b><textarea data-sn-plano="noto" placeholder="O que muda em mim antes de tudo">${esc(D.plano.noto || "")}</textarea></label><label><b>O que eu faço</b><textarea data-sn-plano="faco" placeholder="O que me ajuda a voltar">${esc(D.plano.faco || "")}</textarea></label><label><b>Quem eu aviso</b><textarea data-sn-plano="aviso" placeholder="Nome e telefone">${esc(D.plano.aviso || "")}</textarea></label></div></div>
