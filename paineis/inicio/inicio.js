@@ -260,7 +260,7 @@ function espacarDia(){
   var wrap=$("#calBody .wk-wrap.one");if(!wrap)return;var g=$(".wk-grid",wrap);if(!g||g.dataset.inS)return;
   var f=HN/HORA;g.dataset.inS="1";g.style.gridTemplateRows=(HN*24)+"px";g.style.height=(HN*24)+"px";
   wrap.querySelectorAll(".wk-hours .hour").forEach(function(h){h.style.height=HN+"px"});
-  wrap.querySelectorAll(".wk-col").forEach(function(c){c.style.height=(HN*24)+"px"});
+  [g].concat([].slice.call(wrap.querySelectorAll(".wk-col,.wk-hours"))).forEach(function(c){if(c!==g)c.style.height=(HN*24)+"px";var bs=getComputedStyle(c).backgroundSize;if(bs&&/px/.test(bs))c.style.backgroundSize=bs.replace(/([\d.]+)px/g,function(m,n){return (parseFloat(n)*f)+"px"})});
   wrap.querySelectorAll(".wk-col [style*='top:']").forEach(function(b){var st=b.style;var t=parseFloat(st.top),h=parseFloat(st.height);if(!isNaN(t))st.top=(t*f)+"px";if(!isNaN(h))st.height=Math.max(h*f,36)+"px"});
   var sc=$(".wk-scroll",wrap);if(sc)sc.scrollTop=sc.scrollTop*f;
 }
