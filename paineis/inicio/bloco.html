@@ -351,7 +351,7 @@ function pendente(x){var es=S.estado||{},ids=[x.id,x.threadId];
   if((x.labelIds||[]).indexOf("UNREAD")<0)return false;
   return !ids.some(function(i){return tem(es.abertos,i)})}
 /* "relevante" = mesmo filtro da Em evidência: sem promoções, publicidade, cobranças/financeiro e posts aleatórios do LinkedIn (convites ficam) */
-var COBRA=/fatura|boleto|cobran|pagamento|pague|vencimento|vence hoje|em atraso|d[ée]bito|cr[ée]dito|cart[ãa]o|empr[ée]stimo|parcela|pix|limite|regularize|negocia|d[íi]vida|saldo|extrato|upgrade|assinatura|renova[çc][ãa]o|plano|oferta|desconto|promo|cupom|frete gr[áa]tis|black friday|liquida/i;
+var COBRA=/pend[êe]ncia|aprovado|recusad|fatura|boleto|cobran|pagamento|pague|vencimento|vence hoje|em atraso|d[ée]bito|cr[ée]dito|cart[ãa]o|empr[ée]stimo|parcela|pix|limite|regularize|negocia|d[íi]vida|saldo|extrato|upgrade|assinatura|renova[çc][ãa]o|plano|oferta|desconto|promo|cupom|frete gr[áa]tis|black friday|liquida/i;
 var BANCO=/c6|nubank|ita[úu]|bradesco|santander|banco|bank|caixa econ|picpay|mercado ?pago|inter\b|serasa|pagbank|pagseguro|stone|neon|next|will bank|sicoob|sicredi|vivo|claro|tim\b|oi\b|netflix|spotify|amazon|shopee|magalu|ifood|uber/i;
 function relevante(x){var lb=x.labelIds||[];if(lb.indexOf("CATEGORY_PROMOTIONS")>=0)return false;
   var de=(x.sender||"")+" "+((x.addressDisplayNames||[]).map(function(a){return a.displayName+" "+a.emailAddress}).join(" ")),as=(x.subject||"")+" "+(x.snippet||"");
@@ -366,7 +366,7 @@ async function contarMail(){
     var api=await W.claude.use("mcp"); var hoje0=new Date();hoje0.setHours(0,0,0,0);
     var r=await api.callTool("Gmail","search_threads",{query:"in:inbox newer_than:2d -in:spam",pageSize:100});
     var th=(r&&(r.threads||(r.payload&&r.payload.threads)))||[]; var tot=0,pend=[];
-    th.forEach(function(t){(t.messages||[]).forEach(function(x){var dt=new Date(x.date);if(!(dt>=hoje0))return;var lb=x.labelIds||[];if(lb.indexOf("SENT")>=0||lb.indexOf("SPAM")>=0||!relevante(x))return;tot++;
+    th.forEach(function(t){(t.messages||[]).forEach(function(x){var dt=new Date(x.date);if(!(dt>=hoje0))return;var lb=x.labelIds||[];if(lb.indexOf("SENT")>=0||lb.indexOf("SPAM")>=0)return;var rv=typeof W.__emailsRelevante==="function"?(function(){try{return W.__emailsRelevante(t)}catch(e){return relevante(x)}})():relevante(x);if(!rv)return;tot++;
       if(pendente(x))pend.push({de:de(x),assunto:x.subject||"(sem assunto)",dt:dt})})});
     pend.sort(function(a,b){return b.dt-a.dt});
     S.mail={total:tot,pend:pend,em:Date.now()};
