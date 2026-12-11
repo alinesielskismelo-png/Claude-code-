@@ -248,6 +248,10 @@ const OPORT_Q = '{label:"University & Education/Oportunidades" (' + UE_Q + ' sub
 const DEBT_RE = /cobran[cç]a|fatura|boleto|pend[eê]ncia|d[ée]bito|d[ií]vida|inadimpl|negativa[cç]|serasa|em atraso|vencid[ao]|renegocia|acordo de pagamento|pagamento|payment|invoice|overdue|past due|parcela|mensalidade|pix (recebido|enviado|agendado)|cart[aã]o de cr[ée]dito|extrato|reembolso|nota fiscal|seu pedido|pedido (n|#|confirmado|enviado|entregue)|your order|order #|receipt|recibo|compra (aprovada|confirmada|realizada)|farm[aá]cia|drogaria|assinatura (renovada|cancelada)|renova[cç][aã]o autom/i;
 const SHOP_RE = /oferta|desconto|promo[cç][aã]o|\bpromo\b|cupom|frete gr[aá]tis|black friday|liquida[cç][aã]o|% ?off|\bsale\b|imperd[ií]vel|[uú]ltimas unidades|aproveite|newsletter|unsubscribe|descadastr/i;
 const SHOP_FROM = /(^|[@.])(mkt|marketing|newsletter|news|promo|ofertas|campaign|mailing|email\.|e\.|em\.|info\.)/i;
+// Remetentes de cobrança/negociação de dívida, monitoramento de crédito e ruído conhecido.
+const FIN_FROM = /acordocerto|acerto\.com|recupera|serasa|muvir|quitaja|limpanome|boavista|spc\b/i;
+const RUIDO_RE = /daily digest|posted new notes|resumo di[aá]rio de notifica|nenhum evento programado|upgrade now|approaching your limits|sugest[aã]o de vagas|envie sua candidatura|vagas para voc[eê]|job alert/i;
+const RUIDO_FROM = /sugestaovagas|cambly|substack\.com|medium\.com|calendar-notification/i;
 const LI_OK = /convid|convite|invit|entrevista|interview|mensagem|message|evento|event|recrutador|recruiter|aceit|accepted your/i;
 function textoDe(t) {
   const ms = (t && t.messages) || [];
@@ -259,14 +263,15 @@ function relevante(t) {
   if (labels.has("SPAM") || labels.has("TRASH") || labels.has("CATEGORY_PROMOTIONS")) return false;
   if (labels.has("SENT") && !labels.has("INBOX")) return false;
   if (DEBT_RE.test(txt) || SHOP_RE.test(txt)) return false;
+  if (FIN_FROM.test(from) || RUIDO_FROM.test(from) || RUIDO_RE.test(txt)) return false;
   if (/linkedin\.com$/.test(from.split("@")[1] || "")) return LI_OK.test(txt) && !/publicou|posted|reagiu|reacted|comentou|commented|visualiz|viewed|vagas|jobs|notifica/i.test(txt);
   if (labels.has("CATEGORY_SOCIAL")) return LI_OK.test(txt);
   if (SHOP_FROM.test(from) && !/edu|gov|jus|pucgoias/.test(from)) return false;
   return true;
 }
 window.__emailsRelevante = relevante;
-const boaNoticia = t => { const { txt } = textoDe(t); return !DEBT_RE.test(txt) && !SHOP_RE.test(txt); };
-const semDebt = t => !DEBT_RE.test(textoDe(t).txt);
+const boaNoticia = t => { const { txt, from } = textoDe(t); return !DEBT_RE.test(txt) && !SHOP_RE.test(txt) && !FIN_FROM.test(from); };
+const semDebt = t => { const { txt, from } = textoDe(t); return !DEBT_RE.test(txt) && !FIN_FROM.test(from); };
 
 const PASTAS = {
   evid: { n: "Em evidência", ic: "cartaab", q: "in:inbox newer_than:30d -category:promotions", page: 40, filtro: relevante, poll: 120e3,
