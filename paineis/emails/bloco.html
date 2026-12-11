@@ -64,7 +64,7 @@
 #ml-box .ml-aberto{display:flex;flex-direction:column;min-height:0;flex:1}
 #ml-box .ml-barra{display:flex;align-items:center;gap:2px;padding:10px 12px;border-bottom:1px solid var(--ml-borda);background:var(--ml-bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 #ml-box .ml-barra .ml-esp{flex:1}
-#ml-box .ml-tb{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:9px;padding:6px 8px;font-size:13px;font-weight:600;color:var(--ml-txt);white-space:nowrap}
+#ml-box .ml-tb{text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:9px;padding:6px 8px;font-size:13px;font-weight:600;color:var(--ml-txt);white-space:nowrap}
 #ml-box .ml-tb:hover{background:#fff;border-color:var(--ml-borda)}
 #ml-box .ml-tb.ml-on{color:var(--ml-mag)}
 #ml-box .ml-tb.ml-on svg{fill:currentColor}
@@ -190,6 +190,8 @@
   #ml-box .ml-ptag,#ml-box .ml-menu{left:10px!important;right:10px!important;width:auto}
   #ml-box .ml-foot{padding:9px 14px}
 }
+
+#ml-box a{text-decoration:none}
 
 </style>
 <script>
@@ -432,7 +434,7 @@ async function abrirConversa(id) {
 /* ---------- corpo bonito a partir do texto ---------- */
 function linkar(s) {
   // s já escapado. "texto <url>" vira um botão com o texto; url solta vira botão com o domínio.
-  s = s.replace(/([^\n&<>]{2,60}?)\s*&lt;(https?:\/\/[^\s&]+(?:&amp;[^\s&]+)*)&gt;/g, (a, txt, u) => chip(u, txt.trim()));
+  s = s.replace(/([^\n&<>]{2,60}?)\s*&lt;(https?:\/\/[^\s&]+(?:&amp;[^\s&]+)*)&gt;/g, (a, txt, u) => { const m = txt.match(/^(?:(?:amp|gt|lt|quot|#\d+);\s*)+/); const pre = m ? "&" + m[0] : ""; txt = (m ? txt.slice(m[0].length) : txt).trim(); return (m ? pre.slice(1) : "") + (txt.length > 1 ? chip(u, txt) : " " + chip(u)); });
   s = s.replace(/&lt;(https?:\/\/[^\s]+?)&gt;/g, (a, u) => chip(u));
   s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (a, p, u) => p + chip(u));
   s = s.replace(/(^|[\s(])([\w.+-]+@[\w-]+\.[\w.-]+)/g, (a, p, e) => p + '<a class="ml-lk" href="mailto:' + e + '" target="_blank" rel="noopener">' + e + "</a>");

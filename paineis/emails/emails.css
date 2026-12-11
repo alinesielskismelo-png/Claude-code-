@@ -62,7 +62,7 @@
 #ml-box .ml-aberto{display:flex;flex-direction:column;min-height:0;flex:1}
 #ml-box .ml-barra{display:flex;align-items:center;gap:2px;padding:10px 12px;border-bottom:1px solid var(--ml-borda);background:var(--ml-bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 #ml-box .ml-barra .ml-esp{flex:1}
-#ml-box .ml-tb{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:9px;padding:6px 8px;font-size:13px;font-weight:600;color:var(--ml-txt);white-space:nowrap}
+#ml-box .ml-tb{text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;border-radius:9px;padding:6px 8px;font-size:13px;font-weight:600;color:var(--ml-txt);white-space:nowrap}
 #ml-box .ml-tb:hover{background:#fff;border-color:var(--ml-borda)}
 #ml-box .ml-tb.ml-on{color:var(--ml-mag)}
 #ml-box .ml-tb.ml-on svg{fill:currentColor}
@@ -188,3 +188,5 @@
   #ml-box .ml-ptag,#ml-box .ml-menu{left:10px!important;right:10px!important;width:auto}
   #ml-box .ml-foot{padding:9px 14px}
 }
+
+#ml-box a{text-decoration:none}

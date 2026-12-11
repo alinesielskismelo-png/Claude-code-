@@ -237,7 +237,7 @@ async function abrirConversa(id) {
 /* ---------- corpo bonito a partir do texto ---------- */
 function linkar(s) {
   // s já escapado. "texto <url>" vira um botão com o texto; url solta vira botão com o domínio.
-  s = s.replace(/([^\n&<>]{2,60}?)\s*&lt;(https?:\/\/[^\s&]+(?:&amp;[^\s&]+)*)&gt;/g, (a, txt, u) => chip(u, txt.trim()));
+  s = s.replace(/([^\n&<>]{2,60}?)\s*&lt;(https?:\/\/[^\s&]+(?:&amp;[^\s&]+)*)&gt;/g, (a, txt, u) => { const m = txt.match(/^(?:(?:amp|gt|lt|quot|#\d+);\s*)+/); const pre = m ? "&" + m[0] : ""; txt = (m ? txt.slice(m[0].length) : txt).trim(); return (m ? pre.slice(1) : "") + (txt.length > 1 ? chip(u, txt) : " " + chip(u)); });
   s = s.replace(/&lt;(https?:\/\/[^\s]+?)&gt;/g, (a, u) => chip(u));
   s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (a, p, u) => p + chip(u));
   s = s.replace(/(^|[\s(])([\w.+-]+@[\w-]+\.[\w.-]+)/g, (a, p, e) => p + '<a class="ml-lk" href="mailto:' + e + '" target="_blank" rel="noopener">' + e + "</a>");
