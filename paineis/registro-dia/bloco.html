@@ -8,7 +8,17 @@
 .rd-nav button.tem i{background:#EC6AA3}
 .rd-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 4px;align-items:stretch}
 .rd-pn{border:1px solid #F0E6D3;border-radius:16px;background:#FFFDF8;margin:0;overflow:hidden;min-width:0}
-.rd-pn.aberto{grid-column:1/-1;border-color:#EBD3DF;box-shadow:0 2px 10px rgba(158,31,85,.06)}
+.rd-pn.aberto{border-color:#E9A9C6;background:#FFF4F8;box-shadow:0 2px 10px rgba(158,31,85,.08)}
+.rd-pn .rd-bd{display:none}
+.rd-det{border:1px solid #EBD3DF;border-radius:18px;background:#FFFDF8;margin:4px 0 6px;overflow:hidden}
+.rd-det[hidden]{display:none}
+.rd-det-hd{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#FFF7FA;border-bottom:1px dashed #EEE2CC}
+.rd-det-hd b{flex:1;min-width:0;font-size:16px;color:#16215E}
+.rd-x{border:0;background:transparent;color:#7A7F95;cursor:pointer;font:600 13px Inter,system-ui,sans-serif;padding:6px 8px;border-radius:8px}
+.rd-x:hover{background:#F6EEF2}
+.rd-det .rd-bd{display:block;border-top:0}
+.hs-seg.rd-esc{flex-wrap:wrap}
+.hs-seg.rd-esc .wchip{min-width:0}
 .rd-pn.tem .rd-hd .rd-tt::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#EC6AA3;margin-left:8px;vertical-align:middle}
 .rd-hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;height:68px;border:0;background:transparent;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:#16215E}
 .rd-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
@@ -17,9 +27,10 @@
 .rd-sm{display:block;font-size:13px;color:#5A6380;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rd-sm.tem{color:#9E1F55}
 .rd-cv{width:18px;height:18px;color:#9AA0B4;transition:transform .2s}
-.rd-pn.aberto .rd-cv{transform:rotate(180deg)}
+.rd-pn.aberto .rd-cv{transform:rotate(-90deg)}
+.rd-cv{transform:rotate(-90deg);opacity:.0}
+.rd-pn:hover .rd-cv,.rd-pn.aberto .rd-cv{opacity:1}
 .rd-bd{padding:2px 16px 14px;border-top:1px dashed #EEE2CC}
-.rd-pn:not(.aberto) .rd-bd{display:none}
 .rd-bd .hs-sec-wrap .hs-sec{display:none}
 .rd-bd .hs-sec-wrap{margin:0}
 .rd-bd .hf-block{padding-top:10px}
@@ -55,8 +66,19 @@
 .rd-tile li span{color:#6B7080}
 .rd-tile .rd-mais{font-size:12.5px;color:#9E1F55;margin-top:4px}
 .rd-vazio{color:#6B7080;font-size:14px;margin-top:10px}
-@media (max-width:640px){.rd-grade{grid-template-columns:1fr 1fr;gap:8px}.rd-pn:not(.aberto) .rd-hd{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 11px;height:100px;align-content:start}.rd-pn:not(.aberto) .rd-cv{display:none}.rd-pn:not(.aberto) .rd-ic{width:32px;height:32px;border-radius:10px}.rd-pn:not(.aberto) .rd-tt{font-size:14px;line-height:1.25}.rd-pn:not(.aberto) .rd-sm{font-size:12px}.rd-2{grid-template-columns:1fr}.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-tile{padding:9px 10px}.rd-tile li{font-size:13px}.rd-bd{padding:2px 12px 12px}}
+@media (max-width:640px){.rd-grade{grid-template-columns:1fr 1fr;gap:8px}.rd-pn .rd-hd{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 11px;height:100px;align-content:start}.rd-pn .rd-cv{display:none}.rd-pn .rd-ic{width:32px;height:32px;border-radius:10px}.rd-pn .rd-tt{font-size:14px;line-height:1.25}.rd-pn .rd-sm{font-size:12px}.rd-2{grid-template-columns:1fr}.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-tile{padding:9px 10px}.rd-tile li{font-size:13px}.rd-bd{padding:2px 12px 12px}}
 
+/* página Humor: nada sobrando de um lado */
+.hu-grid.rd-lay{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.hu-grid.rd-lay>.hu-col{display:contents}
+.hu-grid.rd-lay #huAnalysis{order:1;display:flex;flex-direction:column;min-width:0}
+.hu-grid.rd-lay #huAnalysis>*{flex:1}
+.hu-grid.rd-lay .rd-o-graf{order:2}
+.hu-grid.rd-lay .rd-o-reg{order:3;grid-column:1/-1}
+.hu-grid.rd-lay .ep-card{order:4}
+.hu-grid.rd-lay .rd-o-res{order:5}
+@media (max-width:1100px){.hu-grid.rd-lay{grid-template-columns:minmax(0,1fr)}.hu-grid.rd-lay .rd-o-reg{order:2}.hu-grid.rd-lay .ep-card{order:3}.hu-grid.rd-lay .rd-o-graf{order:4}}
+.rd-o-reg .hu-head{flex-wrap:wrap}
 </style>
 <script id="rd-js">
 (function(){
@@ -194,14 +216,17 @@ function montar(hf){
   const grade=document.createElement("div"); grade.className="rd-grade";
   const primeiro=grupos[0]&&grupos[0].bl[0]; if(primeiro) primeiro.before(grade);
   grupos.forEach((g,i)=>{ const s=SECM[g.t]||[g.t,"notas","#FBF4E4","#8A6A2B",0];
-    const pn=document.createElement("section"); pn.className="rd-pn"+(s[4]?" aberto":""); pn.dataset.rdSec=g.t;
+    const pn=document.createElement("section"); pn.className="rd-pn"; pn.dataset.rdSec=g.t;
     if(g.bl.every(b=>b.classList.contains("only-full"))) pn.classList.add("only-full");
-    pn.innerHTML=`<button type="button" class="rd-hd" aria-expanded="${s[4]?"true":"false"}"><span class="rd-ic" style="background:${s[2]};color:${s[3]}">${IC[s[1]]||IC.notas}</span><span style="min-width:0"><span class="rd-tt" title="${esc(g.t)}">${esc(CURTO[g.t]||g.t)}</span><span class="rd-sm">nada marcado</span></span>${IC.seta}</button><div class="rd-bd"></div>`;
-    grade.append(pn); const bd=pn.querySelector(".rd-bd"); g.bl.forEach(b=>bd.append(b));
+    pn.innerHTML=`<button type="button" class="rd-hd" aria-expanded="false"><span class="rd-ic" style="background:${s[2]};color:${s[3]}">${IC[s[1]]||IC.notas}</span><span style="min-width:0"><span class="rd-tt" title="${esc(g.t)}">${esc(CURTO[g.t]||g.t)}</span><span class="rd-sm">nada marcado</span></span>${IC.seta}</button><div class="rd-bd"></div>`;
+    grade.append(pn); const bd=pn.querySelector(".rd-bd"); pn.__bd=bd; g.bl.forEach(b=>bd.append(b));
     if(g.t==="Ciclo") bd.append(cicloExtra(diaDe(hf)));
-    pn.querySelector(".rd-hd").addEventListener("click",()=>{ const ab=!pn.classList.contains("aberto");
-      grade.querySelectorAll(".rd-pn.aberto").forEach(o=>{ if(o!==pn){ o.classList.remove("aberto"); o.querySelector(".rd-hd").setAttribute("aria-expanded","false"); } });
-      pn.classList.toggle("aberto",ab); pn.querySelector(".rd-hd").setAttribute("aria-expanded",String(ab)); if(ab) setTimeout(()=>pn.scrollIntoView({behavior:"smooth",block:"nearest"}),30); }); });
+    pn.querySelector(".rd-hd").addEventListener("click",()=>abrir(hf,pn.classList.contains("aberto")?null:pn)); });
+  const det=document.createElement("div"); det.className="rd-det"; det.hidden=true; grade.after(det);
+  hf.__rd={grade,det}; palavras(hf);
+  const ini=grade.querySelector(".rd-pn"); if(ini&&SECM[ini.dataset.rdSec]&&SECM[ini.dataset.rdSec][4]) abrir(hf,ini,true);
+  colunas(hf); if(window.ResizeObserver) new ResizeObserver(()=>colunas(hf)).observe(grade);
+  hf.addEventListener("click",e=>{ if(e.target.closest(".hf-top")) setTimeout(()=>{ const o=grade.querySelector(".rd-pn.aberto"); if(o&&getComputedStyle(o).display==="none") abrir(hf,null); colunas(hf); },0); });
   hf.addEventListener("click",()=>setTimeout(()=>atualizarResumos(hf),0));
   hf.addEventListener("input",()=>atualizarResumos(hf));
   atualizarResumos(hf);
@@ -214,8 +239,34 @@ function montar(hf){
   /* dia já registrado: abre no resumo */
   if(acoes.querySelector(".btn.danger")) mostrarResumo(hf,ULT.k===diaDe(hf)&&Date.now()-ULT.t<4000);
 }
+/* abre uma seção no quadro de baixo; a grade continua igual */
+function abrir(hf,pn,quieto){ const {grade,det}=hf.__rd;
+  const o=grade.querySelector(".rd-pn.aberto"); if(o){ o.classList.remove("aberto"); o.querySelector(".rd-hd").setAttribute("aria-expanded","false"); o.append(o.__bd); }
+  if(!pn){ det.hidden=true; det.innerHTML=""; return; }
+  const s=SECM[pn.dataset.rdSec]||[pn.dataset.rdSec,"notas","#FBF4E4","#8A6A2B"];
+  det.innerHTML=`<div class="rd-det-hd"><span class="rd-ic" style="background:${s[2]};color:${s[3]}">${IC[s[1]]||IC.notas}</span><b>${esc(pn.dataset.rdSec)}</b><button type="button" class="rd-x">Fechar</button></div>`;
+  det.append(pn.__bd); det.hidden=false; pn.classList.add("aberto"); pn.querySelector(".rd-hd").setAttribute("aria-expanded","true");
+  det.querySelector(".rd-x").onclick=()=>abrir(hf,null);
+  if(!quieto) setTimeout(()=>det.scrollIntoView({behavior:"smooth",block:"nearest"}),30); }
+/* quantas colunas: todas as linhas cheias, nada sobrando */
+function colunas(hf){ const {grade}=hf.__rd; const n=[...grade.children].filter(x=>getComputedStyle(x).display!=="none").length; if(!n) return;
+  const w=grade.clientWidth||600; const max=w>=840?4:w>=560?3:2; let c=max;
+  for(let k=max;k>=2;k--){ if(n%k===0){ c=k; break; } }
+  grade.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`; }
+/* humor e energia em palavras, sem números na frente */
+const PAL={"Humor geral":["Muito para baixo","Para baixo","Um pouco para baixo","Estável","Um pouco acelerada","Acelerada","Muito acelerada"],"Energia":["Sem energia","Pouca","Normal","Boa","A mil"]};
+function palavras(hf){ hf.querySelectorAll(".hs-row").forEach(r=>{ const lb=r.querySelector(".lf-lbl"); const L=lb&&PAL[lb.textContent.trim()]; if(!L) return;
+  const bs=[...r.querySelectorAll(".wchip")]; if(bs.length!==L.length) return; bs.forEach((b,i)=>{ b.textContent=L[i]; });
+  const sg=bs[0].closest(".hs-seg"); if(sg) sg.classList.add("rd-esc"); r.querySelectorAll(".hs-hint,small").forEach(h=>{ if(/[−-]?\d/.test(h.textContent)) h.hidden=true; }); }); }
+/* página Humor: cartões lado a lado sem sobrar espaço */
+function layoutHumor(){ const g=document.querySelector("#view-humor .hu-grid"); if(!g||g.classList.contains("rd-lay")) return;
+  const f=document.getElementById("huForm"), ch=document.getElementById("huChart"); if(!f||!ch) return;
+  const reg=f.closest("section"), graf=ch.closest("section"); if(!reg||!graf) return;
+  reg.classList.add("rd-o-reg"); graf.classList.add("rd-o-graf");
+  const col2=graf.parentElement; [...col2.children].forEach(c=>{ if(c!==graf&&!c.classList.contains("rd-o-reg")) c.classList.add("rd-o-res"); });
+  g.classList.add("rd-lay"); }
 function diaDe(hf){ if(hf.dataset.dia) return hf.dataset.dia; const t=((document.getElementById("huDay")||{}).textContent||"").toLowerCase(); const m=t.match(/(\d{1,2}) de ([a-zç]+)/); if(!m) return hojeK(); const mi=MESF.indexOf(m[2]); const h=hojeK(); let k=`${h.slice(0,4)}-${String(mi+1).padStart(2,"0")}-${String(+m[1]).padStart(2,"0")}`; return k>h?`${+h.slice(0,4)-1}${k.slice(4)}`:k; }
-function atualizarResumos(hf){ if(!hf) return; hf.querySelectorAll(".rd-pn").forEach(pn=>{ let L=lerBloco(pn.querySelector(".rd-bd")); const cx=pn.querySelector("[data-rd-ciclo]"); if(cx) L=L.concat(linhasCiclo(lerCiclo(cx)));
+function atualizarResumos(hf){ if(!hf) return; hf.querySelectorAll(".rd-pn").forEach(pn=>{ let L=lerBloco(pn.__bd); const cx=pn.__bd.querySelector("[data-rd-ciclo]"); if(cx) L=L.concat(linhasCiclo(lerCiclo(cx)));
     const sm=pn.querySelector(".rd-sm"); const t=resumoTexto(L); sm.textContent=t||"nada marcado"; sm.classList.toggle("tem",!!t);
     pn.classList.toggle("tem",!!t); }); }
 
@@ -224,7 +275,7 @@ const EPN={hipomania:"Hipomania",depressivo:"Depressivo",misto:"Misto",ansiedade
 function mostrarResumo(hf,recem){
   let res=hf.previousElementSibling; if(!res||!res.classList.contains("rd-res")){ res=document.createElement("div"); res.className="rd-res"; hf.before(res); }
   const k=diaDe(hf); const tiles=[];
-  hf.querySelectorAll(".rd-pn").forEach(pn=>{ let L=lerBloco(pn.querySelector(".rd-bd")); const cx=pn.querySelector("[data-rd-ciclo]"); if(cx) L=L.concat(linhasCiclo(lerCiclo(cx))); if(!L.length) return;
+  hf.querySelectorAll(".rd-pn").forEach(pn=>{ let L=lerBloco(pn.__bd); const cx=pn.__bd.querySelector("[data-rd-ciclo]"); if(cx) L=L.concat(linhasCiclo(lerCiclo(cx))); if(!L.length) return;
     const s=SECM[pn.dataset.rdSec]||[pn.dataset.rdSec,"notas","#FBF4E4","#8A6A2B"];
     tiles.push(`<div class="rd-tile" style="background:${s[2]}"><h4><span style="color:${s[3]};display:inline-flex">${IC[s[1]]||IC.notas}</span>${esc(CURTO[pn.dataset.rdSec]||pn.dataset.rdSec)}</h4><ul>${L.slice(0,4).map(([a,b])=>`<li>${a?`<span>${esc(a)}${/[?:]$/.test(a)?"":":"}</span> `:""}${esc(b)}</li>`).join("")}</ul>${L.length>4?`<div class="rd-mais">+${L.length-4} no registro</div>`:""}</div>`); });
   const eps=(window.__ep&&window.__ep.S?window.__ep.S.lista.filter(e=>e.data===k):[]);
@@ -238,7 +289,7 @@ function mostrarResumo(hf,recem){
 }
 
 /* ---------- ligar ---------- */
-function varrer(){ document.querySelectorAll(".hf").forEach(montar); }
+function varrer(){ layoutHumor(); document.querySelectorAll(".hf").forEach(montar); }
 let ag=false;
 new MutationObserver(()=>{ if(ag) return; ag=true; requestAnimationFrame(()=>{ ag=false; varrer(); }); }).observe(document.body,{childList:true,subtree:true});
 carregar().then(()=>{ document.querySelectorAll(".hf[data-rd]").forEach(hf=>{ const b=hf.querySelector("[data-rd-ciclo]"); if(b){ const n=cicloExtra(b.dataset.rdCiclo); b.replaceWith(n); } atualizarResumos(hf); }); varrer(); });
