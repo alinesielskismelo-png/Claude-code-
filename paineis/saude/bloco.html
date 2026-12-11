@@ -538,7 +538,7 @@ function blocoNovidade() {
   <div class="sn-links"><span class="sn-h3">Para ler</span><ol>${(n.itens || []).filter(x => x.u).map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc((x.fonte ? x.fonte + ": " : "") + x.t)}</a> <span class="lg">· ${x.pt ? "em português" : "original em inglês"}</span></li>`).join("")}</ol></div>
   ${outros.length ? `<div class="sn-foot"><span>Edições anteriores ficam guardadas por mês</span><span>${outros.slice(0, 6).map(k => { const [yy, mm] = k.split("-").map(Number); return `<button class="sn-b link" data-sn="mes-nov" data-v="${k}">${MESF[mm - 1]}${yy !== y ? " " + yy : ""}</button>`; }).join("")}</span></div>` : (ST.mesNov ? "" : "")}`;
 }
-function blocoAcomp(qual) {
+function blocoAcomp(qual, link) {
   const hj = hoje();
   if (D.saida.dia !== hj) { D.saida.dia = hj; D.saida.feitos = []; }
   if (D.ancoras.dia !== hj) { D.ancoras.dia = hj; D.ancoras.feitos = []; }
@@ -559,7 +559,7 @@ function blocoAcomp(qual) {
    <div class="sn-box"><span class="sn-h3">Hora de acordar</span><p style="margin:0 0 4px;font-size:13.5px">Toque quando levantar. Horário parecido todo dia deixa o resto mais estável.</p><div class="sn-bars">${dias14.map(k => { const t = D.acordar[k]; if (!t) return `<i style="height:3px;background:#F4E9D7"></i>`; const [x, y] = t.split(":").map(Number); const mi = x * 60 + y; const hgt = Math.max(8, Math.min(100, 100 - (mi - 300) / 6)); return `<i class="${medA != null && Math.abs(mi - medA) > 60 ? "fora" : ""}" style="height:${hgt}%" title="${dCurta(k)}: ${t}"></i>`; }).join("")}</div><div class="sn-foot" style="margin-top:2px"><span>${medA != null ? "média " + pad(Math.floor(medA / 60)) + ":" + pad(medA % 60) + (fora ? " · " + fora + (fora === 1 ? " dia" : " dias") + " fora" : "") : "últimos 14 dias"}</span><button class="sn-b soft" data-sn="acordei">${D.acordar[hj] ? "Hoje: " + D.acordar[hj] : "Acordei agora"}</button></div></div>
    <div class="sn-box"><span class="sn-h3">Âncoras de hoje</span>${cl(anc, D.ancoras.feitos, "ancoras", false)}<div class="sn-foot" style="margin-top:auto;padding-top:8px"><span>${D.ancoras.feitos.length} de ${anc.length}</span><a class="sn-b link" href="#humor">Abrir Humor ›</a></div></div>
   </div>`;
-  return `<div class="sn-ch"><div><div class="sn-eb">Ferramentas do dia</div><div class="sn-h2">${qual === "b" ? "Ritmo e estabilidade" : "Foco e rotina"}</div><p>${qual === "b" ? "O que ajuda a manter o dia estável. Fica salvo e você mexe quando quiser." : "Para sair de casa sem esquecer nada, destravar o que parou e escolher uma coisa só."}</p></div></div>${qual === "b" ? b : a}`;
+  return `<div class="sn-ch"><div><div class="sn-eb">Ferramentas do dia</div><div class="sn-h2">${qual === "b" ? "Ritmo e estabilidade" : "Foco e rotina"}</div><p>${qual === "b" ? "O que ajuda a manter o dia estável. Fica salvo e você mexe quando quiser." : "Para sair de casa sem esquecer nada, destravar o que parou e escolher uma coisa só."}</p></div>${link ? `<button class="sn-b soft" data-sn="aba" data-v="${qual === "b" ? "tab" : "tdah"}">Página completa ${I.right}</button>` : ""}</div>${qual === "b" ? b : a}`;
 }
 function blocoAreas() {
   return `<div class="sn-ch"><div><div class="sn-eb">Tudo da Saúde</div><div class="sn-h2">Cada área tem sua página</div><p>O conteúdo completo de cada uma, com as ferramentas. Toque para abrir.</p></div></div>
@@ -569,6 +569,8 @@ function geral() {
   return `<div class="sn-grid"><div class="sn-card">${blocoConsultas()}</div><div class="sn-card">${blocoLembretes()}</div></div>
   <div class="sn-grid"><div class="sn-card">${blocoCicloResumo()}</div><div class="sn-card">${blocoFicha()}</div></div>
   <div class="sn-card sn-full">${blocoExames(false)}</div>
+  <div class="sn-card sn-full">${blocoAcomp("a", true)}</div>
+  <div class="sn-card sn-full">${blocoAcomp("b", true)}</div>
   <div class="sn-card sn-full">${blocoNeuro()}</div>
   <div class="sn-card sn-full" id="snNov">${blocoNovidade()}</div>
   <div class="sn-card sn-full" id="snTodas">${blocoAreas()}</div>`;
