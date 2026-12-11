@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saúde · prévia</title>
+<style>
+:root{--bg:#FBF7EA;--card:#FFFDF5;--bd:#EFE6D2;--nav:#16215E;--tit:#141B4D;--mag:#E6006F;--vinho:#9E1F55;--rosa:#FCE3EC;--rosa2:#F7C9DA;--rosa3:#FDF0F5;--txt:#3C4160;--mut:#7A7E95;--trilho:#F4E9D7;--dest:#FDF5E8;--azul:#E7F0FB;--agua:#E3F4F3;--pes:#FDE6E3;--lil:#EEE8FB;--ama:#FFF6D8;--verde:#03937A}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.45}
+.app{display:flex;min-height:100vh}
+.side{width:232px;flex:none;background:var(--nav);color:#DCE0F2;padding:18px 14px;min-height:100vh}
+.side .who{display:flex;gap:10px;align-items:center;padding:0 6px 16px;border-bottom:1px solid #2B3775;margin-bottom:12px}
+.side .av{width:40px;height:40px;border-radius:50%;background:var(--rosa)}
+.side .who b{display:block;color:#fff;font-size:17px}.side .who span{font-size:13px;color:#AEB5D6}
+.side a{display:flex;align-items:center;gap:10px;color:#DCE0F2;text-decoration:none;padding:7px 12px;border-radius:10px;font-size:15px}
+.side a.sub{padding-left:30px;font-size:14px;color:#C6CBE6}
+.side a.on{background:#fff;color:var(--nav);font-weight:600;box-shadow:inset 3px 0 0 var(--mag)}
+.side .grp{font-size:12px;letter-spacing:.08em;color:#AEB5D6;font-weight:700;margin:14px 12px 6px}
+.side svg{width:16px;height:16px;flex:none}
+main{flex:1;min-width:0;padding:26px 36px 60px}
+.wrap{max-width:1080px;margin:0 auto}
+.eyebrow{color:var(--vinho);font-weight:700;font-size:13px}
+h1{margin:4px 0 0;color:var(--tit);font-size:30px;letter-spacing:-.01em}
+h1 i{color:var(--mag)}
+h2{margin:2px 0 0;color:var(--tit);font-size:20px}
+h3{margin:0;color:var(--tit);font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--bd);background:#fff;color:var(--tit);font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap}
+.btn.pri{background:var(--nav);color:#fff;border-color:var(--nav)}
+.btn.soft{background:var(--rosa3);border-color:var(--rosa2);color:var(--vinho)}
+.btn.link{border:0;background:none;color:var(--vinho);padding:6px 4px}
+.btn svg{width:15px;height:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;align-items:center;gap:6px;margin:20px 0 18px;border-bottom:1px solid var(--bd);padding-bottom:10px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--txt)}
+.tab.on{background:var(--nav);color:#fff}
+.tabs .sp{flex:1}
+.ico-tab{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--bd);background:#fff;color:var(--tit)}
+.ico-tab svg{width:17px;height:17px}
+.discreto{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-right:6px}
+.discreto .sw{width:30px;height:18px;border-radius:99px;background:var(--trilho);position:relative}.discreto .sw:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:18px}
+.g3{grid-template-columns:1.25fr 1fr}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px 22px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.ch p{margin:4px 0 0;color:var(--mut);font-size:14px;max-width:520px}
+.full{margin-bottom:18px}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{display:flex;gap:13px;align-items:center;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 13px}
+.dt{width:46px;flex:none;text-align:center;background:var(--rosa);border-radius:9px;padding:5px 0;color:var(--vinho);line-height:1.1}
+.dt b{display:block;font-size:18px;color:var(--tit)}.dt span{font-size:12px}
+.dt.az{background:var(--azul)}.dt.ag{background:var(--agua)}.dt.pe{background:var(--pes)}.dt.li{background:var(--lil)}
+.item .tx{flex:1;min-width:0}
+.item .tx b{color:var(--tit);font-size:15px}
+.item .tx small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.item .tx em{font-style:normal;color:var(--txt);font-size:13px;display:block;margin-top:3px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--rosa);color:var(--vinho);white-space:nowrap}
+.chip.az{background:var(--azul);color:#2E4A8C}.chip.ag{background:var(--agua);color:#0B6E62}.chip.li{background:var(--lil);color:#5B3FA0}.chip.pe{background:var(--pes);color:#A5482F}.chip.ama{background:var(--ama);color:#8A6A12}.chip.cin{background:#F1EEE6;color:#6B6E80}
+.chip svg{width:12px;height:12px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mut)}
+.ok{color:var(--verde)}
+.chk{width:20px;height:20px;border:1.6px solid #C9BFA8;border-radius:50%;flex:none}
+.rem .item{padding:11px 13px}
+.mini{font-size:13px;color:var(--vinho);font-weight:600;white-space:nowrap}
+/* ciclo */
+.ciclo{display:flex;gap:20px;align-items:center}
+.ring{width:128px;height:128px;flex:none;position:relative}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring .c b{font-size:30px;color:var(--tit)}.ring .c span{font-size:12px;color:var(--mut)}
+.kv{display:grid;gap:9px;font-size:14px}
+.kv div{display:flex;flex-direction:column}.kv i{font-style:normal;color:var(--mut);font-size:12.5px}
+.kv b{color:var(--tit);font-weight:600}
+.week{display:flex;gap:6px;margin-top:14px}
+.week div{flex:1;text-align:center;font-size:12px;color:var(--mut);padding:6px 0;border-radius:9px;background:#fff;border:1px solid var(--bd)}
+.week div b{display:block;color:var(--tit);font-size:14px}
+.week .hoje{border-color:var(--mag);box-shadow:inset 0 -3px 0 var(--mag)}
+.week .fer{background:var(--lil)}
+/* ficha */
+.ficha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fi{background:#fff;border:1px solid var(--bd);border-radius:11px;padding:10px 12px}
+.fi i{font-style:normal;font-size:12px;color:var(--vinho);font-weight:700;display:block;margin-bottom:2px}
+.fi b{color:var(--tit);font-size:15px;font-weight:600}
+.fi small{display:block;color:var(--mut);font-size:13px}
+.fi.w{grid-column:1/-1}
+.blur{filter:blur(5px)}
+/* exames */
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.f{padding:5px 12px;border-radius:999px;border:1px solid var(--bd);background:#fff;font-size:13px;font-weight:600;color:var(--txt)}
+.f.on{background:var(--rosa);border-color:var(--rosa2);color:var(--vinho)}
+.pdf{width:38px;height:44px;flex:none;border-radius:7px;background:var(--rosa3);border:1px solid var(--rosa2);display:grid;place-items:center;color:var(--mag);font-size:10px;font-weight:800;letter-spacing:.04em}
+.iact{display:flex;gap:6px}
+.iact span{width:32px;height:32px;border-radius:9px;border:1px solid var(--bd);display:grid;place-items:center;color:var(--tit);background:#fff}.iact svg{width:15px;height:15px}
+/* neuro */
+.neu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.nc{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+.nc .lb{display:flex;align-items:flex-start;gap:10px}.nc .lb h3{padding-top:4px}
+.nc .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}.nc .ic svg{width:16px;height:16px}
+.nc p{margin:0;font-size:13.5px}
+.nc .uso{background:var(--dest);border-radius:9px;padding:8px 10px;font-size:13.5px}
+.nc .uso b{color:var(--vinho)}
+.nc .src{font-size:12px;color:var(--mut);margin-top:auto}
+.nc .src a{color:var(--vinho);font-weight:600;text-decoration:none}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tool{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:8px}
+.tool h3{font-size:15px}.tool p{margin:0;font-size:13px;color:var(--txt)}
+.tool .row{display:flex;gap:6px;flex-wrap:wrap}
+.tool .in{background:#fff;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.sub-h{display:flex;align-items:center;gap:10px;margin:16px 0 10px}.sub-h b{color:var(--tit);font-size:15px}.sub-h:after{content:"";flex:1;height:1px;background:var(--bd)}
+/* novidade */
+.nov{display:grid;grid-template-columns:1fr;gap:9px}
+.nv{display:flex;gap:12px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:11px 14px;align-items:flex-start}
+.nv .n{width:26px;height:26px;border-radius:50%;background:var(--rosa);color:var(--vinho);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none;margin-top:1px}
+.nv b{color:var(--tit)}
+.nv p{margin:2px 0 6px;font-size:13.5px}
+.links{margin-top:14px;background:var(--dest);border-radius:12px;padding:12px 16px}
+.links h3{font-size:14px;margin-bottom:6px}
+.links ol{margin:0;padding-left:20px;font-size:13.5px}
+.links li{margin:4px 0}
+.links a{color:var(--vinho);font-weight:600;text-decoration:none;border-bottom:1px solid var(--rosa2)}
+.links .lg{color:var(--mut);font-size:12px;font-weight:500}
+.agenda-n{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);background:#fff;border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.agenda-n svg{width:16px;height:16px;color:var(--mag)}
+/* acompanhamento */
+.acp-tabs{display:flex;gap:8px;margin-bottom:14px}
+.acp-tabs span{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--bd);background:#fff;color:var(--tit)}
+.acp-tabs span.on{background:var(--nav);color:#fff;border-color:var(--nav)}
+.acp-tabs svg{width:19px;height:19px}
+.acp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.box{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:13px 15px}
+.box h3{font-size:15px;margin-bottom:8px}
+.cl{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.cl div{display:flex;gap:8px;align-items:center}
+.cl .x{width:16px;height:16px;border-radius:5px;border:1.5px solid #C9BFA8;flex:none}
+.cl .x.d{background:var(--verde);border-color:var(--verde)}
+.cl .dn{text-decoration:line-through;color:var(--mut)}
+.bars{display:flex;gap:4px;align-items:flex-end;height:58px;margin:6px 0}
+.bars i{flex:1;border-radius:4px 4px 2px 2px;background:var(--rosa2)}
+.bars i.lo{background:#C7D3EE}
+.plano{display:grid;gap:6px;font-size:13.5px}.plano div{background:var(--dest);border-radius:9px;padding:7px 10px}.plano b{color:var(--vinho);font-size:12px;display:block}
+/* info final */
+.info{border:1px solid var(--bd);background:var(--card);border-radius:14px;overflow:hidden}
+.info .hd{display:flex;align-items:center;gap:14px;padding:18px 22px}
+.info .hd .ic{width:40px;height:40px;border-radius:11px;background:var(--azul);display:grid;place-items:center;color:var(--nav)}
+.info .hd .ic svg{width:19px;height:19px}
+.info .hd .tx{flex:1}.info .hd p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+.chev{width:20px;height:20px;color:var(--tit)}
+.info .bd{display:none;border-top:1px solid var(--bd);padding:16px 22px 20px}
+.info.open .bd{display:block}
+.info.open .chev{transform:rotate(180deg)}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acc div{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--bd);border-radius:11px;padding:11px 13px}
+.acc div .ic2{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none}.acc svg{width:16px;height:16px}
+.acc b{color:var(--tit);font-size:14.5px}.acc small{display:block;color:var(--mut);font-size:12.5px}
+.acc .ch2{margin-left:auto;width:16px;height:16px;color:var(--mut)}
+.leit{margin-top:14px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;font-size:14px}
+.leit h3{margin-bottom:6px}.leit p{margin:6px 0}
+/* modal */
+.ov{display:none;position:fixed;inset:0;background:#16215E55;z-index:5;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+body.m-consulta .ov.consulta,body.m-exame .ov.exame{display:flex}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:16px;width:620px;max-width:100%;padding:22px 24px;box-shadow:0 20px 60px #16215E33}
+.seg{display:inline-flex;background:var(--trilho);border-radius:10px;padding:3px;margin:12px 0 14px}
+.seg span{padding:6px 14px;border-radius:8px;font-weight:600;font-size:14px;color:var(--txt)}
+.seg span.on{background:#fff;color:var(--tit);box-shadow:0 1px 2px #0001}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fm label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--tit)}
+.fm .w{grid-column:1/-1}
+.inp{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:9px 12px;font-weight:400;font-size:14.5px;color:var(--txt);min-height:40px}
+.inp.ta{min-height:72px}
+.inp.ph{color:#A9AABB}
+.tg{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--txt);background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.tg .sw{width:34px;height:20px;border-radius:99px;background:var(--mag);position:relative;flex:none}.tg .sw:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg .sw.off{background:var(--trilho)}.tg .sw.off:after{right:auto;left:2px}
+.tg b{color:var(--tit)}
+.mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.drop{border:1.5px dashed var(--rosa2);background:var(--rosa3);border-radius:12px;padding:20px;text-align:center;color:var(--vinho);font-size:14px}
+.drop b{display:block;color:var(--tit);margin-bottom:3px}
+/* ciclo page */
+.v-ciclo .p-geral{display:none}.p-ciclo{display:none}.v-ciclo .p-ciclo{display:block}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal .h{font-size:12px;color:var(--mut);font-weight:600;padding-bottom:2px}
+.cal .d{height:46px;border-radius:11px;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--tit);background:#fff;border:1px solid var(--bd);position:relative}
+.cal .d.x{background:none;border:0;color:#C9C3B3}
+.cal .men{background:#F9C6D9;border-color:#F3A9C3;color:#7D1745}
+.cal .fer{background:var(--lil);border-color:#DCD1F5}
+.cal .ovu{background:#DCD1F5;border-color:#C6B6EF}
+.cal .prev{background:#fff;border:1.6px dashed #EE8FB4;color:#9E1F55}
+.cal .hoje{box-shadow:0 0 0 2px var(--mag)}
+.cal .dot:after{content:"";position:absolute;bottom:6px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:var(--vinho)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:12px}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.bigring{display:flex;gap:22px;align-items:center}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ph{border-radius:12px;padding:12px 13px;font-size:13px}
+.ph b{display:block;color:var(--tit);font-size:14.5px;margin-bottom:3px}
+.ph small{display:block;color:var(--vinho);font-weight:700;font-size:12px;margin-bottom:5px}
+.ph.on{box-shadow:inset 0 0 0 2px var(--mag)}
+.pat{display:flex;flex-direction:column;gap:8px}
+.pt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:14px}
+.pt .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}.pt svg{width:15px;height:15px}
+.pt small{display:block;color:var(--mut);font-size:12.5px}
+.hist{display:flex;flex-direction:column;gap:7px;font-size:13px}
+.hist .r{display:flex;align-items:center;gap:10px}
+.hist .r span{width:64px;color:var(--mut)}
+.seg2{flex:1;display:flex;gap:2px}
+.seg2 i{height:12px;flex:1;border-radius:3px;background:var(--trilho)}
+.seg2 i.m{background:#F3A9C3}.seg2 i.fe{background:#DCD1F5}
+.hist .r b{width:56px;text-align:right;color:var(--tit)}
+.note{font-size:12.5px;color:var(--mut);margin-top:10px}
+.tagprev{display:inline-block;background:var(--ama);color:#8A6A12;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+/* celular */
+@media (max-width:640px){
+ .side{display:none}
+ main{padding:16px 16px 40px}
+ h1{font-size:25px}
+ .grid,.g3{grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+ .card{padding:16px}
+ .neu,.tools,.acp,.acc,.phases{grid-template-columns:1fr}
+ .ficha{grid-template-columns:1fr 1fr}
+ .ring{width:104px;height:104px}.ring .c b{font-size:25px}
+ .ciclo,.bigring{gap:14px}
+ .kv i{min-width:0}
+ .kv div{flex-direction:column;gap:0}
+ .acts .btn{padding:7px 11px;font-size:13px}
+ .tabs{gap:4px;overflow:hidden;flex-wrap:nowrap}
+ .tab{padding:6px 10px;font-size:13px}
+ .discreto{display:none}
+ .mob-top{display:flex!important}
+ .ch{flex-wrap:wrap}
+ .item{flex-wrap:wrap}
+ .iact{display:none}
+ .item>.chip{display:none}
+ .tab{white-space:nowrap}
+ .item .tx b{font-size:14.5px}
+ .cal .d{height:40px;font-size:13px}
+ .fm{grid-template-columns:1fr}
+ .hide-m{display:none}
+}
+.mob-top{display:none;align-items:center;justify-content:space-between;background:var(--nav);color:#fff;margin:-16px -16px 16px;padding:12px 16px}
+.mob-top b{font-size:16px}.mob-top svg{width:20px;height:20px}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+<symbol id="i-step" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h5v-5h5V8h6"/><path d="M17 5l3 3-3 3"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+<symbol id="i-run" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 9c2.4 0 2.4-3 4.75-3S9.6 9 12 9s2.4-3 4.75-3S19.1 9 21.5 9"/><path d="M2.5 16c2.4 0 2.4-3 4.75-3S9.6 16 12 16s2.4-3 4.75-3 2.35 3 4.75 3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 3c0 5.6-7.5 10-7.5 10z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6v9H4z"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-4 4 8 2-4h6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16L16 8M10 8h6v6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+</defs></svg>
+<script>
+const q=new URLSearchParams(location.search);
+if(q.get('v')==='ciclo')document.documentElement.classList.add('v-ciclo');
+if(q.get('m'))document.addEventListener('DOMContentLoaded',()=>document.body.classList.add('m-'+q.get('m')));
+document.addEventListener('DOMContentLoaded',()=>{
+ if(q.get('info')==='open')document.querySelector('.info').classList.add('open');
+ if(q.get('acp')==='b'){document.querySelector('.acp-a').style.display='none';document.querySelector('.acp-b').style.display='grid';document.querySelectorAll('.acp-tabs span')[0].classList.remove('on');document.querySelectorAll('.acp-tabs span')[1].classList.add('on')}
+ if(q.get('disc')==='1')document.body.classList.add('disc');
+});
+</script>
+<style>.disc .priv{filter:blur(5px)}.disc .discreto .sw{background:var(--mag)}.disc .discreto .sw:after{left:auto;right:2px}</style>
+<div class="app">
+<nav class="side">
+ <div class="who"><div class="av"></div><div><b>Painel</b><span>Aline Sielskis</span></div></div>
+ <a><svg><use href="#i-home"/></svg>Início</a>
+ <a><svg><use href="#i-cal"/></svg>Tarefas</a>
+ <a><svg><use href="#i-file"/></svg>E-mails</a>
+ <div class="grp">RAMIFICAÇÕES</div>
+ <a><svg><use href="#i-book"/></svg>Faculdade</a>
+ <a class="sub">Pesquisa</a>
+ <a><svg><use href="#i-heart"/></svg>Pessoal</a>
+ <a class="sub">Cursos</a><a class="sub">Certificados</a><a class="sub">Ideias e projetos</a><a class="sub">Hobbies</a><a class="sub">Humor</a>
+ <a class="sub on"><svg><use href="#i-pulse"/></svg>Saúde</a>
+ <a class="sub">Treino e evolução</a><a class="sub">Espiritualidade</a>
+ <div class="grp">PARA VOCÊ</div>
+ <a>Fototeca</a><a>Arquivo</a>
+</nav>
+<main><div class="wrap">
+<div class="mob-top"><svg><use href="#i-menu"/></svg><b>Saúde</b><svg><use href="#i-eye"/></svg></div>
+
+<div class="top">
+ <div><div class="eyebrow">domingo, 6 de dezembro · Saúde <span class="tagprev">prévia com dados de exemplo</span></div>
+ <h1>Cuidar de mim, <i>Aline</i></h1></div>
+ <div class="acts"><span class="btn pri"><svg><use href="#i-plus"/></svg>Consulta</span><span class="btn"><svg><use href="#i-bell"/></svg>Lembrete</span><span class="btn"><svg><use href="#i-up"/></svg>Exame</span></div>
+</div>
+
+<div class="tabs">
+ <span class="tab p-geral-t" id="t-geral">Visão geral</span><span class="tab" id="t-ciclo">Ciclo</span><span class="tab">Consultas</span><span class="tab">Exames</span>
+ <span class="sp"></span>
+ <span class="discreto"><span class="sw"></span>Modo discreto</span>
+ <span class="ico-tab" title=""><svg><use href="#i-spark"/></svg></span><span class="ico-tab"><svg><use href="#i-wave"/></svg></span>
+</div>
+<script>document.getElementById(document.documentElement.classList.contains('v-ciclo')?'t-ciclo':'t-geral').classList.add('on')</script>
+
+<!-- ================= VISÃO GERAL ================= -->
+<section class="p-geral">
+<div class="grid g3">
+ <div class="card" id="consultas">
+  <div class="ch"><div><div class="eyebrow">Agenda Saúde</div><h2>Próximas consultas</h2></div><span class="btn soft"><svg><use href="#i-plus"/></svg>Consulta</span></div>
+  <div class="list">
+   <div class="item"><div class="dt"><b>11</b><span>dez</span></div><div class="tx"><b>Psiquiatria</b> <span class="chip cin" style="margin-left:4px">qui · 14:30</span><small>Dra. Helena Prado · consultório Setor Bueno</small><em class="priv">Retorno: levar o registro de humor e sono das últimas 4 semanas.</em></div><span class="chip"><svg><use href="#i-cal"/></svg>na agenda Saúde</span></div>
+   <div class="item"><div class="dt az"><b>18</b><span>dez</span></div><div class="tx"><b>Ginecologia</b> <span class="chip cin" style="margin-left:4px">sex · 09:00</span><small>Dr. Marcos Lemos · Clínica Vida</small><em class="priv">Rotina anual. Levar hemograma e ultrassom de novembro.</em></div><span class="chip"><svg><use href="#i-cal"/></svg>na agenda Saúde</span></div>
+   <div class="item"><div class="dt ag"><b>8</b><span>jan</span></div><div class="tx"><b>Dermatologia</b> <span class="chip cin" style="margin-left:4px">qui · 16:00</span><small>Dra. Júlia Castro</small><em class="priv">Ver a mancha no ombro e renovar o protetor receitado.</em></div><span class="chip"><svg><use href="#i-cal"/></svg>na agenda Saúde</span></div>
+  </div>
+  <div class="foot"><span class="ok">● Sincronizado com Google Agenda › Saúde</span><span class="btn link">Ver anteriores</span></div>
+ </div>
+ <div class="card rem" id="lembretes">
+  <div class="ch"><div><div class="eyebrow">Para não escapar</div><h2>Lembretes</h2></div><span class="btn soft"><svg><use href="#i-plus"/></svg>Lembrete</span></div>
+  <div class="list">
+   <div class="item"><span class="chk"></span><div class="tx"><b>Marcar retorno da dermatologia</b><small>até 20 de janeiro · vira consulta quando marcar</small></div><span class="mini">Marcar ›</span></div>
+   <div class="item"><span class="chk"></span><div class="tx"><b>Renovar receita</b><small>até 15 de dezembro</small></div></div>
+   <div class="item"><span class="chk"></span><div class="tx"><b>Pedir guia do exame de sangue</b><small>antes da ginecologia, 18/12</small></div></div>
+   <div class="item"><span class="chk"></span><div class="tx"><b>Agendar check-up de vista</b><small>sem data, quando der</small></div></div>
+  </div>
+  <div class="foot"><span>4 abertos</span><span class="btn link">Concluídos</span></div>
+ </div>
+</div>
+
+<div class="grid">
+ <div class="card" id="ciclo-res">
+  <div class="ch"><div><div class="eyebrow">Ciclo</div><h2>Fase folicular</h2></div><span class="btn soft">Abrir Ciclo <svg><use href="#i-right"/></svg></span></div>
+  <div class="ciclo">
+   <div class="ring"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="42" fill="none" stroke="#F4E9D7" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="#F3A9C3" stroke-width="9" stroke-dasharray="45.5 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="50" cy="50" r="42" fill="none" stroke="#C6B6EF" stroke-width="9" stroke-dasharray="54.6 264" stroke-dashoffset="-109" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="50" cy="8" r="0"/><circle cx="76.5" cy="17.4" r="5.5" fill="#E6006F" stroke="#fff" stroke-width="2.5" transform="rotate(37 50 50) rotate(-37 50 50)"/></svg><div class="c"><div><b>9º</b><br><span>dia de 29</span></div></div></div>
+   <div class="kv">
+    <div><i>Próxima menstruação</i><b>por volta de 26 dez · em 20 dias</b></div>
+    <div><i>Janela fértil</i><b>14 a 19 dez (estimada)</b></div>
+    <div><i>Hoje costuma vir</i><b>energia subindo, sono melhor</b></div>
+   </div>
+  </div>
+  <div class="week"><div>qua<b>2</b></div><div>qui<b>3</b></div><div>sex<b>4</b></div><div>sáb<b>5</b></div><div class="hoje">dom<b>6</b></div><div>seg<b>7</b></div><div>ter<b>8</b></div></div>
+ </div>
+ <div class="card" id="ficha">
+  <div class="ch"><div><div class="eyebrow">Ficha rápida</div><h2>Se precisar com pressa</h2></div><span class="btn"><svg><use href="#i-lock"/></svg>Editar</span></div>
+  <div class="ficha">
+   <div class="fi"><i>Tipo sanguíneo</i><b>O+</b></div>
+   <div class="fi"><i>Alergias</i><b class="priv">Dipirona</b><small class="priv">e esparadrapo comum</small></div>
+   <div class="fi"><i>Plano de saúde</i><b class="priv">Unimed · carteirinha</b><small class="priv">0 123 456789 00-1</small></div>
+   <div class="fi"><i>Em uso contínuo</i><b class="priv">ver com a médica</b><small>fica escondido no modo discreto</small></div>
+   <div class="fi w"><i>Contatos de emergência</i><div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:2px"><span class="priv"><b>Mãe</b> · (62) 9 9999-0000</span><span class="priv"><b>Dra. Helena</b> · (62) 3333-0000</span></div></div>
+  </div>
+ </div>
+</div>
+
+<div class="card full" id="exames">
+ <div class="ch"><div><div class="eyebrow">Exames</div><h2>Resultados guardados</h2><p>O PDF fica salvo aqui com a data, o tipo e uma nota sua. Dá para ligar o exame à consulta em que ele vai ser mostrado.</p></div><span class="btn pri"><svg><use href="#i-up"/></svg>Subir PDF</span></div>
+ <div class="filters"><span class="f on">Todos</span><span class="f">Sangue</span><span class="f">Imagem</span><span class="f">Hormonais</span><span class="f">Outros</span></div>
+ <div class="list">
+  <div class="item"><div class="pdf">PDF</div><div class="dt"><b>28</b><span>nov</span></div><div class="tx"><b>Hemograma completo + ferritina</b> <span class="chip" style="margin-left:4px">Sangue</span><small>Laboratório Atalaia · pedido pela Dra. Helena</small><em class="priv">Nota: ferritina um pouco baixa. Mostrar na ginecologia, 18/12.</em></div><span class="chip az hide-m">levar em 18 dez</span><div class="iact"><span><svg><use href="#i-eye"/></svg></span><span><svg><use href="#i-file"/></svg></span></div></div>
+  <div class="item"><div class="pdf">PDF</div><div class="dt az"><b>21</b><span>nov</span></div><div class="tx"><b>Ultrassom transvaginal</b> <span class="chip az" style="margin-left:4px">Imagem</span><small>Clínica Imagem Goiânia</small><em class="priv">Nota: sem alterações. Guardar para comparar no ano que vem.</em></div><div class="iact"><span><svg><use href="#i-eye"/></svg></span><span><svg><use href="#i-file"/></svg></span></div></div>
+  <div class="item"><div class="pdf">PDF</div><div class="dt li"><b>21</b><span>nov</span></div><div class="tx"><b>TSH e T4 livre</b> <span class="chip li" style="margin-left:4px">Hormonais</span><small>Laboratório Atalaia</small><em class="priv">Nota: dentro da referência.</em></div><div class="iact"><span><svg><use href="#i-eye"/></svg></span><span><svg><use href="#i-file"/></svg></span></div></div>
+  <div class="item"><div class="pdf">PDF</div><div class="dt ag"><b>3</b><span>out</span></div><div class="tx"><b>Glicemia e colesterol</b> <span class="chip" style="margin-left:4px">Sangue</span><small>Laboratório Atalaia</small><em class="priv">Nota: repetir no próximo check-up anual.</em></div><div class="iact"><span><svg><use href="#i-eye"/></svg></span><span><svg><use href="#i-file"/></svg></span></div></div>
+  <div class="item"><div class="pdf">PDF</div><div class="dt pe"><b>12</b><span>ago</span></div><div class="tx"><b>Vitamina D e B12</b> <span class="chip" style="margin-left:4px">Sangue</span><small>Laboratório Atalaia</small></div><div class="iact"><span><svg><use href="#i-eye"/></svg></span><span><svg><use href="#i-file"/></svg></span></div></div>
+ </div>
+ <div class="foot"><span>5 mais recentes de 14</span><span class="btn link">Ver anteriores</span></div>
+</div>
+
+<div class="card full" id="neuro">
+ <div class="ch"><div><div class="eyebrow">Neurociência no seu dia</div><h2>O que a pesquisa sabe e como usar hoje</h2><p>Cada cartão traz o porquê em poucas linhas, um jeito concreto de aplicar e a fonte. Troca um por dia.</p></div><span class="btn">Ver todos</span></div>
+ <div class="neu">
+  <div class="nc"><div class="lb"><span class="ic" style="background:var(--ama);color:#8A6A12"><svg><use href="#i-sun"/></svg></span><h3>Luz da manhã acerta o relógio</h3></div><p>A luz forte nas primeiras horas é o principal sinal que sincroniza o relógio interno. Com ele no lugar, o sono chega na hora certa e o humor oscila menos.</p><div class="uso"><b>Hoje:</b> 10 a 15 minutos perto da janela ou na rua antes das 10h. Pode ser junto do café.</div><div class="src">Fonte: <a>Blume, Garbazza e Spitschan, Somnologie (2019) ↗</a></div></div>
+  <div class="nc"><div class="lb"><span class="ic" style="background:var(--rosa);color:var(--vinho)"><svg><use href="#i-step"/></svg></span><h3>Decidir antes o "quando"</h3></div><p>Planos no formato "quando X acontecer, eu faço Y" tiram a decisão do momento difícil. O cérebro passa a reagir à deixa, em vez de depender de força de vontade.</p><div class="uso"><b>Hoje:</b> "Quando eu fechar o almoço, abro o PDF de Direito Civil na página marcada."</div><div class="src">Fonte: <a>Gollwitzer e Sheeran, meta-análise (2006) ↗</a></div></div>
+  <div class="nc"><div class="lb"><span class="ic" style="background:var(--azul);color:#2E4A8C"><svg><use href="#i-moon"/></svg></span><h3>Horário regular vale mais que horas extras</h3></div><p>Quem dorme e acorda em horários parecidos rende melhor nos estudos do que quem dorme o mesmo total em horários soltos. A regularidade também protege o humor.</p><div class="uso"><b>Hoje:</b> escolha a hora de acordar de amanhã e mantenha mesmo no fim de semana, com folga de 1 hora.</div><div class="src">Fonte: <a>Phillips et al., Scientific Reports (2017) ↗</a></div></div>
+ </div>
+ <div class="sub-h"><b>Ferramentas feitas para você</b></div>
+ <div class="tools">
+  <div class="tool" style="background:var(--rosa3)"><h3>Primeiro passo de 2 minutos</h3><p>Escreva a tarefa travada. O painel quebra em um começo pequeno e dispara um timer curto.</p><div class="in">Ex.: fichamento de Processo Civil</div><span class="btn pri" style="align-self:flex-start">Começar 2 min</span></div>
+  <div class="tool" style="background:var(--azul)"><h3>Esvaziar a cabeça</h3><p>Despeje tudo o que está girando. Depois separa em: fazer hoje, agendar, soltar.</p><div class="in">Escreva sem organizar…</div><span class="btn" style="align-self:flex-start">Separar</span></div>
+  <div class="tool" style="background:var(--agua)"><h3>Energia agora</h3><p>Diga como está e receba o tipo de tarefa que combina com esse estado.</p><div class="row"><span class="f">Baixa</span><span class="f on">Média</span><span class="f">Boa</span><span class="f">Acelerada</span></div><small style="font-size:13px">Média: revisar, organizar resumo, responder e-mails.</small></div>
+ </div>
+</div>
+
+<div class="card full" id="novidade">
+ <div class="ch"><div><div class="eyebrow">Novidade científica · dezembro de 2026</div><h2>O que a ciência está dizendo este mês</h2><p>Pesquisa feita todo dia 1º, à meia-noite, e publicada aqui sozinha. Inovações primeiro. Link em português quando existe; se não, o original.</p></div><span class="chip ag">atualizada em 1º de dez · próxima em 1º de jan</span></div>
+ <div class="nov">
+  <div class="nv"><span class="n">1</span><div><b>R$ 120 milhões para pesquisa clínica no SUS</b> <span class="chip ag">Inovação</span><p>O Ministério da Saúde vai financiar, pela Finep, ensaios clínicos, plataformas tecnológicas e inteligência artificial em saúde, com projetos de até três anos.</p></div></div>
+  <div class="nv"><span class="n">2</span><div><b>Coração tem um "gerador reserva" de energia</b> <span class="chip ag">Inovação</span><p>Pesquisadores descreveram um mecanismo que deixa o coração queimar glicose e lactato ao mesmo tempo, o que segura o suprimento de energia em momentos de estresse.</p></div></div>
+  <div class="nv"><span class="n">3</span><div><b>Esclerose múltipla: pistas para reparar o nervo</b> <span class="chip ag">Inovação</span><p>Estudos novos mostram como a doença destrói a capa protetora das fibras nervosas e por onde esse dano poderia ser revertido.</p></div></div>
+  <div class="nv"><span class="n">4</span><div><b>Sexo biológico e menopausa mudam riscos no cérebro e na dor</b> <span class="chip">Saúde da mulher</span><p>Genética, sexo biológico e menopausa alteram o risco de Alzheimer, a resposta a tratamentos e quadros como a fibromialgia.</p></div></div>
+  <div class="nv"><span class="n">5</span><div><b>Alzheimer dá sinais no exame de imagem anos antes</b> <span class="chip li">Neurociência</span><p>Duas regiões ligadas à memória encolhem até uma década antes dos primeiros esquecimentos, segundo a Johns Hopkins.</p></div></div>
+ </div>
+ <div class="links"><h3>Para ler</h3><ol>
+  <li><a href="https://www.gov.br/saude/pt-br/assuntos/noticias/2026/novembro/governo-do-brasil-anuncia-r-120-milhoes-para-ampliar-pesquisas-clinicas-e-acelerar-o-desenvolvimento-de-novos-tratamentos-para-o-sus">Ministério da Saúde: R$ 120 milhões para pesquisas clínicas</a> <span class="lg">· em português</span></li>
+  <li><a href="https://www.sciencedaily.com/releases/2026/12/261201005907.htm">ScienceDaily: o sistema de energia reserva do coração</a> <span class="lg">· original em inglês</span></li>
+  <li><a href="https://www.sciencedaily.com/releases/2026/11/261129014732.htm">ScienceDaily: reparo de dano nervoso na esclerose múltipla</a> <span class="lg">· original em inglês</span></li>
+  <li><a href="https://www.sciencedaily.com/releases/2026/11/261115085535.htm">ScienceDaily: sexo biológico, menopausa e risco</a> <span class="lg">· original em inglês</span></li>
+  <li><a href="https://www.sciencedaily.com/releases/2026/11/261114202130.htm">ScienceDaily: sinais precoces de Alzheimer</a> <span class="lg">· original em inglês</span></li>
+ </ol></div>
+ <div class="foot"><span>Edições anteriores ficam guardadas por mês</span><span class="btn link">Novembro, outubro…</span></div>
+</div>
+
+<div class="card full" id="acomp">
+ <div class="ch"><div><div class="eyebrow">Acompanhamento</div><h2>Rotina e ritmo</h2><p>Ferramentas do dia a dia. Os ícones abrem cada área; nenhum nome aparece na tela.</p></div></div>
+ <div class="acp-tabs"><span class="on"><svg><use href="#i-spark"/></svg></span><span><svg><use href="#i-wave"/></svg></span></div>
+ <div class="acp acp-a">
+  <div class="box"><h3>Saída de casa</h3><div class="cl"><div><span class="x d"></span><span class="dn">Chave e carteira</span></div><div><span class="x d"></span><span class="dn">Carregador</span></div><div><span class="x"></span>Garrafa de água</div><div><span class="x"></span>Material da aula de terça</div><div><span class="x"></span>Fone</div></div><div class="foot" style="margin-top:8px"><span>zera sozinho de manhã</span><span class="btn link">Editar lista</span></div></div>
+  <div class="box"><h3>Sua melhor janela</h3><p style="margin:0 0 6px;font-size:13.5px">Pelos registros do dia, o foco costuma ser maior entre <b style="color:var(--tit)">9h e 12h</b>.</p><div class="bars"><i style="height:30%"></i><i style="height:70%"></i><i style="height:95%"></i><i style="height:80%"></i><i class="lo" style="height:35%"></i><i class="lo" style="height:45%"></i><i style="height:55%"></i><i class="lo" style="height:30%"></i></div><small style="color:var(--mut);font-size:12px">7h · 9h · 11h · 13h · 15h · 17h · 19h · 21h</small></div>
+  <div class="box"><h3>O que travou</h3><div class="cl"><div><span class="x"></span>Enviar e-mail para o orientador</div><div><span class="x"></span>Organizar pasta de jurisprudência</div><div><span class="x"></span>Pagar boleto da academia</div></div><div class="foot" style="margin-top:8px"><span>3 coisas paradas</span><span class="btn link">Primeiro passo ›</span></div></div>
+ </div>
+ <div class="acp acp-b" style="display:none">
+  <div class="box"><h3>Meu plano de sinais</h3><div class="plano"><div><b>O que eu noto primeiro</b>Durmo menos e não sinto cansaço; começo muitos projetos.</div><div><b>O que eu faço</b>Volto ao horário fixo de sono, adio decisões grandes.</div><div><b>Quem eu aviso</b>Dra. Helena e minha mãe.</div></div></div>
+  <div class="box"><h3>Regularidade do sono</h3><p style="margin:0 0 4px;font-size:13.5px">Hora de dormir nos últimos 14 dias. Mais alinhado, mais estável.</p><div class="bars"><i style="height:60%"></i><i style="height:62%"></i><i style="height:58%"></i><i class="lo" style="height:90%"></i><i style="height:61%"></i><i style="height:60%"></i><i style="height:64%"></i><i style="height:59%"></i><i class="lo" style="height:85%"></i><i style="height:62%"></i><i style="height:60%"></i><i style="height:61%"></i><i style="height:63%"></i><i style="height:60%"></i></div><small style="color:var(--mut);font-size:12px">2 noites fora do seu horário</small></div>
+  <div class="box"><h3>Humor em 30 dias</h3><p style="margin:0 0 6px;font-size:13.5px">Vem dos registros do Humor. Toque para ver o detalhe lá.</p><svg viewBox="0 0 200 60" width="100%" height="60"><path d="M0 34 L14 30 L28 32 L42 26 L56 28 L70 22 L84 24 L98 30 L112 34 L126 31 L140 27 L154 29 L168 25 L182 27 L200 26" fill="none" stroke="#E6006F" stroke-width="2" stroke-linecap="round"/><line x1="0" y1="30" x2="200" y2="30" stroke="#EFE6D2" stroke-dasharray="3 3"/></svg><div class="foot" style="margin-top:4px"><span>estável</span><span class="btn link">Abrir Humor ›</span></div></div>
+ </div>
+</div>
+
+<div class="info" id="info">
+ <div class="hd"><span class="ic"><svg><use href="#i-book"/></svg></span><div class="tx"><h2>Informações e estudos</h2><p>Os textos que já estavam na Saúde, guardados aqui. Abre quando você quiser ler.</p></div><svg class="chev"><use href="#i-chev"/></svg></div>
+ <div class="bd">
+  <div class="acc">
+   <div><span class="ic2" style="background:var(--rosa);color:var(--vinho)"><svg><use href="#i-spark"/></svg></span><span><b>Guia de foco e rotina</b><small>como funciona, estratégias, estudos</small></span><svg class="ch2"><use href="#i-right"/></svg></div>
+   <div><span class="ic2" style="background:var(--azul);color:#2E4A8C"><svg><use href="#i-wave"/></svg></span><span><b>Guia de ritmo e estabilidade</b><small>fases, sinais, o que ajuda</small></span><svg class="ch2"><use href="#i-right"/></svg></div>
+   <div><span class="ic2" style="background:var(--lil);color:#5B3FA0"><svg><use href="#i-brain"/></svg></span><span><b>Neurociência: textos completos</b><small>dopamina, sono, atenção, emoção</small></span><svg class="ch2"><use href="#i-right"/></svg></div>
+   <div><span class="ic2" style="background:var(--agua);color:#0B6E62"><svg><use href="#i-heart"/></svg></span><span><b>Alimentação com exemplos</b><small>pratos e lanches do dia a dia</small></span><svg class="ch2"><use href="#i-right"/></svg></div>
+   <div><span class="ic2" style="background:var(--pes);color:#A5482F"><svg><use href="#i-drop"/></svg></span><span><b>Ciclo: o que muda em cada fase</b><small>com o que a pesquisa mostra e não mostra</small></span><svg class="ch2"><use href="#i-right"/></svg></div>
+   <div><span class="ic2" style="background:var(--ama);color:#8A6A12"><svg><use href="#i-file"/></svg></span><span><b>Como ler um exame</b><small>referência, unidade, quando repetir</small></span><svg class="ch2"><use href="#i-right"/></svg></div>
+  </div>
+  <div class="leit"><h3>Guia de foco e rotina</h3><p>Aqui entra o conteúdo que já existe hoje na Saúde, sem perder nada, só reorganizado em capítulos que abrem e fecham. Cada capítulo mostra até 5 tópicos e um "ver mais".</p></div>
+ </div>
+</div>
+</section>
+
+<!-- ================= ABA CICLO ================= -->
+<section class="p-ciclo">
+<div class="grid g3">
+ <div class="card" id="c-hoje">
+  <div class="ch"><div><div class="eyebrow">Hoje, 6 de dezembro</div><h2>Dia 9 · fase folicular</h2></div><span class="btn pri"><svg><use href="#i-plus"/></svg>Registrar hoje</span></div>
+  <div class="bigring">
+   <div class="ring" style="width:150px;height:150px"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="42" fill="none" stroke="#F4E9D7" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="#F3A9C3" stroke-width="9" stroke-dasharray="45.5 264" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="50" cy="50" r="42" fill="none" stroke="#C6B6EF" stroke-width="9" stroke-dasharray="54.6 264" stroke-dashoffset="-109" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="76.5" cy="17.4" r="5.5" fill="#E6006F" stroke="#fff" stroke-width="2.5"/></svg><div class="c"><div><b>9º</b><br><span>dia de 29</span></div></div></div>
+   <div class="kv">
+    <div><i>Menstruação</i><b>por volta de 26 dez · em 20 dias</b></div>
+    <div><i>Janela fértil</i><b>14 a 19 dez</b></div>
+    <div><i>Ovulação provável</i><b>18 dez</b></div>
+    <div><i>Pílula</i><b>22h · lembrete ligado</b></div>
+    <div><i>Aviso</i><b>2 dias antes da próxima</b></div>
+   </div>
+  </div>
+  <p class="note">Estimativa pela média dos seus últimos 6 ciclos. Quanto mais inícios marcados, mais certa fica. Não serve como método para evitar gravidez.</p>
+ </div>
+ <div class="card" id="c-padroes">
+  <div class="ch"><div><div class="eyebrow">Padrões</div><h2>O que se repete em você</h2></div></div>
+  <div class="pat">
+   <div class="pt"><span class="ic" style="background:var(--rosa);color:var(--vinho)"><svg><use href="#i-drop"/></svg></span><div><b>Ciclo médio de 29 dias</b><small>variou entre 27 e 31 · menstruação dura uns 5 dias</small></div></div>
+   <div class="pt"><span class="ic" style="background:var(--pes);color:#A5482F"><svg><use href="#i-pulse"/></svg></span><div><b>Cólica mais forte nos dias 1 e 2</b><small>apareceu em 5 dos últimos 6 ciclos</small></div></div>
+   <div class="pt"><span class="ic" style="background:var(--ama);color:#8A6A12"><svg><use href="#i-sun"/></svg></span><div><b>Energia mais alta do dia 8 ao 13</b><small>pelos seus registros de energia</small></div></div>
+   <div class="pt"><span class="ic" style="background:var(--azul);color:#2E4A8C"><svg><use href="#i-moon"/></svg></span><div><b>Sono pior 2 a 3 dias antes</b><small>e mais vontade de doce no mesmo período</small></div></div>
+  </div>
+ </div>
+</div>
+<div class="grid">
+ <div class="card" id="c-cal">
+  <div class="ch"><div><div class="eyebrow">Calendário</div><h2>Dezembro de 2026</h2></div><span class="acts"><span class="btn">‹</span><span class="btn">›</span></span></div>
+  <div class="cal">
+   <div class="h">dom</div><div class="h">seg</div><div class="h">ter</div><div class="h">qua</div><div class="h">qui</div><div class="h">sex</div><div class="h">sáb</div>
+   <div class="d x">29</div><div class="d x">30</div><div class="d men dot">1</div><div class="d men dot">2</div><div class="d men">3</div><div class="d men">4</div><div class="d men">5</div>
+   <div class="d hoje">6</div><div class="d">7</div><div class="d">8</div><div class="d">9</div><div class="d">10</div><div class="d">11</div><div class="d">12</div>
+   <div class="d">13</div><div class="d fer">14</div><div class="d fer">15</div><div class="d fer">16</div><div class="d fer">17</div><div class="d ovu">18</div><div class="d fer">19</div>
+   <div class="d">20</div><div class="d">21</div><div class="d">22</div><div class="d">23</div><div class="d">24</div><div class="d">25</div><div class="d prev">26</div>
+   <div class="d prev">27</div><div class="d prev">28</div><div class="d prev">29</div><div class="d prev">30</div><div class="d">31</div><div class="d x">1</div><div class="d x">2</div>
+  </div>
+  <div class="leg"><span><i style="background:#F9C6D9"></i>menstruação</span><span><i style="background:#fff;border:1.5px dashed #EE8FB4"></i>prevista</span><span><i style="background:#EEE8FB"></i>janela fértil</span><span><i style="background:#DCD1F5"></i>ovulação</span><span><i style="background:var(--vinho);border-radius:50%;width:8px;height:8px"></i>com sintoma</span></div>
+ </div>
+ <div class="card" id="c-hist">
+  <div class="ch"><div><div class="eyebrow">Histórico</div><h2>Últimos ciclos</h2></div><span class="btn link">Ver todos</span></div>
+  <div class="hist">
+   <div class="r"><span>1 dez</span><div class="seg2" id="s1"></div><b>atual</b></div>
+   <div class="r"><span>2 nov</span><div class="seg2" id="s2"></div><b>29 dias</b></div>
+   <div class="r"><span>4 out</span><div class="seg2" id="s3"></div><b>28 dias</b></div>
+   <div class="r"><span>5 set</span><div class="seg2" id="s4"></div><b>31 dias</b></div>
+   <div class="r"><span>7 ago</span><div class="seg2" id="s5"></div><b>29 dias</b></div>
+   <div class="r"><span>9 jul</span><div class="seg2" id="s6"></div><b>27 dias</b></div>
+  </div>
+  <div class="leg"><span><i style="background:#F3A9C3"></i>menstruação</span><span><i style="background:#DCD1F5"></i>janela fértil</span></div>
+  <div class="sub-h"><b>Sintomas mais marcados</b></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Cólica · 5×</span><span class="chip pe">Inchaço · 4×</span><span class="chip li">Vontade de doce · 4×</span><span class="chip az">Cansaço · 3×</span><span class="chip ama">Dor de cabeça · 2×</span></div>
+ </div>
+</div>
+<div class="card full" id="c-fases">
+ <div class="ch"><div><div class="eyebrow">Fases</div><h2>O que costuma acontecer em cada uma</h2><p>É o que a pesquisa observa em média. Seus padrões acima valem mais do que a média.</p></div></div>
+ <div class="phases">
+  <div class="ph" style="background:#FDE3EF"><small>dias 1 a 5</small><b>Menstrual</b>Energia mais baixa e mais sensibilidade à dor. Calor local e movimento leve ajudam na cólica.</div>
+  <div class="ph on" style="background:#EEE8FB"><small>dias 6 a 13 · você está aqui</small><b>Folicular</b>Estrogênio subindo. Muita gente sente mais disposição e facilidade para começar coisas novas.</div>
+  <div class="ph" style="background:#E7F0FB"><small>dias 14 a 18</small><b>Ovulatória</b>Pico hormonal curto. Libido e sociabilidade tendem a subir; algumas sentem dor leve de um lado.</div>
+  <div class="ph" style="background:#FDE6E3"><small>dias 19 a 29</small><b>Lútea</b>Progesterona alta. No fim, sono mais leve, inchaço e humor mais sensível são comuns.</div>
+ </div>
+</div>
+</section>
+
+</div></main></div>
+
+<!-- MODAL CONSULTA -->
+<div class="ov consulta"><div class="modal">
+ <div class="eyebrow">Nova entrada na Saúde</div><h2>Consulta</h2>
+ <div class="seg"><span class="on">Consulta marcada</span><span>Lembrete de marcar</span></div>
+ <div class="fm">
+  <label>Especialidade<div class="inp">Ginecologia</div></label>
+  <label>Médica ou médico<div class="inp">Dr. Marcos Lemos</div></label>
+  <label>Data<div class="inp">18/12/2026</div></label>
+  <label>Horário<div class="inp">09:00</div></label>
+  <label class="w">Local<div class="inp ph">Clínica, endereço ou link da teleconsulta</div></label>
+  <label class="w">Contexto<div class="inp ta">Rotina anual. Levar hemograma e ultrassom de novembro. Perguntar sobre a ferritina.</div></label>
+  <label class="w">Exames para levar<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Hemograma · 28 nov ✕</span><span class="chip az">Ultrassom · 21 nov ✕</span><span class="chip cin">+ escolher exame</span></div></label>
+  <div class="tg w"><span class="sw"></span><span><b>Colocar na agenda "Saúde"</b> do Google, com o contexto na descrição</span></div>
+  <div class="tg"><span class="sw"></span><span><b>Lembrar 1 dia antes</b></span></div>
+  <div class="tg"><span class="sw off"></span><span><b>Pedir retorno</b> em 6 meses</span></div>
+ </div>
+ <div class="mf"><span class="btn">Cancelar</span><span class="btn pri">Salvar consulta</span></div>
+</div></div>
+
+<!-- MODAL EXAME -->
+<div class="ov exame"><div class="modal">
+ <div class="eyebrow">Exames</div><h2>Guardar resultado</h2>
+ <div class="drop" style="margin-top:14px"><b>Solte o PDF aqui ou toque para escolher</b>hemograma-28-11.pdf · 412 KB ✓</div>
+ <div class="fm" style="margin-top:14px">
+  <label class="w">Nome do exame<div class="inp">Hemograma completo + ferritina</div></label>
+  <label>Data do exame<div class="inp">28/11/2026</div></label>
+  <label>Tipo<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="f on">Sangue</span><span class="f">Imagem</span><span class="f">Hormonais</span><span class="f">Outros</span></div></label>
+  <label>Laboratório<div class="inp">Laboratório Atalaia</div></label>
+  <label>Ligar a uma consulta<div class="inp">Ginecologia · 18 dez</div></label>
+  <label class="w">Nota<div class="inp ta">Ferritina um pouco baixa. Mostrar na ginecologia.</div></label>
+ </div>
+ <div class="mf"><span class="btn">Cancelar</span><span class="btn pri">Guardar exame</span></div>
+</div></div>
+
+<script>
+const H=[[5,0,6,23],[5,0,6,24],[5,0,6,23],[5,0,6,26],[5,0,6,24],[5,0,6,22]];
+H.forEach((h,i)=>{const el=document.getElementById('s'+(i+1));const tot=i==0?29:h[0]+h[2]+h[3]-6+6;const n=[29,29,28,31,29,27][i];for(let d=1;d<=n;d++){const x=document.createElement('i');if(d<=5)x.className='m';else if(d>=n-15&&d<=n-10)x.className='fe';if(i==0&&d>9){x.style.opacity='.35'}el.appendChild(x)}});
+</script>
+</body></html>

@@ -1,0 +1,806 @@
+<!--SAUDE:INICIO-->
+<style>
+#view-saude{--sn-card:#FFFDF5;--sn-bd:#EFE6D2;--sn-nav:#16215E;--sn-tit:#141B4D;--sn-mag:#E6006F;--sn-vin:#9E1F55;--sn-rosa:#FCE3EC;--sn-rosa2:#F7C9DA;--sn-rosa3:#FDF0F5;--sn-txt:#3C4160;--sn-mut:#7A7E95;--sn-tri:#F4E9D7;--sn-dest:#FDF5E8;--sn-az:#E7F0FB;--sn-ag:#E3F4F3;--sn-pe:#FDE6E3;--sn-li:#EEE8FB;--sn-am:#FFF6D8;--sn-ok:#03937A}
+#view-saude .sn-h1 i{color:var(--sn-mag);font-style:italic}
+#view-saude .sn-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sn-b{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--sn-bd,#EFE6D2);background:#fff;color:var(--sn-tit,#141B4D);font:inherit;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;white-space:nowrap;cursor:pointer;text-decoration:none;line-height:1.2}
+.sn-b:hover{filter:brightness(.98)}
+.sn-b.pri{background:#16215E;color:#fff;border-color:#16215E}
+.sn-b.soft{background:#FDF0F5;border-color:#F7C9DA;color:#9E1F55}
+.sn-b.link{border:0;background:none;color:#9E1F55;padding:6px 4px}
+.sn-b.dang{color:#C2391F}
+.sn-b svg{width:15px;height:15px;flex:none}
+#view-saude .sn-tabs{display:flex;align-items:center;gap:6px;margin:6px 0 18px;border-bottom:1px solid var(--sn-bd);padding-bottom:10px;flex-wrap:wrap}
+#view-saude .sn-tab{padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--sn-txt);background:none;border:0;cursor:pointer;font-family:inherit}
+#view-saude .sn-tab[aria-selected="true"]{background:var(--sn-nav);color:#fff}
+#view-saude .sn-sp{flex:1}
+#view-saude .sn-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--sn-bd);background:#fff;color:var(--sn-tit);cursor:pointer;padding:0}
+#view-saude .sn-ico svg{width:17px;height:17px}
+#view-saude .sn-disc{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--sn-mut);margin-right:4px;background:none;border:0;cursor:pointer;font-family:inherit}
+#view-saude .sn-sw{width:32px;height:18px;border-radius:99px;background:var(--sn-tri);position:relative;flex:none;transition:.15s}
+#view-saude .sn-sw:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002;transition:.15s}
+#view-saude .sn-sw.on{background:var(--sn-mag)}#view-saude .sn-sw.on:after{left:16px}
+#view-saude.sn-discreto .sn-priv{filter:blur(5px);user-select:none}
+#view-saude .sn-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:18px}
+#view-saude .sn-card{background:var(--sn-card);border:1px solid var(--sn-bd);border-radius:14px;padding:20px 22px;min-width:0}
+#view-saude .sn-full{margin-bottom:18px}
+#view-saude .sn-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+#view-saude .sn-ch p{margin:4px 0 0;color:var(--sn-mut);font-size:14px;max-width:560px}
+#view-saude .sn-eb{color:var(--sn-vin);font-weight:700;font-size:13px}
+#view-saude .sn-h2{margin:2px 0 0;color:var(--sn-tit);font-size:20px;font-weight:700}
+#view-saude .sn-h3{margin:0;color:var(--sn-tit);font-size:15.5px;font-weight:700}
+#view-saude .sn-list{display:flex;flex-direction:column;gap:9px}
+#view-saude .sn-it{display:flex;gap:13px;align-items:center;background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:10px 13px}
+#view-saude .sn-dt{width:46px;flex:none;text-align:center;background:var(--sn-rosa);border-radius:9px;padding:5px 0;color:var(--sn-vin);line-height:1.1}
+#view-saude .sn-dt b{display:block;font-size:18px;color:var(--sn-tit)}#view-saude .sn-dt span{font-size:12px}
+#view-saude .sn-c1{background:var(--sn-az)}#view-saude .sn-c2{background:var(--sn-ag)}#view-saude .sn-c3{background:var(--sn-pe)}#view-saude .sn-c4{background:var(--sn-li)}
+#view-saude .sn-tx{flex:1;min-width:0}
+#view-saude .sn-tx b{color:var(--sn-tit);font-size:15px}
+#view-saude .sn-tx small{display:block;color:var(--sn-mut);font-size:13px;margin-top:2px}
+#view-saude .sn-tx em{font-style:normal;color:var(--sn-txt);font-size:13px;display:block;margin-top:3px;white-space:pre-wrap}
+#view-saude .sn-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sn-rosa);color:var(--sn-vin);white-space:nowrap;vertical-align:middle}
+#view-saude .sn-chip svg{width:12px;height:12px}
+#view-saude .sn-chip.az{background:var(--sn-az);color:#2E4A8C}#view-saude .sn-chip.ag{background:var(--sn-ag);color:#0B6E62}#view-saude .sn-chip.li{background:var(--sn-li);color:#5B3FA0}#view-saude .sn-chip.pe{background:var(--sn-pe);color:#A5482F}#view-saude .sn-chip.am{background:var(--sn-am);color:#8A6A12}#view-saude .sn-chip.ci{background:#F1EEE6;color:#6B6E80}
+#view-saude .sn-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--sn-mut);flex-wrap:wrap}
+#view-saude .sn-ok{color:var(--sn-ok)}#view-saude .sn-err{color:#C2391F}
+#view-saude .sn-chk{width:22px;height:22px;border:1.6px solid #C9BFA8;border-radius:50%;flex:none;background:#fff;cursor:pointer;padding:0;display:grid;place-items:center;color:#fff}
+#view-saude .sn-chk.on{background:var(--sn-ok);border-color:var(--sn-ok)}
+#view-saude .sn-chk svg{width:13px;height:13px}
+#view-saude .sn-mini{font-size:13px;color:var(--sn-vin);font-weight:600;white-space:nowrap;background:none;border:0;cursor:pointer;font-family:inherit;padding:4px}
+#view-saude .sn-vazio{background:#fff;border:1px dashed var(--sn-bd);border-radius:12px;padding:16px;color:var(--sn-mut);font-size:14px;text-align:center}
+#view-saude .sn-ia{display:flex;gap:6px;flex:none}
+#view-saude .sn-ia button,#view-saude .sn-ia a{width:32px;height:32px;border-radius:9px;border:1px solid var(--sn-bd);display:grid;place-items:center;color:var(--sn-tit);background:#fff;cursor:pointer;padding:0}
+#view-saude .sn-ia svg{width:15px;height:15px}
+#view-saude .sn-ring{width:128px;height:128px;flex:none;position:relative}
+#view-saude .sn-ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+#view-saude .sn-ring .c b{font-size:30px;color:var(--sn-tit)}#view-saude .sn-ring .c span{font-size:12px;color:var(--sn-mut)}
+#view-saude .sn-cic{display:flex;gap:20px;align-items:center}
+#view-saude .sn-kv{display:grid;gap:9px;font-size:14px}
+#view-saude .sn-kv div{display:flex;flex-direction:column}#view-saude .sn-kv i{font-style:normal;color:var(--sn-mut);font-size:12.5px}
+#view-saude .sn-kv b{color:var(--sn-tit);font-weight:600}
+#view-saude .sn-week{display:flex;gap:6px;margin-top:14px}
+#view-saude .sn-week div{flex:1;text-align:center;font-size:12px;color:var(--sn-mut);padding:6px 0;border-radius:9px;background:#fff;border:1px solid var(--sn-bd)}
+#view-saude .sn-week div b{display:block;color:var(--sn-tit);font-size:14px}
+#view-saude .sn-week .hj{border-color:var(--sn-mag);box-shadow:inset 0 -3px 0 var(--sn-mag)}
+#view-saude .sn-week .m{background:#FBD9E6}#view-saude .sn-week .f{background:var(--sn-li)}
+#view-saude .sn-ficha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#view-saude .sn-fi{background:#fff;border:1px solid var(--sn-bd);border-radius:11px;padding:10px 12px;min-width:0}
+#view-saude .sn-fi i{font-style:normal;font-size:12px;color:var(--sn-vin);font-weight:700;display:block;margin-bottom:2px}
+#view-saude .sn-fi b{color:var(--sn-tit);font-size:15px;font-weight:600;word-break:break-word}
+#view-saude .sn-fi small{display:block;color:var(--sn-mut);font-size:13px}
+#view-saude .sn-fi.w{grid-column:1/-1}
+#view-saude .sn-flt{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.sn-f{padding:5px 12px;border-radius:999px;border:1px solid #EFE6D2;background:#fff;font-size:13px;font-weight:600;color:#3C4160;cursor:pointer;font-family:inherit}
+.sn-f[aria-pressed="true"]{background:#FCE3EC;border-color:#F7C9DA;color:#9E1F55}
+#view-saude .sn-pdf{width:38px;height:44px;flex:none;border-radius:7px;background:var(--sn-rosa3);border:1px solid var(--sn-rosa2);display:grid;place-items:center;color:var(--sn-mag);font-size:10px;font-weight:800;letter-spacing:.04em}
+#view-saude .sn-neu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#view-saude .sn-nc{background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+#view-saude .sn-nc .lb{display:flex;align-items:flex-start;gap:10px}
+#view-saude .sn-nc .lb .sn-h3{padding-top:5px}
+#view-saude .sn-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}#view-saude .sn-ic svg{width:16px;height:16px}
+#view-saude .sn-nc p{margin:0;font-size:13.5px;color:var(--sn-txt)}
+#view-saude .sn-uso{background:var(--sn-dest);border-radius:9px;padding:8px 10px;font-size:13.5px;color:var(--sn-txt)}
+#view-saude .sn-uso b{color:var(--sn-vin)}
+#view-saude .sn-src{font-size:12px;color:var(--sn-mut);margin-top:auto}
+#view-saude .sn-src a{color:var(--sn-vin);font-weight:600;text-decoration:none}
+#view-saude .sn-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+#view-saude .sn-tool{border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:8px}
+#view-saude .sn-tool p{margin:0;font-size:13px;color:var(--sn-txt)}
+.sn-in{background:#fff;border:1px solid #EFE6D2;border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;color:#3C4160;width:100%;box-sizing:border-box}
+textarea.sn-in{min-height:70px;resize:vertical}
+#view-saude .sn-out{background:#fff;border-radius:9px;padding:8px 10px;font-size:13.5px;color:var(--sn-txt)}
+#view-saude .sn-out b{color:var(--sn-tit)}
+#view-saude .sn-subh{display:flex;align-items:center;gap:10px;margin:16px 0 10px}#view-saude .sn-subh b{color:var(--sn-tit);font-size:15px;white-space:nowrap}#view-saude .sn-subh:after{content:"";flex:1;height:1px;background:var(--sn-bd)}
+#view-saude .sn-nv{display:flex;gap:12px;background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:11px 14px;align-items:flex-start}
+#view-saude .sn-nv .n{width:26px;height:26px;border-radius:50%;background:var(--sn-rosa);color:var(--sn-vin);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none;margin-top:1px}
+#view-saude .sn-nv b{color:var(--sn-tit)}
+#view-saude .sn-nv p{margin:2px 0 2px;font-size:13.5px;color:var(--sn-txt)}
+#view-saude .sn-links{margin-top:14px;background:var(--sn-dest);border-radius:12px;padding:12px 16px}
+#view-saude .sn-links ol{margin:6px 0 0;padding-left:20px;font-size:13.5px}
+#view-saude .sn-links li{margin:4px 0}
+#view-saude .sn-links a{color:var(--sn-vin);font-weight:600;text-decoration:none;border-bottom:1px solid var(--sn-rosa2)}
+#view-saude .sn-links .lg{color:var(--sn-mut);font-size:12px;font-weight:500}
+#view-saude .sn-acp-t{display:flex;gap:8px;margin-bottom:14px}
+#view-saude .sn-acp-t button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--sn-bd);background:#fff;color:var(--sn-tit);cursor:pointer;padding:0}
+#view-saude .sn-acp-t button[aria-selected="true"]{background:var(--sn-nav);color:#fff;border-color:var(--sn-nav)}
+#view-saude .sn-acp-t svg{width:19px;height:19px}
+#view-saude .sn-acp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#view-saude .sn-box{background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:13px 15px;min-width:0;display:flex;flex-direction:column}
+#view-saude .sn-box .sn-h3{margin-bottom:8px}
+#view-saude .sn-cl{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+#view-saude .sn-cl label{display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--sn-txt)}
+#view-saude .sn-cl input{width:16px;height:16px;accent-color:#03937A;flex:none}
+#view-saude .sn-cl input:checked+span{text-decoration:line-through;color:var(--sn-mut)}
+#view-saude .sn-cl .x{margin-left:auto;border:0;background:none;color:var(--sn-mut);cursor:pointer;font-size:15px;padding:0 4px}
+#view-saude .sn-add{display:flex;gap:6px;margin-top:8px}
+#view-saude .sn-add .sn-in{padding:6px 9px;font-size:13px}
+#view-saude .sn-bars{display:flex;gap:4px;align-items:flex-end;height:58px;margin:6px 0}
+#view-saude .sn-bars i{flex:1;border-radius:4px 4px 2px 2px;background:var(--sn-rosa2);min-height:3px}
+#view-saude .sn-bars i.fora{background:#C7D3EE}
+#view-saude .sn-plano{display:grid;gap:6px;font-size:13.5px}
+#view-saude .sn-plano label{display:block;background:var(--sn-dest);border-radius:9px;padding:7px 10px}
+#view-saude .sn-plano b{color:var(--sn-vin);font-size:12px;display:block}
+#view-saude .sn-plano textarea{width:100%;border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--sn-txt);resize:vertical;min-height:38px;padding:2px 0;box-sizing:border-box}
+#view-saude .sn-info{border:1px solid var(--sn-bd);background:var(--sn-card);border-radius:14px;overflow:hidden;margin-bottom:18px}
+#view-saude .sn-info>.hd{display:flex;align-items:center;gap:14px;padding:18px 22px;width:100%;background:none;border:0;cursor:pointer;text-align:left;font-family:inherit}
+#view-saude .sn-info>.hd .ic{width:40px;height:40px;border-radius:11px;background:var(--sn-az);display:grid;place-items:center;color:var(--sn-nav);flex:none}
+#view-saude .sn-info>.hd .ic svg{width:19px;height:19px}
+#view-saude .sn-info>.hd .tx{flex:1}#view-saude .sn-info>.hd p{margin:2px 0 0;font-size:13.5px;color:var(--sn-mut)}
+#view-saude .sn-chev{width:20px;height:20px;color:var(--sn-tit);transition:.15s;flex:none}
+#view-saude .sn-info>.bd{display:none;border-top:1px solid var(--sn-bd);padding:16px 22px 20px}
+#view-saude .sn-info.open>.bd{display:block}
+#view-saude .sn-info.open>.hd .sn-chev{transform:rotate(180deg)}
+#view-saude .sn-info .sd-tabs button.sn-icotab{display:inline-grid;place-items:center;min-width:42px}
+#view-saude .sn-info .sd-tabs button.sn-icotab svg{width:17px;height:17px}
+#view-saude .sn-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+#view-saude .sn-cal .h{font-size:12px;color:var(--sn-mut);font-weight:600;padding-bottom:2px}
+#view-saude .sn-cal .d{height:44px;border-radius:11px;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--sn-tit);background:#fff;border:1px solid var(--sn-bd);position:relative}
+#view-saude .sn-cal .d.x{background:none;border:0;color:#C9C3B3}
+#view-saude .sn-cal .men{background:#F9C6D9;border-color:#F3A9C3;color:#7D1745}
+#view-saude .sn-cal .fer{background:var(--sn-li);border-color:#DCD1F5}
+#view-saude .sn-cal .ovu{background:#DCD1F5;border-color:#C6B6EF}
+#view-saude .sn-cal .prev{background:#fff;border:1.6px dashed #EE8FB4;color:#9E1F55}
+#view-saude .sn-cal .hj{box-shadow:0 0 0 2px var(--sn-mag)}
+#view-saude .sn-cal .dot:after{content:"";position:absolute;bottom:5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:50%;background:var(--sn-vin)}
+#view-saude .sn-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sn-mut);margin-top:12px}
+#view-saude .sn-leg span{display:inline-flex;align-items:center;gap:6px}#view-saude .sn-leg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+#view-saude .sn-phases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#view-saude .sn-ph{border-radius:12px;padding:12px 13px;font-size:13px;color:var(--sn-txt)}
+#view-saude .sn-ph b{display:block;color:var(--sn-tit);font-size:14.5px;margin-bottom:3px}
+#view-saude .sn-ph small{display:block;color:var(--sn-vin);font-weight:700;font-size:12px;margin-bottom:5px}
+#view-saude .sn-ph.on{box-shadow:inset 0 0 0 2px var(--sn-mag)}
+#view-saude .sn-pt{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--sn-bd);border-radius:11px;padding:10px 12px;font-size:14px}
+#view-saude .sn-pt b{color:var(--sn-tit)}#view-saude .sn-pt small{display:block;color:var(--sn-mut);font-size:12.5px}
+#view-saude .sn-hist{display:flex;flex-direction:column;gap:7px;font-size:13px}
+#view-saude .sn-hist .r{display:flex;align-items:center;gap:10px}
+#view-saude .sn-hist .r span{width:64px;color:var(--sn-mut);flex:none}
+#view-saude .sn-seg{flex:1;display:flex;gap:2px}
+#view-saude .sn-seg i{height:12px;flex:1;border-radius:3px;background:var(--sn-tri)}
+#view-saude .sn-seg i.m{background:#F3A9C3}#view-saude .sn-seg i.fe{background:#DCD1F5}#view-saude .sn-seg i.fut{opacity:.35}
+#view-saude .sn-hist .r b{width:58px;text-align:right;color:var(--sn-tit);flex:none}
+#view-saude .sn-note{font-size:12.5px;color:var(--sn-mut);margin-top:10px}
+#view-saude .sn-ac{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sn-ov{position:fixed;inset:0;background:#16215E55;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;font-family:inherit}
+.sn-modal{background:#FFFDF5;border:1px solid #EFE6D2;border-radius:16px;width:620px;max-width:100%;padding:22px 24px;box-shadow:0 20px 60px #16215E33;color:#3C4160;box-sizing:border-box}
+.sn-modal .sn-eb{color:#9E1F55;font-weight:700;font-size:13px}
+.sn-modal h2{margin:2px 0 0;color:#141B4D;font-size:20px}
+.sn-seg2{display:inline-flex;background:#F4E9D7;border-radius:10px;padding:3px;margin:12px 0 14px;flex-wrap:wrap}
+.sn-seg2 button{padding:6px 14px;border-radius:8px;font-weight:600;font-size:14px;color:#3C4160;background:none;border:0;cursor:pointer;font-family:inherit}
+.sn-seg2 button[aria-pressed="true"]{background:#fff;color:#141B4D;box-shadow:0 1px 2px #0001}
+.sn-fm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sn-fm label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#141B4D}
+.sn-fm .w{grid-column:1/-1}
+.sn-tg{display:flex;align-items:center;gap:10px;font-size:14px;color:#3C4160;background:#fff;border:1px solid #EFE6D2;border-radius:10px;padding:10px 12px;cursor:pointer;font-weight:400!important;flex-direction:row!important}
+.sn-tg input{width:18px;height:18px;accent-color:#E6006F;flex:none}
+.sn-tg b{color:#141B4D}
+.sn-tg select{border:1px solid #EFE6D2;border-radius:7px;padding:2px 4px;font:inherit;background:#fff}
+.sn-mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.sn-mf .esq{margin-right:auto}
+.sn-drop{border:1.5px dashed #F7C9DA;background:#FDF0F5;border-radius:12px;padding:20px;text-align:center;color:#9E1F55;font-size:14px;cursor:pointer;display:block}
+.sn-drop b{display:block;color:#141B4D;margin-bottom:3px}
+.sn-msg{font-size:13px;margin-top:10px;color:#7A7E95}
+.sn-msg.err{color:#C2391F}
+@media (max-width:820px){
+ #view-saude .sn-grid{grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+ #view-saude .sn-card{padding:16px}
+ #view-saude .sn-neu,#view-saude .sn-tools,#view-saude .sn-acp,#view-saude .sn-ac,#view-saude .sn-phases{grid-template-columns:1fr}
+ #view-saude .sn-ring{width:104px;height:104px}#view-saude .sn-ring .c b{font-size:25px}
+ #view-saude .sn-cic{gap:14px}
+ #view-saude .sn-tabs{flex-wrap:nowrap;overflow-x:auto}
+ #view-saude .sn-tab{white-space:nowrap;padding:6px 10px;font-size:13px}
+ #view-saude .sn-disc span.t{display:none}
+ #view-saude .sn-it{flex-wrap:wrap}
+ #view-saude .sn-it>.sn-chip{display:none}
+ #view-saude .sn-cal .d{height:38px;font-size:13px}
+ .sn-fm{grid-template-columns:1fr}
+}
+</style>
+<script>
+(function(){
+"use strict";
+if (window.__snSaude) return; window.__snSaude = true;
+const ART_TZ = "America/Sao_Paulo";
+const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const MESF = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const SEM = ["dom","seg","ter","qua","qui","sex","sáb"];
+const SEMF = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, "0");
+const hoje = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+const parse = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const toK = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const addD = (k, n) => { const d = parse(k); d.setDate(d.getDate() + n); return toK(d); };
+const addM = (k, n) => { const d = parse(k); d.setMonth(d.getMonth() + n); return toK(d); };
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const dCurta = k => { const d = parse(k); return d.getDate() + " " + MES[d.getMonth()]; };
+const dLonga = k => { const d = parse(k); return d.getDate() + " de " + MESF[d.getMonth()]; };
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+const I = {
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>',
+  wave:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2.5 9c2.4 0 2.4-3 4.75-3S9.6 9 12 9s2.4-3 4.75-3S19.1 9 21.5 9"/><path d="M2.5 16c2.4 0 2.4-3 4.75-3S9.6 16 12 16s2.4-3 4.75-3 2.35 3 4.75 3"/></svg>',
+  sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+  step:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h5v-5h5V8h6"/><path d="M17 5l3 3-3 3"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></svg>',
+  run:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>',
+  brain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3V4zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3V4z"/></svg>',
+  drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/></svg>',
+  pulse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-4 4 8 2-4h6"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/></svg>',
+  rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>'
+};
+
+/* ---------------- conteúdo fixo ---------------- */
+const NEURO = [
+ {t:"Luz da manhã acerta o relógio", ic:"sun", cor:["#FFF6D8","#8A6A12"], p:"A luz forte nas primeiras horas é o principal sinal que sincroniza o relógio interno. Com ele no lugar, o sono chega na hora certa e o humor oscila menos ao longo da semana.", u:"10 a 15 minutos perto da janela ou na rua antes das 10h. Pode ser junto do café, sem óculos escuros.", f:"Blume, Garbazza e Spitschan, Somnologie (2019)", l:"https://doi.org/10.1007/s11818-019-00215-x"},
+ {t:"Decidir antes o “quando”", ic:"step", cor:["#FCE3EC","#9E1F55"], p:"Planos no formato “quando X acontecer, eu faço Y” tiram a decisão do momento difícil. O cérebro passa a reagir à deixa, em vez de depender de força de vontade.", u:"Escreva uma frase só: “Quando eu terminar o almoço, abro o PDF na página marcada”.", f:"Gollwitzer e Sheeran, meta-análise (2006)", l:"https://doi.org/10.1016/S0065-2601(06)38002-1"},
+ {t:"Horário regular vale mais que horas extras", ic:"moon", cor:["#E7F0FB","#2E4A8C"], p:"Quem dorme e acorda em horários parecidos rende melhor nos estudos do que quem dorme o mesmo total em horários soltos. A regularidade também protege o humor.", u:"Escolha a hora de acordar de amanhã e mantenha mesmo no fim de semana, com folga de uma hora.", f:"Phillips et al., Scientific Reports (2017)", l:"https://doi.org/10.1038/s41598-017-03171-4"},
+ {t:"Movimento curto antes de estudar", ic:"run", cor:["#E3F4F3","#0B6E62"], p:"Exercício aeróbico aumenta o fluxo de sangue no cérebro e melhora atenção e memória de trabalho logo depois. Não precisa ser treino longo.", u:"Antes do bloco de estudo, 10 minutos de caminhada rápida ou escada.", f:"Hillman, Erickson e Kramer, Nature Reviews Neuroscience (2008)", l:"https://doi.org/10.1038/nrn2298"},
+ {t:"Lembrar fixa mais do que reler", ic:"brain", cor:["#EEE8FB","#5B3FA0"], p:"Tentar puxar a matéria da memória fortalece o caminho de volta até ela. Reler dá sensação de domínio, mas some mais rápido.", u:"Feche o material e escreva de cabeça os 3 pontos principais da última aula. Só depois confira.", f:"Roediger e Karpicke, Psychological Science (2006)", l:"https://doi.org/10.1111/j.1467-9280.2006.01693.x"},
+ {t:"Espaçar as revisões", ic:"cal", cor:["#FDE6E3","#A5482F"], p:"Estudar o mesmo conteúdo em dias diferentes rende memória mais duradoura do que concentrar tudo numa sessão longa.", u:"Marque a revisão de hoje para daqui a 2 dias e de novo daqui a uma semana.", f:"Cepeda et al., Psychological Bulletin (2006)", l:"https://doi.org/10.1037/0033-2909.132.3.354"},
+ {t:"Nomear a emoção acalma o alarme", ic:"chat", cor:["#FCE3EC","#9E1F55"], p:"Pôr em palavras o que se sente diminui a resposta da amígdala e ativa áreas de regulação no córtex pré-frontal.", u:"Quando apertar, escreva uma linha: “Estou sentindo ___ porque ___”. Só isso já ajuda.", f:"Lieberman et al., Psychological Science (2007)", l:"https://doi.org/10.1111/j.1467-9280.2007.01916.x"},
+ {t:"Dormir consolida o que você estudou", ic:"moon", cor:["#E7F0FB","#2E4A8C"], p:"Durante o sono o cérebro reativa o que foi aprendido no dia e transfere para a memória de longo prazo. Noite curta antes da prova custa caro.", u:"Na véspera de prova, revise à noite e durma no horário de sempre.", f:"Diekelmann e Born, Nature Reviews Neuroscience (2010)", l:"https://doi.org/10.1038/nrn2762"},
+ {t:"Pausas curtas mantêm o foco", ic:"pause", cor:["#E3F4F3","#0B6E62"], p:"A atenção cai quando a mesma tarefa segue sem pausa. Breves desvios planejados recuperam o desempenho na tarefa principal.", u:"A cada 30 a 40 minutos, levante, beba água e volte em 3 minutos.", f:"Ariga e Lleras, Cognition (2011)", l:"https://doi.org/10.1016/j.cognition.2010.12.007"}
+];
+const ENERGIA = {
+ baixa:"Baixa: tarefas mecânicas e curtas. Organizar arquivos, responder uma mensagem, separar o material de amanhã. Vale descansar sem culpa.",
+ media:"Média: revisar, fazer resumo do que já leu, resolver questões fáceis, responder e-mails.",
+ boa:"Boa: o que exige raciocínio novo. Leitura densa, peça, trabalho escrito, questões difíceis.",
+ acelerada:"Acelerada: uma coisa por vez, com timer. Evite começar projetos novos e decisões grandes agora; anote as ideias para olhar amanhã."
+};
+const FASES = [
+ ["Menstrual","#FDE3EF","Energia mais baixa e mais sensibilidade à dor. Calor local e movimento leve ajudam na cólica."],
+ ["Folicular","#EEE8FB","Estrogênio subindo. Muita gente sente mais disposição e facilidade para começar coisas novas."],
+ ["Ovulatória","#E7F0FB","Pico hormonal curto. Libido e sociabilidade tendem a subir; algumas sentem dor leve de um lado."],
+ ["Lútea","#FDE6E3","Progesterona alta. No fim, sono mais leve, inchaço e humor mais sensível são comuns."]
+];
+const SINTN = {colica:"Cólica",inchaco:"Inchaço",seios:"Seios sensíveis",cabeca:"Dor de cabeça",costas:"Dor nas costas",espinhas:"Espinhas",doce:"Vontade de doce",nausea:"Enjoo",cansaco:"Cansaço",choro:"Choro fácil",irrit:"Irritada",libAlta:"Libido alta",libBaixa:"Libido baixa"};
+const TIPOS = ["Sangue","Imagem","Hormonais","Outros"];
+const TIPOC = {Sangue:"", Imagem:"az", Hormonais:"li", Outros:"ag"};
+const NOV_PADRAO = {
+ "2026-12": { em:"2026-12-01", itens:[
+  {t:"R$ 120 milhões para pesquisa clínica no SUS", tag:"Inovação", r:"O Ministério da Saúde vai financiar, pela Finep, ensaios clínicos, plataformas tecnológicas e inteligência artificial em saúde, com projetos de até três anos.", u:"https://www.gov.br/saude/pt-br/assuntos/noticias/2026/novembro/governo-do-brasil-anuncia-r-120-milhoes-para-ampliar-pesquisas-clinicas-e-acelerar-o-desenvolvimento-de-novos-tratamentos-para-o-sus", fonte:"Ministério da Saúde", pt:true},
+  {t:"Coração tem um “gerador reserva” de energia", tag:"Inovação", r:"Pesquisadores descreveram um mecanismo que deixa o coração queimar glicose e lactato ao mesmo tempo, o que segura o suprimento de energia em momentos de estresse.", u:"https://www.sciencedaily.com/releases/2026/12/261201005907.htm", fonte:"ScienceDaily", pt:false},
+  {t:"Esclerose múltipla: pistas para reparar o nervo", tag:"Inovação", r:"Estudos novos mostram como a doença destrói a capa protetora das fibras nervosas e por onde esse dano poderia ser revertido.", u:"https://www.sciencedaily.com/releases/2026/11/261129014732.htm", fonte:"ScienceDaily", pt:false},
+  {t:"Sexo biológico e menopausa mudam riscos no cérebro e na dor", tag:"Saúde da mulher", r:"Genética, sexo biológico e menopausa alteram o risco de Alzheimer, a resposta a tratamentos e quadros como a fibromialgia.", u:"https://www.sciencedaily.com/releases/2026/11/261115085535.htm", fonte:"ScienceDaily", pt:false},
+  {t:"Alzheimer dá sinais no exame de imagem anos antes", tag:"Neurociência", r:"Duas regiões ligadas à memória encolhem até uma década antes dos primeiros esquecimentos, segundo a Johns Hopkins.", u:"https://www.sciencedaily.com/releases/2026/11/261114202130.htm", fonte:"ScienceDaily", pt:false},
+  {t:"Dor no joelho: o que funciona sem remédio", tag:"Estudo", r:"Uma análise de 139 ensaios com cerca de 10 mil pessoas apontou joelheiras, hidroterapia e exercício como as opções sem remédio mais promissoras na artrose de joelho.", u:"https://www.sciencedaily.com/releases/2026/12/261202040559.htm", fonte:"ScienceDaily", pt:false}
+ ]}
+};
+const TAGC = {"Inovação":"ag","Saúde da mulher":"","Neurociência":"li","Estudo":"az","Saúde mental":"pe"};
+
+/* ---------------- dados ---------------- */
+const D = { consultas:[], lembretes:[], exames:[], ficha:{}, saida:{itens:[],dia:"",feitos:[]}, travou:[], plano:{}, ancoras:{dia:"",feitos:[]}, acordar:{} };
+let REF = null, DB = null, ASSETS = null, NOV = {}, CIC = {dias:{}, inicios:[]};
+const ST = { aba: "geral", acp: "a", info: false, flt: "Todos", verExames: false, verConsultas: false, verLembretes: false, mesCal: null, energia: "", passo: "", dump: "", sep: null, cal: { estado: "?", id: null, eventos: [] } };
+try { const s = JSON.parse(localStorage.getItem("sn:ui") || "{}"); ST.acp = s.acp || "a"; ST.disc = !!s.disc; } catch (e) {}
+const guardaUI = () => { try { localStorage.setItem("sn:ui", JSON.stringify({ acp: ST.acp, disc: ST.disc })); } catch (e) {} };
+function salvar() {
+  const v = JSON.parse(JSON.stringify(D)); v.atualizado = Date.now();
+  if (REF) return REF.set(v).catch(e => { console.error("saude: salvar", e); aviso("Não consegui salvar agora. Tente de novo."); });
+  try { localStorage.setItem("sn:dados", JSON.stringify(v)); } catch (e) {}
+  return Promise.resolve();
+}
+function aviso(t) { const el = document.querySelector("#snAviso"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.hidden = true; }, 5000); }
+
+/* ---------------- Google Agenda "Saúde" ---------------- */
+async function mcp() { try { return await window.claude.use("mcp"); } catch (e) { return null; } }
+async function acharAgenda() {
+  if (ST.cal.id) return ST.cal.id;
+  const m = await mcp(); if (!m) { ST.cal.estado = "sem"; return null; }
+  try {
+    const r = await m.callTool("Google Calendar", "list_calendars", {});
+    const cals = (r && (r.calendars || r.items)) || [];
+    const c = cals.find(x => norm(x.summary || x.summaryOverride || x.name) === "saude") || cals.find(x => norm(x.summary || x.name).includes("saude"));
+    if (c) { ST.cal.id = c.id; ST.cal.estado = "ok"; return c.id; }
+    ST.cal.estado = "falta"; return null;
+  } catch (e) { console.error("saude: agenda", e); ST.cal.estado = "erro"; return null; }
+}
+async function lerEventos() {
+  const id = await acharAgenda(); if (!id) { render(); return; }
+  try {
+    const m = await mcp(); const ini = new Date(); ini.setHours(0, 0, 0, 0); const fim = new Date(ini); fim.setDate(fim.getDate() + 120);
+    const r = await m.callTool("Google Calendar", "list_events", { calendarId: id, startTime: ini.toISOString(), endTime: fim.toISOString(), pageSize: 50, orderBy: "startTime" });
+    ST.cal.eventos = ((r && (r.events || r.items)) || []).map(e => {
+      const st = (e.start && (e.start.dateTime || e.start.date)) || "";
+      return { id: e.id, t: String(e.summary || "").replace(/[​-‍⁠﻿]/g, "").trim(), data: st.slice(0, 10), hora: st.length > 10 ? st.slice(11, 16) : "", local: e.location || "", desc: e.description || "" };
+    }).filter(e => e.data);
+  } catch (e) { console.error("saude: eventos", e); }
+  render();
+}
+async function criarEvento(c) {
+  const id = await acharAgenda(); if (!id) throw new Error(ST.cal.estado === "falta" ? "Não achei a agenda “Saúde” no seu Google." : "O Google Agenda não respondeu.");
+  const m = await mcp();
+  const titulo = c.esp + (c.med ? " · " + c.med : "");
+  const desc = [c.ctx, c.exames && c.exames.length ? "Levar: " + c.exames.map(x => (D.exames.find(e => e.id === x) || {}).nome).filter(Boolean).join(", ") : ""].filter(Boolean).join("\n\n");
+  let args;
+  if (c.hora) { const ini = c.data + "T" + c.hora + ":00"; const [h, mi] = c.hora.split(":").map(Number); const f = new Date(2000, 0, 1, h + 1, mi); const fimH = pad(f.getHours()) + ":" + pad(f.getMinutes()); const fimD = h + 1 >= 24 ? addD(c.data, 1) : c.data;
+    args = { calendarId: id, summary: titulo, description: desc, location: c.local || "", startTime: ini, endTime: fimD + "T" + fimH + ":00", timeZone: ART_TZ }; }
+  else args = { calendarId: id, summary: titulo, description: desc, location: c.local || "", startTime: c.data, endTime: addD(c.data, 1), allDay: true };
+  const r = await m.callTool("Google Calendar", "create_event", args);
+  return { cal: id, eventId: r && r.id };
+}
+async function apagarEvento(c) { if (!c.agenda || !c.agenda.eventId) return; const m = await mcp(); if (!m) return; try { await m.callTool("Google Calendar", "delete_event", { calendarId: c.agenda.cal, eventId: c.agenda.eventId }); } catch (e) { console.error("saude: apagar evento", e); } }
+
+/* ---------------- ciclo ---------------- */
+function ciclo() {
+  const ini = (CIC.inicios || []).slice().sort(); const hj = hoje();
+  if (!ini.length) return null;
+  const iv = []; for (let i = 1; i < ini.length; i++) { const g = diff(ini[i - 1], ini[i]); if (g >= 18 && g <= 45) iv.push(g); }
+  const ult6 = iv.slice(-6); const med = ult6.length ? Math.round(ult6.reduce((a, b) => a + b, 0) / ult6.length) : 28;
+  const durs = ini.map(k => { for (let i = 1; i <= 10; i++) { const x = CIC.dias[addD(k, i)]; if (x && x.marco === "fim") return i + 1; } return null; }).filter(Boolean);
+  const per = durs.length ? Math.round(durs.slice(-6).reduce((a, b) => a + b, 0) / durs.slice(-6).length) : 5;
+  const passados = ini.filter(k => k <= hj); const ult = passados[passados.length - 1] || ini[0];
+  const dia = diff(ult, hj) + 1; const prox = addD(ult, med); const ovuD = med - 14; const ovu = addD(ult, ovuD - 1);
+  const ferI = addD(ovu, -5), ferF = addD(ovu, 1);
+  let fase = 3; if (dia <= per) fase = 0; else if (dia < ovuD - 1) fase = 1; else if (dia <= ovuD + 1) fase = 2;
+  return { ini, iv, med, per, ult, dia, prox, ovu, ovuD, ferI, ferF, fase, base: iv.length, min: iv.length ? Math.min(...ult6) : null, max: iv.length ? Math.max(...ult6) : null, atraso: dia > med };
+}
+function tipoDia(k, c) {
+  if (!c) return "";
+  const ini = c.ini.filter(x => x <= k); const u = ini[ini.length - 1];
+  if (u) { const d = diff(u, k) + 1; let fimMarcado = null; for (let i = 1; i <= 10; i++) { const x = CIC.dias[addD(u, i)]; if (x && x.marco === "fim") { fimMarcado = i + 1; break; } }
+    if (d <= (fimMarcado || c.per) && k <= hoje()) return "men"; }
+  if (k > hoje()) { let p = c.prox; while (p < k && diff(p, k) >= c.med) p = addD(p, c.med); if (k >= p && diff(p, k) < c.per) return "prev"; }
+  const base = k >= c.prox ? (() => { let p = c.prox; while (addD(p, c.med) <= k) p = addD(p, c.med); return p; })() : u;
+  if (!base) return "";
+  const ov = addD(base, c.ovuD - 1);
+  if (k === ov) return "ovu"; if (k >= addD(ov, -5) && k <= addD(ov, 1)) return "fer"; return "";
+}
+function padroes(c) {
+  const P = []; if (!c) return P;
+  if (c.base) P.push(["drop", "#FCE3EC", "#9E1F55", "Ciclo médio de " + c.med + " dias", (c.min !== c.max ? "variou entre " + c.min + " e " + c.max : "estável") + " · menstruação dura uns " + c.per + " dias"]);
+  const cont = {}, colDia = {}; let nDias = 0;
+  Object.entries(CIC.dias || {}).forEach(([k, x]) => { if (!x) return; nDias++; (x.sint || []).forEach(s => cont[s] = (cont[s] || 0) + 1);
+    if (x.colica || (x.sint || []).includes("colica")) { const u = c.ini.filter(i => i <= k).pop(); if (u) { const d = diff(u, k) + 1; if (d <= 10) colDia[d] = (colDia[d] || 0) + 1; } } });
+  const cd = Object.entries(colDia).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => +x[0]).sort((a, b) => a - b);
+  if (cd.length) P.push(["pulse", "#FDE6E3", "#A5482F", "Cólica mais marcada no" + (cd.length > 1 ? "s dias " + cd.join(" e ") : " dia " + cd[0]), "pelo que você registrou"]);
+  const top = Object.entries(cont).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (top.length) P.push(["sun", "#FFF6D8", "#8A6A12", "Mais frequentes: " + top.map(x => (SINTN[x[0]] || x[0]).toLowerCase()).join(", "), "contando " + nDias + " dias com registro do ciclo"]);
+  return P;
+}
+
+/* ---------------- montagem ---------------- */
+let V = null, ROOT = null, INFO = null;
+function montar() {
+  V = document.getElementById("view-saude"); if (!V || V.dataset.sn) return !!V;
+  V.dataset.sn = "1"; V.classList.toggle("sn-discreto", !!ST.disc);
+  const hd = V.querySelector(":scope > header.greet");
+  if (hd) {
+    const d = new Date();
+    const eb = hd.querySelector(".eyebrow"); if (eb) eb.textContent = SEMF[d.getDay()] + ", " + d.getDate() + " de " + MESF[d.getMonth()] + " · Saúde";
+    const h1 = hd.querySelector("h1"); if (h1) { h1.classList.add("sn-h1"); h1.innerHTML = "Cuidar de mim, <i>Aline</i>"; }
+    const p = hd.querySelector("p"); if (p) p.remove();
+    const box = hd.querySelector(":scope > div") || hd;
+    const ac = document.createElement("div"); ac.className = "sn-acts";
+    ac.innerHTML = `<button class="sn-b pri" data-sn="nova-consulta">${I.plus}Consulta</button><button class="sn-b" data-sn="novo-lembrete">${I.bell}Lembrete</button><button class="sn-b" data-sn="novo-exame">${I.up}Exame</button>`;
+    box.appendChild(ac);
+  }
+  ROOT = document.createElement("div"); ROOT.id = "snRoot";
+  (hd ? hd : V.firstChild).after ? (hd ? hd.after(ROOT) : V.prepend(ROOT)) : V.prepend(ROOT);
+  /* informações: os textos que já existiam, num quadro que abre e fecha, no fim da página */
+  INFO = document.createElement("section"); INFO.className = "sn-info"; INFO.id = "snInfo";
+  INFO.innerHTML = `<button type="button" class="hd" data-sn="info"><span class="ic">${I.book}</span><span class="tx"><span class="sn-h2" style="display:block">Informações e estudos</span><p>Os textos que já estavam na Saúde, guardados aqui. Abre quando você quiser ler.</p></span><span class="sn-chev">${I.chev}</span></button><div class="bd"></div>`;
+  const bd = INFO.querySelector(".bd");
+  const tw = V.querySelector(".sd-tabs-wrap"); if (tw) bd.appendChild(tw);
+  V.querySelectorAll(":scope > .sd-panel").forEach(p => bd.appendChild(p));
+  V.appendChild(INFO);
+  const tb = V.querySelector("#sdTabs");
+  if (tb) tb.querySelectorAll("button").forEach(b => {
+    if (b.dataset.sd === "tdah") { b.innerHTML = I.spark; b.classList.add("sn-icotab"); b.setAttribute("aria-label", "Foco"); b.title = ""; }
+    if (b.dataset.sd === "tab") { b.innerHTML = I.wave; b.classList.add("sn-icotab"); b.setAttribute("aria-label", "Ritmo"); b.title = ""; }
+  });
+  V.addEventListener("click", clique); V.addEventListener("change", mudou); V.addEventListener("input", digitou);
+  render(); return true;
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  if (!ROOT) return;
+  const tabs = [["geral", "Visão geral"], ["ciclo", "Ciclo"], ["consultas", "Consultas"], ["exames", "Exames"]];
+  let h = `<div class="sn-tabs" role="tablist">${tabs.map(([k, t]) => `<button class="sn-tab" role="tab" data-sn="aba" data-v="${k}" aria-selected="${ST.aba === k}">${t}</button>`).join("")}<span class="sn-sp"></span>
+    <button class="sn-disc" data-sn="discreto" aria-pressed="${!!ST.disc}"><span class="sn-sw ${ST.disc ? "on" : ""}"></span><span class="t">Modo discreto</span></button>
+    <button class="sn-ico" data-sn="ir-acp" data-v="a" aria-label="Abrir área 1">${I.spark}</button><button class="sn-ico" data-sn="ir-acp" data-v="b" aria-label="Abrir área 2">${I.wave}</button></div>
+    <p id="snAviso" class="sn-msg err" hidden></p>`;
+  if (ST.aba === "geral") h += geral();
+  else if (ST.aba === "ciclo") h += abaCiclo();
+  else if (ST.aba === "consultas") h += abaConsultas();
+  else if (ST.aba === "exames") h += `<div class="sn-card sn-full">${blocoExames(true)}</div>`;
+  ROOT.innerHTML = h;
+  if (INFO) { INFO.hidden = ST.aba !== "geral"; INFO.classList.toggle("open", !!ST.info); }
+}
+function proxConsultas() {
+  const hj = hoje();
+  const nossas = D.consultas.filter(c => c.tipo !== "lembrete" && c.data >= hj);
+  const ids = new Set(nossas.map(c => c.agenda && c.agenda.eventId).filter(Boolean));
+  const deFora = ST.cal.eventos.filter(e => !ids.has(e.id) && e.data >= hj).map(e => ({ id: "g:" + e.id, esp: e.t, med: "", data: e.data, hora: e.hora, local: e.local, ctx: e.desc, fora: true }));
+  return nossas.concat(deFora).sort((a, b) => (a.data + (a.hora || "")).localeCompare(b.data + (b.hora || "")));
+}
+function itemConsulta(c, i, acoes) {
+  const d = parse(c.data); const cor = ["", "sn-c1", "sn-c2", "sn-c3", "sn-c4"][i % 5];
+  const quando = SEM[d.getDay()] + (c.hora ? " · " + c.hora : "");
+  const sub = [c.med, c.local].filter(Boolean).join(" · ");
+  const chip = c.fora ? `<span class="sn-chip ci">${I.cal}da agenda Saúde</span>` : (c.agenda && c.agenda.eventId ? `<span class="sn-chip">${I.cal}na agenda Saúde</span>` : "");
+  const ac = acoes && !c.fora ? `<div class="sn-ia"><button data-sn="edit-consulta" data-id="${c.id}" aria-label="Editar">${I.pen}</button></div>` : "";
+  return `<div class="sn-it"><div class="sn-dt ${cor}"><b>${d.getDate()}</b><span>${MES[d.getMonth()]}</span></div><div class="sn-tx"><b>${esc(c.esp)}</b> <span class="sn-chip ci" style="margin-left:4px">${quando}</span>${sub ? `<small>${esc(sub)}</small>` : ""}${c.ctx ? `<em class="sn-priv">${esc(c.ctx)}</em>` : ""}</div>${chip}${ac}</div>`;
+}
+function estadoAgenda() {
+  const e = ST.cal.estado;
+  if (e === "ok") return `<span class="sn-ok">● Ligada ao Google Agenda › Saúde</span>`;
+  if (e === "falta") return `<span class="sn-err">Não achei a agenda “Saúde” no seu Google</span>`;
+  if (e === "sem" || e === "erro") return `<span>Google Agenda fora do ar agora</span>`;
+  return `<span>Conferindo a agenda Saúde…</span>`;
+}
+function blocoConsultas() {
+  const L = proxConsultas(); const vis = ST.verConsultas ? L : L.slice(0, 5);
+  return `<div class="sn-ch"><div><div class="sn-eb">Agenda Saúde</div><div class="sn-h2">Próximas consultas</div></div><button class="sn-b soft" data-sn="nova-consulta">${I.plus}Consulta</button></div>
+  <div class="sn-list">${vis.length ? vis.map((c, i) => itemConsulta(c, i, true)).join("") : `<div class="sn-vazio">Nenhuma consulta marcada. Quando você salvar uma, ela aparece aqui e na agenda Saúde.</div>`}</div>
+  <div class="sn-foot">${estadoAgenda()}${L.length > 5 ? `<button class="sn-b link" data-sn="ver-consultas">${ST.verConsultas ? "Mostrar menos" : "Ver todas (" + L.length + ")"}</button>` : `<button class="sn-b link" data-sn="aba" data-v="consultas">Anteriores</button>`}</div>`;
+}
+function blocoLembretes() {
+  const ab = D.lembretes.filter(l => !l.feito).sort((a, b) => (a.ate || "9999").localeCompare(b.ate || "9999"));
+  const vis = ST.verLembretes ? ab : ab.slice(0, 5);
+  const feitos = D.lembretes.filter(l => l.feito).length;
+  return `<div class="sn-ch"><div><div class="sn-eb">Para não escapar</div><div class="sn-h2">Lembretes</div></div><button class="sn-b soft" data-sn="novo-lembrete">${I.plus}Lembrete</button></div>
+  <div class="sn-list">${vis.length ? vis.map(l => { const venc = l.ate && l.ate < hoje();
+    return `<div class="sn-it"><button class="sn-chk" data-sn="fazer-lembrete" data-id="${l.id}" aria-label="Concluir"></button><div class="sn-tx"><b>${esc(l.t)}</b><small${venc ? ' class="sn-err"' : ""}>${l.ate ? (venc ? "passou de " : "até ") + dLonga(l.ate) : "sem data, quando der"}${l.consulta ? " · vira consulta quando marcar" : ""}</small></div>${l.consulta ? `<button class="sn-mini" data-sn="lembrete-consulta" data-id="${l.id}">Marcar ›</button>` : ""}<div class="sn-ia"><button data-sn="edit-lembrete" data-id="${l.id}" aria-label="Editar">${I.pen}</button></div></div>`; }).join("") : `<div class="sn-vazio">Tudo em dia por aqui.</div>`}</div>
+  <div class="sn-foot"><span>${ab.length} ${ab.length === 1 ? "aberto" : "abertos"}</span>${ab.length > 5 ? `<button class="sn-b link" data-sn="ver-lembretes">${ST.verLembretes ? "Mostrar menos" : "Ver todos"}</button>` : ""}${feitos ? `<button class="sn-b link" data-sn="ver-feitos">Concluídos (${feitos})</button>` : ""}</div>`;
+}
+function anel(c, tam) {
+  const r = 42, C = 2 * Math.PI * r; const med = c ? c.med : 28; const per = c ? c.per : 5;
+  const a1 = C * per / med, fe0 = C * ((c ? c.ovuD : 14) - 6) / med, fe1 = C * 7 / med;
+  const ang = c ? ((Math.min(c.dia, med) - 0.5) / med) * 2 * Math.PI - Math.PI / 2 : -Math.PI / 2;
+  const px = 50 + r * Math.cos(ang), py = 50 + r * Math.sin(ang);
+  return `<div class="sn-ring" style="${tam ? `width:${tam}px;height:${tam}px` : ""}"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#F4E9D7" stroke-width="9"/>${c ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="#F3A9C3" stroke-width="9" stroke-dasharray="${a1} ${C}" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="#C6B6EF" stroke-width="9" stroke-dasharray="${fe1} ${C}" stroke-dashoffset="${-fe0}" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="#E6006F" stroke="#fff" stroke-width="2.5"/>` : ""}</svg><div class="c"><div>${c ? `<b>${c.dia}º</b><br><span>dia de ${c.med}</span>` : `<b>–</b><br><span>sem dados</span>`}</div></div></div>`;
+}
+function blocoCicloResumo() {
+  const c = ciclo();
+  const sem = []; const hj = hoje(); for (let i = -4; i <= 2; i++) sem.push(addD(hj, i));
+  const fase = c ? FASES[c.fase][0] : "Ciclo";
+  return `<div class="sn-ch"><div><div class="sn-eb">Ciclo</div><div class="sn-h2">${c ? (c.atraso ? "Atrasada " + (c.dia - c.med) + (c.dia - c.med === 1 ? " dia" : " dias") : "Fase " + fase.toLowerCase()) : "Comece marcando o início"}</div></div><button class="sn-b soft" data-sn="aba" data-v="ciclo">Abrir Ciclo ${I.right}</button></div>
+  <div class="sn-cic">${anel(c)}<div class="sn-kv">${c ? `<div><i>Próxima menstruação</i><b>por volta de ${dCurta(c.prox)} · ${diff(hj, c.prox) >= 0 ? "em " + diff(hj, c.prox) + " dias" : "já passou da data"}</b></div><div><i>Janela fértil</i><b>${dCurta(c.ferI)} a ${dCurta(c.ferF)} (estimada)</b></div><div><i>Costuma vir nesta fase</i><b>${["energia mais baixa","energia subindo","disposição e sociabilidade","sono mais leve no fim"][c.fase]}</b></div>` : `<div><b>No registro do dia, marque “Começou hoje” no primeiro dia da menstruação.</b><i>A partir daí o painel calcula a fase e a próxima.</i></div>`}</div></div>
+  <div class="sn-week">${sem.map(k => { const d = parse(k); const t = tipoDia(k, c); return `<div class="${k === hj ? "hj" : ""} ${t === "men" || t === "prev" ? "m" : t === "fer" || t === "ovu" ? "f" : ""}">${SEM[d.getDay()]}<b>${d.getDate()}</b></div>`; }).join("")}</div>`;
+}
+function blocoFicha() {
+  const f = D.ficha || {}; const ct = (f.contatos || []).filter(x => x && (x.n || x.tel));
+  const v = (x, ph) => x ? esc(x) : `<span style="color:#A9AABB;font-weight:400">${ph}</span>`;
+  return `<div class="sn-ch"><div><div class="sn-eb">Ficha rápida</div><div class="sn-h2">Se precisar com pressa</div></div><button class="sn-b" data-sn="edit-ficha">${I.lock}Editar</button></div>
+  <div class="sn-ficha"><div class="sn-fi"><i>Tipo sanguíneo</i><b>${v(f.sangue, "preencher")}</b></div>
+  <div class="sn-fi"><i>Alergias</i><b class="sn-priv">${v(f.alergias, "nenhuma anotada")}</b></div>
+  <div class="sn-fi"><i>Plano de saúde</i><b class="sn-priv">${v(f.plano, "preencher")}</b>${f.carteira ? `<small class="sn-priv">${esc(f.carteira)}</small>` : ""}</div>
+  <div class="sn-fi"><i>Observações</i><b class="sn-priv">${v(f.obs, "o que alguém precisaria saber")}</b></div>
+  <div class="sn-fi w"><i>Contatos de emergência</i>${ct.length ? `<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:2px">${ct.map(x => `<span class="sn-priv"><b>${esc(x.n)}</b>${x.tel ? ` · <a href="tel:${esc(x.tel.replace(/[^0-9+]/g, ""))}" style="color:inherit">${esc(x.tel)}</a>` : ""}</span>`).join("")}</div>` : `<b style="color:#A9AABB;font-weight:400">adicione até 3 pessoas</b>`}</div></div>`;
+}
+function blocoExames(tudo) {
+  const L = D.exames.slice().sort((a, b) => (b.data || "").localeCompare(a.data || "")).filter(e => ST.flt === "Todos" || e.tipo === ST.flt);
+  const lim = tudo || ST.verExames ? L : L.slice(0, 5);
+  const cons = id => D.consultas.find(c => c.id === id);
+  return `<div class="sn-ch"><div><div class="sn-eb">Exames</div><div class="sn-h2">Resultados guardados</div><p>O PDF fica salvo aqui com a data, o tipo e uma nota sua. Dá para ligar o exame à consulta em que ele vai ser mostrado.</p></div><button class="sn-b pri" data-sn="novo-exame">${I.up}Subir PDF</button></div>
+  <div class="sn-flt">${["Todos"].concat(TIPOS).map(t => `<button class="sn-f" data-sn="flt" data-v="${t}" aria-pressed="${ST.flt === t}">${t}</button>`).join("")}</div>
+  <div class="sn-list">${lim.length ? lim.map((e, i) => { const d = e.data ? parse(e.data) : null; const c = e.consulta && cons(e.consulta);
+    return `<div class="sn-it"><div class="sn-pdf">${esc((e.ext || "PDF").toUpperCase())}</div>${d ? `<div class="sn-dt ${["", "sn-c1", "sn-c4", "sn-c2", "sn-c3"][i % 5]}"><b>${d.getDate()}</b><span>${MES[d.getMonth()]}</span></div>` : ""}<div class="sn-tx"><b>${esc(e.nome)}</b> <span class="sn-chip ${TIPOC[e.tipo] || ""}" style="margin-left:4px">${esc(e.tipo || "Outros")}</span>${e.lab ? `<small>${esc(e.lab)}${d ? " · " + d.getFullYear() : ""}</small>` : (d ? `<small>${d.getFullYear()}</small>` : "")}${e.nota ? `<em class="sn-priv">Nota: ${esc(e.nota)}</em>` : ""}</div>${c ? `<span class="sn-chip az">levar em ${dCurta(c.data)}</span>` : ""}<div class="sn-ia">${e.url ? `<a href="${esc(abs(e.url))}" target="_blank" rel="noopener" aria-label="Abrir arquivo">${I.eye}</a>` : ""}<button data-sn="edit-exame" data-id="${e.id}" aria-label="Editar">${I.pen}</button></div></div>`; }).join("") : `<div class="sn-vazio">${ST.flt === "Todos" ? "Nenhum exame guardado ainda. Toque em “Subir PDF”." : "Nenhum exame deste tipo."}</div>`}</div>
+  ${!tudo && L.length > 5 ? `<div class="sn-foot"><span>${Math.min(5, L.length)} mais recentes de ${L.length}</span><button class="sn-b link" data-sn="ver-exames">${ST.verExames ? "Mostrar menos" : "Ver anteriores"}</button></div>` : ""}`;
+}
+function abs(u) { try { return new URL(u, document.baseURI).href; } catch (e) { return u; } }
+function blocoNeuro() {
+  const n0 = Math.floor((parse(hoje()) - new Date(2026, 0, 1)) / 864e5);
+  const cards = [0, 1, 2].map(i => NEURO[(n0 + i * 3) % NEURO.length]);
+  const passo = ST.passo ? `<div class="sn-out"><b>Primeiro passo:</b> abra “${esc(ST.passo)}” e faça só a primeira parte visível (o título, a primeira frase, o primeiro arquivo). ${ST.timer ? `<b>${ST.timer}</b>` : ""}</div>` : "";
+  const sep = ST.sep ? `<div class="sn-out">${["Fazer hoje", "Agendar", "Soltar"].map((t, j) => `<div style="margin:4px 0"><b>${t}</b>${ST.sep[j].length ? `<div class="sn-cl" style="margin-top:3px">${ST.sep[j].map((x, k) => `<span>${esc(x)} <button class="sn-mini" data-sn="mover" data-g="${j}" data-k="${k}">mover</button></span>`).join("")}</div>` : `<div style="color:#7A7E95">nada</div>`}</div>`).join("")}</div>` : "";
+  return `<div class="sn-ch"><div><div class="sn-eb">Neurociência no seu dia</div><div class="sn-h2">O que a pesquisa sabe e como usar hoje</div><p>Cada cartão traz o porquê em poucas linhas, um jeito concreto de aplicar e a fonte. Os cartões mudam todo dia.</p></div></div>
+  <div class="sn-neu">${cards.map(c => `<div class="sn-nc"><div class="lb"><span class="sn-ic" style="background:${c.cor[0]};color:${c.cor[1]}">${I[c.ic]}</span><span class="sn-h3">${esc(c.t)}</span></div><p>${esc(c.p)}</p><div class="sn-uso"><b>Hoje:</b> ${esc(c.u)}</div><div class="sn-src">Fonte: <a href="${c.l}" target="_blank" rel="noopener">${esc(c.f)} ↗</a> · original em inglês</div></div>`).join("")}</div>
+  <div class="sn-subh"><b>Ferramentas feitas para você</b></div>
+  <div class="sn-tools">
+   <div class="sn-tool" style="background:#FDF0F5"><span class="sn-h3">Primeiro passo de 2 minutos</span><p>Escreva a tarefa travada. O painel mostra um começo pequeno e conta 2 minutos.</p><input class="sn-in" data-sn-in="passo" placeholder="Ex.: fichamento de Processo Civil" value="${esc(ST.passoTxt || "")}"><button class="sn-b pri" style="align-self:flex-start" data-sn="passo">Começar 2 min</button>${passo}</div>
+   <div class="sn-tool" style="background:#E7F0FB"><span class="sn-h3">Esvaziar a cabeça</span><p>Uma coisa por linha. Depois o painel separa em fazer hoje, agendar e soltar; você ajusta.</p><textarea class="sn-in" data-sn-in="dump" placeholder="Escreva sem organizar…">${esc(ST.dump)}</textarea><button class="sn-b" style="align-self:flex-start" data-sn="separar">Separar</button>${sep}</div>
+   <div class="sn-tool" style="background:#E3F4F3"><span class="sn-h3">Energia agora</span><p>Diga como está e veja o tipo de tarefa que combina com esse estado.</p><div style="display:flex;gap:6px;flex-wrap:wrap">${[["baixa", "Baixa"], ["media", "Média"], ["boa", "Boa"], ["acelerada", "Acelerada"]].map(([k, t]) => `<button class="sn-f" data-sn="energia" data-v="${k}" aria-pressed="${ST.energia === k}">${t}</button>`).join("")}</div>${ST.energia ? `<div class="sn-out">${esc(ENERGIA[ST.energia])}</div>` : ""}</div>
+  </div>`;
+}
+function blocoNovidade() {
+  const chaves = Object.keys(NOV).sort(); const atual = ST.mesNov && NOV[ST.mesNov] ? ST.mesNov : chaves[chaves.length - 1];
+  if (!atual) return "";
+  const n = NOV[atual]; const [y, m] = atual.split("-").map(Number);
+  const prox = new Date(y, m, 1);
+  const outros = chaves.filter(k => k !== atual).reverse();
+  return `<div class="sn-ch"><div><div class="sn-eb">Novidade científica · ${MESF[m - 1]} de ${y}</div><div class="sn-h2">O que a ciência está dizendo este mês</div><p>Pesquisa feita todo dia 1º, à meia-noite, e publicada aqui sozinha. Inovações primeiro. Link em português quando existe; se não, o original.</p></div><span class="sn-chip ag">atualizada em ${n.em ? dLonga(n.em) : "1º de " + MESF[m - 1]} · próxima em 1º de ${MESF[prox.getMonth()]}</span></div>
+  <div class="sn-list">${(n.itens || []).map((x, i) => `<div class="sn-nv"><span class="n">${i + 1}</span><div><b>${esc(x.t)}</b> <span class="sn-chip ${TAGC[x.tag] != null ? TAGC[x.tag] : "ci"}">${esc(x.tag || "Estudo")}</span><p>${esc(x.r)}</p></div></div>`).join("")}</div>
+  <div class="sn-links"><span class="sn-h3">Para ler</span><ol>${(n.itens || []).filter(x => x.u).map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc((x.fonte ? x.fonte + ": " : "") + x.t)}</a> <span class="lg">· ${x.pt ? "em português" : "original em inglês"}</span></li>`).join("")}</ol></div>
+  ${outros.length ? `<div class="sn-foot"><span>Edições anteriores ficam guardadas por mês</span><span>${outros.slice(0, 6).map(k => { const [yy, mm] = k.split("-").map(Number); return `<button class="sn-b link" data-sn="mes-nov" data-v="${k}">${MESF[mm - 1]}${yy !== y ? " " + yy : ""}</button>`; }).join("")}</span></div>` : (ST.mesNov ? "" : "")}`;
+}
+function blocoAcomp() {
+  const hj = hoje();
+  if (D.saida.dia !== hj) { D.saida.dia = hj; D.saida.feitos = []; }
+  if (D.ancoras.dia !== hj) { D.ancoras.dia = hj; D.ancoras.feitos = []; }
+  const saida = D.saida.itens.length ? D.saida.itens : ["Chave e carteira", "Carregador", "Garrafa de água", "Fone"];
+  const anc = ["Luz natural de manhã", "Refeição de verdade no almoço", "Algum movimento", "Telas longe às 23h", "Deitar no horário de sempre"];
+  const dias14 = []; for (let i = 13; i >= 0; i--) dias14.push(addD(hj, -i));
+  const hs = dias14.map(k => D.acordar[k]).filter(Boolean).map(t => { const [a, b] = t.split(":").map(Number); return a * 60 + b; });
+  const medA = hs.length ? Math.round(hs.reduce((a, b) => a + b, 0) / hs.length) : null;
+  const fora = dias14.filter(k => { const t = D.acordar[k]; if (!t || medA == null) return false; const [a, b] = t.split(":").map(Number); return Math.abs(a * 60 + b - medA) > 60; }).length;
+  const cl = (lista, feitos, g, remov) => `<div class="sn-cl">${lista.map((t, i) => `<label><input type="checkbox" data-sn-ck="${g}" data-i="${i}" ${feitos.includes(i) ? "checked" : ""}><span>${esc(t)}</span>${remov ? `<button class="x" data-sn="rm-${g}" data-i="${i}" aria-label="Tirar">×</button>` : ""}</label>`).join("")}</div>`;
+  const a = `<div class="sn-acp">
+   <div class="sn-box"><span class="sn-h3">Saída de casa</span>${cl(saida, D.saida.feitos, "saida", true)}<div class="sn-add"><input class="sn-in" data-sn-in="addsaida" placeholder="Acrescentar item"><button class="sn-b" data-sn="add-saida">${I.plus}</button></div><div class="sn-foot" style="margin-top:auto;padding-top:8px"><span>zera sozinha todo dia</span></div></div>
+   <div class="sn-box"><span class="sn-h3">O que travou</span>${D.travou.length ? `<div class="sn-cl">${D.travou.map((t, i) => `<label><input type="checkbox" data-sn-ck="travou" data-i="${i}"><span>${esc(t)}</span><button class="sn-mini" data-sn="passo-de" data-i="${i}" style="margin-left:auto">1º passo</button></label>`).join("")}</div>` : `<p style="margin:0;font-size:13.5px;color:#7A7E95">Anote aqui o que está parado. Marcar tira da lista.</p>`}<div class="sn-add"><input class="sn-in" data-sn-in="addtravou" placeholder="O que está parado?"><button class="sn-b" data-sn="add-travou">${I.plus}</button></div></div>
+   <div class="sn-box"><span class="sn-h3">Uma coisa agora</span><p style="margin:0 0 8px;font-size:13.5px">Quando tudo parece urgente, escolha só uma. O resto espera aqui embaixo.</p><input class="sn-in" data-sn-in="agora" placeholder="A única coisa de agora" value="${esc(D.agora || "")}"><div class="sn-foot" style="margin-top:auto;padding-top:8px"><span>${D.agora ? "fica salva até você trocar" : ""}</span>${D.agora ? `<button class="sn-b link" data-sn="agora-feito">Feito ✓</button>` : ""}</div></div>
+  </div>`;
+  const b = `<div class="sn-acp">
+   <div class="sn-box"><span class="sn-h3">Meu plano de sinais</span><div class="sn-plano"><label><b>O que eu noto primeiro</b><textarea data-sn-plano="noto" placeholder="O que muda em mim antes de tudo">${esc(D.plano.noto || "")}</textarea></label><label><b>O que eu faço</b><textarea data-sn-plano="faco" placeholder="O que me ajuda a voltar">${esc(D.plano.faco || "")}</textarea></label><label><b>Quem eu aviso</b><textarea data-sn-plano="aviso" placeholder="Nome e telefone">${esc(D.plano.aviso || "")}</textarea></label></div></div>
+   <div class="sn-box"><span class="sn-h3">Hora de acordar</span><p style="margin:0 0 4px;font-size:13.5px">Toque quando levantar. Horário parecido todo dia deixa o resto mais estável.</p><div class="sn-bars">${dias14.map(k => { const t = D.acordar[k]; if (!t) return `<i style="height:3px;background:#F4E9D7"></i>`; const [x, y] = t.split(":").map(Number); const mi = x * 60 + y; const hgt = Math.max(8, Math.min(100, 100 - (mi - 300) / 6)); return `<i class="${medA != null && Math.abs(mi - medA) > 60 ? "fora" : ""}" style="height:${hgt}%" title="${dCurta(k)}: ${t}"></i>`; }).join("")}</div><div class="sn-foot" style="margin-top:2px"><span>${medA != null ? "média " + pad(Math.floor(medA / 60)) + ":" + pad(medA % 60) + (fora ? " · " + fora + (fora === 1 ? " dia" : " dias") + " fora" : "") : "últimos 14 dias"}</span><button class="sn-b soft" data-sn="acordei">${D.acordar[hj] ? "Hoje: " + D.acordar[hj] : "Acordei agora"}</button></div></div>
+   <div class="sn-box"><span class="sn-h3">Âncoras de hoje</span>${cl(anc, D.ancoras.feitos, "ancoras", false)}<div class="sn-foot" style="margin-top:auto;padding-top:8px"><span>${D.ancoras.feitos.length} de ${anc.length}</span><a class="sn-b link" href="#humor">Abrir Humor ›</a></div></div>
+  </div>`;
+  return `<div class="sn-ch"><div><div class="sn-eb">Acompanhamento</div><div class="sn-h2">Rotina e ritmo</div><p>Ferramentas do dia a dia. Os ícones abrem cada área.</p></div></div>
+  <div class="sn-acp-t" role="tablist"><button data-sn="acp" data-v="a" aria-selected="${ST.acp === "a"}" aria-label="Área 1">${I.spark}</button><button data-sn="acp" data-v="b" aria-selected="${ST.acp === "b"}" aria-label="Área 2">${I.wave}</button></div>${ST.acp === "b" ? b : a}`;
+}
+function geral() {
+  return `<div class="sn-grid"><div class="sn-card">${blocoConsultas()}</div><div class="sn-card">${blocoLembretes()}</div></div>
+  <div class="sn-grid"><div class="sn-card">${blocoCicloResumo()}</div><div class="sn-card">${blocoFicha()}</div></div>
+  <div class="sn-card sn-full">${blocoExames(false)}</div>
+  <div class="sn-card sn-full">${blocoNeuro()}</div>
+  <div class="sn-card sn-full" id="snNov">${blocoNovidade()}</div>
+  <div class="sn-card sn-full" id="snAcomp">${blocoAcomp()}</div>`;
+}
+function abaConsultas() {
+  const hj = hoje();
+  const passadas = D.consultas.filter(c => c.data < hj).sort((a, b) => b.data.localeCompare(a.data));
+  return `<div class="sn-card sn-full">${blocoConsultas()}</div>
+  <div class="sn-card sn-full"><div class="sn-ch"><div><div class="sn-eb">Histórico</div><div class="sn-h2">Consultas que já aconteceram</div></div></div><div class="sn-list">${passadas.length ? passadas.map((c, i) => itemConsulta(c, i, true)).join("") : `<div class="sn-vazio">As consultas passadas ficam guardadas aqui.</div>`}</div></div>`;
+}
+function abaCiclo() {
+  const c = ciclo(); const hj = hoje();
+  const mesK = ST.mesCal || hj.slice(0, 7); const [y, m] = mesK.split("-").map(Number);
+  const prim = new Date(y, m - 1, 1); const ini = new Date(prim); ini.setDate(1 - prim.getDay());
+  const cel = []; for (let i = 0; i < 42; i++) { const d = new Date(ini); d.setDate(ini.getDate() + i); cel.push(d); if (i >= 34 && d.getMonth() !== m - 1 && d.getDay() === 6) break; }
+  const hist = c ? c.ini.slice(-6).reverse() : [];
+  const P = padroes(c);
+  const cont = {}; Object.values(CIC.dias || {}).forEach(x => (x && x.sint || []).forEach(s => cont[s] = (cont[s] || 0) + 1));
+  const top = Object.entries(cont).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const cores = ["", "pe", "li", "az", "am", "ag"];
+  return `<div class="sn-grid"><div class="sn-card"><div class="sn-ch"><div><div class="sn-eb">Hoje, ${dLonga(hj)}</div><div class="sn-h2">${c ? "Dia " + c.dia + " · fase " + FASES[c.fase][0].toLowerCase() : "Ciclo"}</div></div><button class="sn-b pri" data-sn="registrar">${I.plus}Registrar hoje</button></div>
+   <div class="sn-cic">${anel(c, 150)}<div class="sn-kv">${c ? `<div><i>Menstruação</i><b>por volta de ${dCurta(c.prox)} · ${diff(hj, c.prox) >= 0 ? "em " + diff(hj, c.prox) + " dias" : "atrasada " + (-diff(hj, c.prox)) + " dias"}</b></div><div><i>Janela fértil</i><b>${dCurta(c.ferI)} a ${dCurta(c.ferF)}</b></div><div><i>Ovulação provável</i><b>${dCurta(c.ovu)}</b></div><div><i>Último início marcado</i><b>${dLonga(c.ult)}</b></div>` : `<div><b>Ainda não há início marcado.</b><i>Use “Registrar hoje” e, em Ciclo, marque “Começou hoje” no primeiro dia.</i></div>`}</div></div>
+   <p class="sn-note">Estimativa pela média dos ${c && c.base ? "seus últimos " + Math.min(6, c.base) + " ciclos" : "ciclos marcados (até lá, 28 dias)"}. Quanto mais inícios marcados, mais certa fica. Com pílula, o sangramento segue a cartela. Não serve como método para evitar gravidez.</p></div>
+  <div class="sn-card"><div class="sn-ch"><div><div class="sn-eb">Padrões</div><div class="sn-h2">O que se repete em você</div></div></div><div class="sn-list">${P.length ? P.map(p => `<div class="sn-pt"><span class="sn-ic" style="background:${p[1]};color:${p[2]}">${I[p[0]]}</span><div><b>${esc(p[3])}</b><small>${esc(p[4])}</small></div></div>`).join("") : `<div class="sn-vazio">Os padrões aparecem depois de alguns ciclos registrados.</div>`}</div></div></div>
+  <div class="sn-grid"><div class="sn-card"><div class="sn-ch"><div><div class="sn-eb">Calendário</div><div class="sn-h2">${MESF[m - 1][0].toUpperCase() + MESF[m - 1].slice(1)} de ${y}</div></div><span style="display:flex;gap:6px"><button class="sn-b" data-sn="mes" data-v="-1" aria-label="Mês anterior">‹</button><button class="sn-b" data-sn="mes" data-v="1" aria-label="Próximo mês">›</button></span></div>
+   <div class="sn-cal">${SEM.map(s => `<div class="h">${s}</div>`).join("")}${cel.map(d => { const k = toK(d); if (d.getMonth() !== m - 1) return `<div class="d x">${d.getDate()}</div>`; const t = tipoDia(k, c); const x = CIC.dias[k]; const dot = x && ((x.sint && x.sint.length) || x.colica); return `<div class="d ${t} ${k === hj ? "hj" : ""} ${dot ? "dot" : ""}">${d.getDate()}</div>`; }).join("")}</div>
+   <div class="sn-leg"><span><i style="background:#F9C6D9"></i>menstruação</span><span><i style="background:#fff;border:1.5px dashed #EE8FB4"></i>prevista</span><span><i style="background:#EEE8FB"></i>janela fértil</span><span><i style="background:#DCD1F5"></i>ovulação</span><span><i style="background:#9E1F55;border-radius:50%;width:8px;height:8px"></i>com sintoma</span></div></div>
+  <div class="sn-card"><div class="sn-ch"><div><div class="sn-eb">Histórico</div><div class="sn-h2">Últimos ciclos</div></div></div>
+   ${hist.length ? `<div class="sn-hist">${hist.map((k, i) => { const nxt = c.ini[c.ini.indexOf(k) + 1]; const len = nxt ? diff(k, nxt) : c.med; const atual = !nxt; const di = atual ? diff(k, hj) + 1 : len;
+     let seg = ""; for (let j = 1; j <= Math.max(len, 20); j++) { const kk = addD(k, j - 1); const tt = j <= c.per ? "m" : (j >= len - 19 && j <= len - 13 ? "fe" : ""); seg += `<i class="${tt} ${atual && j > di ? "fut" : ""}"></i>`; }
+     return `<div class="r"><span>${dCurta(k)}</span><div class="sn-seg">${seg}</div><b>${atual ? "atual" : len + " dias"}</b></div>`; }).join("")}</div><div class="sn-leg"><span><i style="background:#F3A9C3"></i>menstruação</span><span><i style="background:#DCD1F5"></i>janela fértil</span></div>` : `<div class="sn-vazio">Os ciclos aparecem aqui conforme você marca os inícios.</div>`}
+   ${top.length ? `<div class="sn-subh"><b>Sintomas mais marcados</b></div><div style="display:flex;gap:6px;flex-wrap:wrap">${top.map((x, i) => `<span class="sn-chip ${cores[i]}">${esc(SINTN[x[0]] || x[0])} · ${x[1]}×</span>`).join("")}</div>` : ""}</div></div>
+  <div class="sn-card sn-full"><div class="sn-ch"><div><div class="sn-eb">Fases</div><div class="sn-h2">O que costuma acontecer em cada uma</div><p>É o que a pesquisa observa em média. Seus padrões acima valem mais do que a média.</p></div></div>
+   <div class="sn-phases">${FASES.map((f, i) => { const med = c ? c.med : 28, per = c ? c.per : 5, ov = med - 14; const faixa = [[1, per], [per + 1, ov - 2], [ov - 1, ov + 1], [ov + 2, med]][i]; return `<div class="sn-ph ${c && c.fase === i ? "on" : ""}" style="background:${f[1]}"><small>dias ${faixa[0]} a ${faixa[1]}${c && c.fase === i ? " · você está aqui" : ""}</small><b>${f[0]}</b>${f[2]}</div>`; }).join("")}</div></div>`;
+}
+
+/* ---------------- modais ---------------- */
+function modal(html, onOk) {
+  const ov = document.createElement("div"); ov.className = "sn-ov";
+  ov.innerHTML = `<div class="sn-modal" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(ov);
+  const fechar = () => ov.remove();
+  ov.addEventListener("click", ev => { if (ev.target === ov || ev.target.closest("[data-x]")) fechar(); });
+  ov.addEventListener("keydown", ev => { if (ev.key === "Escape") fechar(); });
+  const f = ov.querySelector("input,textarea"); if (f) setTimeout(() => f.focus(), 30);
+  if (onOk) onOk(ov, fechar);
+  return ov;
+}
+function modalConsulta(c, deLembrete) {
+  const nova = !c; c = c || { tipo: "consulta", esp: deLembrete ? deLembrete.esp || "" : "", med: "", data: "", hora: "", local: "", ctx: "", exames: [], agendaOn: true, lembrar: true, retorno: 0 };
+  let tipo = c.tipo || "consulta";
+  const exOpts = D.exames.slice().sort((a, b) => (b.data || "").localeCompare(a.data || "")).slice(0, 12);
+  const html = () => `<div class="sn-eb">${nova ? "Nova entrada na Saúde" : "Editar"}</div><h2>${tipo === "consulta" ? "Consulta" : "Lembrete de marcar"}</h2>
+   ${nova ? `<div class="sn-seg2"><button type="button" data-t="consulta" aria-pressed="${tipo === "consulta"}">Consulta marcada</button><button type="button" data-t="lembrete" aria-pressed="${tipo === "lembrete"}">Lembrete de marcar</button></div>` : "<div style='height:12px'></div>"}
+   <div class="sn-fm">
+    <label>Especialidade<input class="sn-in" name="esp" value="${esc(c.esp)}" placeholder="Ex.: Ginecologia"></label>
+    <label>Médica ou médico<input class="sn-in" name="med" value="${esc(c.med)}" placeholder="Nome, se souber"></label>
+    ${tipo === "consulta" ? `<label>Data<input class="sn-in" type="date" name="data" value="${esc(c.data)}"></label><label>Horário<input class="sn-in" type="time" name="hora" value="${esc(c.hora)}"></label>
+    <label class="w">Local<input class="sn-in" name="local" value="${esc(c.local)}" placeholder="Clínica, endereço ou link da teleconsulta"></label>` : `<label class="w">Marcar até<input class="sn-in" type="date" name="ate" value="${esc(c.ate || "")}"></label>`}
+    <label class="w">Contexto<textarea class="sn-in" name="ctx" placeholder="Por que vai, o que levar, o que perguntar">${esc(c.ctx)}</textarea></label>
+    ${tipo === "consulta" && exOpts.length ? `<div class="w"><div style="font-size:13px;font-weight:600;color:#141B4D;margin-bottom:5px">Exames para levar</div><div style="display:flex;gap:6px;flex-wrap:wrap">${exOpts.map(e => `<button type="button" class="sn-f" data-ex="${e.id}" aria-pressed="${(c.exames || []).includes(e.id)}">${esc(e.nome)}${e.data ? " · " + dCurta(e.data) : ""}</button>`).join("")}</div></div>` : ""}
+    ${tipo === "consulta" ? `<label class="sn-tg w"><input type="checkbox" name="agendaOn" ${c.agendaOn !== false && !(c.agenda && c.agenda.eventId) || (c.agenda && c.agenda.eventId) ? "checked" : ""} ${c.agenda && c.agenda.eventId ? "disabled" : ""}><span>${c.agenda && c.agenda.eventId ? "<b>Já está na agenda “Saúde”</b>. Mudanças de data valem aqui; no Google, apague e salve de novo." : "<b>Colocar na agenda “Saúde”</b> do Google, com o contexto na descrição"}</span></label>
+    <label class="sn-tg"><input type="checkbox" name="lembrar" ${c.lembrar !== false ? "checked" : ""}><span><b>Lembrar 1 dia antes</b> aqui nos lembretes</span></label>
+    <label class="sn-tg"><input type="checkbox" name="retOn" ${c.retorno ? "checked" : ""}><span><b>Pedir retorno</b> em <select name="retorno">${[1, 2, 3, 6, 12].map(n => `<option value="${n}" ${(c.retorno || 6) === n ? "selected" : ""}>${n} ${n === 1 ? "mês" : "meses"}</option>`).join("")}</select></span></label>` : ""}
+   </div><p class="sn-msg" data-msg hidden></p>
+   <div class="sn-mf">${!nova ? `<button class="sn-b dang esq" data-del>${I.trash}Excluir</button>` : ""}<button class="sn-b" data-x>Cancelar</button><button class="sn-b pri" data-ok>${tipo === "consulta" ? "Salvar consulta" : "Salvar lembrete"}</button></div>`;
+  modal(html(), (ov, fechar) => {
+    const md = ov.querySelector(".sn-modal");
+    const ler = () => { const g = n => { const e = md.querySelector(`[name="${n}"]`); return e ? (e.type === "checkbox" ? e.checked : e.value.trim()) : undefined; };
+      return { esp: g("esp"), med: g("med"), data: g("data"), hora: g("hora"), local: g("local"), ctx: g("ctx"), ate: g("ate"), agendaOn: g("agendaOn"), lembrar: g("lembrar"), retOn: g("retOn"), retorno: +g("retorno") || 6, exames: [...md.querySelectorAll("[data-ex][aria-pressed=true]")].map(b => b.dataset.ex) }; };
+    md.addEventListener("click", async ev => {
+      const t = ev.target.closest("[data-t]"); if (t) { Object.assign(c, ler()); tipo = t.dataset.t; md.innerHTML = html(); return; }
+      const ex = ev.target.closest("[data-ex]"); if (ex) { ex.setAttribute("aria-pressed", String(ex.getAttribute("aria-pressed") !== "true")); return; }
+      const msg = md.querySelector("[data-msg]"); const diz = (s, err) => { msg.hidden = false; msg.textContent = s; msg.classList.toggle("err", !!err); };
+      if (ev.target.closest("[data-del]")) { if (!confirm2(ev.target.closest("[data-del]"))) return; D.consultas = D.consultas.filter(x => x.id !== c.id); D.lembretes = D.lembretes.filter(l => l.de !== c.id); if (c.agenda && c.agenda.eventId) await apagarEvento(c); salvar(); fechar(); render(); return; }
+      if (!ev.target.closest("[data-ok]")) return;
+      const v = ler(); if (!v.esp) return diz("Escreva a especialidade.", true);
+      if (tipo === "lembrete") {
+        if (nova) D.lembretes.push({ id: uid(), t: "Marcar " + v.esp.toLowerCase() + (v.med ? " · " + v.med : ""), ate: v.ate || "", consulta: true, esp: v.esp, med: v.med, ctx: v.ctx, criado: Date.now() });
+        salvar(); fechar(); render(); return;
+      }
+      if (!v.data) return diz("Escolha a data.", true);
+      const reg = nova ? { id: uid(), tipo: "consulta", criado: Date.now() } : D.consultas.find(x => x.id === c.id) || c;
+      Object.assign(reg, { esp: v.esp, med: v.med, data: v.data, hora: v.hora, local: v.local, ctx: v.ctx, exames: v.exames, lembrar: v.lembrar, retorno: v.retOn ? v.retorno : 0 });
+      if (nova) D.consultas.push(reg);
+      D.exames.forEach(e => { if (v.exames.includes(e.id)) e.consulta = reg.id; else if (e.consulta === reg.id) e.consulta = null; });
+      D.lembretes = D.lembretes.filter(l => !(l.de === reg.id && !l.feito));
+      if (v.lembrar) D.lembretes.push({ id: uid(), t: "Amanhã: " + v.esp.toLowerCase() + (v.hora ? " às " + v.hora : ""), ate: addD(v.data, -1), de: reg.id, criado: Date.now() });
+      if (reg.retorno) D.lembretes.push({ id: uid(), t: "Marcar retorno de " + v.esp.toLowerCase(), ate: addM(v.data, reg.retorno), consulta: true, esp: v.esp, med: v.med, de: reg.id, criado: Date.now() });
+      if (deLembrete) { const l = D.lembretes.find(x => x.id === deLembrete.id); if (l) { l.feito = true; l.feitoEm = hoje(); } }
+      if (v.agendaOn && !(reg.agenda && reg.agenda.eventId)) {
+        diz("Colocando na agenda Saúde…");
+        try { reg.agenda = await criarEvento(reg); salvar(); fechar(); lerEventos(); }
+        catch (e) { salvar(); render(); diz("Salvei aqui, mas não entrou no Google: " + (e.message || "erro") + " Você pode tentar de novo editando a consulta.", true); }
+        return;
+      }
+      salvar(); fechar(); render();
+    });
+  });
+}
+function confirm2(b) { if (b.dataset.sure) return true; b.dataset.sure = "1"; b.innerHTML = I.trash + "Confirmar exclusão"; return false; }
+function modalLembrete(l) {
+  const nova = !l; l = l || { t: "", ate: "", consulta: false };
+  modal(`<div class="sn-eb">Para não escapar</div><h2>${nova ? "Novo lembrete" : "Editar lembrete"}</h2><div style="height:12px"></div>
+   <div class="sn-fm"><label class="w">O que lembrar<input class="sn-in" name="t" value="${esc(l.t)}" placeholder="Ex.: renovar receita"></label>
+   <label>Até quando<input class="sn-in" type="date" name="ate" value="${esc(l.ate || "")}"></label>
+   <label class="sn-tg" style="align-self:end"><input type="checkbox" name="consulta" ${l.consulta ? "checked" : ""}><span>É para <b>marcar consulta</b></span></label></div>
+   <p class="sn-msg err" data-msg hidden></p><div class="sn-mf">${!nova ? `<button class="sn-b dang esq" data-del>${I.trash}Excluir</button>` : ""}<button class="sn-b" data-x>Cancelar</button><button class="sn-b pri" data-ok>Salvar</button></div>`, (ov, fechar) => {
+    ov.addEventListener("click", ev => { const md = ov.querySelector(".sn-modal");
+      if (ev.target.closest("[data-del]")) { if (!confirm2(ev.target.closest("[data-del]"))) return; D.lembretes = D.lembretes.filter(x => x.id !== l.id); salvar(); fechar(); render(); return; }
+      if (!ev.target.closest("[data-ok]")) return;
+      const t = md.querySelector("[name=t]").value.trim(); if (!t) { const m = md.querySelector("[data-msg]"); m.hidden = false; m.textContent = "Escreva o lembrete."; return; }
+      const ate = md.querySelector("[name=ate]").value, cons = md.querySelector("[name=consulta]").checked;
+      if (nova) D.lembretes.push({ id: uid(), t, ate, consulta: cons, esp: cons ? t.replace(/^marcar\s+/i, "") : "", criado: Date.now() });
+      else { const x = D.lembretes.find(y => y.id === l.id); if (x) Object.assign(x, { t, ate, consulta: cons }); }
+      salvar(); fechar(); render(); });
+  });
+}
+function modalFeitos() {
+  const L = D.lembretes.filter(l => l.feito).sort((a, b) => (b.feitoEm || "").localeCompare(a.feitoEm || "")).slice(0, 30);
+  modal(`<div class="sn-eb">Lembretes</div><h2>Concluídos</h2><div style="height:12px"></div><div style="display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto">${L.map(l => `<div style="display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #EFE6D2;border-radius:10px;padding:9px 12px"><span style="flex:1;text-decoration:line-through;color:#7A7E95">${esc(l.t)}</span><small style="color:#7A7E95">${l.feitoEm ? dCurta(l.feitoEm) : ""}</small><button class="sn-b link" data-volta="${l.id}">Desfazer</button></div>`).join("")}</div><div class="sn-mf"><button class="sn-b pri" data-x>Fechar</button></div>`, (ov) => {
+    ov.addEventListener("click", ev => { const b = ev.target.closest("[data-volta]"); if (!b) return; const l = D.lembretes.find(x => x.id === b.dataset.volta); if (l) { l.feito = false; delete l.feitoEm; } salvar(); render(); b.closest("div").remove(); });
+  });
+}
+function modalExame(e) {
+  const nova = !e; e = e || { nome: "", data: hoje(), tipo: "Sangue", lab: "", nota: "", consulta: "" };
+  let arq = null;
+  const prox = D.consultas.filter(c => c.data >= hoje()).sort((a, b) => a.data.localeCompare(b.data));
+  modal(`<div class="sn-eb">Exames</div><h2>${nova ? "Guardar resultado" : "Editar exame"}</h2>
+   <label class="sn-drop" style="margin-top:14px"><input type="file" accept="application/pdf,image/*" hidden data-file><b data-fn>${e.url ? "Arquivo guardado · toque para trocar" : "Toque para escolher o PDF"}</b><span data-fs>PDF ou foto, até 4 MB</span></label>
+   <div class="sn-fm" style="margin-top:14px"><label class="w">Nome do exame<input class="sn-in" name="nome" value="${esc(e.nome)}" placeholder="Ex.: Hemograma completo"></label>
+   <label>Data do exame<input class="sn-in" type="date" name="data" value="${esc(e.data || "")}"></label>
+   <label>Laboratório ou clínica<input class="sn-in" name="lab" value="${esc(e.lab || "")}"></label>
+   <div class="w"><div style="font-size:13px;font-weight:600;color:#141B4D;margin-bottom:5px">Tipo</div><div style="display:flex;gap:6px;flex-wrap:wrap">${TIPOS.map(t => `<button type="button" class="sn-f" data-tp="${t}" aria-pressed="${e.tipo === t}">${t}</button>`).join("")}</div></div>
+   <label class="w">Ligar a uma consulta<select class="sn-in" name="consulta"><option value="">nenhuma</option>${prox.map(c => `<option value="${c.id}" ${e.consulta === c.id ? "selected" : ""}>${esc(c.esp)} · ${dCurta(c.data)}</option>`).join("")}</select></label>
+   <label class="w">Nota<textarea class="sn-in" name="nota" placeholder="O que chamou atenção, o que perguntar">${esc(e.nota || "")}</textarea></label></div>
+   <p class="sn-msg" data-msg hidden></p><div class="sn-mf">${!nova ? `<button class="sn-b dang esq" data-del>${I.trash}Excluir</button>` : ""}<button class="sn-b" data-x>Cancelar</button><button class="sn-b pri" data-ok>Guardar exame</button></div>`, (ov, fechar) => {
+    const md = ov.querySelector(".sn-modal"); const msg = md.querySelector("[data-msg]"); const diz = (s, err) => { msg.hidden = false; msg.textContent = s; msg.classList.toggle("err", !!err); };
+    md.querySelector("[data-file]").addEventListener("change", ev => { arq = ev.target.files[0] || null; if (arq) { md.querySelector("[data-fn]").textContent = arq.name; md.querySelector("[data-fs]").textContent = Math.round(arq.size / 1024) + " KB" + (arq.size > 4 * 1024 * 1024 ? " · grande demais (máx. 4 MB)" : " ✓"); const nm = md.querySelector("[name=nome]"); if (!nm.value) nm.value = arq.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " "); } });
+    md.addEventListener("click", async ev => {
+      const tp = ev.target.closest("[data-tp]"); if (tp) { md.querySelectorAll("[data-tp]").forEach(b => b.setAttribute("aria-pressed", String(b === tp))); return; }
+      if (ev.target.closest("[data-del]")) { if (!confirm2(ev.target.closest("[data-del]"))) return; D.exames = D.exames.filter(x => x.id !== e.id); salvar(); fechar(); render(); return; }
+      if (!ev.target.closest("[data-ok]")) return;
+      const nome = md.querySelector("[name=nome]").value.trim(); if (!nome) return diz("Dê um nome ao exame.", true);
+      if (nova && !arq) return diz("Escolha o arquivo do exame.", true);
+      if (arq && arq.size > 4 * 1024 * 1024) return diz("O arquivo passa de 4 MB. Comprima o PDF e tente de novo.", true);
+      const reg = nova ? { id: uid(), criado: Date.now() } : D.exames.find(x => x.id === e.id) || e;
+      Object.assign(reg, { nome, data: md.querySelector("[name=data]").value, lab: md.querySelector("[name=lab]").value.trim(), nota: md.querySelector("[name=nota]").value.trim(), tipo: (md.querySelector("[data-tp][aria-pressed=true]") || {}).dataset ? md.querySelector("[data-tp][aria-pressed=true]").dataset.tp : "Outros", consulta: md.querySelector("[name=consulta]").value || null });
+      if (arq) {
+        diz("Enviando o arquivo…");
+        try { if (!ASSETS) ASSETS = await window.claude.use("assets"); const r = await ASSETS.upload(arq); reg.asset = r.id; reg.url = r.url; reg.ext = (arq.name.split(".").pop() || "pdf").slice(0, 4); }
+        catch (er) { return diz("Não consegui enviar o arquivo: " + (er.message || "erro"), true); }
+      }
+      if (reg.consulta) { const c = D.consultas.find(x => x.id === reg.consulta); if (c) { c.exames = c.exames || []; if (!c.exames.includes(reg.id)) c.exames.push(reg.id); } }
+      if (nova) D.exames.push(reg);
+      salvar(); fechar(); render();
+    });
+  });
+}
+function modalFicha() {
+  const f = D.ficha || {}; const ct = (f.contatos || []).concat([{}, {}, {}]).slice(0, 3);
+  modal(`<div class="sn-eb">Ficha rápida</div><h2>Se precisar com pressa</h2><div style="height:12px"></div>
+   <div class="sn-fm"><label>Tipo sanguíneo<select class="sn-in" name="sangue"><option value="">não sei</option>${["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(s => `<option ${f.sangue === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+   <label>Alergias<input class="sn-in" name="alergias" value="${esc(f.alergias || "")}" placeholder="Remédios, alimentos, materiais"></label>
+   <label>Plano de saúde<input class="sn-in" name="plano" value="${esc(f.plano || "")}"></label><label>Número da carteirinha<input class="sn-in" name="carteira" value="${esc(f.carteira || "")}"></label>
+   <label class="w">Observações<textarea class="sn-in" name="obs" placeholder="O que alguém precisaria saber numa emergência">${esc(f.obs || "")}</textarea></label>
+   ${ct.map((c, i) => `<label>Contato ${i + 1}<input class="sn-in" name="cn${i}" value="${esc(c.n || "")}" placeholder="Nome"></label><label>Telefone<input class="sn-in" name="ct${i}" value="${esc(c.tel || "")}" inputmode="tel"></label>`).join("")}</div>
+   <div class="sn-mf"><button class="sn-b" data-x>Cancelar</button><button class="sn-b pri" data-ok>Salvar ficha</button></div>`, (ov, fechar) => {
+    ov.addEventListener("click", ev => { if (!ev.target.closest("[data-ok]")) return; const md = ov.querySelector(".sn-modal"); const g = n => md.querySelector(`[name="${n}"]`).value.trim();
+      D.ficha = { sangue: g("sangue"), alergias: g("alergias"), plano: g("plano"), carteira: g("carteira"), obs: g("obs"), contatos: [0, 1, 2].map(i => ({ n: g("cn" + i), tel: g("ct" + i) })).filter(x => x.n || x.tel) };
+      salvar(); fechar(); render(); });
+  });
+}
+
+/* ---------------- eventos ---------------- */
+function clique(ev) {
+  const b = ev.target.closest("[data-sn]"); if (!b || !V.contains(b)) return;
+  const a = b.dataset.sn, v = b.dataset.v, id = b.dataset.id;
+  if (a === "aba") { ST.aba = v; render(); ROOT.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+  if (a === "discreto") { ST.disc = !ST.disc; V.classList.toggle("sn-discreto", ST.disc); guardaUI(); render(); return; }
+  if (a === "ir-acp" || a === "acp") { ST.acp = v; guardaUI(); if (ST.aba !== "geral") ST.aba = "geral"; render(); if (a === "ir-acp") { const el = document.getElementById("snAcomp"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
+  if (a === "info") { ST.info = !ST.info; INFO.classList.toggle("open", ST.info); if (ST.info) setTimeout(() => INFO.scrollIntoView({ block: "start", behavior: "smooth" }), 30); return; }
+  if (a === "nova-consulta") return modalConsulta(null);
+  if (a === "edit-consulta") { const c = D.consultas.find(x => x.id === id); if (c) modalConsulta(c); return; }
+  if (a === "novo-lembrete") return modalLembrete(null);
+  if (a === "edit-lembrete") { const l = D.lembretes.find(x => x.id === id); if (l) modalLembrete(l); return; }
+  if (a === "lembrete-consulta") { const l = D.lembretes.find(x => x.id === id); if (l) modalConsulta(null, l); return; }
+  if (a === "fazer-lembrete") { const l = D.lembretes.find(x => x.id === id); if (l) { l.feito = true; l.feitoEm = hoje(); b.classList.add("on"); b.innerHTML = I.check; salvar(); setTimeout(render, 450); } return; }
+  if (a === "ver-feitos") return modalFeitos();
+  if (a === "ver-consultas") { ST.verConsultas = !ST.verConsultas; render(); return; }
+  if (a === "ver-lembretes") { ST.verLembretes = !ST.verLembretes; render(); return; }
+  if (a === "ver-exames") { ST.verExames = !ST.verExames; render(); return; }
+  if (a === "novo-exame") return modalExame(null);
+  if (a === "edit-exame") { const e = D.exames.find(x => x.id === id); if (e) modalExame(e); return; }
+  if (a === "flt") { ST.flt = v; render(); return; }
+  if (a === "edit-ficha") return modalFicha();
+  if (a === "energia") { ST.energia = ST.energia === v ? "" : v; render(); return; }
+  if (a === "passo") { const t = (ST.passoTxt || "").trim(); if (!t) return; ST.passo = t; contar(120); return; }
+  if (a === "passo-de") { ST.passoTxt = D.travou[+b.dataset.i]; ST.passo = ST.passoTxt; contar(120); return; }
+  if (a === "separar") { const L = ST.dump.split(/\n+/).map(s => s.trim()).filter(Boolean); const s = [[], [], []];
+    L.forEach(x => { const n = norm(x); if (/(amanha|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \d|\d+\/\d+|marcar|agendar|depois)/.test(n)) s[1].push(x); else if (/(nao sei|talvez|e se|sera que|preocup|medo|ansied)/.test(n)) s[2].push(x); else s[0].push(x); });
+    ST.sep = s; render(); return; }
+  if (a === "mover") { const g = +b.dataset.g, k = +b.dataset.k; const x = ST.sep[g].splice(k, 1)[0]; ST.sep[(g + 1) % 3].push(x); render(); return; }
+  if (a === "mes-nov") { ST.mesNov = v; render(); document.getElementById("snNov").scrollIntoView({ block: "start" }); return; }
+  if (a === "add-saida" || a === "add-travou") { const inp = V.querySelector(a === "add-saida" ? "[data-sn-in=addsaida]" : "[data-sn-in=addtravou]"); const t = inp.value.trim(); if (!t) return;
+    if (a === "add-saida") { if (!D.saida.itens.length) D.saida.itens = ["Chave e carteira", "Carregador", "Garrafa de água", "Fone"]; D.saida.itens.push(t); } else D.travou.push(t); salvar(); render(); return; }
+  if (a === "rm-saida") { ev.preventDefault(); if (!D.saida.itens.length) D.saida.itens = ["Chave e carteira", "Carregador", "Garrafa de água", "Fone"]; D.saida.itens.splice(+b.dataset.i, 1); D.saida.feitos = []; salvar(); render(); return; }
+  if (a === "agora-feito") { D.agora = ""; salvar(); render(); return; }
+  if (a === "acordei") { const d = new Date(); D.acordar[hoje()] = pad(d.getHours()) + ":" + pad(d.getMinutes()); const ks = Object.keys(D.acordar).sort(); while (ks.length > 60) delete D.acordar[ks.shift()]; salvar(); render(); return; }
+  if (a === "mes") { const k = ST.mesCal || hoje().slice(0, 7); const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + (+v), 1); ST.mesCal = d.getFullYear() + "-" + pad(d.getMonth() + 1); render(); return; }
+  if (a === "registrar") { const r = [...document.querySelectorAll("button")].find(x => /Registrar hoje/.test(x.textContent) && !V.contains(x)); if (r) r.click(); else location.hash = "#humor"; return; }
+}
+function contar(s) { clearInterval(contar.t); let r = s; const f = () => { ST.timer = r > 0 ? Math.floor(r / 60) + ":" + pad(r % 60) : "Pronto. Se quiser, segue mais um pouco."; const o = V.querySelector(".sn-tool .sn-out b:last-child"); if (o && ST.aba === "geral") o.textContent = ST.timer; else render(); if (r-- <= 0) clearInterval(contar.t); }; render(); f(); contar.t = setInterval(f, 1000); }
+function mudou(ev) {
+  const ck = ev.target.closest("[data-sn-ck]"); if (!ck) return; const g = ck.dataset.snCk, i = +ck.dataset.i;
+  if (g === "travou") { if (ck.checked) { D.travou.splice(i, 1); salvar(); setTimeout(render, 300); } return; }
+  const o = D[g]; o.feitos = o.feitos || []; if (ck.checked) { if (!o.feitos.includes(i)) o.feitos.push(i); } else o.feitos = o.feitos.filter(x => x !== i); o.dia = hoje(); salvar();
+  if (g === "ancoras") { const s = ck.closest(".sn-box").querySelector(".sn-foot span"); if (s) s.textContent = o.feitos.length + " de 5"; }
+}
+let tDig = null;
+function digitou(ev) {
+  const t = ev.target;
+  if (t.dataset.snIn === "passo") ST.passoTxt = t.value;
+  else if (t.dataset.snIn === "dump") ST.dump = t.value;
+  else if (t.dataset.snIn === "agora") { D.agora = t.value; clearTimeout(tDig); tDig = setTimeout(salvar, 700); }
+  else if (t.dataset.snPlano) { D.plano[t.dataset.snPlano] = t.value; clearTimeout(tDig); tDig = setTimeout(salvar, 700); }
+}
+document.addEventListener("keydown", ev => { if (ev.key !== "Enter" || !V || !ev.target.dataset) return; const k = ev.target.dataset.snIn; if (k === "addsaida") V.querySelector("[data-sn=add-saida]").click(); if (k === "addtravou") V.querySelector("[data-sn=add-travou]").click(); if (k === "passo") V.querySelector("[data-sn=passo]").click(); });
+
+/* ---------------- início ---------------- */
+async function iniciar() {
+  if (!montar()) { setTimeout(iniciar, 400); return; }
+  NOV = JSON.parse(JSON.stringify(NOV_PADRAO));
+  try {
+    DB = await window.claude.use("db");
+    REF = DB.doc("saude/painel");
+    const s = await REF.get(); if (s.exists) Object.assign(D, s.data() || {});
+    DB.doc("saude/ciclo").onSnapshot(sn => { const v = sn.exists ? sn.data() || {} : {}; CIC = { dias: v.dias || {}, inicios: Array.isArray(v.inicios) ? v.inicios : [] }; render(); });
+    DB.doc("saude/novidades").onSnapshot(sn => { const v = sn.exists ? sn.data() || {} : {}; if (v.meses) Object.assign(NOV, v.meses); render(); });
+  } catch (e) {
+    console.error("saude: db", e);
+    try { Object.assign(D, JSON.parse(localStorage.getItem("sn:dados") || "{}")); } catch (x) {}
+  }
+  ["consultas", "lembretes", "exames", "travou"].forEach(k => { if (!Array.isArray(D[k])) D[k] = []; });
+  ["saida", "ancoras"].forEach(k => { if (!D[k] || typeof D[k] !== "object") D[k] = { dia: "", feitos: [] }; if (!Array.isArray(D[k].feitos)) D[k].feitos = []; });
+  if (!Array.isArray(D.saida.itens)) D.saida.itens = [];
+  D.plano = D.plano || {}; D.acordar = D.acordar || {}; D.ficha = D.ficha || {};
+  render();
+  lerEventos();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(iniciar, 50)); else setTimeout(iniciar, 50);
+})();
+</script>
+<!--SAUDE:FIM-->
