@@ -351,12 +351,13 @@ function pendente(x){var es=S.estado||{},ids=[x.id,x.threadId];
   if((x.labelIds||[]).indexOf("UNREAD")<0)return false;
   return !ids.some(function(i){return tem(es.abertos,i)})}
 /* "relevante" = mesmo filtro da Em evidência: sem promoções, publicidade, cobranças/financeiro e posts aleatórios do LinkedIn (convites ficam) */
-var COBRA=/pend[êe]ncia (em|no|na|financeira|de pagamento)|pagamento (aprovado|recusado|em atraso|pendente)|compra aprovada|fatura|boleto|cobran[çc]a|vencimento|vence hoje|em atraso|d[ée]bito autom|empr[ée]stimo|parcela|regularize|negocia[çc][ãa]o de d|d[íi]vida|extrato|upgrade now|upgrade|renova[çc][ãa]o autom|% ?off|desconto|cupom|frete gr[áa]tis|black friday|liquida[çc][ãa]o|procedimento para cpf|cpf:|serasa|protesto/i;
+var COBRA=/pend[êe]ncia (em|no|na|financeira|de pagamento)|pagamento (aprovado|recusado|em atraso|pendente)|compra aprovada|fatura|boleto|cobran[çc]a|vencimento|vence hoje|em atraso|d[ée]bito autom|empr[ée]stimo|parcela|regularize|negocia[çc][ãa]o de d|d[íi]vida|extrato|upgrade now|upgrade|renova[çc][ãa]o autom|% ?off|desconto|cupom|frete gr[áa]tis|black friday|liquida[çc][ãa]o|procedimento para cpf|cpf:|serasa|protesto|assinatura .{0,30}(renovad|cancelad|vencid|expir)|n[ãa]o foi renovad|movimenta[çc][ãa]o no seu cadastro|atualiza[çc][ãa]o identificada no cadastro|daily digest/i;
 var BANCO=/c6|nubank|ita[úu]|bradesco|santander|banco|bank|caixa econ|picpay|mercado ?pago|inter\b|serasa|pagbank|pagseguro|stone|neon|next|will bank|sicoob|sicredi|vivo|claro|tim\b|oi\b|netflix|spotify|amazon|shopee|magalu|ifood|uber/i;
 function relevante(x){var lb=x.labelIds||[];if(lb.indexOf("CATEGORY_PROMOTIONS")>=0)return false;
   var de=(x.sender||"")+" "+((x.addressDisplayNames||[]).map(function(a){return a.displayName+" "+a.emailAddress}).join(" ")),as=(x.subject||"")+" "+(x.snippet||"");
   if(/linkedin/i.test(de))return /convit|convid|invit|convoca|entrevista|vaga para voc|mensagem de/i.test(as);
   if(COBRA.test(x.subject||""))return false;
+  if(/finan[çc]|cobran|cr[ée]dito|recupera|assessoria de|extrajudic|extrajur/i.test(de))return false;
   if(BANCO.test(de)&&COBRA.test(as))return false;
   if(/no-?reply|newsletter|marketing|news@|promo/i.test(de)&&COBRA.test(as))return false;
   return true}
