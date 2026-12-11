@@ -6,7 +6,7 @@
 (function(){
 "use strict";
 var D=document, W=window;
-var HUB="https://sielskis-workspace.vercel.app/view/f5eacb40-c97f8a3e20fb";
+var HUB="https://sielskis-workspace.vercel.app/view/f5eacb40-32e5-4eda-834e-c97f8a3e20fb";
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var TIPOS=[["lembrete","Lembrete","vai para os lembretes"],["prazo","Prazo","data final de algo"],["tarefa","Tarefa","algo para fazer"],["evento","Evento","tem hora e lugar"]];
 var NOME={lembrete:"Lembrete",prazo:"Prazo",tarefa:"Tarefa",evento:"Evento",feriado:"Feriado"};
