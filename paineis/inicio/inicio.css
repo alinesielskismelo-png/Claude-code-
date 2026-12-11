@@ -100,7 +100,7 @@
 #inCont{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:0 18px 12px}
 #inCont span{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:8px;background:#C2391F;color:#fff;font:600 13.5px/1 inherit;white-space:nowrap}
 #inCont span b{font-variant-numeric:tabular-nums;font-size:15px}
-#inCont span.in-ml-r{margin-right:auto}
+#inCont span.in-ml-r{margin-right:6px}
 #inCont span{min-width:92px;justify-content:center}
 
 /* 3. Menu lateral recolhível (bolinha) + leve zoom no conteúdo */

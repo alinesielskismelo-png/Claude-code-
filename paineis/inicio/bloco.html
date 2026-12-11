@@ -102,7 +102,7 @@
 #inCont{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:0 18px 12px}
 #inCont span{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:8px;background:#C2391F;color:#fff;font:600 13.5px/1 inherit;white-space:nowrap}
 #inCont span b{font-variant-numeric:tabular-nums;font-size:15px}
-#inCont span.in-ml-r{margin-right:auto}
+#inCont span.in-ml-r{margin-right:6px}
 #inCont span{min-width:92px;justify-content:center}
 
 /* 3. Menu lateral recolhível (bolinha) + leve zoom no conteúdo */
@@ -399,14 +399,14 @@ D.addEventListener("click",function(e){
   var p=el("div","",'<div class="in-pop-h"><b>'+k+'</b><span>'+its.length+(its.length===1?" item":" itens")+'</span><button type="button" class="in-pop-x" aria-label="Fechar">×</button></div><div class="in-pop-l">'+
     (its.length?its.map(function(x){var e=x.e;return '<button type="button" class="in-pop-i'+(x.fer?" fer":"")+'" data-tk="'+esc(x.tk)+'" style="--c:'+esc(corCal(e.cal))+'"><span class="in-pop-hr">'+(x.fer?"Feriado":x.dia?"o dia":hhmm(x.ds))+'</span><span class="in-pop-tt">'+esc(limpa(e.summary))+'</span></button>'}).join(""):'<p class="in-vazio">Nada neste dia.</p>')+
     '</div><button type="button" class="in-pop-add">+ Adicionar neste dia</button>');
-  p.id="inPop";D.body.appendChild(p);
+  p.id="inPop";p.__t=Date.now();D.body.appendChild(p);
   var r=c.getBoundingClientRect(),pw=280,x=r.right+8;if(x+pw>W.innerWidth-8)x=r.left-pw-8;if(x<8)x=8;var y=Math.max(8,Math.min(r.top,W.innerHeight-Math.min(440,W.innerHeight-16)-8));
   p.style.left=x+"px";p.style.top=y+"px";
   p.querySelector(".in-pop-x").onclick=fecharPop;
   p.querySelector(".in-pop-add").onclick=function(){fecharPop();abrirForm(ymd(dt))};
   p.querySelectorAll("[data-tk]").forEach(function(b){b.onclick=function(){var o=[].slice.call(c.querySelectorAll(".ev")).find(function(v){return (v.textContent||"").indexOf(b.dataset.tk)>=0});fecharPop();if(o)o.click()}});
 },true);
-W.addEventListener("scroll",fecharPop,true);
+W.addEventListener("scroll",function(e){var p=$("#inPop");if(p&&e.target!==p&&!(e.target.closest&&p.contains(e.target))&&Date.now()-(p.__t||0)>400)fecharPop()},true);
 
 /* ---------- dia: horas mais espaçadas ---------- */
 var HORA=46,HN=84;
