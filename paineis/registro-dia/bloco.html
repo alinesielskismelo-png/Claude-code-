@@ -68,6 +68,11 @@
 .rd-vazio{color:#6B7080;font-size:14px;margin-top:10px}
 @media (max-width:640px){.rd-grade{grid-template-columns:1fr 1fr;gap:8px}.rd-pn .rd-hd{grid-template-columns:minmax(0,1fr);gap:6px;padding:10px 11px;height:100px;align-content:start}.rd-pn .rd-cv{display:none}.rd-pn .rd-ic{width:32px;height:32px;border-radius:10px}.rd-pn .rd-tt{font-size:14px;line-height:1.25}.rd-pn .rd-sm{font-size:12px}.rd-2{grid-template-columns:1fr}.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-tile{padding:9px 10px}.rd-tile li{font-size:13px}.rd-bd{padding:2px 12px 12px}}
 
+.rd-grade.rd-compacto .rd-hd{grid-template-columns:minmax(0,1fr);gap:7px;padding:12px;height:108px;align-content:start}
+.rd-grade.rd-compacto .rd-cv{display:none}
+.rd-grade.rd-compacto .rd-ic{width:34px;height:34px;border-radius:11px}
+.rd-grade.rd-compacto .rd-tt{font-size:14px}
+.rd-grade.rd-compacto .rd-sm{font-size:12px}
 /* página Humor: nada sobrando de um lado */
 .hu-grid.rd-lay{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 .hu-grid.rd-lay>.hu-col{display:contents}
@@ -123,7 +128,7 @@ const SEC=[
   ["Ciclo","ciclo","#FDE3EF","#B0306A",0],
   ["Notas","notas","#FBF4E4","#8A6A2B",0]];
 const SECM=Object.fromEntries(SEC.map(s=>[s[0],s]));
-const CURTO={"Sono da noite passada":"Sono","Pensamentos de morte ou de se machucar":"Pensamentos","Agitação no corpo":"Agitação","Estudo e trabalho":"Estudo","Sinais para cima":"Para cima","Sinais para baixo":"Para baixo","Rotina e corpo":"Rotina","Humor e energia":"Humor e energia"};
+const CURTO={"Sono da noite passada":"Sono","Pensamentos de morte ou de se machucar":"Pensamentos","Agitação no corpo":"Agitação","Estudo e trabalho":"Estudo","Sinais para cima":"Para cima","Sinais para baixo":"Para baixo","Rotina e corpo":"Rotina","Humor e energia":"Humor"};
 
 /* ---------- dados extras do ciclo: db "saude/ciclo" ---------- */
 const C={dias:{},inicios:[],ref:null,ok:false};
@@ -250,9 +255,9 @@ function abrir(hf,pn,quieto){ const {grade,det}=hf.__rd;
   if(!quieto) setTimeout(()=>det.scrollIntoView({behavior:"smooth",block:"nearest"}),30); }
 /* quantas colunas: todas as linhas cheias, nada sobrando */
 function colunas(hf){ const {grade}=hf.__rd; const n=[...grade.children].filter(x=>getComputedStyle(x).display!=="none").length; if(!n) return;
-  const w=grade.clientWidth||600; const max=w>=840?4:w>=560?3:2; let c=max;
+  const w=grade.clientWidth||600; const max=Math.max(2,Math.min(7,Math.floor((w+10)/138))); let c=2;
   for(let k=max;k>=2;k--){ if(n%k===0){ c=k; break; } }
-  grade.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`; }
+  grade.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`; grade.classList.toggle("rd-compacto",(w/c)<215); }
 /* humor e energia em palavras, sem números na frente */
 const PAL={"Humor geral":["Muito para baixo","Para baixo","Um pouco para baixo","Estável","Um pouco acelerada","Acelerada","Muito acelerada"],"Energia":["Sem energia","Pouca","Normal","Boa","A mil"]};
 function palavras(hf){ hf.querySelectorAll(".hs-row").forEach(r=>{ const lb=r.querySelector(".lf-lbl"); const L=lb&&PAL[lb.textContent.trim()]; if(!L) return;
