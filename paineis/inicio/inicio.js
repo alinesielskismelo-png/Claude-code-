@@ -96,14 +96,14 @@ function pctEsc(v,min,max){if(v==null||isNaN(v))return 0;return Math.max(4,Math.
 function renderHumor(){
   var box=$("#inHumor"); if(!box) return;
   var hj=new Date(), key=ymd(hj), r=S.humor[key];
-  var dias=[], L="DSTQQSS";
+  var dias=[], L=["dom","seg","ter","qua","qui","sex","sáb"];
   for(var i=6;i>=0;i--){var d=new Date(hj);d.setDate(hj.getDate()-i);var x=S.humor[ymd(d)];var inf=x&&x.humor!=null?hInfo(x.humor):null;
     dias.push('<span class="'+(i===0?"hj":"")+'" title="'+d.getDate()+"/"+(d.getMonth()+1)+(inf?" · "+inf[1]:" · sem registro")+'"><i style="--dc:'+(inf?inf[2]:"#F4EFE3")+'"></i>'+L[d.getDay()]+'</span>')}
   var corpo;
   if(r&&r.humor!=null){var inf=hInfo(r.humor)||[0,"Registrado","#F4E9D7"];
     corpo='<div class="in-hm"><div class="in-hm-big" style="--hb:'+inf[2]+'"><b>'+(r.humor>0?"+":"")+r.humor+'</b><span>'+inf[1]+'</span></div><div class="in-hm-bars">'+
       [["Energia",r.energia,"#16215E"],["Ansiedade",r.ansiedade,"#9E1F55"],["Irritação",r.irrit,"#E6006F"]].map(function(b){return '<div class="in-hm-bar">'+b[0]+'<i style="--v:'+pctEsc(b[1],0,5)+'%;--bc:'+b[2]+'"></i></div>'}).join("")+'</div></div>';
-  } else corpo='<div class="in-hm"><div class="in-hm-big"><b>·</b><span>sem registro</span></div><div class="in-ml-sub">Ainda não tem registro hoje. Leva menos de um minuto e alimenta a sua análise da semana.</div></div>';
+  } else corpo='<div class="in-hm"><div class="in-hm-big"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#9E1F55" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 14.2c.9 1 1.9 1.5 3.2 1.5s2.3-.5 3.2-1.5"/><path d="M9.3 10h.01M14.7 10h.01" stroke-width="2.4"/></svg><span>sem registro</span></div><div class="in-ml-sub">Ainda não tem registro hoje. Leva menos de um minuto e alimenta a sua análise da semana.</div></div>';
   var html='<div class="in-h"><div><p class="in-eb">Análise do humor</p><h3>'+(r&&r.humor!=null?"Como você está hoje":"Como você está?")+'</h3></div><button type="button" class="in-link" data-in-go="humor">'+(r&&r.humor!=null?"Ver humor":"Registrar")+'</button></div>'+corpo+'<div class="in-sem">'+dias.join("")+'</div>';
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
 }
