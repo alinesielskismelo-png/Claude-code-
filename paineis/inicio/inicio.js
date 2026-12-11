@@ -8,7 +8,7 @@
 var D=document, W=window;
 var HUB="https://sielskis-workspace.vercel.app/view/f5eacb40-32e5-4eda-834e-c97f8a3e20fb";
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-var TIPOS=[["lembrete","Lembrete","vai para os lembretes"],["prazo","Prazo","data final de algo"],["tarefa","Tarefa","algo para fazer"],["evento","Evento","tem hora e lugar"]];
+var TIPOS=[["lembrete","Lembrete","aviso na hora"],["prazo","Prazo","data final de algo"],["tarefa","Tarefa","algo para fazer"],["evento","Evento","tem hora e lugar"]];
 var NOME={lembrete:"Lembrete",prazo:"Prazo",tarefa:"Tarefa",evento:"Evento",feriado:"Feriado"};
 var S={estado:{},tipos:{},humor:{},mail:null,db:null,demo:W.__IN_DEMO||null};
 function $(s,r){return (r||D).querySelector(s)}
@@ -156,7 +156,7 @@ function abrirForm(dia){
    '<div class="in-f" style="margin-bottom:6px">Agenda</div><div class="in-ags">'+cals.map(function(c){return '<button type="button" data-cal="'+esc(c.id)+'" aria-pressed="'+(F.cal===c.id)+'" style="--c:'+esc(c.backgroundColor||"#16215E")+'"><i></i>'+esc(nomeCal(c))+'</button>'}).join("")+'</div>'+
    (F.tipo==="evento"?'<label class="in-f">Local<input id="in-lo" placeholder="Opcional"></label>':"")+
    '<label class="in-f">'+(F.tipo==="prazo"?"O que precisa ser entregue":"Observação")+'<textarea id="in-ds" placeholder="Opcional"></textarea></label>'+
-   '<p class="in-dica">'+({lembrete:"Lembretes também entram na caixa “Você lembrou de…?” no dia marcado.",prazo:"Prazos ficam no topo do dia e entram na contagem da semana e do mês.",tarefa:"Tarefas podem ser concluídas no Hoje: ficam riscadinhas.",evento:"Eventos com horário aparecem na visão por dia da agenda geral."}[F.tipo])+'</p>'+
+   '<p class="in-dica">'+({lembrete:"Lembretes também entram na caixa “Você lembrou de…?” no dia marcado.",prazo:"O prazo aparece no dia da data final com o quadradinho Prazo e entra na contagem da semana e do mês.",tarefa:"Tarefas podem ser concluídas no Hoje: ficam riscadinhas.",evento:"Eventos com horário aparecem na visão por dia da agenda geral."}[F.tipo])+'</p>'+
    '<p class="in-msg" id="in-msg"></p><div class="in-acoes"><button type="button" data-in-x>Cancelar</button><button type="button" class="pri" data-in-ok>Salvar na agenda</button></div>';
   var td=$("#in-td",sh); function horas(){["#in-hi","#in-hf"].forEach(function(s){var i=$(s,sh);i.disabled=td.checked;i.parentNode.style.opacity=td.checked?.45:1})} td.addEventListener("change",horas);horas();
   sh.querySelectorAll("[data-tp]").forEach(function(b){b.addEventListener("click",function(){var v={ti:$("#in-ti",sh).value,di:$("#in-di",sh).value};F.tipo=b.dataset.tp;abrirForm(v.di);$("#in-ti",sh).value=v.ti})});
