@@ -260,7 +260,7 @@ function abrir(hf,pn,quieto){ const {grade,det}=hf.__rd;
 function colunas(hf){ const {grade}=hf.__rd; const n=[...grade.children].filter(x=>getComputedStyle(x).display!=="none").length; if(!n) return;
   const w=grade.clientWidth||600; const max=Math.max(2,Math.min(7,Math.floor((w+10)/126))); let c=2;
   for(let k=max;k>=2;k--){ if(n%k===0){ c=k; break; } }
-  grade.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`; grade.classList.toggle("rd-compacto",(w/c)<215); }
+  grade.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`; grade.classList.toggle("rd-compacto",c>=4&&(w/c)<215); }
 /* humor e energia em palavras, sem números na frente */
 const PAL={"Humor geral":["Muito para baixo","Para baixo","Um pouco para baixo","Estável","Um pouco acelerada","Acelerada","Muito acelerada"],"Energia":["Sem energia","Pouca","Normal","Boa","A mil"]};
 function palavras(hf){ hf.querySelectorAll(".hs-row").forEach(r=>{ const lb=r.querySelector(".lf-lbl"); const L=lb&&PAL[lb.textContent.trim()]; if(!L) return;
