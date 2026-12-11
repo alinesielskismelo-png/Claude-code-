@@ -281,7 +281,10 @@ function corpoHtml(txt) {
     if (ls.length && ls.every(l => /^([-•*·▪●]|\d+[.)])\s+/.test(l))) {
       h += "<ul>" + ls.map(l => "<li>" + linkar(esc(l.replace(/^([-•*·▪●]|\d+[.)])\s+/, ""))) + "</li>").join("") + "</ul>";
     } else {
-      const html = ls.map(l => linkar(esc(l))).join("<br>");
+      // Linhas quebradas no meio da frase (e-mails com quebra fixa) voltam a ser uma só.
+      const jun = [];
+      ls.forEach(l => { const ant = jun[jun.length - 1]; if (ant && !/[.!?:;]["”)*]?$/.test(ant) && /^[a-zà-ú0-9(“"]/.test(l)) jun[jun.length - 1] = ant + " " + l; else jun.push(l); });
+      const html = jun.map(l => linkar(esc(l))).join("<br>");
       h += "<p" + (i === 0 && ls.length === 1 && b.length < 60 && /,$|:$|^(ol[aá]|oi|prezad|caro|cara|dear|hi|hello|bom dia|boa tarde|boa noite)/i.test(b) ? ' class="ml-saud"' : "") + ">" + html + "</p>";
     }
   });
