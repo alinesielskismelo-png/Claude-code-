@@ -318,3 +318,66 @@
 .pe-hab-tab td{vertical-align:middle}
 .pe-sec{position:relative}
 .pe-menu{top:auto;left:auto}
+
+/* ===== ajustes de alinhamento (11/12) ===== */
+.pe-grade{align-items:stretch;gap:18px}
+.pe-grade>.pe-sec{display:flex;flex-direction:column}
+.pe-grade>.pe-sec>.pe-card{flex:1}
+.pe-grade>.pe-sec.meia>.pe-card{height:auto}
+.pe-card{padding:20px 22px;box-shadow:0 1px 0 rgba(22,33,94,.03)}
+.pe-hd{min-height:44px}
+.pe-hd h3{line-height:1.2}
+.pe-bd{margin-top:14px}
+/* acesso rápido em cartão, chips do mesmo tamanho */
+.pe-rapidos{display:flex;align-items:center;gap:20px;padding:16px 22px}
+.pe-rap-main{flex:1;min-width:0}
+.pe-rap-main .pe-eb{margin-bottom:10px}
+.pe-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pe-chip{justify-content:flex-start;padding:8px 12px;border-radius:10px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-chip .x{margin-left:auto}
+.pe-dwrap{padding-left:20px;border-left:1px solid var(--pe-borda);align-self:stretch;justify-content:center}
+.pe-diario{animation:none}
+.pe-diario:hover{transform:translateY(-2px);transition:transform .2s}
+/* documentos: só os cartões, mesma largura */
+.pe-docs{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.pe-doc{min-height:58px}
+/* favoritas centralizadas, mesmo tamanho */
+.pe-mem-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.pe-mem{width:calc((100% - 70px)/6);min-width:112px}
+.pe-mem div{padding:0 2px}
+/* livro e música: mesma altura, capas do mesmo tamanho */
+.pe-livro,.pe-musica{align-items:center;gap:20px}
+.pe-capa-livro{width:96px;height:136px}
+.pe-disco{width:136px;height:136px}
+.pe-disco .cx{width:136px;height:136px;border-radius:12px}
+.pe-livro h4,.pe-musica h4{font-size:18px;margin:0 0 2px;line-height:1.25}
+.pe-aut,.pe-musica p{font-size:14px;margin:0 0 12px;color:var(--pe-sub)}
+/* planejador: quatro colunas iguais */
+.pe-cols{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pe-col{min-height:230px}
+.pe-col h5{gap:6px;flex-wrap:wrap}
+.pe-col h5 small{font-size:11.5px}
+/* conquistas */
+.pe-rapido input::placeholder{color:#9AA0B4}
+@media (max-width:900px){
+ .pe-mem{width:calc((100% - 28px)/3)}
+ .pe-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+ .pe-rapidos{flex-direction:row;padding:14px 16px;gap:12px}
+ .pe-chips{display:flex;flex-wrap:nowrap}
+ .pe-chip{flex:none}
+ .pe-dwrap{padding-left:12px}
+ .pe-mem-grid{gap:8px}
+ .pe-mem{width:calc((100% - 16px)/3);min-width:0}
+ .pe-cols{grid-template-columns:1fr}
+ .pe-col{min-height:0}
+ .pe-disco,.pe-disco .cx{width:96px;height:96px}
+ .pe-capa-livro{width:68px;height:96px}
+ .pe-docs{grid-template-columns:1fr 1fr}
+}
+.pe-chips{grid-template-columns:repeat(var(--pe-nc,4),minmax(0,1fr))}
+.pe-seq .pe-mini-acoes{width:auto;height:auto;border-radius:0}
+.pe-docs{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media (max-width:1100px) and (min-width:761px){.pe-chips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media (max-width:760px){.pe-docs{grid-template-columns:1fr 1fr}.pe-doc{min-height:0}}

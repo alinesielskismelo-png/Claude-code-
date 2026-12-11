@@ -321,6 +321,69 @@
 .pe-sec{position:relative}
 .pe-menu{top:auto;left:auto}
 
+/* ===== ajustes de alinhamento (11/12) ===== */
+.pe-grade{align-items:stretch;gap:18px}
+.pe-grade>.pe-sec{display:flex;flex-direction:column}
+.pe-grade>.pe-sec>.pe-card{flex:1}
+.pe-grade>.pe-sec.meia>.pe-card{height:auto}
+.pe-card{padding:20px 22px;box-shadow:0 1px 0 rgba(22,33,94,.03)}
+.pe-hd{min-height:44px}
+.pe-hd h3{line-height:1.2}
+.pe-bd{margin-top:14px}
+/* acesso rápido em cartão, chips do mesmo tamanho */
+.pe-rapidos{display:flex;align-items:center;gap:20px;padding:16px 22px}
+.pe-rap-main{flex:1;min-width:0}
+.pe-rap-main .pe-eb{margin-bottom:10px}
+.pe-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pe-chip{justify-content:flex-start;padding:8px 12px;border-radius:10px;background:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-chip .x{margin-left:auto}
+.pe-dwrap{padding-left:20px;border-left:1px solid var(--pe-borda);align-self:stretch;justify-content:center}
+.pe-diario{animation:none}
+.pe-diario:hover{transform:translateY(-2px);transition:transform .2s}
+/* documentos: só os cartões, mesma largura */
+.pe-docs{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.pe-doc{min-height:58px}
+/* favoritas centralizadas, mesmo tamanho */
+.pe-mem-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.pe-mem{width:calc((100% - 70px)/6);min-width:112px}
+.pe-mem div{padding:0 2px}
+/* livro e música: mesma altura, capas do mesmo tamanho */
+.pe-livro,.pe-musica{align-items:center;gap:20px}
+.pe-capa-livro{width:96px;height:136px}
+.pe-disco{width:136px;height:136px}
+.pe-disco .cx{width:136px;height:136px;border-radius:12px}
+.pe-livro h4,.pe-musica h4{font-size:18px;margin:0 0 2px;line-height:1.25}
+.pe-aut,.pe-musica p{font-size:14px;margin:0 0 12px;color:var(--pe-sub)}
+/* planejador: quatro colunas iguais */
+.pe-cols{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pe-col{min-height:230px}
+.pe-col h5{gap:6px;flex-wrap:wrap}
+.pe-col h5 small{font-size:11.5px}
+/* conquistas */
+.pe-rapido input::placeholder{color:#9AA0B4}
+@media (max-width:900px){
+ .pe-mem{width:calc((100% - 28px)/3)}
+ .pe-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+ .pe-rapidos{flex-direction:row;padding:14px 16px;gap:12px}
+ .pe-chips{display:flex;flex-wrap:nowrap}
+ .pe-chip{flex:none}
+ .pe-dwrap{padding-left:12px}
+ .pe-mem-grid{gap:8px}
+ .pe-mem{width:calc((100% - 16px)/3);min-width:0}
+ .pe-cols{grid-template-columns:1fr}
+ .pe-col{min-height:0}
+ .pe-disco,.pe-disco .cx{width:96px;height:96px}
+ .pe-capa-livro{width:68px;height:96px}
+ .pe-docs{grid-template-columns:1fr 1fr}
+}
+.pe-chips{grid-template-columns:repeat(var(--pe-nc,4),minmax(0,1fr))}
+.pe-seq .pe-mini-acoes{width:auto;height:auto;border-radius:0}
+.pe-docs{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media (max-width:1100px) and (min-width:761px){.pe-chips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media (max-width:760px){.pe-docs{grid-template-columns:1fr 1fr}.pe-doc{min-height:0}}
+
 </style>
 <script>
 /* Página Pessoal nova (Painel da Aline) · prefixo pe-
@@ -476,11 +539,11 @@ function secPerfil(){
 
 function secRapidos(){
  var ch=chipsAtuais();
- var html='<div class="pe-rapidos"><span class="pe-rot">Acesso rápido</span><div class="pe-chips" id="pe-chips">'+
+ var html='<div class="pe-card pe-rapidos"><div class="pe-rap-main"><p class="pe-eb">Acesso rápido</p><div class="pe-chips" id="pe-chips" style="--pe-nc:'+(function(n){return n<=6?Math.max(n,3):Math.ceil(n/2)})(ch.length+(U.edit?1:0))+'">'+
   ch.map(function(c){return '<a class="pe-chip" href="#'+esc(c.p)+'" data-a="ir" data-p="'+esc(c.p)+'">'+c.ico.replace('<svg','<svg class="pe-i"')+esc(c.nome)+'<button class="x" data-a="tirarChip" data-p="'+esc(c.p)+'" title="Tirar atalho" aria-label="Tirar '+esc(c.nome)+'">'+I('x')+'</button></a>'}).join('')+
   '<button class="pe-chip add" data-a="menuChip">'+I('mais')+'Adicionar atalho</button>'+
   (U.edit&&!ch.length?'':(!ch.length?'<span class="pe-vazio">Nenhum atalho. Use Organizar para escolher.</span>':''))+
-  '</div>';
+  '</div></div>';
  if(diarioOk())html+='<div class="pe-dwrap"><a class="pe-diario" href="#diario" data-a="ir" data-p="diario" title="Abrir o Diário (pede a senha)" aria-label="Diário">'+I('pena')+'<span class="cad">'+I('cadeado')+'</span></a><span class="pe-diario-lbl">Diário</span></div>';
  html+='</div>';
  if(U.menu){var tem=ch.map(function(c){return c.p});var op=paginasMenu().filter(function(x){return tem.indexOf(x.p)<0});
@@ -491,8 +554,8 @@ function secRapidos(){
 function secDocs(){
  var it=(S.docs||[]).filter(function(x){return x&&x.rotulo});
  var corpo='<div class="pe-docs">'+it.slice(0,9).map(function(x){return '<a class="pe-doc" href="#documentos" data-a="ir" data-p="documentos"><i>'+I(/rg|cpf|identidade|cnh|título|titulo/i.test(x.rotulo)?'id':'doc')+'</i><div>'+esc(x.rotulo)+'<small>'+(x.valor?'guardado':'vazio')+'</small></div></a>'}).join('')+
-  '<a class="pe-doc add" href="#documentos" data-a="ir" data-p="documentos">'+I(it.length?'seta':'mais')+(it.length?'Abrir documentos':'Adicionar')+'</a></div>';
- return cardSec('docs','','Guardados com cadeado','Documentos','<span class="pe-btn leve" style="cursor:default">'+I('cadeado')+'Protegidos</span>',corpo,it.length+' guardados');
+  (it.length?'':'<a class="pe-doc add" href="#documentos" data-a="ir" data-p="documentos">'+I('mais')+'Adicionar</a>')+'</div>';
+ return cardSec('docs','','Guardados com cadeado','Documentos','<a class="pe-btn" href="#documentos" data-a="ir" data-p="documentos">'+I('cadeado')+'Abrir</a>',corpo,it.length+' guardados');
 }
 
 function favoritas(){return vals(S.fotos).filter(function(f){return f&&f.fav&&f.assetId}).sort(function(a,b){return (b.data||'')<(a.data||'')?-1:(b.data||'')>(a.data||'')?1:(b.criada||0)-(a.criada||0)})}
@@ -510,7 +573,7 @@ function secLivro(){
  else{var pg=+l.pagina||0,tot=+l.paginas||0,pc=tot?Math.min(100,Math.round(pg/tot*100)):0;
   corpo='<div class="pe-livro" style="margin-top:0"><div class="pe-capa-livro">'+(l.capaId?'<img src="'+esc(url(l.capaId))+'" alt="">':'<b>'+esc(l.titulo)+'</b><span>'+esc(l.autor||'')+'</span>')+'</div>'+
   '<div style="flex:1;min-width:0"><h4>'+esc(l.titulo)+'</h4><p class="pe-aut">'+esc(l.autor||'')+'</p>'+(tot?'<div class="pe-barra"><i style="width:'+pc+'%"></i></div><p class="pe-pg">pág. '+pg+' de '+tot+' · '+pc+'%</p>':'')+
-  '<div class="pe-acoes">'+(tot?'<button class="pe-btn" data-a="mais10" data-id="'+esc(l.id)+'">+10 páginas</button>':'')+'<a class="pe-btn leve" href="#hobbies" data-a="ir" data-p="hobbies">Estante</a></div></div></div>'}
+  '<div class="pe-acoes">'+(tot?'<button class="pe-btn pri" data-a="mais10" data-id="'+esc(l.id)+'">+10 páginas</button>':'')+'<a class="pe-btn" href="#hobbies" data-a="ir" data-p="hobbies">Estante</a></div></div></div>'}
  return cardSec('livro','','Estante · lendo agora','Livro <em>atual</em>','',corpo,l?esc(l.titulo):'');
 }
 
@@ -518,8 +581,8 @@ function musicaAtual(){var l=vals(S.musica).filter(function(x){return x&&x.titul
 function secMusica(){
  var m=musicaAtual(),corpo;
  if(!m)corpo='<p class="pe-vazio">Escolha a música do momento em Hobbies.</p><div class="pe-acoes" style="margin-top:10px"><a class="pe-btn" href="#hobbies" data-a="ir" data-p="hobbies">Escolher música</a></div>';
- else corpo='<div class="pe-musica" style="margin-top:0"><div class="pe-disco"><span class="vn"></span><span class="cx">'+(m.capaId?'<img src="'+esc(url(m.capaId))+'" alt="">':I('nota'))+'</span></div>'+
-  '<div style="min-width:0"><h4>'+esc(m.titulo)+'</h4><p>'+esc(m.artista||'')+'</p><div class="pe-acoes">'+(m.url?'<button class="pe-btn pri" data-a="ouvir" data-u="'+esc(m.url)+'">▶ Ouvir</button>':'')+'<a class="pe-btn leve" href="#hobbies" data-a="ir" data-p="hobbies">Trocar música</a></div></div></div>';
+ else corpo='<div class="pe-musica" style="margin-top:0"><div class="pe-disco"><span class="cx">'+(m.capaId?'<img src="'+esc(url(m.capaId))+'" alt="">':I('nota'))+'</span></div>'+
+  '<div style="min-width:0"><h4>'+esc(m.titulo)+'</h4><p>'+esc(m.artista||'')+'</p><div class="pe-acoes">'+(m.url?'<button class="pe-btn pri" data-a="ouvir" data-u="'+esc(m.url)+'">▶ Ouvir</button>':'')+'<a class="pe-btn" href="#hobbies" data-a="ir" data-p="hobbies">Trocar</a></div></div></div>';
  return cardSec('musica','','Trilha sonora · música do momento','Música do <em>momento</em>','',corpo,m?esc(m.titulo):'');
 }
 
@@ -614,7 +677,7 @@ function secConq(){
  var l=conqs(),f=U.cqFiltro,vis=f==='Tudo'?l:l.filter(function(c){return c.cat===f});
  var mAt=iso(hoje()).slice(0,7),d=hoje();d.setDate(1);d.setMonth(d.getMonth()-1);var mAnt=iso(d).slice(0,7);
  var nAt=l.filter(function(c){return (c.data||'').slice(0,7)===mAt}).length,nAnt=l.filter(function(c){return (c.data||'').slice(0,7)===mAnt}).length;
- var corpo='<div class="pe-rapido"><input id="pe-cq-in" placeholder="O que você fez hoje que merece ser lembrado?" value="'+esc(U.cqDraft)+'" maxlength="300"><button class="pe-btn pri" data-a="addConq">'+I('mais')+'Guardar</button></div>'+
+ var corpo='<div class="pe-rapido"><input id="pe-cq-in" placeholder="Uma conquista de hoje, mesmo pequena" value="'+esc(U.cqDraft)+'" maxlength="300"><button class="pe-btn pri" data-a="addConq">'+I('mais')+'Guardar</button></div>'+
   '<div class="pe-filtros">'+['Tudo'].concat(CATS).map(function(c){return '<button class="'+(f===c?'on':'')+'" data-a="cqFiltro" data-c="'+c+'">'+c+'</button>'}).join('')+'</div>'+
   (vis.length?'<div class="pe-conq">'+vis.map(function(c){return '<button class="pe-cq" style="background:'+cor(CAT_COR[c.cat]||'pes').bg+'" data-a="editConq" data-id="'+c.id+'">'+esc(c.texto)+'<small>'+dataCurta(c.data)+' · '+esc(c.cat||'Pessoal')+'</small></button>'}).join('')+'</div>':'<p class="pe-vazio">'+(l.length?'Nada guardado nesta categoria ainda.':'Guarde aqui as coisas que você fez e costuma esquecer de reconhecer. Pequenas também contam.')+'</p>')+
   '<div class="pe-rod"><span><b>'+nAt+'</b> em '+MESES[hoje().getMonth()]+' · <b>'+nAnt+'</b> em '+MESES[d.getMonth()]+'</span></div>';

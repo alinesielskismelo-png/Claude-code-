@@ -151,11 +151,11 @@ function secPerfil(){
 
 function secRapidos(){
  var ch=chipsAtuais();
- var html='<div class="pe-rapidos"><span class="pe-rot">Acesso rápido</span><div class="pe-chips" id="pe-chips">'+
+ var html='<div class="pe-card pe-rapidos"><div class="pe-rap-main"><p class="pe-eb">Acesso rápido</p><div class="pe-chips" id="pe-chips" style="--pe-nc:'+(function(n){return n<=6?Math.max(n,3):Math.ceil(n/2)})(ch.length+(U.edit?1:0))+'">'+
   ch.map(function(c){return '<a class="pe-chip" href="#'+esc(c.p)+'" data-a="ir" data-p="'+esc(c.p)+'">'+c.ico.replace('<svg','<svg class="pe-i"')+esc(c.nome)+'<button class="x" data-a="tirarChip" data-p="'+esc(c.p)+'" title="Tirar atalho" aria-label="Tirar '+esc(c.nome)+'">'+I('x')+'</button></a>'}).join('')+
   '<button class="pe-chip add" data-a="menuChip">'+I('mais')+'Adicionar atalho</button>'+
   (U.edit&&!ch.length?'':(!ch.length?'<span class="pe-vazio">Nenhum atalho. Use Organizar para escolher.</span>':''))+
-  '</div>';
+  '</div></div>';
  if(diarioOk())html+='<div class="pe-dwrap"><a class="pe-diario" href="#diario" data-a="ir" data-p="diario" title="Abrir o Diário (pede a senha)" aria-label="Diário">'+I('pena')+'<span class="cad">'+I('cadeado')+'</span></a><span class="pe-diario-lbl">Diário</span></div>';
  html+='</div>';
  if(U.menu){var tem=ch.map(function(c){return c.p});var op=paginasMenu().filter(function(x){return tem.indexOf(x.p)<0});
@@ -166,8 +166,8 @@ function secRapidos(){
 function secDocs(){
  var it=(S.docs||[]).filter(function(x){return x&&x.rotulo});
  var corpo='<div class="pe-docs">'+it.slice(0,9).map(function(x){return '<a class="pe-doc" href="#documentos" data-a="ir" data-p="documentos"><i>'+I(/rg|cpf|identidade|cnh|título|titulo/i.test(x.rotulo)?'id':'doc')+'</i><div>'+esc(x.rotulo)+'<small>'+(x.valor?'guardado':'vazio')+'</small></div></a>'}).join('')+
-  '<a class="pe-doc add" href="#documentos" data-a="ir" data-p="documentos">'+I(it.length?'seta':'mais')+(it.length?'Abrir documentos':'Adicionar')+'</a></div>';
- return cardSec('docs','','Guardados com cadeado','Documentos','<span class="pe-btn leve" style="cursor:default">'+I('cadeado')+'Protegidos</span>',corpo,it.length+' guardados');
+  (it.length?'':'<a class="pe-doc add" href="#documentos" data-a="ir" data-p="documentos">'+I('mais')+'Adicionar</a>')+'</div>';
+ return cardSec('docs','','Guardados com cadeado','Documentos','<a class="pe-btn" href="#documentos" data-a="ir" data-p="documentos">'+I('cadeado')+'Abrir</a>',corpo,it.length+' guardados');
 }
 
 function favoritas(){return vals(S.fotos).filter(function(f){return f&&f.fav&&f.assetId}).sort(function(a,b){return (b.data||'')<(a.data||'')?-1:(b.data||'')>(a.data||'')?1:(b.criada||0)-(a.criada||0)})}
@@ -185,7 +185,7 @@ function secLivro(){
  else{var pg=+l.pagina||0,tot=+l.paginas||0,pc=tot?Math.min(100,Math.round(pg/tot*100)):0;
   corpo='<div class="pe-livro" style="margin-top:0"><div class="pe-capa-livro">'+(l.capaId?'<img src="'+esc(url(l.capaId))+'" alt="">':'<b>'+esc(l.titulo)+'</b><span>'+esc(l.autor||'')+'</span>')+'</div>'+
   '<div style="flex:1;min-width:0"><h4>'+esc(l.titulo)+'</h4><p class="pe-aut">'+esc(l.autor||'')+'</p>'+(tot?'<div class="pe-barra"><i style="width:'+pc+'%"></i></div><p class="pe-pg">pág. '+pg+' de '+tot+' · '+pc+'%</p>':'')+
-  '<div class="pe-acoes">'+(tot?'<button class="pe-btn" data-a="mais10" data-id="'+esc(l.id)+'">+10 páginas</button>':'')+'<a class="pe-btn leve" href="#hobbies" data-a="ir" data-p="hobbies">Estante</a></div></div></div>'}
+  '<div class="pe-acoes">'+(tot?'<button class="pe-btn pri" data-a="mais10" data-id="'+esc(l.id)+'">+10 páginas</button>':'')+'<a class="pe-btn" href="#hobbies" data-a="ir" data-p="hobbies">Estante</a></div></div></div>'}
  return cardSec('livro','','Estante · lendo agora','Livro <em>atual</em>','',corpo,l?esc(l.titulo):'');
 }
 
@@ -193,8 +193,8 @@ function musicaAtual(){var l=vals(S.musica).filter(function(x){return x&&x.titul
 function secMusica(){
  var m=musicaAtual(),corpo;
  if(!m)corpo='<p class="pe-vazio">Escolha a música do momento em Hobbies.</p><div class="pe-acoes" style="margin-top:10px"><a class="pe-btn" href="#hobbies" data-a="ir" data-p="hobbies">Escolher música</a></div>';
- else corpo='<div class="pe-musica" style="margin-top:0"><div class="pe-disco"><span class="vn"></span><span class="cx">'+(m.capaId?'<img src="'+esc(url(m.capaId))+'" alt="">':I('nota'))+'</span></div>'+
-  '<div style="min-width:0"><h4>'+esc(m.titulo)+'</h4><p>'+esc(m.artista||'')+'</p><div class="pe-acoes">'+(m.url?'<button class="pe-btn pri" data-a="ouvir" data-u="'+esc(m.url)+'">▶ Ouvir</button>':'')+'<a class="pe-btn leve" href="#hobbies" data-a="ir" data-p="hobbies">Trocar música</a></div></div></div>';
+ else corpo='<div class="pe-musica" style="margin-top:0"><div class="pe-disco"><span class="cx">'+(m.capaId?'<img src="'+esc(url(m.capaId))+'" alt="">':I('nota'))+'</span></div>'+
+  '<div style="min-width:0"><h4>'+esc(m.titulo)+'</h4><p>'+esc(m.artista||'')+'</p><div class="pe-acoes">'+(m.url?'<button class="pe-btn pri" data-a="ouvir" data-u="'+esc(m.url)+'">▶ Ouvir</button>':'')+'<a class="pe-btn" href="#hobbies" data-a="ir" data-p="hobbies">Trocar</a></div></div></div>';
  return cardSec('musica','','Trilha sonora · música do momento','Música do <em>momento</em>','',corpo,m?esc(m.titulo):'');
 }
 
@@ -289,7 +289,7 @@ function secConq(){
  var l=conqs(),f=U.cqFiltro,vis=f==='Tudo'?l:l.filter(function(c){return c.cat===f});
  var mAt=iso(hoje()).slice(0,7),d=hoje();d.setDate(1);d.setMonth(d.getMonth()-1);var mAnt=iso(d).slice(0,7);
  var nAt=l.filter(function(c){return (c.data||'').slice(0,7)===mAt}).length,nAnt=l.filter(function(c){return (c.data||'').slice(0,7)===mAnt}).length;
- var corpo='<div class="pe-rapido"><input id="pe-cq-in" placeholder="O que você fez hoje que merece ser lembrado?" value="'+esc(U.cqDraft)+'" maxlength="300"><button class="pe-btn pri" data-a="addConq">'+I('mais')+'Guardar</button></div>'+
+ var corpo='<div class="pe-rapido"><input id="pe-cq-in" placeholder="Uma conquista de hoje, mesmo pequena" value="'+esc(U.cqDraft)+'" maxlength="300"><button class="pe-btn pri" data-a="addConq">'+I('mais')+'Guardar</button></div>'+
   '<div class="pe-filtros">'+['Tudo'].concat(CATS).map(function(c){return '<button class="'+(f===c?'on':'')+'" data-a="cqFiltro" data-c="'+c+'">'+c+'</button>'}).join('')+'</div>'+
   (vis.length?'<div class="pe-conq">'+vis.map(function(c){return '<button class="pe-cq" style="background:'+cor(CAT_COR[c.cat]||'pes').bg+'" data-a="editConq" data-id="'+c.id+'">'+esc(c.texto)+'<small>'+dataCurta(c.data)+' · '+esc(c.cat||'Pessoal')+'</small></button>'}).join('')+'</div>':'<p class="pe-vazio">'+(l.length?'Nada guardado nesta categoria ainda.':'Guarde aqui as coisas que você fez e costuma esquecer de reconhecer. Pequenas também contam.')+'</p>')+
   '<div class="pe-rod"><span><b>'+nAt+'</b> em '+MESES[hoje().getMonth()]+' · <b>'+nAnt+'</b> em '+MESES[d.getMonth()]+'</span></div>';
