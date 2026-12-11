@@ -299,12 +299,13 @@ function salvar() {
 function aviso(t) { const el = document.querySelector("#snAviso"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { el.hidden = true; }, 5000); }
 
 /* ---------------- Google Agenda "Saúde" ---------------- */
+const un = r => (r && r.payload && typeof r.payload === "object") ? r.payload : r;
 async function mcp() { try { return await window.claude.use("mcp"); } catch (e) { return null; } }
 async function acharAgenda() {
   if (ST.cal.id) return ST.cal.id;
   const m = await mcp(); if (!m) { ST.cal.estado = "sem"; return null; }
   try {
-    const r = await m.callTool("Google Calendar", "list_calendars", {});
+    const r = un(await m.callTool("Google Calendar", "list_calendars", {}));
     const cals = (r && (r.calendars || r.items)) || [];
     const c = cals.find(x => norm(x.summary || x.summaryOverride || x.name) === "saude") || cals.find(x => norm(x.summary || x.name).includes("saude"));
     if (c) { ST.cal.id = c.id; ST.cal.estado = "ok"; return c.id; }
@@ -315,7 +316,7 @@ async function lerEventos() {
   const id = await acharAgenda(); if (!id) { render(); return; }
   try {
     const m = await mcp(); const ini = new Date(); ini.setHours(0, 0, 0, 0); const fim = new Date(ini); fim.setDate(fim.getDate() + 120);
-    const r = await m.callTool("Google Calendar", "list_events", { calendarId: id, startTime: ini.toISOString(), endTime: fim.toISOString(), pageSize: 50, orderBy: "startTime" });
+    const r = un(await m.callTool("Google Calendar", "list_events", { calendarId: id, startTime: ini.toISOString(), endTime: fim.toISOString(), pageSize: 50, orderBy: "startTime" }));
     ST.cal.eventos = ((r && (r.events || r.items)) || []).map(e => {
       const st = (e.start && (e.start.dateTime || e.start.date)) || "";
       return { id: e.id, t: String(e.summary || "").replace(/[​-‍⁠﻿]/g, "").trim(), data: st.slice(0, 10), hora: st.length > 10 ? st.slice(11, 16) : "", local: e.location || "", desc: e.description || "" };
@@ -332,7 +333,7 @@ async function criarEvento(c) {
   if (c.hora) { const ini = c.data + "T" + c.hora + ":00"; const [h, mi] = c.hora.split(":").map(Number); const f = new Date(2000, 0, 1, h + 1, mi); const fimH = pad(f.getHours()) + ":" + pad(f.getMinutes()); const fimD = h + 1 >= 24 ? addD(c.data, 1) : c.data;
     args = { calendarId: id, summary: titulo, description: desc, location: c.local || "", startTime: ini, endTime: fimD + "T" + fimH + ":00", timeZone: ART_TZ }; }
   else args = { calendarId: id, summary: titulo, description: desc, location: c.local || "", startTime: c.data, endTime: addD(c.data, 1), allDay: true };
-  const r = await m.callTool("Google Calendar", "create_event", args);
+  const r = un(await m.callTool("Google Calendar", "create_event", args));
   return { cal: id, eventId: r && r.id };
 }
 async function apagarEvento(c) { if (!c.agenda || !c.agenda.eventId) return; const m = await mcp(); if (!m) return; try { await m.callTool("Google Calendar", "delete_event", { calendarId: c.agenda.cal, eventId: c.agenda.eventId }); } catch (e) { console.error("saude: apagar evento", e); } }
