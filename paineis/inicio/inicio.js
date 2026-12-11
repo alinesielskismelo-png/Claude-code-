@@ -151,7 +151,7 @@ async function contarMail(){
   try{
     var api=await W.claude.use("mcp"); var hoje0=new Date();hoje0.setHours(0,0,0,0);
     var r=await api.callTool("Gmail","search_threads",{query:"in:inbox newer_than:2d -in:spam",pageSize:100});
-    var th=(r&&(r.threads||(r.payload&&r.payload.threads)))||[]; var tot=0,pend=[];
+    if(!r||r.error||!(r.threads||(r.payload&&r.payload.threads)))throw new Error("gmail");var th=(r&&(r.threads||(r.payload&&r.payload.threads)))||[]; var tot=0,pend=[];
     th.forEach(function(t){(t.messages||[]).forEach(function(x){var dt=new Date(x.date);if(!(dt>=hoje0))return;var lb=x.labelIds||[];if(lb.indexOf("SENT")>=0||lb.indexOf("SPAM")>=0)return;var rv=typeof W.__emailsRelevante==="function"?(function(){try{return W.__emailsRelevante(t)}catch(e){return relevante(x)}})():relevante(x);if(!rv)return;tot++;
       if(pendente(x))pend.push({de:de(x),assunto:x.subject||"(sem assunto)",dt:dt})})});
     pend.sort(function(a,b){return b.dt-a.dt});
