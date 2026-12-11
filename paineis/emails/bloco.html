@@ -435,7 +435,11 @@ async function abrirConversa(id) {
   if (ST.full[id] || (it && it.draft)) return;
   try {
     const m = await mcp(); if (!m) throw new Error("sem conexão");
-    const r = un(await m.callTool("Gmail", "get_thread", { threadId: id, messageFormat: "FULL_CONTENT" }));
+    let r;
+    for (let tent = 0; ; tent++) {
+      try { r = un(await m.callTool("Gmail", "get_thread", { threadId: id, messageFormat: "FULL_CONTENT" })); break; }
+      catch (e) { if (tent < 2) { await new Promise(ok => setTimeout(ok, 6e3 * (tent + 1))); if (ST.aberto !== id) return; continue; } throw e; }
+    }
     ST.full[id] = r || { messages: [] };
     const ms = (r && r.messages) || []; const ult = ms[ms.length - 1];
     if (it && ult) marcarPrazoAuto(it, (ult.subject || "") + "\n" + String(ult.plaintextBody || "").slice(0, 6000));
@@ -588,7 +592,7 @@ function abertoHtml() {
   let corpo;
   if (it.draft) corpo = '<div class="ml-corpo"><p>Rascunho salvo no Gmail.</p><a class="ml-btn ml-pri" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + I("ext") + "Continuar no Gmail</a></div>";
   else if (!full) corpo = '<div class="ml-carr">Abrindo o e-mail…</div>';
-  else if (full.erro) corpo = '<div class="ml-corpo"><p>Não consegui buscar este e-mail agora.</p><a class="ml-btn" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + I("ext") + "Abrir no Gmail</a></div>";
+  else if (full.erro) corpo = '<div class="ml-corpo"><p>Não consegui buscar este e-mail agora. <button class="ml-lk" data-ml="retentar">Tentar de novo</button></p><a class="ml-btn" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + I("ext") + "Abrir no Gmail</a></div>";
   else {
     const ant = ms.slice(0, -1);
     corpo = (ant.length ? '<div class="ml-outras">' + ant.map((m, i) => '<button class="ml-om" data-ml="msg" data-i="' + i + '"><span class="ml-av">' + esc((nomeDe(m)[0] || "?").toUpperCase()) + "</span><b>" + esc(nomeDe(m)) + "</b><span>" + esc(decode(m.snippet)) + '</span><small style="color:#6A6F86">' + esc(dataCurta(m.date)) + "</small></button>" +
@@ -677,7 +681,12 @@ function badge() {
   const n = (ST.listas.evid || []).filter(pendente).length;
   const a = document.querySelector('a[href="#emails"], [data-view="emails"]');
   const b = a && a.querySelector(".badge, .count, .num, em, span[class*=badge]");
-  if (b) { b.textContent = n > 9 ? "9+" : String(n); b.hidden = !n; b.style.display = n ? "" : "none"; b.dataset.mlN = n; }
+  if (!b) return;
+  const txt = n > 9 ? "9+" : String(n);
+  if (b.textContent !== txt) b.textContent = txt;
+  b.hidden = !n; b.style.display = n ? "" : "none"; b.dataset.mlN = n;
+  // O código antigo do Painel também escreve neste número: mantém o nosso (o mesmo critério do Início).
+  if (!b.__mlObs) { b.__mlObs = new MutationObserver(() => { const t = b.dataset.mlN > 9 ? "9+" : String(b.dataset.mlN || ""); if (t && b.textContent !== t) b.textContent = t; }); b.__mlObs.observe(b, { childList: true, characterData: true, subtree: true }); }
 }
 
 /* ---------- ações ---------- */
@@ -763,6 +772,7 @@ function acao(a, el) {
     case "prazo-mao": ST.pop = "prazo"; render(); break;
     case "prazo-salvar": { const n = BOX.querySelector('[data-ml-in="prazo"]'); if (n && n.value) { E.prazos[id] = { data: n.value, mao: 1 }; guardaMeta(acharItem(id)); salvar(); } ST.pop = null; render(); break; }
     case "prazo-tirar": if (E.prazos[id]) { E.prazos[id] = { data: E.prazos[id].data, nao: 1 }; salvar(); } ST.pop = null; render(); break;
+    case "retentar": { const id = ST.aberto; delete ST.full[id]; abrirConversa(id); break; }
     case "citado": { const d = el.nextElementSibling; if (d) { d.hidden = !d.hidden; el.lastChild.textContent = d.hidden ? "Mostrar mensagem anterior" : "Esconder mensagem anterior"; } break; }
     case "msg": { const d = BOX.querySelector('[data-msg="' + el.dataset.i + '"]'); if (d) d.hidden = !d.hidden; break; }
   }
