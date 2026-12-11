@@ -280,7 +280,7 @@ function pendente(x){var es=S.estado||{},ids=[x.id,x.threadId];
   if((x.labelIds||[]).indexOf("UNREAD")<0)return false;
   return !ids.some(function(i){return tem(es.abertos,i)})}
 async function contarMail(){
-  if(S.demo){S.mail=S.demo.mail;renderMail();return}
+  if(S.demo&&S.demo.mail){S.mail=S.demo.mail;renderMail();return}
   try{
     var api=await W.claude.use("mcp"); var hoje0=new Date();hoje0.setHours(0,0,0,0);
     var r=await api.callTool("Gmail","search_threads",{query:"in:inbox newer_than:2d -in:spam",pageSize:100});
@@ -353,7 +353,7 @@ function montarCont(){
   var h=new Date();h.setHours(0,0,0,0);var am=new Date(h);am.setDate(h.getDate()+1);
   var sw=new Date(h);sw.setDate(h.getDate()-h.getDay());var sf=new Date(sw);sf.setDate(sw.getDate()+7);
   var m0=new Date(h.getFullYear(),h.getMonth(),1),m1=new Date(h.getFullYear(),h.getMonth()+1,1);
-  var dia=S.demo?S.demo.cont[0]:conta(h,am),sem=S.demo?S.demo.cont[1]:conta(sw,sf),mes=S.demo?S.demo.cont[2]:conta(m0,m1);
+  var dc=S.demo&&S.demo.cont;var dia=dc?dc[0]:conta(h,am),sem=dc?dc[1]:conta(sw,sf),mes=dc?dc[2]:conta(m0,m1);
   var mail=S.mail?S.mail.pend.length:"–";
   var html='<span class="in-ml-r">E-mails <b>'+mail+'</b></span><span>Dia <b>'+dia+'</b></span><span>Semana <b>'+sem+'</b></span><span>Mês <b>'+mes+'</b></span>';
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
