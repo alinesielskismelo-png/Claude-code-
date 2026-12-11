@@ -68,8 +68,12 @@ function montarHoje(){
     acts.querySelector(".in-mais").addEventListener("click",function(){abrirForm()});}
   var ul=$("#inList",card); if(!ul){ul=el("ul");ul.id="inList";card.appendChild(ul)}
   var its=itensHoje(); acts.querySelector(".in-bola").textContent=its.length;
+  var sub=$(".in-resumo",head);if(!sub){sub=el("p","in-resumo");title.parentNode.appendChild(sub)}
+  var nh=its.filter(function(x){return x.hora}).length,cont={};its.forEach(function(x){var t=tipoDe(x);cont[t]=(cont[t]||0)+1});
+  var partes=["prazo","tarefa","lembrete","evento"].filter(function(t){return cont[t]}).map(function(t){return cont[t]+" "+(cont[t]===1?NOME[t].toLowerCase():{prazo:"prazos",tarefa:"tarefas",lembrete:"lembretes",evento:"eventos"}[t])});
+  var rs=its.length?partes.join(" · ")+(nh?" · "+nh+" com horário":""):"Dia livre por enquanto";if(sub.textContent!==rs)sub.textContent=rs;
   var html=its.map(function(it,k){var tp=tipoDe(it), nm=NOME[tp];
-    return '<li class="'+(it.feriado?"in-fixo ":"")+(it.feito?"in-feito":"")+'"><button type="button" class="in-it" data-k="'+k+'" style="--c:'+esc(it.cor)+'"><span class="in-tipo" data-l="'+nm.length+'">'+nm+'</span><span class="in-tx"><b>'+esc(it.titulo)+'</b>'+(it.hora?'<small>'+esc(it.hora)+'</small>':'')+'</span></button></li>'}).join("");
+    return '<li class="'+(it.feriado?"in-fixo ":"")+(it.feito?"in-feito":"")+'"><button type="button" class="in-it" data-k="'+k+'" style="--c:'+esc(it.cor)+'"><span class="in-tipo" data-l="'+nm.length+'">'+nm+'</span><span class="in-tx"><b>'+esc(it.titulo)+'</b></span><span class="in-hr">'+esc((it.hora||"").replace(/\s*[–-]\s*/," – "))+'</span></button></li>'}).join("");
   if(!its.length) html='<li class="in-vazio">Nada marcado para hoje. Toque no + para adicionar.</li>';
   if(ul.__h!==html){ul.innerHTML=html;ul.__h=html;ul.__its=its}
   else ul.__its=its;
