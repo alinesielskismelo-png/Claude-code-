@@ -90,7 +90,7 @@ function montarLayout(){
 }
 
 /* ---------- Humor ---------- */
-var HUM=[[-3,"Muito baixo","#C9D6F2"],[-2,"Baixo","#D7E1F5"],[-1,"Um pouco baixo","#E5ECF8"],[0,"Estável","#E3F4F3"],[1,"Um pouco alto","#FDEBD8"],[2,"Alto","#FCDCCB"],[3,"Muito alto","#F8C7B8"]];
+var HUM=[[-3,"Muito baixo","#8FA8E0"],[-2,"Baixo","#AFC2EA"],[-1,"Um pouco baixo","#CFDAF3"],[0,"Estável","#E6DCF4"],[1,"Um pouco alto","#F9D3C4"],[2,"Alto","#F3AE95"],[3,"Muito alto","#EC8A6C"]];
 function hInfo(v){for(var i=0;i<HUM.length;i++)if(HUM[i][0]===Math.round(v))return HUM[i];return null}
 function pctEsc(v,min,max){if(v==null||isNaN(v))return 0;return Math.max(4,Math.min(100,(v-min)/(max-min)*100))}
 function renderHumor(){
