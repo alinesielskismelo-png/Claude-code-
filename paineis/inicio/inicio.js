@@ -115,9 +115,9 @@ function renderHumor(){
 /* ---------- E-mails de hoje (zera à meia-noite) ---------- */
 function renderMail(){
   var box=$("#inMail"); if(!box) return;
-  var m=S.mail, n=m?m.pend.length:"–", tot=m?m.total:0;
+  var m=S.mail, n=m&&!m.erro?m.pend.length:"–", tot=m?m.total:0;
   var lista=m&&m.pend.length?'<ul class="in-ml-list">'+m.pend.slice(0,12).map(function(x){return '<li><i></i><span><em>'+esc(x.de)+'</em> · '+esc(x.assunto)+'</span></li>'}).join("")+'</ul>':"";
-  var sub=!m?"Contando os e-mails de hoje…":(tot===0?"Nenhum e-mail chegou desde a meia-noite.":'<b>'+tot+'</b> '+(tot===1?"chegou":"chegaram")+' desde a meia-noite · <b>'+(tot-m.pend.length)+'</b> já '+(tot-m.pend.length===1?"aberto":"abertos"));
+  var sub=!m?"Contando os e-mails de hoje…":m.erro?"O Gmail não respondeu agora. Tento de novo em 5 minutos.":(tot===0?"Nenhum e-mail chegou desde a meia-noite.":'<b>'+tot+'</b> '+(tot===1?"chegou":"chegaram")+' desde a meia-noite · <b>'+(tot-m.pend.length)+'</b> já '+(tot-m.pend.length===1?"aberto":"abertos"));
   var html='<div class="in-h"><div><p class="in-eb">E-mails · hoje</p><h3>Pendentes do dia</h3></div><button type="button" class="in-link" data-in-go="emails">Abrir e-mails</button></div><div class="in-ml"><div class="in-ml-n"><b>'+n+'</b><span>'+(n===1?"pendente":"pendentes")+'</span></div><div class="in-ml-sub">'+sub+'</div></div>'+lista;
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
   var cont=$("#inCont .in-ml-r b"); if(cont) cont.textContent=m?m.pend.length:"–";
