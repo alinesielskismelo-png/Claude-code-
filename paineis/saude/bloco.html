@@ -75,8 +75,8 @@
 #view-saude .sn-pdf{width:38px;height:44px;flex:none;border-radius:7px;background:var(--sn-rosa3);border:1px solid var(--sn-rosa2);display:grid;place-items:center;color:var(--sn-mag);font-size:10px;font-weight:800;letter-spacing:.04em}
 #view-saude .sn-neu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 #view-saude .sn-nc{background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:8px}
-#view-saude .sn-nc .lb{display:flex;align-items:flex-start;gap:10px}
-#view-saude .sn-nc .lb .sn-h3{padding-top:5px}
+#view-saude .sn-nc .sn-lb{display:flex;align-items:flex-start;gap:10px}
+#view-saude .sn-nc .sn-lb .sn-h3{padding-top:5px}
 #view-saude .sn-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}#view-saude .sn-ic svg{width:16px;height:16px}
 #view-saude .sn-nc p{margin:0;font-size:13.5px;color:var(--sn-txt)}
 #view-saude .sn-uso{background:var(--sn-dest);border-radius:9px;padding:8px 10px;font-size:13.5px;color:var(--sn-txt)}
@@ -503,7 +503,7 @@ function blocoNeuro() {
   const passo = ST.passo ? `<div class="sn-out"><b>Primeiro passo:</b> abra “${esc(ST.passo)}” e faça só a primeira parte visível (o título, a primeira frase, o primeiro arquivo). ${ST.timer ? `<b>${ST.timer}</b>` : ""}</div>` : "";
   const sep = ST.sep ? `<div class="sn-out">${["Fazer hoje", "Agendar", "Soltar"].map((t, j) => `<div style="margin:4px 0"><b>${t}</b>${ST.sep[j].length ? `<div class="sn-cl" style="margin-top:3px">${ST.sep[j].map((x, k) => `<span>${esc(x)} <button class="sn-mini" data-sn="mover" data-g="${j}" data-k="${k}">mover</button></span>`).join("")}</div>` : `<div style="color:#7A7E95">nada</div>`}</div>`).join("")}</div>` : "";
   return `<div class="sn-ch"><div><div class="sn-eb">Neurociência no seu dia</div><div class="sn-h2">O que a pesquisa sabe e como usar hoje</div><p>Cada cartão traz o porquê em poucas linhas, um jeito concreto de aplicar e a fonte. Os cartões mudam todo dia.</p></div></div>
-  <div class="sn-neu">${cards.map(c => `<div class="sn-nc"><div class="lb"><span class="sn-ic" style="background:${c.cor[0]};color:${c.cor[1]}">${I[c.ic]}</span><span class="sn-h3">${esc(c.t)}</span></div><p>${esc(c.p)}</p><div class="sn-uso"><b>Hoje:</b> ${esc(c.u)}</div><div class="sn-src">Fonte: <a href="${c.l}" target="_blank" rel="noopener">${esc(c.f)} ↗</a> · original em inglês</div></div>`).join("")}</div>
+  <div class="sn-neu">${cards.map(c => `<div class="sn-nc"><div class="sn-lb"><span class="sn-ic" style="background:${c.cor[0]};color:${c.cor[1]}">${I[c.ic]}</span><span class="sn-h3">${esc(c.t)}</span></div><p>${esc(c.p)}</p><div class="sn-uso"><b>Hoje:</b> ${esc(c.u)}</div><div class="sn-src">Fonte: <a href="${c.l}" target="_blank" rel="noopener">${esc(c.f)} ↗</a> · original em inglês</div></div>`).join("")}</div>
   <div class="sn-subh"><b>Ferramentas feitas para você</b></div>
   <div class="sn-tools">
    <div class="sn-tool" style="background:#FDF0F5"><span class="sn-h3">Primeiro passo de 2 minutos</span><p>Escreva a tarefa travada. O painel mostra um começo pequeno e conta 2 minutos.</p><input class="sn-in" data-sn-in="passo" placeholder="Ex.: fichamento de Processo Civil" value="${esc(ST.passoTxt || "")}"><button class="sn-b pri" style="align-self:flex-start" data-sn="passo">Começar 2 min</button>${passo}</div>
