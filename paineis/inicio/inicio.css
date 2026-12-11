@@ -155,3 +155,55 @@ html.in-nav-off #inNavBtn svg{transform:rotate(180deg)}
 .in-pop-add{margin:8px 12px 12px;border:1px solid #E8DCC0;background:#FFFDF8;color:#16215E;border-radius:10px;padding:9px;font:600 13.5px/1 inherit;cursor:pointer}
 /* dia: horas mais espaçadas, texto respira */
 #calBody .wk-wrap.one .blk{padding-top:5px!important;padding-bottom:5px!important}
+
+/* ===== acabamento delicado (traço fino, rosas em vários tons) ===== */
+.in-ic{width:15px;height:15px;flex:none;vertical-align:-3px}
+#inRow>.day-card,#inSide>section{border-radius:18px!important;border:1px solid #F1E4D6!important;box-shadow:0 8px 26px rgba(158,31,85,.06),0 1px 0 rgba(22,33,94,.03)!important;position:relative;overflow:hidden}
+#inRow>.day-card::before,#inSide>section::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#E6006F,#F28DB8 45%,#C9B6F2 75%,#9DB8EA)}
+#inRow>.day-card{background:radial-gradient(120% 70% at 100% 0%,#FFEAF3 0%,rgba(255,234,243,0) 55%),#FFFCF2!important}
+#inHumor{background:radial-gradient(110% 80% at 100% 0%,#F3EAFB 0%,rgba(243,234,251,0) 60%),#FFFDF7!important}
+#inHumor::before{background:linear-gradient(90deg,#C9B6F2,#F28DB8)!important}
+#inMail{background:radial-gradient(110% 80% at 100% 0%,#EAF1FC 0%,rgba(234,241,252,0) 60%),#FFFDF7!important}
+#inMail::before{background:linear-gradient(90deg,#9DB8EA,#F28DB8)!important}
+/* Hoje */
+.day-card #dayEyebrow{display:inline-flex;align-items:center;gap:6px;color:#9E1F55!important}
+.day-card #dayEyebrow::after{content:"✦";font-size:11px;color:#E6006F}
+.day-card .day-head.in-head{border-bottom:1px dashed #F0D3E0!important}
+.in-bola{background:linear-gradient(140deg,#E6006F,#9E1F55)!important;box-shadow:0 4px 12px rgba(230,0,111,.25)!important}
+.in-mais{border-color:#F5B8CF!important;color:#C2185B!important;background:#FFF7FA!important}
+.in-mais:hover{background:#FFE9F2!important}
+#inList li+li .in-it{border-top:1px dashed #F1E1E8!important}
+#inList .in-it:hover{background:#FFF3F8!important;border-radius:12px}
+.in-tipo{border-radius:999px!important;gap:5px;border:0!important;font-weight:600!important;padding:0 8px}
+.in-tipo .in-ic{width:13px;height:13px;vertical-align:0}
+.in-tipo.t-prazo{background:#FDE3EF!important;color:#9E1F55!important}
+.in-tipo.t-tarefa{background:#EEE6FA!important;color:#5B3E96!important}
+.in-tipo.t-lembrete{background:#E7F0FB!important;color:#2B4C8C!important}
+.in-tipo.t-evento{background:#FCE8F4!important;color:#B0247A!important}
+.in-tipo.t-feriado{background:#FDE6E3!important;color:#B23A48!important}
+.in-tipo[data-l="8"]{font-size:11.5px!important;gap:4px}
+.in-ag{display:inline-block;width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--c,#16215E) 75%,#fff);margin:0 8px 1px 0;vertical-align:middle;box-shadow:0 0 0 2px color-mix(in srgb,var(--c,#16215E) 18%,#fff)}
+.in-hr{color:#9E1F55!important;font-weight:600}
+.in-fixo .in-it{background:linear-gradient(90deg,#FFF0EE,rgba(255,240,238,0))!important;border-radius:12px}
+/* cartões da direita */
+.in-card .in-eb{display:inline-flex;align-items:center;gap:6px}
+.in-link{border-radius:999px!important;border-color:#F2C9DA!important;color:#9E1F55!important;background:#FFFFFF!important}
+.in-link:hover{background:#FFF0F6!important}
+.in-hm-big{border:1px solid rgba(158,31,85,.08);box-shadow:inset 0 0 0 4px rgba(255,255,255,.55)}
+.in-hm-bar i{height:6px!important;background:#F6EDF2!important}
+.in-hm-bar:nth-child(1) i::after{background:linear-gradient(90deg,#9DB8EA,#16215E)!important}
+.in-hm-bar:nth-child(2) i::after{background:linear-gradient(90deg,#F28DB8,#9E1F55)!important}
+.in-hm-bar:nth-child(3) i::after{background:linear-gradient(90deg,#FBC4DA,#E6006F)!important}
+.in-sem{border-top:1px dashed #EADCF4!important}
+.in-sem span i{width:15px;height:15px;border:2px solid #fff!important;box-shadow:0 0 0 1px rgba(22,33,94,.08)}
+.in-sem span.hj i{box-shadow:0 0 0 1.5px #E6006F}
+.in-ml-n{background:linear-gradient(150deg,#FFE3EF,#FBD0E2)!important;border:1px solid rgba(158,31,85,.08);box-shadow:inset 0 0 0 4px rgba(255,255,255,.5)}
+.in-ml-list li{border-top:1px dashed #E3EAF7!important}
+.in-ml-list li i{background:linear-gradient(140deg,#F28DB8,#E6006F)!important}
+/* formulário e contadores */
+#inSheet{border-radius:20px!important;background:radial-gradient(90% 50% at 100% 0%,#FFEAF3,rgba(255,234,243,0) 60%),#FFFCF2!important}
+#inSheet::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:20px 20px 0 0;background:linear-gradient(90deg,#E6006F,#F28DB8 45%,#C9B6F2 75%,#9DB8EA)}
+.in-tipos button{border-radius:14px!important}
+.in-tipos button[aria-pressed="true"]{background:linear-gradient(140deg,#16215E,#2B3A8C)!important}
+#inCont span{border-radius:999px!important;box-shadow:0 3px 10px rgba(194,57,31,.18)}
+#inPop{border-radius:16px!important}

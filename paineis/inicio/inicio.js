@@ -10,6 +10,13 @@ var HUB="https://sielskis-workspace.vercel.app/view/f5eacb40-32e5-4eda-834e-c97f
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var TIPOS=[["lembrete","Lembrete","aviso na hora"],["prazo","Prazo","data final de algo"],["tarefa","Tarefa","algo para fazer"],["evento","Evento","tem hora e lugar"]];
 var NOME={lembrete:"Lembrete",prazo:"Prazo",tarefa:"Tarefa",evento:"Evento",feriado:"Feriado"};
+var ICO={
+ prazo:'<path d="M5 2.5h6M5 13.5h6M5.5 2.5c0 3 5 3 5 5.5s-5 2.5-5 5.5M10.5 2.5c0 3-5 3-5 5.5s5 2.5 5 5.5"/>',
+ tarefa:'<rect x="2.5" y="2.5" width="11" height="11" rx="3"/><path d="m5.5 8.2 1.8 1.8 3.4-3.6"/>',
+ lembrete:'<path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.2H3L4 11Z"/><path d="M6.6 13.6a1.5 1.5 0 0 0 2.8 0"/>',
+ evento:'<rect x="2.5" y="3.5" width="11" height="10" rx="2.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/>',
+ feriado:'<path d="M8 2.2 9.4 6.6 14 8l-4.6 1.4L8 13.8 6.6 9.4 2 8l4.6-1.4Z"/>'};
+function ico(t,cls){return '<svg class="'+(cls||"in-ic")+'" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">'+(ICO[t]||"")+'</svg>'}
 var S={estado:{},tipos:{},humor:{},mail:null,db:null,demo:W.__IN_DEMO||null};
 function $(s,r){return (r||D).querySelector(s)}
 function el(t,c,h){var e=D.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
@@ -73,7 +80,7 @@ function montarHoje(){
   var partes=["prazo","tarefa","lembrete","evento"].filter(function(t){return cont[t]}).map(function(t){return cont[t]+" "+(cont[t]===1?NOME[t].toLowerCase():{prazo:"prazos",tarefa:"tarefas",lembrete:"lembretes",evento:"eventos"}[t])});
   var rs=its.length?partes.join(" · ")+(nh?" · "+nh+" com horário":""):"Dia livre por enquanto";if(sub.textContent!==rs)sub.textContent=rs;
   var html=its.map(function(it,k){var tp=tipoDe(it), nm=NOME[tp];
-    return '<li class="'+(it.feriado?"in-fixo ":"")+(it.feito?"in-feito":"")+'"><button type="button" class="in-it" data-k="'+k+'" style="--c:'+esc(it.cor)+'"><span class="in-tipo" data-l="'+nm.length+'">'+nm+'</span><span class="in-tx"><b>'+esc(it.titulo)+'</b></span><span class="in-hr">'+esc((it.hora||"").replace(/\s*[–-]\s*/," – "))+'</span></button></li>'}).join("");
+    return '<li class="'+(it.feriado?"in-fixo ":"")+(it.feito?"in-feito":"")+'"><button type="button" class="in-it" data-k="'+k+'" style="--c:'+esc(it.cor)+'"><span class="in-tipo t-'+tp+'" data-l="'+nm.length+'">'+ico(tp)+nm+'</span><span class="in-tx"><b><i class="in-ag" title="Cor da agenda"></i>'+esc(it.titulo)+'</b></span><span class="in-hr">'+esc((it.hora||"").replace(/\s*[–-]\s*/," – "))+'</span></button></li>'}).join("");
   if(!its.length) html='<li class="in-vazio">Nada marcado para hoje. Toque no + para adicionar.</li>';
   if(ul.__h!==html){ul.innerHTML=html;ul.__h=html;ul.__its=its}
   else ul.__its=its;
@@ -108,7 +115,7 @@ function renderHumor(){
     corpo='<div class="in-hm"><div class="in-hm-big" style="--hb:'+inf[2]+'"><b>'+(r.humor>0?"+":"")+r.humor+'</b><span>'+inf[1]+'</span></div><div class="in-hm-bars">'+
       [["Energia",r.energia,"#16215E"],["Ansiedade",r.ansiedade,"#9E1F55"],["Irritação",r.irrit,"#E6006F"]].map(function(b){return '<div class="in-hm-bar">'+b[0]+'<i style="--v:'+pctEsc(b[1],0,5)+'%;--bc:'+b[2]+'"></i></div>'}).join("")+'</div></div>';
   } else corpo='<div class="in-hm"><div class="in-hm-big"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#9E1F55" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 14.2c.9 1 1.9 1.5 3.2 1.5s2.3-.5 3.2-1.5"/><path d="M9.3 10h.01M14.7 10h.01" stroke-width="2.4"/></svg><span>sem registro</span></div><div class="in-ml-sub">Ainda não tem registro hoje. Leva menos de um minuto e alimenta a sua análise da semana.</div></div>';
-  var html='<div class="in-h"><div><p class="in-eb">Análise do humor</p><h3>'+(r&&r.humor!=null?"Como você está hoje":"Como você está?")+'</h3></div><button type="button" class="in-link" data-in-go="humor">'+(r&&r.humor!=null?"Ver humor":"Registrar")+'</button></div>'+corpo+'<div class="in-sem">'+dias.join("")+'</div>';
+  var html='<div class="in-h"><div><p class="in-eb"><svg class="in-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M12.8 9.6A5.3 5.3 0 1 1 6.4 3.2a4.3 4.3 0 0 0 6.4 6.4Z"/></svg>Análise do humor</p><h3>'+(r&&r.humor!=null?"Como você está hoje":"Como você está?")+'</h3></div><button type="button" class="in-link" data-in-go="humor">'+(r&&r.humor!=null?"Ver humor":"Registrar")+'</button></div>'+corpo+'<div class="in-sem">'+dias.join("")+'</div>';
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
 }
 
@@ -117,8 +124,8 @@ function renderMail(){
   var box=$("#inMail"); if(!box) return;
   var m=S.mail, n=m&&!m.erro?m.pend.length:"–", tot=m?m.total:0;
   var lista=m&&m.pend.length?'<ul class="in-ml-list">'+m.pend.slice(0,12).map(function(x){return '<li><i></i><span><em>'+esc(x.de)+'</em> · '+esc(x.assunto)+'</span></li>'}).join("")+'</ul>':"";
-  var sub=!m?"Contando os e-mails de hoje…":m.erro?"O Gmail não respondeu agora. Tento de novo em 5 minutos.":(tot===0?"Nenhum e-mail chegou desde a meia-noite.":'<b>'+tot+'</b> '+(tot===1?"chegou":"chegaram")+' desde a meia-noite · <b>'+(tot-m.pend.length)+'</b> já '+(tot-m.pend.length===1?"aberto":"abertos"));
-  var html='<div class="in-h"><div><p class="in-eb">E-mails · hoje</p><h3>Pendentes do dia</h3></div><button type="button" class="in-link" data-in-go="emails">Abrir e-mails</button></div><div class="in-ml"><div class="in-ml-n"><b>'+n+'</b><span>'+(n===1?"pendente":"pendentes")+'</span></div><div class="in-ml-sub">'+sub+'</div></div>'+lista;
+  var sub=!m?"Contando os e-mails de hoje…":m.erro?"O Gmail não respondeu agora. Tento de novo em 5 minutos.":(tot===0?"Nenhum e-mail relevante chegou desde a meia-noite.":'<b>'+tot+'</b> '+(tot===1?"relevante chegou":"relevantes chegaram")+' desde a meia-noite · <b>'+(tot-m.pend.length)+'</b> já '+(tot-m.pend.length===1?"aberto":"abertos"));
+  var html='<div class="in-h"><div><p class="in-eb"><svg class="in-ic" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="2.2"/><path d="m2.6 4.6 5.4 4 5.4-4"/></svg>E-mails relevantes · hoje</p><h3>Pendentes do dia</h3></div><button type="button" class="in-link" data-in-go="emails">Abrir e-mails</button></div><div class="in-ml"><div class="in-ml-n"><b>'+n+'</b><span>'+(n===1?"pendente":"pendentes")+'</span></div><div class="in-ml-sub">'+sub+'</div></div>'+lista;
   if(box.__h!==html){box.innerHTML=html;box.__h=html}
   var cont=$("#inCont .in-ml-r b"); if(cont) cont.textContent=m?m.pend.length:"–";
 }
@@ -129,13 +136,23 @@ function pendente(x){var es=S.estado||{},ids=[x.id,x.threadId];
   if(ids.some(function(i){return tem(es.naoLidos,i)}))return true;
   if((x.labelIds||[]).indexOf("UNREAD")<0)return false;
   return !ids.some(function(i){return tem(es.abertos,i)})}
+/* "relevante" = mesmo filtro da Em evidência: sem promoções, publicidade, cobranças/financeiro e posts aleatórios do LinkedIn (convites ficam) */
+var COBRA=/fatura|boleto|cobran|pagamento|pague|vencimento|vence hoje|em atraso|d[ée]bito|cr[ée]dito|cart[ãa]o|empr[ée]stimo|parcela|pix|limite|regularize|negocia|d[íi]vida|saldo|extrato|upgrade|assinatura|renova[çc][ãa]o|plano|oferta|desconto|promo|cupom|frete gr[áa]tis|black friday|liquida/i;
+var BANCO=/c6|nubank|ita[úu]|bradesco|santander|banco|bank|caixa econ|picpay|mercado ?pago|inter\b|serasa|pagbank|pagseguro|stone|neon|next|will bank|sicoob|sicredi|vivo|claro|tim\b|oi\b|netflix|spotify|amazon|shopee|magalu|ifood|uber/i;
+function relevante(x){var lb=x.labelIds||[];if(lb.indexOf("CATEGORY_PROMOTIONS")>=0)return false;
+  var de=(x.sender||"")+" "+((x.addressDisplayNames||[]).map(function(a){return a.displayName+" "+a.emailAddress}).join(" ")),as=(x.subject||"")+" "+(x.snippet||"");
+  if(/linkedin/i.test(de))return /convit|convid|invit|convoca|entrevista|vaga para voc|mensagem de/i.test(as);
+  if(COBRA.test(x.subject||""))return false;
+  if(BANCO.test(de)&&COBRA.test(as))return false;
+  if(/no-?reply|newsletter|marketing|news@|promo/i.test(de)&&COBRA.test(as))return false;
+  return true}
 async function contarMail(){
   if(S.demo&&S.demo.mail){S.mail=S.demo.mail;renderMail();return}
   try{
     var api=await W.claude.use("mcp"); var hoje0=new Date();hoje0.setHours(0,0,0,0);
     var r=await api.callTool("Gmail","search_threads",{query:"in:inbox newer_than:2d -in:spam",pageSize:100});
     var th=(r&&(r.threads||(r.payload&&r.payload.threads)))||[]; var tot=0,pend=[];
-    th.forEach(function(t){(t.messages||[]).forEach(function(x){var dt=new Date(x.date);if(!(dt>=hoje0))return;var lb=x.labelIds||[];if(lb.indexOf("SENT")>=0||lb.indexOf("CATEGORY_PROMOTIONS")>=0||lb.indexOf("SPAM")>=0)return;tot++;
+    th.forEach(function(t){(t.messages||[]).forEach(function(x){var dt=new Date(x.date);if(!(dt>=hoje0))return;var lb=x.labelIds||[];if(lb.indexOf("SENT")>=0||lb.indexOf("SPAM")>=0||!relevante(x))return;tot++;
       if(pendente(x))pend.push({de:de(x),assunto:x.subject||"(sem assunto)",dt:dt})})});
     pend.sort(function(a,b){return b.dt-a.dt});
     S.mail={total:tot,pend:pend,em:Date.now()};
