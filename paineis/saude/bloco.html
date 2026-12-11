@@ -199,8 +199,13 @@ textarea.sn-in{min-height:70px;resize:vertical}
  #view-saude .sn-areas,#view-saude .sn-neu,#view-saude .sn-tools,#view-saude .sn-acp,#view-saude .sn-ac,#view-saude .sn-phases{grid-template-columns:1fr}
  #view-saude .sn-ring{width:104px;height:104px}#view-saude .sn-ring .c b{font-size:25px}
  #view-saude .sn-cic{gap:14px}
- #view-saude .sn-tab{white-space:nowrap;padding:6px 10px;font-size:13px}
- #view-saude .sn-disc span.t{display:none}
+ #view-saude .sn-tabs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+ #view-saude .sn-tab{white-space:nowrap;padding:7px 4px;font-size:13px;grid-column:span 3;text-align:center;display:flex;align-items:center;justify-content:center}
+ #view-saude .sn-tab.sn-tabico{grid-column:span 4;padding:7px 4px}
+ #view-saude .sn-tab[data-v="crise"],#view-saude .sn-tab[data-v="rendimento"],#view-saude .sn-tab[data-v="remedios"],#view-saude .sn-tab[data-v="neuro"]{grid-column:span 4}
+ #view-saude .sn-br{display:none}
+ #view-saude .sn-tl{grid-column:1/-1;width:auto;padding:6px 0 0 4px}
+ #view-saude .sn-h2{font-size:18px}
  #view-saude .sn-it{flex-wrap:wrap}
  #view-saude .sn-it>.sn-chip{display:none}
  #view-saude .sn-cal .d{height:38px;font-size:13px}
