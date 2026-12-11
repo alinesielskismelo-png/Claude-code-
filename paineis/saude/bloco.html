@@ -131,7 +131,7 @@ textarea.sn-in{min-height:70px;resize:vertical}
 #view-saude .sn-bars i{flex:1;border-radius:4px 4px 2px 2px;background:var(--sn-rosa2);min-height:3px}
 #view-saude .sn-bars i.fora{background:#C7D3EE}
 #view-saude .sn-bars i.fora2{background:#EDE3E8}
-#view-saude .sn-strip{display:grid;gap:4px;margin:4px 0 2px}#view-saude .sn-strip i{aspect-ratio:1;border-radius:5px;display:block}
+#view-saude .sn-strip{display:grid;gap:4px;margin:auto 0 2px}#view-saude .sn-res{margin:6px 0 0;font-size:12.5px;color:var(--sn-mut);min-height:17px}#view-saude .sn-res b{color:var(--sn-txt);font-weight:600}#view-saude .sn-strip i{aspect-ratio:1;border-radius:5px;display:block}
 #view-saude .sn-eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--sn-mut);margin-top:-2px}#view-saude .sn-eixo.s7 span{flex:1;text-align:center}
 #view-saude .sn-acp{row-gap:12px}
 #view-saude .sn-plano{display:grid;gap:6px;font-size:13.5px}
@@ -552,10 +552,10 @@ const hm = t => { if (!t || typeof t !== "string" || t.indexOf(":") < 0) return 
 const hmTxt = m => pad(Math.floor(((m % 1440) + 1440) % 1440 / 60)) + ":" + pad(((m % 60) + 60) % 60);
 function acordouDe(k) { const r = REG[k] || {}; return D.acordar[k] || r.acordou || (r.apple && r.apple.acordou) || null; }
 function dormiuDe(k) { const r = REG[k] || {}; return r.dormiu || (r.apple && r.apple.dormiu) || null; }
-function boxFaixa(tit, nota, dias, valor, cor, palavra, vazio, rodape) {
+function boxFaixa(tit, nota, dias, valor, cor, palavra, vazio, rodape, resumo) {
   const tem = dias.some(k => valor(k) != null);
   const cel = dias.map(k => { const v = valor(k); return `<i style="background:${v == null ? "#F4EEE4" : cor(v)}" title="${dCurta(k)}${v == null ? "" : ": " + palavra(v)}"></i>`; }).join("");
-  return `<div class="sn-box"><span class="sn-h3">${tit}</span><p class="sn-nota">${nota}</p>${tem ? `<div class="sn-strip" style="grid-template-columns:repeat(${dias.length <= 14 ? 7 : 10},1fr)">${cel}</div>` : `<p class="sn-txt">${vazio}</p>`}<div class="sn-foot" style="margin-top:auto;padding-top:8px">${rodape}</div></div>`;
+  return `<div class="sn-box"><span class="sn-h3">${tit}</span><p class="sn-nota">${nota}</p>${tem ? "" : `<p class="sn-txt">${vazio}</p>`}<div class="sn-strip" style="grid-template-columns:repeat(${dias.length <= 14 ? 7 : 10},1fr)">${cel}</div><p class="sn-res">${resumo || "&nbsp;"}</p><div class="sn-foot" style="margin-top:6px">${rodape}</div></div>`;
 }
 function maisComum(vals, palavra) { const c = {}; vals.forEach(v => { const w = palavra(v); c[w] = (c[w] || 0) + 1; }); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? t[0] : null; }
 function boxHumor30() {
@@ -563,14 +563,15 @@ function boxHumor30() {
   const val = k => { const r = REG[k]; return r && typeof r.humor === "number" ? Math.max(-3, Math.min(3, Math.round(r.humor))) : null; };
   const vs = dias.map(val).filter(v => v != null);
   const mc = maisComum(vs, v => HUMOR_W[v]);
-  return boxFaixa("Humor em 30 dias", "vem do registro do dia", dias, val, v => HUMOR_C[v], v => HUMOR_W[v], "Os quadradinhos aparecem conforme você registra o humor do dia.", `<span>${vs.length ? "mais vezes: " + mc + " · " + vs.length + " de 30 dias" : "nenhum registro ainda"}</span><a class="sn-b link" href="#humor">Abrir Humor ›</a>`);
+  return boxFaixa("Humor em 30 dias", "do registro do dia", dias, val, v => HUMOR_C[v], v => HUMOR_W[v], "Os quadradinhos se colorem conforme você registra o humor.", `<span>${vs.length} de 30 dias</span><a class="sn-b link" href="#humor">Abrir Humor ›</a>`, vs.length ? "mais vezes: <b>" + mc + "</b>" : "");
 }
 function boxEnergia14() {
   const hj = hoje(); const dias = []; for (let i = 13; i >= 0; i--) dias.push(addD(hj, -i));
   const val = k => { const r = REG[k]; return r && typeof r.energia === "number" ? Math.max(1, Math.min(5, Math.round(r.energia))) : null; };
   const cor = v => ["", "#AFC1E6", "#D3DDF2", "#EDE6DA", "#F7D3E1", "#E0789F"][v];
   const vs = dias.map(val).filter(v => v != null);
-  return boxFaixa("Energia em 14 dias", "do mais baixo (azul) ao mais alto (rosa)", dias, val, cor, v => ENER_W[v], "Aparece conforme você marca a energia no registro do dia.", `<span>${vs.length ? "mais vezes: " + maisComum(vs, v => ENER_W[v]) : "nenhum registro ainda"}</span><span>${vs.filter(v => v === 5).length ? vs.filter(v => v === 5).length + (vs.filter(v => v === 5).length === 1 ? " dia" : " dias") + " a mil" : ""}</span>`);
+  const amil = vs.filter(v => v === 5).length;
+  return boxFaixa("Energia em 14 dias", "azul mais baixa · rosa mais alta", dias, val, cor, v => ENER_W[v], "Os quadradinhos se colorem conforme você marca a energia.", `<span>${amil ? amil + (amil === 1 ? " dia" : " dias") + " a mil" : vs.length + " de 14 dias"}</span><a class="sn-b link" href="#humor">Abrir Humor ›</a>`, vs.length ? "mais vezes: <b>" + maisComum(vs, v => ENER_W[v]) + "</b>" : "");
 }
 function boxSono14() {
   const hj = hoje(); const dias = []; for (let i = 13; i >= 0; i--) dias.push(addD(hj, -i));
@@ -579,14 +580,14 @@ function boxSono14() {
   const med = vs.length ? Math.round(vs.reduce((a, b) => a + b, 0) / vs.length) : null;
   const fora = med == null ? 0 : vs.filter(v => Math.abs(v - med) > 60).length;
   const barras = dias.map(k => { const v = m(k); if (v == null) return `<i style="height:3px;background:#F4E9D7"></i>`; const h = Math.max(10, Math.min(100, 100 - (v - 1260) / 3.6)); return `<i class="${med != null && Math.abs(v - med) > 60 ? "fora" : ""}" style="height:${h}%" title="${dCurta(k)}: ${hmTxt(v)}"></i>`; }).join("");
-  return `<div class="sn-box"><span class="sn-h3">Regularidade do sono</span><p class="sn-nota">hora de dormir · vem do registro do dia</p>${vs.length ? "" : `<p class="sn-txt">Preencha "Dormiu às" no registro do dia e as barras aparecem aqui.</p>`}<div class="sn-bars">${barras}</div><div class="sn-foot" style="margin-top:2px"><span>${med != null ? "média " + hmTxt(med) : "últimos 14 dias"}</span><span>${med != null ? (fora ? fora + (fora === 1 ? " noite fora" : " noites fora") + " do seu horário" : "tudo perto do seu horário") : ""}</span></div></div>`;
+  return `<div class="sn-box"><span class="sn-h3">Regularidade do sono</span><p class="sn-nota">hora de dormir, do registro</p>${vs.length ? "" : `<p class="sn-txt">Preencha "Dormiu às" no registro do dia e as barras aparecem aqui.</p>`}<div class="sn-bars">${barras}</div><p class="sn-res">${med != null ? (fora ? fora + (fora === 1 ? " noite fora" : " noites fora") + " do seu horário" : "tudo perto do seu horário") : "&nbsp;"}</p><div class="sn-foot" style="margin-top:6px"><span>${med != null ? "média " + hmTxt(med) : "últimos 14 dias"}</span><a class="sn-b link" href="#humor">Registrar ›</a></div></div>`;
 }
 function boxFoco14() {
   const hj = hoje(); const dias = []; for (let i = 13; i >= 0; i--) dias.push(addD(hj, -i));
   const val = k => { const r = REG[k]; return r && typeof r.foco === "number" ? Math.max(1, Math.min(5, Math.round(r.foco))) : null; };
   const cor = v => ["", "#D3DDF2", "#E7ECF7", "#EDE6DA", "#F7D3E1", "#EFA9C4"][v];
   const vs = dias.map(val).filter(v => v != null);
-  return boxFaixa("Foco em 14 dias", "vem do registro do dia", dias, val, cor, v => NIV_W[v], "Aparece conforme você marca o foco no registro do dia.", `<span>${vs.length ? "mais vezes: " + maisComum(vs, v => NIV_W[v]) : "nenhum registro ainda"}</span><a class="sn-b link" href="#humor">Registrar ›</a>`);
+  return boxFaixa("Foco em 14 dias", "do registro do dia", dias, val, cor, v => NIV_W[v], "Os quadradinhos se colorem conforme você marca o foco.", `<span>${vs.length} de 14 dias</span><a class="sn-b link" href="#humor">Registrar ›</a>`, vs.length ? "mais vezes: <b>" + maisComum(vs, v => NIV_W[v]) + "</b>" : "");
 }
 function minutosPorHora() {
   const h = new Array(24).fill(0);
