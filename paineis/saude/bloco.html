@@ -18,8 +18,8 @@
 #view-saude .sn-tab.sn-tabico{display:inline-flex;align-items:center;justify-content:center;padding:7px 16px;align-self:stretch}
 #view-saude .sn-tab.sn-tabico svg{width:17px;height:17px;display:block}
 #view-saude .sn-tab:not([aria-selected="true"]):hover{background:var(--sn-rosa3)}
-#view-saude .sn-areas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-#view-saude .sn-area{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:13px 14px;text-align:left;cursor:pointer;font-family:inherit;min-height:76px}
+#view-saude .sn-areas{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}#view-saude .sn-area .sn-tx{flex:1;min-width:0}
+#view-saude .sn-area{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:13px 14px;text-align:left;cursor:pointer;font-family:inherit;min-height:68px}
 #view-saude .sn-area:hover{border-color:var(--sn-rosa2)}
 #view-saude .sn-area .sn-ic{width:38px;height:38px;border-radius:11px}#view-saude .sn-area .sn-ic svg{width:18px;height:18px}
 #view-saude .sn-area .sn-ar{color:var(--sn-mut);width:16px;height:16px;flex:none}#view-saude .sn-area .sn-ar svg{width:16px;height:16px}
@@ -34,7 +34,7 @@
 #view-saude .sn-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:18px}
 #view-saude .sn-card{background:var(--sn-card);border:1px solid var(--sn-bd);border-radius:14px;padding:20px 22px;min-width:0}
 #view-saude .sn-full{margin-bottom:18px}
-#view-saude .sn-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+#view-saude .sn-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}#view-saude .sn-ch>div:first-child{flex:1;min-width:0}#view-saude .sn-ch>.sn-b{flex:none}
 #view-saude .sn-ch p{margin:4px 0 0;color:var(--sn-mut);font-size:14px;max-width:720px;text-wrap:pretty}
 #view-saude .sn-eb{color:var(--sn-vin);font-weight:700;font-size:13px}
 #view-saude .sn-h2{margin:2px 0 0;color:var(--sn-tit);font-size:20px;font-weight:700}
@@ -84,7 +84,7 @@
 .sn-f[aria-pressed="true"]{background:#FCE3EC;border-color:#F7C9DA;color:#9E1F55}
 #view-saude .sn-pdf{width:38px;height:44px;flex:none;border-radius:7px;background:var(--sn-rosa3);border:1px solid var(--sn-rosa2);display:grid;place-items:center;color:var(--sn-mag);font-size:10px;font-weight:800;letter-spacing:.04em}
 #view-saude .sn-neu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-#view-saude .sn-nc{background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+#view-saude .sn-nc{background:#fff;border:1px solid var(--sn-bd);border-radius:12px;padding:14px 15px;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:8px;align-content:start}#view-saude .sn-neu{row-gap:12px}#view-saude .sn-nc .sn-uso{align-self:start}
 #view-saude .sn-nc .sn-lb{display:flex;align-items:flex-start;gap:10px}
 #view-saude .sn-nc .sn-lb .sn-h3{padding-top:5px}
 #view-saude .sn-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}#view-saude .sn-ic svg{width:16px;height:16px}
@@ -389,7 +389,7 @@ function padroes(c) {
 
 /* ---------------- montagem ---------------- */
 let V = null, ROOT = null, AREA = null;
-const AREAS = [["crise","Socorro","chat","#FCE3EC","#9E1F55","Para quando apertar: passos curtos e o que fazer agora."],["rendimento","Alto rendimento","run","#E3F4F3","#0B6E62","Estudo e trabalho no seu melhor jeito de render."],["tdah","","spark","#EEE8FB","#5B3FA0","Foco e rotina: ferramentas do dia e o guia completo."],["tab","","wave","#E7F0FB","#2E4A8C","Ritmo e estabilidade: plano de sinais, sono e o guia completo."],["remedios","Remédios e suplementos","drop","#FDE6E3","#A5482F","O que você usa e o que a ciência diz sobre cada um."],["neuro","Neurociência","brain","#FFF6D8","#8A6A12","Os textos completos, com as fontes."]];
+const AREAS = [["crise","Socorro","chat","#FCE3EC","#9E1F55","Passos curtos para quando apertar."],["rendimento","Alto rendimento","run","#E3F4F3","#0B6E62","Estudo e trabalho no seu melhor ritmo."],["tdah","","spark","#EEE8FB","#5B3FA0","Ferramentas do dia e o guia completo."],["tab","","wave","#E7F0FB","#2E4A8C","Plano de sinais, sono e o guia completo."],["remedios","Remédios e suplementos","drop","#FDE6E3","#B0476A","O que você usa e o que a ciência diz."],["neuro","Neurociência","brain","#EAEDF7","#16215E","Os textos completos, com as fontes."]];
 const EH_AREA = k => AREAS.some(a => a[0] === k);
 function montar() {
   V = document.getElementById("view-saude"); if (!V || V.dataset.sn) return !!V;
@@ -482,18 +482,18 @@ function blocoCicloResumo() {
   const c = ciclo();
   const sem = []; const hj = hoje(); for (let i = -4; i <= 2; i++) sem.push(addD(hj, i));
   const fase = c ? FASES[c.fase][0] : "Ciclo";
-  return `<div class="sn-ch"><div><div class="sn-eb">Ciclo</div><div class="sn-h2">${c ? (c.atraso ? "Atrasada " + (c.dia - c.med) + (c.dia - c.med === 1 ? " dia" : " dias") : "Fase " + fase.toLowerCase()) : "Comece marcando o início"}</div></div><button class="sn-b soft" data-sn="aba" data-v="ciclo">Abrir Ciclo ${I.right}</button></div>
+  return `<div class="sn-ch"><div><div class="sn-eb">Ciclo</div><div class="sn-h2">${c ? (c.atraso ? "Atrasada " + (c.dia - c.med) + (c.dia - c.med === 1 ? " dia" : " dias") : "Fase " + fase.toLowerCase()) : "Sem início marcado"}</div></div><button class="sn-b soft" data-sn="aba" data-v="ciclo">Abrir Ciclo ${I.right}</button></div>
   <div class="sn-cic">${anel(c)}<div class="sn-kv">${c ? `<div><i>Próxima menstruação</i><b>por volta de ${dCurta(c.prox)} · ${diff(hj, c.prox) >= 0 ? "em " + diff(hj, c.prox) + " dias" : "já passou da data"}</b></div><div><i>Janela fértil</i><b>${dCurta(c.ferI)} a ${dCurta(c.ferF)} (estimada)</b></div><div><i>Costuma vir nesta fase</i><b>${["energia mais baixa","energia subindo","disposição e sociabilidade","sono mais leve no fim"][c.fase]}</b></div>` : `<div><b>No registro do dia, marque “Começou hoje” no primeiro dia da menstruação.</b><i>A partir daí o painel calcula a fase e a próxima.</i></div>`}</div></div>
   <div class="sn-week">${sem.map(k => { const d = parse(k); const t = tipoDia(k, c); return `<div class="${k === hj ? "hj" : ""} ${t === "men" || t === "prev" ? "m" : t === "fer" || t === "ovu" ? "f" : ""}">${SEM[d.getDay()]}<b>${d.getDate()}</b></div>`; }).join("")}</div>`;
 }
 function blocoFicha() {
   const f = D.ficha || {}; const ct = (f.contatos || []).filter(x => x && (x.n || x.tel));
   const v = (x, ph) => x ? esc(x) : `<span style="color:#A9AABB;font-weight:400">${ph}</span>`;
-  return `<div class="sn-ch"><div><div class="sn-eb">Ficha rápida</div><div class="sn-h2">Se precisar com pressa</div></div><button class="sn-b" data-sn="edit-ficha">${I.lock}Editar</button></div>
+  return `<div class="sn-ch"><div><div class="sn-eb">Ficha rápida</div><div class="sn-h2">Para emergências</div></div><button class="sn-b" data-sn="edit-ficha">${I.lock}Editar</button></div>
   <div class="sn-ficha"><div class="sn-fi"><i>Tipo sanguíneo</i><b>${v(f.sangue, "preencher")}</b></div>
-  <div class="sn-fi"><i>Alergias</i><b class="sn-priv">${v(f.alergias, "nenhuma anotada")}</b></div>
+  <div class="sn-fi"><i>Alergias</i><b class="sn-priv">${v(f.alergias, "nenhuma")}</b></div>
   <div class="sn-fi"><i>Plano de saúde</i><b class="sn-priv">${v(f.plano, "preencher")}</b>${f.carteira ? `<small class="sn-priv">${esc(f.carteira)}</small>` : ""}</div>
-  <div class="sn-fi"><i>Observações</i><b class="sn-priv">${v(f.obs, "o que alguém precisaria saber")}</b></div>
+  <div class="sn-fi"><i>Observações</i><b class="sn-priv">${v(f.obs, "preencher")}</b></div>
   <div class="sn-fi w"><i>Contatos de emergência</i>${ct.length ? `<div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:2px">${ct.map(x => `<span class="sn-priv"><b>${esc(x.n)}</b>${x.tel ? ` · <a href="tel:${esc(x.tel.replace(/[^0-9+]/g, ""))}" style="color:inherit">${esc(x.tel)}</a>` : ""}</span>`).join("")}</div>` : `<b style="color:#A9AABB;font-weight:400">adicione até 3 pessoas</b>`}</div></div>`;
 }
 function blocoExames(tudo) {
@@ -516,7 +516,7 @@ function blocoNeuro() {
   <div class="sn-neu">${cards.map(c => `<div class="sn-nc"><div class="sn-lb"><span class="sn-ic" style="background:${c.cor[0]};color:${c.cor[1]}">${I[c.ic]}</span><span class="sn-h3">${esc(c.t)}</span></div><p>${esc(c.p)}</p><div class="sn-uso"><b>Hoje:</b> ${esc(c.u)}</div><div class="sn-src">Fonte: <a href="${c.l}" target="_blank" rel="noopener">${esc(c.f)} ↗</a> · original em inglês</div></div>`).join("")}</div>
   <div class="sn-subh"><b>Ferramentas feitas para você</b></div>
   <div class="sn-tools">
-   <div class="sn-tool" style="background:#FDF0F5"><span class="sn-h3">Primeiro passo de 2 minutos</span><p>Escreva a tarefa travada. O painel mostra um começo pequeno e conta 2 minutos.</p><input class="sn-in" data-sn-in="passo" placeholder="Ex.: fichamento de Processo Civil" value="${esc(ST.passoTxt || "")}"><button class="sn-b pri" style="align-self:flex-start" data-sn="passo">Começar 2 min</button>${passo}</div>
+   <div class="sn-tool" style="background:#FDF0F5"><span class="sn-h3">Primeiro passo</span><p>Escreva a tarefa travada. O painel mostra um começo pequeno e conta 2 minutos.</p><input class="sn-in" data-sn-in="passo" placeholder="Ex.: fichamento de Processo Civil" value="${esc(ST.passoTxt || "")}"><button class="sn-b pri" style="align-self:flex-start" data-sn="passo">Começar 2 min</button>${passo}</div>
    <div class="sn-tool" style="background:#E7F0FB"><span class="sn-h3">Esvaziar a cabeça</span><p>Uma coisa por linha. Depois o painel separa em fazer hoje, agendar e soltar; você ajusta.</p><textarea class="sn-in" data-sn-in="dump" placeholder="Escreva sem organizar…">${esc(ST.dump)}</textarea><button class="sn-b" style="align-self:flex-start" data-sn="separar">Separar</button>${sep}</div>
    <div class="sn-tool" style="background:#E3F4F3"><span class="sn-h3">Energia agora</span><p>Diga como está e veja o tipo de tarefa que combina com esse estado.</p><div style="display:flex;gap:6px;flex-wrap:wrap">${[["baixa", "Baixa"], ["media", "Média"], ["boa", "Boa"], ["acelerada", "Acelerada"]].map(([k, t]) => `<button class="sn-f" data-sn="energia" data-v="${k}" aria-pressed="${ST.energia === k}">${t}</button>`).join("")}</div>${ST.energia ? `<div class="sn-out">${esc(ENERGIA[ST.energia])}</div>` : ""}</div>
   </div>`;
@@ -527,7 +527,7 @@ function blocoNovidade() {
   const n = NOV[atual]; const [y, m] = atual.split("-").map(Number);
   const prox = new Date(y, m, 1);
   const outros = chaves.filter(k => k !== atual).reverse();
-  return `<div class="sn-ch"><div><div class="sn-eb">Novidade científica · ${MESF[m - 1]} de ${y}</div><div class="sn-h2">O que a ciência está dizendo este mês</div><p>Pesquisa feita todo dia 1º, à meia-noite, e publicada aqui sozinha. Inovações primeiro. Link em português quando existe; se não, o original.</p></div><span class="sn-chip ag">atualizada em ${n.em ? dLonga(n.em) : "1º de " + MESF[m - 1]} · próxima em 1º de ${MESF[prox.getMonth()]}</span></div>
+  return `<div class="sn-ch"><div><div class="sn-eb">Novidade científica · ${MESF[m - 1]} de ${y}</div><div class="sn-h2">O que a ciência está dizendo este mês</div><p>Pesquisa feita todo dia 1º, à meia-noite, e publicada aqui sozinha. Inovações primeiro. Link em português quando existe; se não, o original.</p><span class="sn-chip ag" style="display:inline-block;margin-top:8px">atualizada em ${n.em ? dLonga(n.em) : "1º de " + MESF[m - 1]} · próxima em 1º de ${MESF[prox.getMonth()]}</span></div></div>
   <div class="sn-list">${(n.itens || []).map((x, i) => `<div class="sn-nv"><span class="n">${i + 1}</span><div><b>${esc(x.t)}</b> <span class="sn-chip ${TAGC[x.tag] != null ? TAGC[x.tag] : "ci"}">${esc(x.tag || "Estudo")}</span><p>${esc(x.r)}</p></div></div>`).join("")}</div>
   <div class="sn-links"><span class="sn-h3">Para ler</span><ol>${(n.itens || []).filter(x => x.u).map(x => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc((x.fonte ? x.fonte + ": " : "") + x.t)}</a> <span class="lg">· ${x.pt ? "em português" : "original em inglês"}</span></li>`).join("")}</ol></div>
   ${outros.length ? `<div class="sn-foot"><span>Edições anteriores ficam guardadas por mês</span><span>${outros.slice(0, 6).map(k => { const [yy, mm] = k.split("-").map(Number); return `<button class="sn-b link" data-sn="mes-nov" data-v="${k}">${MESF[mm - 1]}${yy !== y ? " " + yy : ""}</button>`; }).join("")}</span></div>` : (ST.mesNov ? "" : "")}`;
