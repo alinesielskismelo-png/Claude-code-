@@ -10,8 +10,8 @@
 .sn-b.link{border:0;background:none;color:#9E1F55;padding:6px 4px}
 .sn-b.dang{color:#C2391F}
 .sn-b svg{width:15px;height:15px;flex:none}
-#view-saude .sn-tabs{display:flex;align-items:center;gap:6px;margin:6px 0 18px;border-bottom:1px solid var(--sn-bd);padding-bottom:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#view-saude .sn-tabs::-webkit-scrollbar{display:none}
-#view-saude .sn-tab{flex:none;white-space:nowrap;padding:7px 13px;border-radius:999px;font-weight:600;font-size:14px;color:var(--sn-txt);background:none;border:0;cursor:pointer;font-family:inherit}
+#view-saude .sn-tabs{display:flex;align-items:center;gap:6px;margin:6px 0 18px;border-bottom:1px solid var(--sn-bd);padding-bottom:10px;flex-wrap:wrap;row-gap:6px}#view-saude .sn-tabs::-webkit-scrollbar{display:none}
+#view-saude .sn-tab{flex:none;white-space:nowrap;padding:7px 12px;border-radius:999px;font-weight:600;font-size:14px;color:var(--sn-txt);background:none;border:0;cursor:pointer;font-family:inherit}
 #view-saude .sn-tab[aria-selected="true"]{background:var(--sn-nav);color:#fff}
 #view-saude .sn-sp{flex:1}
 #view-saude .sn-div{width:1px;height:22px;background:var(--sn-bd);margin:0 4px;flex:none}
@@ -198,7 +198,6 @@ textarea.sn-in{min-height:70px;resize:vertical}
  #view-saude .sn-areas,#view-saude .sn-neu,#view-saude .sn-tools,#view-saude .sn-acp,#view-saude .sn-ac,#view-saude .sn-phases{grid-template-columns:1fr}
  #view-saude .sn-ring{width:104px;height:104px}#view-saude .sn-ring .c b{font-size:25px}
  #view-saude .sn-cic{gap:14px}
- #view-saude .sn-tabs{flex-wrap:nowrap;overflow-x:auto}
  #view-saude .sn-tab{white-space:nowrap;padding:6px 10px;font-size:13px}
  #view-saude .sn-disc span.t{display:none}
  #view-saude .sn-it{flex-wrap:wrap}
@@ -422,7 +421,7 @@ function montar() {
 function render() {
   if (!ROOT) return;
   const tabs = [["geral", "Visão geral"], ["ciclo", "Ciclo"], ["consultas", "Consultas"], ["exames", "Exames"]];
-  let h = `<div class="sn-tabs" role="tablist">${tabs.map(([k, t]) => `<button class="sn-tab" role="tab" data-sn="aba" data-v="${k}" aria-selected="${ST.aba === k}">${t}</button>`).join("")}<span class="sn-div" aria-hidden="true"></span>${AREAS.map(a => `<button class="sn-tab${a[1] ? "" : " sn-tabico"}" role="tab" data-sn="aba" data-v="${a[0]}" aria-selected="${ST.aba === a[0]}"${a[1] ? "" : ` aria-label="${a[0] === "tdah" ? "Foco" : "Ritmo"}"`}>${a[1] ? (a[0] === "remedios" ? "Remédios" : a[1]) : I[a[2]]}</button>`).join("")}</div>
+  let h = `<div class="sn-tabs" role="tablist">${tabs.map(([k, t]) => `<button class="sn-tab" role="tab" data-sn="aba" data-v="${k}" aria-selected="${ST.aba === k}">${t}</button>`).join("")}<span class="sn-div" aria-hidden="true"></span>${AREAS.map(a => `<button class="sn-tab${a[1] ? "" : " sn-tabico"}" role="tab" data-sn="aba" data-v="${a[0]}" aria-selected="${ST.aba === a[0]}"${a[1] ? "" : ` aria-label="${a[0] === "tdah" ? "Foco" : "Ritmo"}"`}>${a[1] ? (a[0] === "remedios" ? "Remédios" : a[0] === "rendimento" ? "Rendimento" : a[1]) : I[a[2]]}</button>`).join("")}</div>
     <p id="snAviso" class="sn-msg err" hidden></p>`;
   const sw = V.querySelector(".sn-acts .sn-sw"); if (sw) sw.classList.toggle("on", !!ST.disc);
   if (AREA) AREA.hidden = !EH_AREA(ST.aba);
