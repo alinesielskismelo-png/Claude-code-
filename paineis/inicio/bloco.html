@@ -351,7 +351,7 @@ function pendente(x){var es=S.estado||{},ids=[x.id,x.threadId];
   if((x.labelIds||[]).indexOf("UNREAD")<0)return false;
   return !ids.some(function(i){return tem(es.abertos,i)})}
 /* "relevante" = mesmo filtro da Em evidência: sem promoções, publicidade, cobranças/financeiro e posts aleatórios do LinkedIn (convites ficam) */
-var COBRA=/pend[êe]ncia|aprovado|recusad|fatura|boleto|cobran|pagamento|pague|vencimento|vence hoje|em atraso|d[ée]bito|cr[ée]dito|cart[ãa]o|empr[ée]stimo|parcela|pix|limite|regularize|negocia|d[íi]vida|saldo|extrato|upgrade|assinatura|renova[çc][ãa]o|plano|oferta|desconto|promo|cupom|frete gr[áa]tis|black friday|liquida/i;
+var COBRA=/pend[êe]ncia (em|no|na|financeira|de pagamento)|pagamento (aprovado|recusado|em atraso|pendente)|compra aprovada|fatura|boleto|cobran[çc]a|vencimento|vence hoje|em atraso|d[ée]bito autom|empr[ée]stimo|parcela|regularize|negocia[çc][ãa]o de d|d[íi]vida|extrato|upgrade now|upgrade|renova[çc][ãa]o autom|% ?off|desconto|cupom|frete gr[áa]tis|black friday|liquida[çc][ãa]o|procedimento para cpf|cpf:|serasa|protesto/i;
 var BANCO=/c6|nubank|ita[úu]|bradesco|santander|banco|bank|caixa econ|picpay|mercado ?pago|inter\b|serasa|pagbank|pagseguro|stone|neon|next|will bank|sicoob|sicredi|vivo|claro|tim\b|oi\b|netflix|spotify|amazon|shopee|magalu|ifood|uber/i;
 function relevante(x){var lb=x.labelIds||[];if(lb.indexOf("CATEGORY_PROMOTIONS")>=0)return false;
   var de=(x.sender||"")+" "+((x.addressDisplayNames||[]).map(function(a){return a.displayName+" "+a.emailAddress}).join(" ")),as=(x.subject||"")+" "+(x.snippet||"");
@@ -518,7 +518,7 @@ function boot(){
   contarMail();setInterval(contarMail,5*60*1000);
   var dia=ymd(new Date());setInterval(function(){var n=ymd(new Date());if(n!==dia){dia=n;S.mail=null;contarMail();agenda()}},60*1000);
 }
-W.IN={tudo:tudo,S:S,abrirForm:abrirForm,contarMail:contarMail};
+W.IN={relevante:relevante,tudo:tudo,S:S,abrirForm:abrirForm,contarMail:contarMail};
 if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",function(){setTimeout(boot,0)});else setTimeout(boot,0);
 })();
 
