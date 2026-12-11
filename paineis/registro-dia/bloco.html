@@ -81,6 +81,7 @@
 .hu-grid.rd-lay .rd-o-graf{order:2}
 .hu-grid.rd-lay .rd-o-reg{order:3;grid-column:1/-1}
 .hu-grid.rd-lay .ep-card{order:4}
+.hu-grid.rd-lay>.hu-col>*{align-self:stretch;margin-top:0;margin-bottom:0;min-width:0}
 .hu-grid.rd-lay .rd-o-res{order:5}
 @media (max-width:1100px){.hu-grid.rd-lay{grid-template-columns:minmax(0,1fr)}.hu-grid.rd-lay .rd-o-reg{order:2}.hu-grid.rd-lay .ep-card{order:3}.hu-grid.rd-lay .rd-o-graf{order:4}}
 .rd-o-reg .hu-head{flex-wrap:wrap}
@@ -255,7 +256,7 @@ function abrir(hf,pn,quieto){ const {grade,det}=hf.__rd;
   if(!quieto) setTimeout(()=>det.scrollIntoView({behavior:"smooth",block:"nearest"}),30); }
 /* quantas colunas: todas as linhas cheias, nada sobrando */
 function colunas(hf){ const {grade}=hf.__rd; const n=[...grade.children].filter(x=>getComputedStyle(x).display!=="none").length; if(!n) return;
-  const w=grade.clientWidth||600; const max=Math.max(2,Math.min(7,Math.floor((w+10)/138))); let c=2;
+  const w=grade.clientWidth||600; const max=Math.max(2,Math.min(7,Math.floor((w+10)/126))); let c=2;
   for(let k=max;k>=2;k--){ if(n%k===0){ c=k; break; } }
   grade.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`; grade.classList.toggle("rd-compacto",(w/c)<215); }
 /* humor e energia em palavras, sem números na frente */
