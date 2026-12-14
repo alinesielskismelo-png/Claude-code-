@@ -12,3 +12,12 @@ e campos novos em `fotos/*` (`recordacao`, `pasta`, `fav`).
 
 Para atualizar: baixe a versão atual do Painel, troque só o trecho entre os marcadores e salve uma versão nova.
 Os blocos de outras frentes (ex.: `<!--ESP:...-->`) ficam como estão.
+
+## v6 (14/12/2026): "Minha fototeca" no Início
+O cartão do Início ocupa a largura toda e mostra 9 fotos sorteadas da Fototeca inteira
+(6 no celular). A semente do sorteio é a data local, então a seleção muda à meia-noite.
+Tocar numa foto abre a foto ampliada na Fototeca.
+
+Atenção: o bloco no ar tem um ajuste na função `url` (46 caracteres) que não está neste repo.
+Por isso a v6 foi aplicada com `patch-v6.json` (pares [antigo, novo], cada um aparece uma única vez),
+e não trocando o bloco inteiro.
