@@ -391,12 +391,22 @@ function lightbox(){
 }
 
 /* ---------- início ---------- */
+/* "Minha fototeca": sorteio do dia. A semente é a data local, então a seleção
+   fica a mesma o dia todo e troca sozinha à meia-noite. */
+const HOME_N = 9;
+function seedOf(str){ let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function sorteioDoDia(){
+  const lista = fotos().slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const rnd = seedOf("fototeca:" + today());
+  for (let i = lista.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = lista[i]; lista[i] = lista[j]; lista[j] = t; }
+  return lista.slice(0, HOME_N);
+}
 function homeCard(){
-  const ds = dest(), t = trilha()[0], pin = certs().filter(c => c.fixado).sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")))[0];
-  if (!ds.length && !pin) return "";
-  return `<div class="home">${ds.length?`<section class="card mural" style="padding-bottom:14px"><div class="ch pad" style="padding-bottom:0"><div><div class="eb">Fototeca <span class="sp">✦</span></div><h2>Meus <em>destaques</em></h2></div><a class="btn sm" href="#fototeca">Ver fototeca</a></div>
-      <div class="strip5">${ds.map(id => { const f = S.fotos[id]; return `<figure class="bt"><div class="im"><img src="${esc(url(f.assetId))}" alt="" loading="lazy"></div><figcaption><span class="cap">${esc(legenda(f))}</span></figcaption></figure>`; }).join("")}</div>
-      ${t?`<div style="padding:6px 20px 0"><div class="vin"><span class="rec"></span><div><b>${esc(t.nome)}</b><span>${esc(t.artista||"")}</span></div></div></div>`:""}</section>`:""}
+  const todas = fotos(), sel = sorteioDoDia(), t = trilha()[0], pin = certs().filter(c => c.fixado).sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")))[0];
+  if (!sel.length && !pin) return "";
+  return `<div class="home hwide">${sel.length?`<section class="card mural hfoto"><div class="ch pad hhead"><div><div class="eb">Sorteio do dia <span class="sp">✦</span></div><h2>Minha <em>fototeca</em></h2><div class="hsub">${sel.length} de ${todas.length} fotos · outra seleção à meia-noite</div></div><a class="btn sm" href="#fototeca">Ver fototeca</a></div>
+      <div class="hgrid">${sel.map((f, i) => `<button class="ht${i === 0 ? " big" : ""}" data-act="homeFoto" data-id="${esc(f.id)}" title="${esc(legenda(f))}"><img src="${esc(url(f.assetId))}" alt="${esc(legenda(f))}" loading="lazy"></button>`).join("")}</div>
+      ${t?`<div class="hvin"><div class="vin"><span class="rec"></span><div><b>${esc(t.nome)}</b><span>${esc(t.artista||"")}</span></div></div></div>`:""}</section>`:""}
     ${pin?`<section class="card"><div class="hcert">${paper(pin)}<div style="min-width:0"><div class="eb">Conquista da vitrine</div><h3 style="font-size:16px;margin:2px 0 6px">${esc(pin.titulo)}</h3><div class="acts" style="gap:6px">${tagCat(pin)}${tagPuc(pin)}</div><a class="btn sm" style="margin-top:10px" href="#certificados">Ver certificados</a></div></div></section>`:""}</div>`;
 }
 
@@ -632,6 +642,7 @@ async function onAct(act, el, ev){
     case "fixarPasta": { ev.stopPropagation(); const p = S.pastas[id]; p.fixada = !p.fixada; await put("ftpastas", id, { fixada:p.fixada }); break; }
     case "addNaPasta": openPicker({ title:"Adicionar fotos à pasta", only:f => f.pasta !== U.pasta, target:"pasta", hint:"Marque as fotos ou envie novas", upload:true }); return;
     case "abrirCertDaPasta": U.foto = null; U.cert = id; location.hash = "#certificados"; return;
+    case "homeFoto": U.foto = id; U.pasta = null; if (pageFromHash() !== "fototeca") { location.hash = "#fototeca"; return; } break;
     case "foto": U.foto = id; break;
     case "fecharFoto": U.foto = null; break;
     case "lbp": case "lbn": {
@@ -723,6 +734,10 @@ async function boot(){
   DB.doc("cfconfig/geral").onSnapshot(d => { S.cfg = d.exists ? (d.data() || {}) : {}; render(); });
   mount(); bind();
   setTimeout(route, 60);
+  /* virou o dia: sorteia outra seleção para o Início */
+  let dia = today();
+  const viraDia = () => { if (today() !== dia) { dia = today(); render(); } };
+  setInterval(viraDia, 60000); document.addEventListener("visibilitychange", viraDia);
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(boot, 0)); else setTimeout(boot, 0);
 })();

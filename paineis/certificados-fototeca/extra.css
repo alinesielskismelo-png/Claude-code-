@@ -121,3 +121,20 @@ a.btn,a.round{text-decoration:none}
 .head > div:first-child{flex:1 1 440px;min-width:0}
 .head h1{white-space:nowrap}
 .head .acts{flex:0 1 auto;flex-wrap:wrap}
+/* v6: "Minha fototeca" no Início, largura toda, sorteio do dia */
+.home.hwide{grid-template-columns:minmax(0,1fr)}
+.hfoto{padding-bottom:18px}
+.hhead{padding-bottom:12px}
+.hsub{font-size:13px;color:var(--muted);margin-top:4px}
+.hgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:0 20px}
+.ht{display:block;border:0;margin:0;padding:5px;background:#fff;border-radius:14px;cursor:pointer;aspect-ratio:1/1;box-shadow:0 1px 0 rgba(22,33,94,.06),0 10px 22px -18px rgba(60,20,50,.55);transition:transform .15s ease,box-shadow .15s ease;min-width:0;overflow:hidden}
+.ht img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--r1)}
+.ht.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.ht:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--r3),0 14px 26px -18px rgba(60,20,50,.6)}
+.ht:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.hvin{padding:14px 20px 0;max-width:420px}
+@media (max-width:760px){
+  .hgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px}
+  .ht:nth-child(n+7){display:none}
+  .hvin{padding:12px 14px 0}
+}
