@@ -31,3 +31,8 @@ e não trocando o bloco inteiro.
 - Hobbies › Música do momento: o bloco acrescenta o mesmo campo no formulário (#muT/#muA/#muU) e grava a capa
   como `capaId` quando Hobbies salva (embrulha `window.dbPut`).
 - Publicado por patch: a linha `const url = ...` do bloco no ar é mantida.
+
+## 15/12/2026 (Painel v44–v46)
+- `mcpMus` lê `r.payload` (o site responde `{ payload }`); antes a vitrola e Hobbies diziam "Não achei".
+- Hobbies (código fora deste bloco, aplicado direto no Painel): o botão "Trocar música" tira o foco antes de `renderMusica()`, porque a trava "não redesenhar com foco dentro de #muMain" impedia o formulário de abrir.
+- Campo do Apple Music em Hobbies ocupa a linha inteira do formulário (`grid-column:1/-1`).

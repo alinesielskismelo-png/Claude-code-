@@ -979,7 +979,8 @@ async function mcpMus(tool, args){
   if (!MCP) MCP = await window.claude.use("mcp");
   const r = await MCP.callTool("apple-music", tool, args);
   if (r && r.error) throw new Error(r.error.message || "Não deu certo");
-  return r;
+  /* o site devolve { payload }: a música vem dentro dele */
+  return r && typeof r === "object" && "payload" in r ? r.payload : r;
 }
 function normMus(r){ return r ? { nome:r.nome||"", artista:r.artista||"", album:r.album||"", capa:r.capa||"", link:r.link||"", previa:r.previa||"", fonte:r.fonte||"apple" } : null; }
 const ehLink = v => /^https?:\/\//i.test(String(v||"").trim());
@@ -1563,7 +1564,7 @@ function hbDraw(){ const w = document.getElementById("cf-hbmus"); if (w) w.inner
 function hbMount(){
   const t = document.getElementById("muT"), u = document.getElementById("muU");
   if (!t || !u || document.getElementById("cf-hbmus")) return;
-  const w = document.createElement("div"); w.id = "cf-hbmus"; w.className = "cf-root"; w.style.cssText = "display:block;margin:0 0 10px;background:none";
+  const w = document.createElement("div"); w.id = "cf-hbmus"; w.className = "cf-root"; w.style.cssText = "display:block;grid-column:1/-1;width:100%;margin:0 0 10px;background:none";
   const ref = t.closest("label") && t.closest("label").parentNode === t.parentNode.parentNode ? t.closest("label") : t;
   ref.parentNode.insertBefore(w, ref);
   hbDraw();
