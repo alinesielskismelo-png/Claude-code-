@@ -70,13 +70,15 @@
   }
 
   /* ---------- caixas com rolagem própria ---------- */
+  // só as caixas que já rolaram alguma vez (o evento "scroll" avisa), para o toque continuar leve
+  var vistos = [];
+  D.addEventListener("scroll", function (e) {
+    var t = e.target;
+    if (t && t.nodeType === 1 && vistos.indexOf(t) < 0) vistos.push(t);
+  }, true);
   function rolaveis() {
-    var out = [], todos = D.body ? D.body.getElementsByTagName("*") : [];
-    for (var i = 0; i < todos.length; i++) {
-      var el = todos[i];
-      if ((el.scrollTop > 0 || el.scrollLeft > 0) && (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)) out.push(el);
-    }
-    return out;
+    vistos = vistos.filter(function (el) { return el.isConnected; });
+    return vistos.filter(function (el) { return el.scrollTop > 0 || el.scrollLeft > 0; });
   }
 
   function editavel(el) {
