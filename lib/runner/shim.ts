@@ -256,6 +256,23 @@ document.addEventListener("click", function(ev){
   if (/^(https?:|mailto:|tel:)/i.test(h)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); }
 }, true);
 
+/* ---------- título da aba: quando o artefato muda document.title, a aba do navegador acompanha ---------- */
+try {
+  var titleDesc = Object.getOwnPropertyDescriptor(Document.prototype, "title");
+  var lastTitle = null;
+  if (titleDesc && titleDesc.get && titleDesc.set) {
+    Object.defineProperty(document, "title", {
+      configurable: true,
+      get: function(){ return titleDesc.get.call(document); },
+      set: function(v){
+        titleDesc.set.call(document, v);
+        var t = String(titleDesc.get.call(document) || "").slice(0, 120);
+        if (t !== lastTitle) { lastTitle = t; send({ type: "title", title: t }); }
+      }
+    });
+  }
+} catch (e) {}
+
 /* ---------- erros e console para a plataforma ---------- */
 function fmt(args){ return Array.prototype.map.call(args, function(x){
   if (x instanceof Error) return x.name + ": " + x.message;

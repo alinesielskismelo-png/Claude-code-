@@ -1,0 +1,180 @@
+<div class="eg" id="eg">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="egGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8CADB"/><stop offset=".55" stop-color="#F06AA4"/><stop offset="1" stop-color="#E6006F"/></linearGradient>
+  </defs></svg>
+
+  <header class="eg-top">
+    <div>
+      <div class="eg-eyebrow" id="egHoje">—</div>
+      <h1>Estágio, <em>Aline</em></h1>
+    </div>
+    <div class="eg-sum" id="egSum"></div>
+  </header>
+
+  <section class="eg-row1">
+    <!-- TIMER -->
+    <div class="eg-card eg-timer" id="egTimer">
+      <div class="eg-h">
+        <div><span class="eg-eyebrow">Tempo de estágio</span><h2 id="egTTitle">Turno de 5 horas</h2></div>
+        <button type="button" class="eg-btn sm" data-act="t-dur" title="Mudar a duração do turno"><svg class="ic"><use href="#i-clock"/></svg><span id="egDurLbl">5h</span></button>
+      </div>
+      <div class="eg-tmain">
+        <div class="eg-ring">
+          <svg viewBox="0 0 200 200"><circle class="trk" cx="100" cy="100" r="88" fill="none" stroke-width="10"/><circle class="bar" id="egRingBar" cx="100" cy="100" r="88" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="552.92"/></svg>
+          <div class="ctr"><div class="big" id="egBig">5:00:00</div><div class="lbl" id="egBigLbl">para começar</div><div class="pct" id="egPct"></div></div>
+        </div>
+        <div class="eg-tinfo">
+          <div class="eg-facts">
+            <div class="eg-fact"><small>Comecei</small><b id="egFStart">—</b></div>
+            <div class="eg-fact"><small>Saída prevista</small><b id="egFEnd">—</b></div>
+            <div class="eg-fact"><small>Já cumpri</small><b id="egFDone">0:00</b></div>
+          </div>
+          <div class="eg-tbtns" id="egTBtns"></div>
+          <div class="eg-inline" id="egTStartBox">
+            <label for="egTStartIn">Comecei às</label><input type="time" id="egTStartIn">
+            <button type="button" class="eg-btn sm mag" data-act="t-start-at">Confirmar</button>
+            <button type="button" class="eg-btn sm" data-act="t-start-cancel">Cancelar</button>
+            <span class="err" id="egTStartErr"></span>
+          </div>
+          <div class="eg-inline" id="egTDurBox">
+            <label for="egTDurIn">Duração do turno</label>
+            <select id="egTDurIn"><option value="180">3h</option><option value="240">4h</option><option value="300">5h</option><option value="360">6h</option><option value="420">7h</option><option value="480">8h</option></select>
+            <button type="button" class="eg-btn sm mag" data-act="t-dur-ok">Salvar</button>
+          </div>
+          <div class="eg-week" id="egWeek"></div>
+        </div>
+      </div>
+      <div class="eg-foco" id="egFoco">
+        <span class="t"><svg class="ic"><use href="#i-target"/></svg>Foco</span>
+        <div class="eg-presets" id="egPresets"></div>
+        <input id="egFocoLbl" list="egFocoList" placeholder="No que vou focar agora?" maxlength="120" autocomplete="off">
+        <datalist id="egFocoList"></datalist>
+        <span class="eg-fclock" id="egFClock">25:00</span>
+        <span id="egFBtns"></span>
+        <div class="eg-fbar"><i id="egFBar"></i></div>
+        <div class="eg-fstat" id="egFStat"></div>
+      </div>
+    </div>
+
+    <!-- TAREFAS DO DIA -->
+    <div class="eg-card eg-tasks">
+      <div class="eg-h">
+        <div><span class="eg-eyebrow">Só do estágio · somem à meia-noite</span><h2>Tarefas de hoje</h2></div>
+        <button type="button" class="eg-btn sm ghost" data-act="tk-clear-done" id="egTkClear" title="Tirar as concluídas da lista">Limpar feitas</button>
+      </div>
+      <form class="eg-tadd" id="egTkForm" autocomplete="off">
+        <input id="egTkIn" placeholder="Ex.: juntar ata no processo… (Enter adiciona)" maxlength="160">
+        <button type="submit" class="eg-btn pri"><svg class="ic"><use href="#i-plus"/></svg>Adicionar</button>
+      </form>
+      <div class="eg-tprog"><span id="egTkCount">0 de 0</span><span class="b"><i id="egTkBar" style="width:0"></i></span></div>
+      <ul class="eg-tlist eg-scroll" id="egTkList"></ul>
+    </div>
+  </section>
+
+  <!-- PAUTAS -->
+  <section class="eg-card eg-pautas" id="egPautas">
+    <div class="eg-h">
+      <div><span class="eg-eyebrow">Pautas do Projudi · cada aba guarda o próprio andamento</span><h2>Audiências</h2></div>
+      <div class="eg-legend">
+        <span class="eg-leg">Sem status</span><span class="eg-leg s1">Não iniciada</span><span class="eg-leg s2">Em andamento</span><span class="eg-leg s3">Concluída</span>
+      </div>
+    </div>
+    <div class="eg-tabs" id="egTabs" role="tablist"></div>
+    <div class="eg-pmeta">
+      <div class="l"><b id="egPTitle">—</b><span class="eg-note" id="egPInfo"></span></div>
+      <div class="eg-pact">
+        <button type="button" class="eg-btn sm mag" data-act="p-paste"><svg class="ic"><use href="#i-clip"/></svg>Colar do Projudi</button>
+        <button type="button" class="eg-btn sm" data-act="p-add"><svg class="ic"><use href="#i-plus"/></svg>Linha</button>
+        <button type="button" class="eg-btn sm" data-act="p-new" title="Guarda esta pauta em Anteriores e começa uma em branco"><svg class="ic"><use href="#i-arch"/></svg>Nova pauta</button>
+      </div>
+    </div>
+    <div class="eg-paste" id="egPaste">
+      <textarea id="egPasteIn" placeholder="Cole aqui o que você copiou da pauta do Projudi (Ctrl+V). Dá também para colar direto na página, fora de qualquer campo."></textarea>
+      <div class="bar">
+        <span class="found" id="egPasteFound">Nada reconhecido ainda.</span>
+        <span>
+          <button type="button" class="eg-btn sm" data-act="p-paste-cancel">Fechar</button>
+          <button type="button" class="eg-btn sm pri" data-act="p-paste-ok" id="egPasteOk" disabled>Preencher a pauta</button>
+        </span>
+      </div>
+    </div>
+    <div class="eg-grid">
+      <div class="eg-gbody eg-scroll" id="egGBody"></div>
+      <div class="eg-gfoot"><span class="eg-note" id="egGFoot"></span><span class="eg-note">Clique no nº do processo para copiar · marcar as 3 conferências conclui a audiência</span></div>
+    </div>
+    <details class="eg-hist" id="egHist"><summary><svg class="ic"><use href="#i-arch"/></svg><span id="egHistLbl">Pautas anteriores</span></summary><ul class="eg-hlist eg-scroll" id="egHList"></ul></details>
+  </section>
+
+  <!-- CALENDÁRIO + ANOTAÇÕES -->
+  <section class="eg-row3">
+    <div class="eg-card">
+      <div class="eg-h"><div><span class="eg-eyebrow">Agenda só do estágio · não se mistura com as outras</span><h2>Calendário</h2></div></div>
+      <div class="eg-cal">
+        <div>
+          <div class="eg-mhead">
+            <b id="egMes">—</b>
+            <button type="button" class="eg-ib" data-act="c-prev" title="Mês anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+            <button type="button" class="eg-btn sm" data-act="c-today">Hoje</button>
+            <button type="button" class="eg-ib" data-act="c-next" title="Próximo mês"><svg class="ic"><use href="#i-right"/></svg></button>
+          </div>
+          <div class="eg-wd"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+          <div class="eg-days" id="egDays"></div>
+          <div class="eg-next"><h4>Próximos</h4><ul class="eg-nlist" id="egNext"></ul></div>
+        </div>
+        <div class="eg-dpanel">
+          <h3 id="egDTitle">—</h3>
+          <ul class="eg-dlist eg-scroll" id="egDList"></ul>
+          <form class="eg-dadd" id="egDForm" autocomplete="off">
+            <div class="eg-types" id="egTypes">
+              <button type="button" class="eg-type t-comp on" data-tipo="comp">Compromisso</button>
+              <button type="button" class="eg-type t-even" data-tipo="even">Evento</button>
+              <button type="button" class="eg-type t-tare" data-tipo="tare">Tarefa</button>
+            </div>
+            <div class="in"><input type="time" id="egDTime" title="Horário (opcional)"><input class="t" id="egDText" placeholder="O que é?" maxlength="140"></div>
+            <button type="submit" class="eg-btn sm pri" id="egDSubmit"><svg class="ic"><use href="#i-plus"/></svg><span>Adicionar neste dia</span></button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="eg-card eg-notes">
+      <div class="eg-h">
+        <div><span class="eg-eyebrow">Ideias soltas, lembretes, modelos</span><h2>Anotações</h2></div>
+        <label class="eg-nsearch"><svg class="ic"><use href="#i-search"/></svg><span class="sr">Buscar</span><input id="egNSearch" placeholder="Buscar"></label>
+      </div>
+      <div class="eg-nnew">
+        <textarea id="egNIn" placeholder="Escreva e aperte Enter para guardar (Shift+Enter quebra a linha)" maxlength="4000"></textarea>
+        <div class="bar">
+          <div class="eg-cores" id="egNCores"></div>
+          <button type="button" class="eg-btn sm pri" data-act="n-add">Guardar</button>
+        </div>
+      </div>
+      <div class="eg-nlist2 eg-scroll" id="egNList"></div>
+    </div>
+  </section>
+
+  <div class="eg-menu" id="egMenu" role="menu"></div>
+  <div class="eg-toast" id="egToast" role="status"><span id="egToastTx"></span><button type="button" id="egToastBtn">Desfazer</button></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9.5 3.5h5v3h-5zM9 11h6M9 14.5h4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5.5 4.5h9l4 4v11h-13z"/><path d="M14.5 4.5v4h4M8.5 13h7M8.5 16.5h4.5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4.5h6l-1 5 3 3v1.5H7v-1.5l3-3z"/><path d="M12 14v6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V5h5v2M7 7l1 12.5h8L17 7"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+    <symbol id="i-arch" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="4" rx="1"/><path d="M5.5 9v9.5h13V9M10 13h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-3"/></symbol>
+  </svg>
+</div>
