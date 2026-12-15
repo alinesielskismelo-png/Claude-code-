@@ -776,7 +776,7 @@ async function onAct(act, el, ev){
     case "voltarNova": U.velha = null; route(); window.scrollTo(0, 0); return;
     case "tirarTrk": { await setCfg({ trilha:trilha().filter((_,i) => i !== Number(el.dataset.i)) }); break; }
     case "ftab": U.ftab = el.dataset.t; U.mostrar = false; if (U.fq && el.dataset.t !== "todas") U.fq = ""; break;
-    case "fl": case "fr": { const r = $("[data-frail]", root.foto); if (r) r.scrollBy({ left: act==="fr"?500:-500, behavior:"smooth" }); return; }
+    case "fl": case "fr": { const r = $("[data-frail]", root.foto); if (r) { const c = r.firstElementChild, gap = parseFloat(getComputedStyle(r).columnGap) || 0, passo = c ? Math.round(c.getBoundingClientRect().width + gap) : 500; r.scrollBy({ left: act==="fr"?passo:-passo, behavior:"smooth" }); } return; }
     case "mes": U.mes = Number(el.dataset.m); U.mostrar = false; break;
     case "ano2": { U.ano2 = (U.ano2 || new Date().getFullYear()) + Number(el.dataset.d); U.mes = null; break; }
     case "mostrar": U.mostrar = !U.mostrar; break;
