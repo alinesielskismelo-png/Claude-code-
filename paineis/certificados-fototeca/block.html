@@ -1060,7 +1060,7 @@ async function amBuscar(k){
   if (!v) { st.err = "Cole o link ou escreva o nome da música."; render(); return; }
   st.busy = true; st.err = ""; st.res = null; render();
   try {
-    if (ehLink(v)) st.m = await MUS.lookup(v);
+    if (ehLink(v)) { st.m = await MUS.lookup(v); if (!st.m || !st.m.nome) { st.m = null; st.err = "Não consegui ler esse link. Tente de novo ou escreva o nome."; } }
     else { st.res = await MUS.buscar(v); if (!st.res.length) st.err = "Não achei. Tente com o nome do artista junto."; }
   } catch (e) { st.err = (e && e.message) || "Não consegui ler esse link agora."; }
   st.busy = false; render();
@@ -1666,7 +1666,7 @@ async function hbBuscar(){
   if (!v) { st.err = "Cole o link ou escreva o nome da música."; hbDraw(); return; }
   st.busy = true; st.err = ""; st.res = null; hbDraw();
   try {
-    if (ehLink(v)) { st.m = await MUS.lookup(v); hbPreencher(st.m); }
+    if (ehLink(v)) { st.m = await MUS.lookup(v); if (st.m && st.m.nome) hbPreencher(st.m); else { st.m = null; st.err = "Não consegui ler esse link. Tente de novo ou escreva o nome."; } }
     else { st.res = await MUS.buscar(v); if (!st.res.length) st.err = "Não achei. Tente com o nome do artista junto."; }
   } catch (e) { st.err = (e && e.message) || "Não consegui ler esse link agora."; }
   st.busy = false; hbDraw();
