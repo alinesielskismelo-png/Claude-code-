@@ -1,0 +1,33 @@
+# Certificados e Fototeca nova (Painel da Aline)
+
+Bloco que entra no artefato **Painel da Aline** do Sielskis Workspace, entre
+`<!--CERTFOTO:INICIO-->` e `<!--CERTFOTO:FIM-->`, logo antes do último `</body>`.
+
+- `block.html`: o bloco pronto (estilo + script). É ele que vai para o Painel.
+- `cf.js`: código das abas (Pessoal › Certificados, Fototeca nova e o cartão do Início).
+- `extra.css` + `build.py`: o build junta o CSS da prévia v3 com prefixo `cf-` e gera o `block.html`.
+
+Dados (db do artefato): `certificados/*`, `ftpastas/*`, `cfconfig/geral` (meta de horas, destaques, trilha)
+e campos novos em `fotos/*` (`recordacao`, `pasta`, `fav`).
+
+Para atualizar: baixe a versão atual do Painel, troque só o trecho entre os marcadores e salve uma versão nova.
+Os blocos de outras frentes (ex.: `<!--ESP:...-->`) ficam como estão.
+
+## v6 (14/12/2026): "Minha fototeca" no Início
+O cartão do Início ocupa a largura toda e mostra 9 fotos sorteadas da Fototeca inteira
+(6 no celular). A semente do sorteio é a data local, então a seleção muda à meia-noite.
+Tocar numa foto abre a foto ampliada na Fototeca.
+
+Atenção: o bloco no ar tem um ajuste na função `url` (46 caracteres) que não está neste repo.
+Por isso a v6 foi aplicada com `patch-v6.json` (pares [antigo, novo], cada um aparece uma única vez),
+e não trocando o bloco inteiro.
+
+## v7 (15/12/2026): Memórias do mês e músicas pelo Apple Music
+- Fototeca abre na aba "Memórias do mês": um capítulo por mês (desde `cfconfig/geral.mesesDesde`, padrão 2026-10),
+  do mais antigo para o mais novo, com rolagem lateral. Dados em `ftmeses/AAAA-MM` {fotos (até 5), texto, musica}.
+  Sem escolha, o mês mostra uma seleção automática (♥, depois com recordação, depois espalhadas pelos dias).
+- Músicas (vitrola, pastas, certificados, meses): cola o link do Apple Music (ou escreve o nome) e o servidor
+  `apple-music` do site (lib/musica.ts, PR #18) devolve nome, artista, capa e link. `window.__musica` fica exposto.
+- Hobbies › Música do momento: o bloco acrescenta o mesmo campo no formulário (#muT/#muA/#muU) e grava a capa
+  como `capaId` quando Hobbies salva (embrulha `window.dbPut`).
+- Publicado por patch: a linha `const url = ...` do bloco no ar é mantida.
