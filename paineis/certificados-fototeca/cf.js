@@ -313,12 +313,32 @@ function musField(k, atual, dark){
   const st = U.am[k] || (U.am[k] = { m: atual && atual.nome ? atual : null, res:null, busy:false, err:"", txt: atual && atual.link || "" });
   const m = st.m;
   return `<div class="amf${dark?" dk":""}" data-amf="${k}">
-    ${m ? `<div class="amok">${m.capa?`<img src="${esc(m.capa)}" alt="">`:`<span class="rec"></span>`}<div style="min-width:0"><b>${esc(m.nome)}</b><span>${esc(m.artista||"")}${m.album&&m.album!==m.nome?" · "+esc(m.album):""}</span><small>${m.fonte==="spotify"?"Spotify":m.link?`${I.apple}Apple Music`:"sem link"}</small></div><button class="btn sm g" data-act="amTrocar" data-k="${k}">Trocar</button></div>`
+    ${m ? (st.edit ? amEditHtml(k, st) : `<div class="amok">${m.capa?`<img src="${esc(m.capa)}" alt="">`:`<span class="rec"></span>`}<div style="min-width:0"><b>${esc(m.nome)}</b><span>${esc(m.artista||"")}${m.album&&m.album!==m.nome?" · "+esc(m.album):""}</span><small>${m.fonte==="spotify"?"Spotify":m.link?`${I.apple}Apple Music`:"sem link"}</small></div><div class="amb"><button class="btn sm g" data-act="amCorrigir" data-k="${k}" title="Corrigir nome, artista ou capa">${I.edit}Corrigir</button><button class="btn sm g" data-act="amTrocar" data-k="${k}">Trocar</button></div></div>`)
     : `<div class="amrow"><input class="inp" data-am="${k}" placeholder="Cole o link do Apple Music ou escreva o nome" value="${esc(st.txt||"")}"><button class="btn sm p" data-act="amBuscar" data-k="${k}">${st.busy?"Buscando…":"Buscar"}</button></div>
       ${st.err?`<div class="amerr">${esc(st.err)}</div>`:""}
       ${st.res&&st.res.length?`<div class="amres">${st.res.map((r,i) => `<button data-act="amPick" data-k="${k}" data-i="${i}">${r.capa?`<img src="${esc(r.capa)}" alt="">`:`<span class="rec"></span>`}<span><b>${esc(r.nome)}</b><small>${esc(r.artista)}</small></span></button>`).join("")}</div>`:""}
       <div class="amhint">${I.apple}No Apple Music: Compartilhar › Copiar link. Link do Spotify também serve.</div>`}
   </div>`;
+}
+/* corrigir o que veio do link: nome, artista e capa (escolhendo entre capas encontradas) */
+function amEditHtml(k, st){
+  const m = st.m, cs = st.capas;
+  return `<div class="amed">
+    <div class="amedtop">${m.capa?`<img src="${esc(m.capa)}" alt="">`:`<span class="rec"></span>`}<div class="amedf">
+      <label><span>Música</span><input class="inp" data-amn="${k}" data-f="nome" value="${esc(m.nome||"")}"></label>
+      <label><span>Artista</span><input class="inp" data-amn="${k}" data-f="artista" value="${esc(m.artista||"")}"></label></div></div>
+    <div class="amedc"><button class="btn sm g" data-act="amCapas" data-k="${k}">${st.cbusy?"Procurando capas…":"Outra capa"}</button>${m.capa?`<button class="btn sm g" data-act="amSemCapa" data-k="${k}">Sem capa</button>`:""}<button class="btn sm p" data-act="amPronto" data-k="${k}">Pronto</button></div>
+    ${cs&&cs.length?`<div class="amcs">${cs.map((c,i) => `<button data-act="amCapa" data-k="${k}" data-i="${i}" title="${esc(c.nome)} · ${esc(c.artista)}" class="${c.capa===m.capa?"on":""}"><img src="${esc(c.capa)}" alt=""></button>`).join("")}</div>`:cs?`<div class="amerr">Não achei outras capas. Confira o nome e o artista.</div>`:""}
+  </div>`;
+}
+async function amCapas(k){
+  const st = U.am[k]; if (!st || !st.m) return;
+  st.cbusy = true; render();
+  try {
+    const r = await MUS.buscar(((st.m.nome||"") + " " + (st.m.artista||"")).trim());
+    const vistos = {}; st.capas = r.filter(x => x.capa && !vistos[x.capa] && (vistos[x.capa] = 1)).slice(0, 8);
+  } catch (e) { st.capas = []; }
+  st.cbusy = false; render();
 }
 /* o que já foi digitado na pasta ou no mês não se perde quando a música aparece */
 function guardarRascunho(){
@@ -346,7 +366,7 @@ function vitrola(){
   <div class="onde"><a href="${esc(ouvir(cur))}" target="_blank" rel="noopener">${I.apple}${cur.link?"Abrir no Apple Music":"Procurar no Apple Music"}</a></div>`:""}
   <div class="queue">${t.map((m,i) => i===U.track?"":`<div>${m.capa?`<img class="qc" src="${esc(m.capa)}" alt="">`:`<em>${i+1}</em>`}<b>${esc(m.nome)}</b><small>${esc(m.artista||"")}</small><button class="qx" data-act="tirarTrk" data-i="${i}" title="Tirar">×</button></div>`).join("")}</div>
   ${U.addSong?`<div class="vform">${musField("trk", null, true)}<div class="acts"><button class="btn sm p" data-act="salvarTrk" ${U.am.trk&&U.am.trk.m?"":"disabled"}>Guardar</button><button class="btn sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)" data-act="cancelTrk">Cancelar</button></div></div>`:""}
-  ${U.addSong?"":`<div class="vfoot"><button class="btn sm" data-act="addTrk">${I.plus}Música</button>${cur?`<button class="btn sm" data-act="tirarTrk" data-i="${U.track}">Tirar esta</button>`:""}</div>`}
+  ${U.addSong?"":`<div class="vfoot"><button class="btn sm" data-act="addTrk">${I.plus}Música</button>${cur?`<button class="btn sm" data-act="corrigirTrk">${I.edit}Corrigir</button><button class="btn sm" data-act="tirarTrk" data-i="${U.track}">Tirar esta</button>`:""}</div>`}
   ${!U.addSong&&t.some(m => !m.capa)?`<button class="vcapas" data-act="trkCapas">${U.capasBusy?"Buscando capas…":"Buscar capas que faltam"}</button>`:""}</section>`;
 }
 function folder(p, i){
@@ -704,7 +724,16 @@ async function onAct(act, el, ev){
     case "trk": { const n = trilha().length; U.track = (U.track + Number(el.dataset.d) + n) % n; break; }
     case "hbBuscar": await hbBuscar(); return;
     case "hbPick": { const st = HB.st; if (st && st.res) { st.m = st.res[Number(el.dataset.i)]; st.res = null; hbPreencher(st.m); } hbDraw(); return; }
-    case "hbTrocar": { if (HB.st) { HB.st.m = null; HB.st.res = null; HB.st.err = ""; } HB.capa = null; hbDraw(); return; }
+    case "hbCapas": { const st = HB.st; if (!st || !st.m) return; st.cbusy = true; hbDraw();
+      const v = id => ((document.getElementById(id)||{}).value || "").trim();
+      try { const r = await MUS.buscar((v("muT") || st.m.nome) + " " + (v("muA") || st.m.artista)); const vis = {}; st.capas = r.filter(x => x.capa && !vis[x.capa] && (vis[x.capa] = 1)).slice(0, 8); } catch (e) { st.capas = []; }
+      st.cbusy = false; hbDraw(); return; }
+    case "hbCapa": { const st = HB.st, c = st && st.capas && st.capas[Number(el.dataset.i)]; if (!c) return;
+      st.m = Object.assign({}, st.m, { capa:c.capa }); const tit = ((document.getElementById("muT")||{}).value || st.m.nome);
+      HB.capa = { url:c.capa, titulo:tit, busy:true, id:null };
+      capaParaSite(c.capa).then(id => { if (HB.capa && HB.capa.url === c.capa) { HB.capa.id = id; HB.capa.busy = false; hbDraw(); } }).catch(() => { if (HB.capa) { HB.capa.busy = false; HB.capa.falhou = true; hbDraw(); } });
+      hbDraw(); return; }
+    case "hbTrocar": { if (HB.st) { HB.st.m = null; HB.st.res = null; HB.st.err = ""; HB.st.capas = null; } HB.capa = null; hbDraw(); return; }
     case "trkCapas": {
       if (U.capasBusy) return; U.capasBusy = true; render();
       const t = trilha().slice(); let n = 0;
@@ -714,10 +743,16 @@ async function onAct(act, el, ev){
       }
       U.capasBusy = false; if (n) await setCfg({ trilha:t }); toast(n ? `Capa encontrada para ${n} música${n===1?"":"s"}` : "Não achei capas novas"); break;
     }
-    case "addTrk": U.addSong = true; U.tdraft = {}; delete U.am.trk; break;
+    case "addTrk": U.addSong = true; U.trkIdx = null; U.tdraft = {}; delete U.am.trk; break;
+    case "corrigirTrk": { const cur = trilha()[U.track]; if (!cur) return; U.addSong = true; U.trkIdx = U.track; delete U.am.trk; U.am.trk = { m:Object.assign({}, cur), res:null, busy:false, err:"", txt:cur.link||"", edit:true, capas:null }; break; }
     case "amBuscar": guardarRascunho(); await amBuscar(el.dataset.k); return;
     case "amPick": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st && st.res) { st.m = st.res[Number(el.dataset.i)]; st.res = null; } break; }
-    case "amTrocar": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st) { st.m = null; st.res = null; st.err = ""; } break; }
+    case "amCorrigir": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st && st.m) { st.m = Object.assign({}, st.m); st.edit = true; st.capas = null; } break; }
+    case "amPronto": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st) { st.edit = false; st.capas = null; } break; }
+    case "amCapas": guardarRascunho(); await amCapas(el.dataset.k); return;
+    case "amCapa": { guardarRascunho(); const st = U.am[el.dataset.k], c = st && st.capas && st.capas[Number(el.dataset.i)]; if (c) { st.m.capa = c.capa; if (!st.m.album || st.m.album === "") st.m.album = c.album || ""; } break; }
+    case "amSemCapa": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st && st.m) st.m.capa = ""; break; }
+    case "amTrocar": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st) { st.m = null; st.res = null; st.err = ""; st.edit = false; st.capas = null; } break; }
     case "mesEditar": U.mesEdit = el.dataset.ym; U.mesDraft = null; delete U.am.mes; break;
     case "mesCancelar": U.mesEdit = null; U.mesDraft = null; delete U.am.mes; break;
     case "mesSalvar": {
@@ -727,12 +762,15 @@ async function onAct(act, el, ev){
       U.mesEdit = null; U.mesDraft = null; delete U.am.mes; toast("Mês guardado"); break;
     }
     case "mesFotos": { const ym = el.dataset.ym; openPicker({ title:`Favoritas de ${MES[Number(ym.slice(5,7))-1]} de ${ym.slice(0,4)}`, sel:favoritasDoMes(ym).l.map(f => f.id), max:MES_MAX, target:"mes", ym, only:f => String(fotoData(f)).slice(0,7) === ym, hint:"Até 5. A primeira que você tocar fica grande.", upload:true }); return; }
-    case "cancelTrk": U.addSong = false; U.tdraft = {}; break;
+    case "cancelTrk": U.addSong = false; U.trkIdx = null; U.tdraft = {}; delete U.am.trk; break;
     case "salvarTrk": {
       const g = k => (($(`[data-in="${k}"]`, root.foto)||{}).value || U.tdraft[k] || "").trim();
       const m = U.am.trk && U.am.trk.m; void g;
       if (!m) { toast("Cole o link do Apple Music e toque em Buscar"); return; }
-      const t = trilha().concat([m]); delete U.am.trk; await setCfg({ trilha:t }); U.track = t.length - 1; U.addSong = false; U.tdraft = {}; toast("Música guardada na vitrola"); break;
+      const lim = Object.assign({}, m); lim.nome = String(lim.nome||"").trim(); lim.artista = String(lim.artista||"").trim();
+      if (!lim.nome) { toast("Escreva o nome da música"); return; }
+      const t = trilha().slice(); if (U.trkIdx != null && t[U.trkIdx]) t[U.trkIdx] = lim; else t.push(lim);
+      delete U.am.trk; await setCfg({ trilha:t }); U.track = U.trkIdx != null ? U.trkIdx : t.length - 1; const ed = U.trkIdx != null; U.trkIdx = null; U.addSong = false; U.tdraft = {}; toast(ed ? "Música corrigida" : "Música guardada na vitrola"); break;
     }
     case "posts": U.velha = "posts"; route(); return;
     case "voltarNova": U.velha = null; route(); window.scrollTo(0, 0); return;
@@ -812,6 +850,8 @@ function bind(){
   document.addEventListener("input", ev => {
     const ak = ev.target.dataset && ev.target.dataset.am;
     if (ak && U.am[ak]) { U.am[ak].txt = ev.target.value; return; }
+    const an = ev.target.dataset && ev.target.dataset.amn;
+    if (an && U.am[an] && U.am[an].m) { U.am[an].m[ev.target.dataset.f] = ev.target.value; return; }
     const k = ev.target.dataset && ev.target.dataset.in; if (!k || !ev.target.closest(".cf-root")) return;
     if (k === "q") { U.q = ev.target.value; const r = $("[data-rail]", root.cert); if (r) r.innerHTML = PX(railHtml()); }
     if (k === "tnome" || k === "tart" || k === "tlink") U.tdraft[k] = ev.target.value;
@@ -865,7 +905,9 @@ const HB = { st:null, capa:null };
 function hbBox(){
   const st = HB.st || (HB.st = { m:null, res:null, busy:false, err:"", txt:"" });
   const m = st.m;
-  return PX(`<div class="amf">${m ? `<div class="amok">${m.capa?`<img src="${esc(m.capa)}" alt="">`:`<span class="rec"></span>`}<div style="min-width:0"><b>${esc(m.nome)}</b><span>${esc(m.artista||"")}</span><small>${m.fonte==="spotify"?"Spotify":`${I.apple}Apple Music`}${HB.capa&&HB.capa.busy?" · guardando a capa…":""}</small></div><button type="button" class="btn sm g" data-act="hbTrocar">Trocar</button></div>`
+  return PX(`<div class="amf">${m ? `<div class="amok">${m.capa?`<img src="${esc(m.capa)}" alt="">`:`<span class="rec"></span>`}<div style="min-width:0"><b>${esc(m.nome)}</b><span>${esc(m.artista||"")}</span><small>${m.fonte==="spotify"?"Spotify":`${I.apple}Apple Music`}${HB.capa&&HB.capa.busy?" · guardando a capa…":""}</small></div><div class="amb"><button type="button" class="btn sm g" data-act="hbCapas">${st.cbusy?"Procurando…":"Outra capa"}</button><button type="button" class="btn sm g" data-act="hbTrocar">Trocar</button></div></div>
+      ${st.capas&&st.capas.length?`<div class="amcs">${st.capas.map((c,i) => `<button type="button" data-act="hbCapa" data-i="${i}" class="${c.capa===m.capa?"on":""}" title="${esc(c.nome)} · ${esc(c.artista)}"><img src="${esc(c.capa)}" alt=""></button>`).join("")}</div>`:st.capas?`<div class="amerr">Não achei outras capas. Confira o nome e o artista nos campos abaixo.</div>`:""}
+      <div class="amhint">Veio algo errado? Corrija a música e o artista nos campos abaixo.</div>`
     : `<div class="amrow"><input class="inp" data-hb="1" placeholder="Cole o link do Apple Music ou escreva o nome" value="${esc(st.txt||"")}"><button type="button" class="btn sm p" data-act="hbBuscar">${st.busy?"Buscando…":"Buscar"}</button></div>
       ${st.err?`<div class="amerr">${esc(st.err)}</div>`:""}
       ${st.res&&st.res.length?`<div class="amres">${st.res.map((r,i) => `<button type="button" data-act="hbPick" data-i="${i}">${r.capa?`<img src="${esc(r.capa)}" alt="">`:`<span class="rec"></span>`}<span><b>${esc(r.nome)}</b><small>${esc(r.artista)}</small></span></button>`).join("")}</div>`:""}
@@ -899,7 +941,7 @@ function hbHookSalvar(){
   if (typeof window.dbPut !== "function" || window.dbPut.__cf) return;
   const orig = window.dbPut;
   const novo = function(col, id, data, del){
-    if (col === "musica" && !del && data && data.titulo && HB.capa && !data.capaId && String(data.titulo).trim() === String(HB.capa.titulo).trim()) {
+    if (col === "musica" && !del && data && data.titulo && HB.capa && !data.capaId) {
       if (HB.capa.id) data.capaId = HB.capa.id;
       data.capaUrl = HB.capa.url;
       if (!HB.capa.id) { const pend = HB.capa; const t0 = Date.now(); const esperar = () => { if (pend.id) { data.capaId = pend.id; orig("musica", id, data); try { renderMusica(); } catch (e) {} } else if (!pend.falhou && Date.now() - t0 < 15000) setTimeout(esperar, 400); }; setTimeout(esperar, 400); }
