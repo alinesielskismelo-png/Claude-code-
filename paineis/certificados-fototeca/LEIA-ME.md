@@ -25,7 +25,7 @@ e não trocando o bloco inteiro.
 ## v7 (15/12/2026): Memórias do mês e músicas pelo Apple Music
 - Fototeca abre na aba "Memórias do mês": um capítulo por mês (desde `cfconfig/geral.mesesDesde`, padrão 2026-10),
   do mais antigo para o mais novo, com rolagem lateral. Dados em `ftmeses/AAAA-MM` {fotos (até 5), texto, musica}.
-  Sem escolha, o mês mostra uma seleção automática (♥, depois com recordação, depois espalhadas pelos dias).
+  O mês começa vazio: ela escolhe as fotos, o texto e a música (pedido de 14/12).
 - Músicas (vitrola, pastas, certificados, meses): cola o link do Apple Music (ou escreve o nome) e o servidor
   `apple-music` do site (lib/musica.ts, PR #18) devolve nome, artista, capa e link. `window.__musica` fica exposto.
 - Hobbies › Música do momento: o bloco acrescenta o mesmo campo no formulário (#muT/#muA/#muU) e grava a capa

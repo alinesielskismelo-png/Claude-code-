@@ -363,8 +363,7 @@ function grid(list, cls){
 }
 /* ---------- memórias favoritas do mês ---------- */
 /* Um capítulo por mês, de outubro de 2026 até o mês atual, do mais antigo para o mais novo.
-   Enquanto ela não escolhe, o mês mostra uma seleção automática: favoritas (♥) primeiro,
-   depois as que têm recordação, depois as mais recentes. Dados: ftmeses/AAAA-MM {fotos, texto, musica}. */
+   O mês começa vazio e ela monta: favoritas, texto e música. Dados: ftmeses/AAAA-MM {fotos, texto, musica}. */
 const MES_MAX = 5;
 const ymNow = () => today().slice(0,7);
 function mesesLista(){
@@ -377,17 +376,8 @@ const fotosDoMes = ym => fotos().filter(f => String(fotoData(f)).slice(0,7) === 
 function favoritasDoMes(ym){
   const d = S.meses[ym], todas = fotosDoMes(ym);
   if (d && Array.isArray(d.fotos) && d.fotos.length) return { auto:false, l:d.fotos.map(id => S.fotos[id]).filter(Boolean), total:todas.length };
-  /* automática: favoritas e fotos com recordação primeiro; o resto espalhado pelos dias do mês */
-  const cron = todas.slice().sort((a,b) => String(fotoData(a)).localeCompare(String(fotoData(b))) || (a.criada||0)-(b.criada||0));
-  const l = cron.filter(f => f.fav).concat(cron.filter(f => !f.fav && f.recordacao)).slice(0, MES_MAX);
-  const dias = {}; cron.forEach(f => { if (!l.includes(f)) (dias[fotoData(f)] = dias[fotoData(f)] || []).push(f); });
-  const ks = Object.keys(dias).sort(), falta = MES_MAX - l.length;
-  if (falta > 0 && ks.length) {
-    const passo = ks.length / falta;
-    for (let i = 0; i < falta && i < ks.length; i++) { const g = dias[ks[Math.floor(i * passo)]]; l.push(g[Math.floor(g.length / 2)]); }
-    if (l.length < MES_MAX) cron.forEach(f => { if (l.length < MES_MAX && !l.includes(f)) l.push(f); });
-  }
-  return { auto:true, l, total:todas.length };
+  /* sem escolha, o mês fica vazio: ela monta cada capítulo */
+  return { auto:false, l:[], total:todas.length };
 }
 const nomeMes = ym => { const m = Number(ym.slice(5,7)); return MES[m-1][0].toUpperCase() + MES[m-1].slice(1); };
 function mesCard(ym, n){
