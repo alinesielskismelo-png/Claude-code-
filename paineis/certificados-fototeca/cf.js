@@ -520,7 +520,7 @@ function sorteioDoDia(){
   return lista.slice(0, HOME_N);
 }
 function homeCard(){
-  const todas = fotos(), sel = sorteioDoDia(), t = trilha()[0], pin = certs().filter(c => c.fixado).sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")))[0];
+  const todas = fotos(), sel = sorteioDoDia(), t = trilha().find(m => m && m.nome), pin = certs().filter(c => c.fixado).sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")))[0];
   if (!sel.length && !pin) return "";
   return `<div class="home hwide">${sel.length?`<section class="card mural hfoto"><div class="ch pad hhead"><div><div class="eb">Sorteio do dia <span class="sp">✦</span></div><h2>Minha <em>fototeca</em></h2><div class="hsub">${sel.length} de ${todas.length} fotos · outra seleção à meia-noite</div></div><a class="btn sm" href="#fototeca">Ver fototeca</a></div>
       <div class="hgrid">${sel.map((f, i) => `<button class="ht${i === 0 ? " big" : ""}" data-act="homeFoto" data-id="${esc(f.id)}" title="${esc(legenda(f))}"><img src="${esc(url(f.assetId))}" alt="${esc(legenda(f))}" loading="lazy"></button>`).join("")}</div>
