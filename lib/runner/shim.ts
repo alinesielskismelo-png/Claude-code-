@@ -225,6 +225,16 @@ var assetsApi = {
   url: function(id){ return "/_blob/" + id; }
 };
 
+/* ---------- avisos do navegador (Notification): o iframe não pode pedir permissão; a página pai mostra ---------- */
+var notifyApi = {
+  state: function(){ return rpc("notify:state", []); },
+  ask: function(){ return rpc("notify:ask", []); },
+  send: function(title, body, opts){
+    opts = opts || {};
+    return rpc("notify", [String(title || "").slice(0, 120), String(body || "").slice(0, 300), String(opts.tag || "").slice(0, 60), !!opts.urgent]);
+  }
+};
+
 window.claude = {
   complete: complete,
   use: function(name){
@@ -232,6 +242,7 @@ window.claude = {
     if (name === "sample") return Promise.resolve(sample);
     if (name === "mcp") return Promise.resolve(mcpApi);
     if (name === "assets") return Promise.resolve(assetsApi);
+    if (name === "notify") return Promise.resolve(notifyApi);
     return Promise.reject(err("not_granted", "Recurso \"" + name + "\" ainda não existe nesta plataforma"));
   }
 };

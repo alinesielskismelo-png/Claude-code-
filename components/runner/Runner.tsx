@@ -109,6 +109,29 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
           return answer(id, undefined, { code: "upload_failed", message: "Sem conexão com o site." });
         }
       }
+      if (method === "notify:state") {
+        return answer(id, typeof Notification === "undefined" ? "unsupported" : Notification.permission);
+      }
+      if (method === "notify:ask") {
+        if (typeof Notification === "undefined") return answer(id, "unsupported");
+        try { return answer(id, await Notification.requestPermission()); } catch { return answer(id, Notification.permission); }
+      }
+      if (method === "notify" && Array.isArray(args)) {
+        if (typeof Notification === "undefined" || Notification.permission !== "granted") return answer(id, false);
+        const [t, body, tag, urgent] = args as [string, string, string, boolean];
+        try {
+          const n = new Notification(String(t).slice(0, 120), {
+            body: String(body || "").slice(0, 300),
+            tag: tag ? String(tag).slice(0, 60) : undefined,
+            requireInteraction: !!urgent,
+            icon: "/apple-icon.png",
+          });
+          n.onclick = () => { window.focus(); n.close(); };
+          return answer(id, true);
+        } catch {
+          return answer(id, false);
+        }
+      }
       answer(id, undefined, method === "complete"
         ? { code: "not_granted", message: "A IA não está disponível neste site." }
         : { code: "unknown_method", message: method });

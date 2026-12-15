@@ -3,13 +3,13 @@ module.exports = function demo() {
   const T0 = new Date('2026-12-15T13:00:00-03:00').getTime();
   const NOWT = new Date('2026-12-15T15:42:00-03:00').getTime();
   let n = 0; const id = () => 'd' + (++n);
-  const row = (data, hora, proc, reu, st, info, degr, pdf, obs) => ({ id: id(), data, hora, proc, aut: 'MINISTERIO PUBLICO', reu, mag: 'Juiz Titular', sit: 'A Realizar', acao: 'Concluir', st, info, degr, pdf, obs: obs || '' });
-  const vazia = () => ({ id: id(), data: '', hora: '', proc: '', aut: '', reu: '', mag: '', sit: '', acao: '', st: '', info: false, degr: false, pdf: false, obs: '' });
+  const nome = s => s.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Dos|Das|E) /g, (m, w) => ' ' + w.toLowerCase() + ' ');
+  const row = (data, hora, proc, reu, st, info, degr, pdf, obs) => ({ id: id(), data, hora, proc, aut: 'Ministério Público', reu: nome(reu), mag: 'Juiz Titular', sit: 'A Realizar', acao: 'Concluir', st, info, degr, pdf, obs: obs || '' });
+  const vazia = () => ({ id: id(), data: '', hora: '', proc: '', aut: '', reu: '', mag: '', sit: '', acao: '', st: '', info: false, degr: '', pdf: false, obs: '' });
   return {
-    v: 1,
-    timer: { start: T0, pausedAt: null, pausedMs: 0, durMin: 300, fim: null, logged: false, aviso30: false },
-    horas: { '2026-12-14': 300 },
-    foco: { min: 25, lbl: 'Revisar rascunho da AIJ das 14:15', end: NOWT + 14 * 60000 + 32000, total: 25 * 60000, dia: '2026-12-15', n: 2, mins: 50 },
+    v: 2,
+    jornada: { start: T0, extra: true, fimManual: null, durMin: 300, av5: false, av12: false, egesp: false },
+    foco: { modo: 'cont', h: 0, m: 40, lbl: 'Revisar rascunho da AIJ das 14:15', end: NOWT + 26 * 60000 + 32000, left: null, total: 40 * 60000, cStart: null, cAcc: 0 },
     tarefas: { dia: '2026-12-15', itens: [
       { id: id(), t: 'Juntar a ata da audiência de ontem', done: true, at: 1 },
       { id: id(), t: 'Conferir mandado de condução coercitiva', done: true, at: 2 },
@@ -20,31 +20,31 @@ module.exports = function demo() {
     tab: 'rasc',
     pautas: {
       rasc: { rows: [
-        row('07/01/2027', '13:45', '5761234.18', 'CARLOS EDUARDO MENDES SOUZA', 'ok', true, true, true),
-        row('07/01/2027', '14:15', '5708812.26', 'RAFAEL AUGUSTO LIMA PRADO', 'and', true, true, false, 'Laudo ainda não juntado; perguntar à Defensoria.'),
-        row('07/01/2027', '14:45', '5730451.90', 'JOSÉ ROBERTO ALVES TEIXEIRA', 'and', true, false, false),
-        row('07/01/2027', '15:15', '5699105.44', 'LEANDRO MOURA CASTRO', 'nao', false, false, false),
-        row('07/01/2027', '15:45', '5742290.03', 'DIEGO HENRIQUE ROCHA', '', false, false, false)
+        row('07/01/2027', '13:45', '5761234.18', 'CARLOS EDUARDO MENDES SOUZA', 'ok', true, 'sim', true),
+        row('07/01/2027', '14:15', '5708812.26', 'RAFAEL AUGUSTO LIMA PRADO', 'and', true, 'sim', false, 'Laudo ainda não juntado; perguntar à Defensoria.'),
+        row('07/01/2027', '14:45', '5730451.90', 'JOSÉ ROBERTO ALVES TEIXEIRA', 'and', true, 'nao', false),
+        row('07/01/2027', '15:15', '5699105.44', 'LEANDRO MOURA CASTRO', 'nao', false, '', false),
+        row('07/01/2027', '15:45', '5742290.03', 'DIEGO HENRIQUE ROCHA', '', false, '', false)
       ], hist: [
         { id: 'h1', data: '10/12/2026', at: 1, rows: [
-          row('10/12/2026', '13:45', '5611020.11', 'ANDERSON PAIVA NUNES', 'ok', true, true, true),
-          row('10/12/2026', '14:15', '5620044.72', 'FÁBIO CÉSAR DUARTE', 'ok', true, true, true),
-          row('10/12/2026', '14:45', '5633817.50', 'MATEUS VIEIRA GOMES', 'ok', true, true, true),
-          row('10/12/2026', '15:15', '5640099.08', 'PAULO SÉRGIO RAMOS', 'ok', true, true, true),
-          row('10/12/2026', '15:45', '5651177.36', 'RENATO DIAS FREITAS', 'ok', true, true, true)] },
+          row('10/12/2026', '13:45', '5611020.11', 'ANDERSON PAIVA NUNES', 'ok', true, 'sim', true),
+          row('10/12/2026', '14:15', '5620044.72', 'FÁBIO CÉSAR DUARTE', 'ok', true, 'nao', true),
+          row('10/12/2026', '14:45', '5633817.50', 'MATEUS VIEIRA GOMES', 'ok', true, 'sim', true),
+          row('10/12/2026', '15:15', '5640099.08', 'PAULO SÉRGIO RAMOS', 'ok', true, 'sim', true),
+          row('10/12/2026', '15:45', '5651177.36', 'RENATO DIAS FREITAS', 'ok', true, 'sim', true)] },
         { id: 'h2', data: '03/12/2026', at: 0, rows: [
-          row('03/12/2026', '14:00', '5590331.40', 'VINÍCIUS COSTA BRAGA', 'ok', true, true, true)] }
+          row('03/12/2026', '14:00', '5590331.40', 'VINÍCIUS COSTA BRAGA', 'ok', true, 'sim', true)] }
       ] },
       corr: { rows: [
-        row('17/12/2026', '13:45', '5512908.77', 'GUSTAVO HENRIQUE SALES', 'ok', true, true, true),
-        row('17/12/2026', '14:15', '5520173.61', 'RODRIGO FERNANDES LUZ', 'ok', true, true, true),
-        row('17/12/2026', '14:45', '5538846.12', 'MARCELO ANTÔNIO REIS', 'and', true, true, false),
-        row('17/12/2026', '15:15', '5541620.95', 'THIAGO BARBOSA PINTO', 'nao', false, false, false),
-        row('17/12/2026', '15:45', '5559304.28', 'BRUNO CARVALHO MELO', 'nao', false, false, false)
+        row('17/12/2026', '13:45', '5512908.77', 'GUSTAVO HENRIQUE SALES', 'ok', true, 'sim', true),
+        row('17/12/2026', '14:15', '5520173.61', 'RODRIGO FERNANDES LUZ', 'ok', true, 'sim', true),
+        row('17/12/2026', '14:45', '5538846.12', 'MARCELO ANTÔNIO REIS', 'and', true, 'sim', false),
+        row('17/12/2026', '15:15', '5541620.95', 'THIAGO BARBOSA PINTO', 'nao', false, '', false),
+        row('17/12/2026', '15:45', '5559304.28', 'BRUNO CARVALHO MELO', 'nao', false, '', false)
       ], hist: [] },
       retr: { rows: [
-        row('18/12/2026', '09:00', '5487710.33', 'ÉDSON LUIZ MARTINS', 'and', true, false, false),
-        row('18/12/2026', '09:20', '5490268.57', 'FELIPE ARAÚJO CUNHA', 'nao', false, false, false),
+        row('18/12/2026', '09:00', '5487710.33', 'ÉDSON LUIZ MARTINS', 'and', true, '', false),
+        row('18/12/2026', '09:20', '5490268.57', 'FELIPE ARAÚJO CUNHA', 'nao', false, '', false),
         vazia(), vazia()
       ], hist: [] }
     },

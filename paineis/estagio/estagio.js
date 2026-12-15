@@ -1,5 +1,5 @@
-/* Área do Estágio — timer de turno, foco, tarefas do dia, pautas do Projudi, calendário e anotações.
-   Dados: localStorage "estagio:v1" (no Workspace o localStorage é salvo no servidor). */
+/* Área do Estágio (v2) — jornada, foco, tarefas do dia, pautas do Projudi, calendário e anotações.
+   Dados: localStorage "estagio:v1" (no Workspace o localStorage é salvo no servidor). Nada de som: avisos pelo navegador. */
 (function () {
   'use strict';
   var KEY = 'estagio:v1';
@@ -7,6 +7,7 @@
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
   var NOW = function () { return window.__EG_NOW ? window.__EG_NOW() : Date.now(); };
+  var EXTRA = 12 * 60000;
 
   var TABS = [
     { id: 'rasc', nome: 'Rascunho AIJ', linhas: 5 },
@@ -14,12 +15,6 @@
     { id: 'retr', nome: 'Retratação', linhas: 4 }
   ];
   var ST = { '': { nome: 'Sem status', c: 's0' }, nao: { nome: 'Não iniciada', c: 's1' }, and: { nome: 'Em andamento', c: 's2' }, ok: { nome: 'Concluída', c: 's3' } };
-  var CHK = [
-    { k: 'info', nome: 'Infos', dica: 'Chequei as informações no Projudi' },
-    { k: 'degr', nome: 'Degravação', dica: 'Vi a degravação' },
-    { k: 'pdf', nome: 'PDF', dica: 'Gerei o PDF' }
-  ];
-  var TIPOS = { comp: 'Compromisso', even: 'Evento', tare: 'Tarefa' };
   var NCORES = ['c1', 'c2', 'c3', 'c0'];
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var SEM = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
@@ -32,40 +27,51 @@
   function hoje() { return dkey(new Date(NOW())); }
   function fromKey(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function hm(ts) { var d = new Date(ts); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-  function dur(ms, seg) {
-    ms = Math.max(0, ms); var s = Math.floor(ms / 1000);
-    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-    return seg ? h + ':' + pad(m) + ':' + pad(x) : h + 'h' + pad(m);
-  }
-  function mmss(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+  function hms(ms) { ms = Math.max(0, ms); var s = Math.floor(ms / 1000); return Math.floor(s / 3600) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60); }
+  function hmsUp(ms) { ms = Math.max(0, ms); var s = Math.ceil(ms / 1000); return Math.floor(s / 3600) + ':' + pad(Math.floor((s % 3600) / 60)) + ':' + pad(s % 60); }
+  function curto(ms) { var s = Math.ceil(Math.max(0, ms) / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? h + ':' + pad(m) + ':' + pad(x) : pad(m) + ':' + pad(x); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function ic(id) { return '<svg class="ic"><use href="#i-' + id + '"/></svg>'; }
+  function dataExtenso(d) { return d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear(); }
+  function nomeProprio(s) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (!s) return s;
+    if (/^minist[eé]rio p[uú]blico$/i.test(s)) return 'Ministério Público';
+    if (s !== s.toUpperCase()) return s;
+    return s.toLowerCase()
+      .replace(/(^|[\s\/\-'(])([a-zà-ü])/g, function (m, a, b) { return a + b.toUpperCase(); })
+      .replace(/ (Da|De|Do|Das|Dos|E|Di|Du|Del)(?= )/g, function (m, w) { return ' ' + w.toLowerCase(); });
+  }
 
   /* ---------------- estado ---------------- */
-  function linhaVazia() { return { id: uid(), data: '', hora: '', proc: '', aut: '', reu: '', mag: '', sit: '', acao: '', st: '', info: false, degr: false, pdf: false, obs: '' }; }
+  function linhaVazia() { return { id: uid(), data: '', hora: '', proc: '', aut: '', reu: '', mag: '', sit: '', acao: '', st: '', info: false, degr: '', pdf: false, obs: '' }; }
   function pautaVazia(t) { var rows = []; for (var i = 0; i < t.linhas; i++) rows.push(linhaVazia()); return { rows: rows, hist: [] }; }
+  function jornadaVazia(dur) { return { start: null, extra: false, fimManual: null, durMin: dur || 300, av5: false, av12: false, egesp: false }; }
   function padrao() {
     var p = {}; TABS.forEach(function (t) { p[t.id] = pautaVazia(t); });
     return {
-      v: 1,
-      timer: { start: null, pausedAt: null, pausedMs: 0, durMin: 300, fim: null, logged: false, aviso30: false },
-      horas: {},
-      foco: { min: 25, lbl: '', end: null, total: 0, dia: '', n: 0, mins: 0 },
+      v: 2,
+      jornada: jornadaVazia(),
+      foco: { modo: 'cont', h: 0, m: 25, lbl: '', end: null, left: null, total: 0, cStart: null, cAcc: 0 },
       tarefas: { dia: hoje(), itens: [] },
-      tab: 'rasc',
-      pautas: p,
-      agenda: [],
-      notas: [],
-      ncor: 'c1'
+      tab: 'rasc', pautas: p, agenda: [], notas: [], ncor: 'c1'
     };
   }
   var S;
   try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
-  if (!S || S.v !== 1) S = padrao();
+  if (!S || typeof S !== 'object') S = padrao();
   (function migrar() {
     var d = padrao();
+    if (S.v !== 2) { // v1 -> v2: jornada nova, foco novo; pautas/tarefas/agenda/notas ficam
+      S.jornada = d.jornada; S.foco = d.foco; delete S.timer; delete S.horas; S.v = 2;
+    }
     Object.keys(d).forEach(function (k) { if (S[k] == null) S[k] = d[k]; });
-    TABS.forEach(function (t) { if (!S.pautas[t.id]) S.pautas[t.id] = pautaVazia(t); if (!S.pautas[t.id].hist) S.pautas[t.id].hist = []; });
+    TABS.forEach(function (t) {
+      if (!S.pautas[t.id]) S.pautas[t.id] = pautaVazia(t);
+      var p = S.pautas[t.id]; if (!p.hist) p.hist = [];
+      var fix = function (r) { if (r.degr === true) r.degr = 'sim'; else if (r.degr !== 'sim' && r.degr !== 'nao') r.degr = ''; };
+      p.rows.forEach(fix); p.hist.forEach(function (h) { h.rows.forEach(fix); });
+    });
     if (!TABS.some(function (t) { return t.id === S.tab; })) S.tab = 'rasc';
   })();
   var saveT = null;
@@ -84,135 +90,146 @@
     $('egToastBtn').style.display = undo ? '' : 'none';
     $('egToast').classList.add('on');
     clearTimeout(toastT);
-    toastT = setTimeout(function () { $('egToast').classList.remove('on'); toastUndo = null; }, undo ? 7000 : 3600);
+    toastT = setTimeout(function () { $('egToast').classList.remove('on'); toastUndo = null; }, undo ? 7000 : 4200);
   }
   $('egToastBtn').addEventListener('click', function () {
     var u = toastUndo; toastUndo = null; $('egToast').classList.remove('on');
     if (u) { u(); save(); }
   });
 
-  /* ---------------- som ---------------- */
-  var actx = null;
-  function audio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} return actx; }
-  function chime(n) {
-    var a = audio(); if (!a) return;
-    var notas = [659.25, 783.99, 987.77, 1318.5];
-    for (var i = 0; i < (n || 2); i++) {
-      var o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + i * 0.22;
-      o.type = 'sine'; o.frequency.value = notas[i % notas.length];
-      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
-      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 1);
-    }
+  /* ---------------- avisos do navegador ---------------- */
+  var notif = { state: 'default', api: null };
+  function nativeNotify() { notif.api = null; notif.state = ('Notification' in window) ? Notification.permission : 'unsupported'; renderBell(); }
+  function initNotify() {
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude.use('notify').then(function (api) { notif.api = api; return api.state(); })
+        .then(function (s) { notif.state = s; renderBell(); }, nativeNotify);
+    } else nativeNotify();
   }
-  root.addEventListener('pointerdown', audio, { once: true });
+  function askNotify() {
+    var done = function (s) { notif.state = s; renderBell(); if (s === 'granted') toast('Avisos ativados: fim da jornada e do foco aparecem como notificação.'); else if (s === 'denied') toast('O navegador bloqueou os avisos. Libere em Notificações, no cadeado da barra de endereço.'); };
+    if (notif.api) notif.api.ask().then(done, function () { nativeNotify(); });
+    else if ('Notification' in window) { try { Notification.requestPermission().then(done); } catch (e) { done(Notification.permission); } }
+  }
+  function avisar(titulo, corpo, urgente, tag) {
+    if (notif.state !== 'granted') return;
+    if (notif.api) { notif.api.send(titulo, corpo, { tag: tag || '', urgent: !!urgente }).catch(function () {}); return; }
+    try { var n = new Notification(titulo, { body: corpo, tag: tag || undefined, requireInteraction: !!urgente }); n.onclick = function () { window.focus(); n.close(); }; } catch (e) {}
+  }
+  function renderBell() {
+    var b = $('egBell'), s = notif.state;
+    b.hidden = s === 'unsupported';
+    b.className = 'eg-bell' + (s === 'granted' ? ' on' : s === 'denied' ? ' off' : '');
+    b.querySelector('span').textContent = s === 'granted' ? 'Avisos ativos' : s === 'denied' ? 'Avisos bloqueados' : 'Ativar avisos';
+    b.title = s === 'granted' ? 'Você recebe notificação no fim da jornada e do foco' : s === 'denied' ? 'Libere as notificações deste site no cadeado da barra de endereço' : 'Permitir que o site avise no fim da jornada e do foco';
+  }
 
-  /* ---------------- scroll: nunca pular para o topo ---------------- */
+  /* ---------------- rolagem: nunca pular para o topo ---------------- */
   function keep(el, fn) { var t = el ? el.scrollTop : 0, y = window.scrollY; fn(); if (el) el.scrollTop = t; if (Math.abs(window.scrollY - y) > 2) window.scrollTo(window.scrollX, y); }
   function focusNoScroll(el) { if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
 
-  /* ================= TIMER DO ESTÁGIO ================= */
-  function T() { return S.timer; }
-  function durMs() { return T().durMin * 60000; }
-  function trabalhado(now) {
-    var t = T(); if (!t.start) return 0;
-    var fim = t.fim || now;
-    var pausa = t.pausedMs + (t.pausedAt ? Math.max(0, fim - t.pausedAt) : 0);
-    return Math.max(0, fim - t.start - pausa);
+  /* ================= JORNADA ================= */
+  function J() { return S.jornada; }
+  function jBase() { return J().start + J().durMin * 60000; }
+  function jLimite() { return jBase() + (J().extra ? EXTRA : 0); }
+  function jEstado(now) {
+    var j = J(); if (!j.start) return 'idle'; if (j.fimManual) return 'fim';
+    if (now < jBase()) return 'run';
+    if (j.extra && now < jBase() + EXTRA) return 'extra';
+    return 'fim';
   }
-  function estado() { var t = T(); if (!t.start) return 'idle'; if (t.fim) return 'fim'; if (t.pausedAt) return 'pausa'; return 'run'; }
-  function registrarHoras() {
-    var t = T(); if (!t.start || t.logged) return;
-    var k = dkey(new Date(t.start));
-    S.horas[k] = (S.horas[k] || 0) + Math.round(trabalhado(NOW()) / 60000);
-    t.logged = true;
-  }
-  function concluirTurno(auto) {
-    var t = T(); if (!t.start || t.fim) return;
-    var now = NOW();
-    if (t.pausedAt) { t.pausedMs += now - t.pausedAt; t.pausedAt = null; }
-    if (auto) { t.fim = t.start + t.pausedMs + durMs(); } else t.fim = now;
-    registrarHoras();
-    save();
-  }
-  function novoTurno(startTs) {
-    S.timer = { start: startTs, pausedAt: null, pausedMs: 0, durMin: T().durMin || 300, fim: null, logged: false, aviso30: false };
-    save(); renderTimer(true);
-  }
-  function semana() {
-    var d = new Date(NOW()); var dow = (d.getDay() + 6) % 7; var seg = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow);
-    var tot = 0, dias = 0;
-    for (var i = 0; i < 7; i++) {
-      var k = dkey(new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + i));
-      var m = S.horas[k] || 0;
-      if (k === hoje() && T().start && !T().logged && dkey(new Date(T().start)) === k) m += Math.round(trabalhado(NOW()) / 60000);
-      if (m > 0) { tot += m; dias++; }
-    }
-    return { min: tot, dias: dias };
-  }
-  var lastBtnState = '';
-  function renderTimer(force) {
-    var now = NOW(), st = estado(), t = T(), w = trabalhado(now), D = durMs();
-    var rest = Math.max(0, D - w), frac = Math.min(1, w / D);
-    $('egBig').textContent = st === 'fim' ? dur(w, false) : dur(rest, true);
-    $('egBigLbl').textContent = { idle: 'para começar', run: 'faltam', pausa: 'em pausa', fim: (w >= D - 1000 ? 'turno cumprido' : 'cumpridas hoje') }[st];
-    $('egPct').textContent = st === 'idle' ? '' : Math.floor(frac * 100) + '%';
-    $('egRingBar').style.strokeDashoffset = String(552.92 * (1 - frac));
-    $('egFStart').textContent = t.start ? hm(t.start) : '—';
-    var saida = t.start ? (t.fim || (now + rest)) : null;
-    $('egFEnd').textContent = saida ? hm(saida) : '—';
-    $('egFDone').textContent = dur(w, false);
-    $('egDurLbl').textContent = (t.durMin / 60) + 'h';
-    $('egTTitle').textContent = st === 'fim' ? (w >= D - 1000 ? 'Turno cumprido' : 'Turno encerrado') : 'Turno de ' + (t.durMin / 60) + ' horas';
-    var s = semana();
-    $('egWeek').innerHTML = 'Esta semana: <b>' + dur(s.min * 60000, false) + '</b> em ' + s.dias + (s.dias === 1 ? ' dia' : ' dias') + (st === 'pausa' ? ' · a pausa não conta tempo e empurra a saída' : '');
+  var confirmEnd = false, confirmT = null, jBtnKey = '';
+  function renderJornada(force) {
+    var now = NOW(), j = J(), st = jEstado(now), D = j.durMin * 60000;
+    var ring = $('egRing'), big = $('egBig'), frac = 0;
+    ring.classList.toggle('extra', st === 'extra');
+    big.classList.toggle('txt', st === 'fim');
+    if (st === 'idle') { big.textContent = hms(D); $('egBigLbl').textContent = 'para começar'; }
+    else if (st === 'run') { big.textContent = hmsUp(jBase() - now); $('egBigLbl').textContent = 'faltam'; frac = (now - j.start) / D; }
+    else if (st === 'extra') { big.textContent = hmsUp(jBase() + EXTRA - now); $('egBigLbl').textContent = 'para o limite'; frac = (now - jBase()) / EXTRA; }
+    else { big.textContent = 'Concluída'; $('egBigLbl').textContent = 'jornada de hoje'; frac = 1; }
+    $('egRingBar').style.strokeDashoffset = String(552.92 * (1 - Math.min(1, Math.max(0, frac))));
+    $('egFStart').textContent = j.start ? hm(j.start) : '—';
+    $('egFEndL').textContent = st === 'fim' && j.fimManual ? 'Encerrei' : 'Saída';
+    $('egFEnd').textContent = j.start ? hm(j.fimManual || jBase()) : '—';
+    $('egJDur').textContent = (j.durMin / 60) + 'h';
+    var tol = $('egTol'); tol.classList.toggle('on', !!j.extra); tol.setAttribute('aria-pressed', !!j.extra);
+    $('egTolSub').textContent = j.extra ? (j.start ? 'limite do ponto às ' + hm(jBase() + EXTRA) : 'ligado: avisa no limite') : 'usar a tolerância do ponto';
+    tol.disabled = st === 'fim' && !!j.fimManual;
+    $('egEgesp').classList.toggle('alerta', (st === 'extra' || st === 'fim') && !j.egesp && !j.fimManual);
     var key = st + '|' + confirmEnd;
-    if (force || key !== lastBtnState) {
-      lastBtnState = key;
+    if (force || key !== jBtnKey) {
+      jBtnKey = key;
       var b = '';
-      if (st === 'idle') b = '<button type="button" class="eg-btn mag" data-act="t-go">' + ic('play') + 'Começar agora</button><button type="button" class="eg-btn" data-act="t-start-open">' + ic('clock') + 'Comecei às…</button>';
-      if (st === 'run') b = '<button type="button" class="eg-btn" data-act="t-pause">' + ic('pause') + 'Pausar</button><button type="button" class="eg-btn" data-act="t-start-open">' + ic('edit') + 'Ajustar início</button>' + (confirmEnd ? '<button type="button" class="eg-btn warn" data-act="t-end-ok">' + ic('stop') + 'Confirmar: encerrar</button>' : '<button type="button" class="eg-btn" data-act="t-end">' + ic('stop') + 'Encerrar</button>');
-      if (st === 'pausa') b = '<button type="button" class="eg-btn mag" data-act="t-resume">' + ic('play') + 'Retomar</button>' + (confirmEnd ? '<button type="button" class="eg-btn warn" data-act="t-end-ok">' + ic('stop') + 'Confirmar: encerrar</button>' : '<button type="button" class="eg-btn" data-act="t-end">' + ic('stop') + 'Encerrar</button>');
-      if (st === 'fim') b = '<button type="button" class="eg-btn" data-act="t-reset">' + ic('undo') + 'Novo turno</button>';
-      $('egTBtns').innerHTML = b;
+      if (st === 'idle') b = '<button type="button" class="eg-btn mag" data-act="j-go">' + ic('play') + 'Começar agora</button><button type="button" class="eg-btn" data-act="j-start-open">' + ic('clock') + 'Comecei às…</button>';
+      else if (st === 'run' || st === 'extra') b = '<button type="button" class="eg-btn" data-act="j-start-open">' + ic('edit') + 'Ajustar início</button>' + (confirmEnd ? '<button type="button" class="eg-btn warn" data-act="j-end-ok">' + ic('stop') + 'Confirmar</button>' : '<button type="button" class="eg-btn" data-act="j-end">' + ic('stop') + 'Encerrar</button>');
+      else b = '<button type="button" class="eg-btn" data-act="j-reset">' + ic('undo') + 'Nova jornada</button>';
+      $('egJBtns').innerHTML = b;
     }
   }
-  var confirmEnd = false, confirmT = null;
-
-  function tickTimer() {
-    var st = estado(); if (st !== 'run') return;
-    var t = T(), w = trabalhado(NOW()), D = durMs();
-    if (!t.aviso30 && D - w <= 30 * 60000 && D - w > 0 && D > 30 * 60000) { t.aviso30 = true; save(); chime(2); toast('Faltam 30 minutos para fechar o turno.'); }
-    if (w >= D) { concluirTurno(true); chime(4); toast('Turno de ' + (t.durMin / 60) + 'h cumprido. Pode encerrar o dia.'); renderTimer(true); }
+  function tickJornada() {
+    var now = NOW(), j = J(), st = jEstado(now);
+    if (!j.start || j.fimManual) return;
+    var recente = function (t) { return now - t < 10 * 60000; };
+    if (!j.av5 && now >= jBase()) {
+      j.av5 = true; save();
+      if (recente(jBase())) {
+        if (j.extra) { avisar('Jornada de ' + (j.durMin / 60) + 'h concluída', 'Seus 12 minutos extras começaram. Novo aviso às ' + hm(jBase() + EXTRA) + '.', false, 'jornada'); toast('Jornada concluída. Os 12 min extras começaram.'); }
+        else { avisar('Finalizou sua jornada.', 'Bata seu ponto no EGESP.', false, 'jornada'); toast('Finalizou sua jornada. Bata seu ponto no EGESP.'); }
+      }
+      renderJornada(true);
+    }
+    if (j.extra && !j.av12 && now >= jBase() + EXTRA) {
+      j.av12 = true; save();
+      if (recente(jBase() + EXTRA)) { avisar('BATA SEU PONTO NO EGESP AGORA', 'Os 12 minutos extras acabaram.', true, 'jornada-limite'); toast('BATA SEU PONTO NO EGESP AGORA.'); }
+      renderJornada(true);
+    }
+    if (st === 'run' && j.av5 && now < jBase()) { j.av5 = false; j.av12 = false; save(); }
   }
 
   /* ================= FOCO ================= */
-  var PRESETS = [15, 25, 45, 60];
   function F() { return S.foco; }
-  function focoRest() { var f = F(); if (f.pausedLeft != null) return f.pausedLeft; return f.end ? f.end - NOW() : f.min * 60000; }
-  function focoEstado() { var f = F(); if (f.pausedLeft != null) return 'pausa'; return f.end ? 'run' : 'idle'; }
+  function fEstado() {
+    var f = F();
+    if (f.modo === 'cont') { if (f.left != null) return 'pausa'; return f.end ? 'run' : 'idle'; }
+    if (f.cStart) return 'run'; return f.cAcc > 0 ? 'pausa' : 'idle';
+  }
+  function fValor(now) {
+    var f = F();
+    if (f.modo === 'cont') { if (f.left != null) return f.left; if (f.end) return Math.max(0, f.end - now); return (f.h * 60 + f.m) * 60000; }
+    return f.cAcc + (f.cStart ? now - f.cStart : 0);
+  }
+  var fBtnKey = '';
   function renderFoco(force) {
-    var f = F(), st = focoEstado(), rest = focoRest();
-    if (f.dia !== hoje()) { f.dia = hoje(); f.n = 0; f.mins = 0; }
-    $('egFClock').textContent = mmss(rest);
-    $('egFoco').classList.toggle('run', st !== 'idle');
-    $('egFBar').style.width = st === 'idle' ? '0' : Math.min(100, 100 * (1 - rest / f.total)) + '%';
-    if (force) {
-      $('egPresets').innerHTML = PRESETS.map(function (m) { return '<button type="button" class="eg-pre' + (f.min === m ? ' on' : '') + '" data-act="f-min" data-min="' + m + '"' + (st !== 'idle' ? ' disabled' : '') + '>' + m + ' min</button>'; }).join('');
-      var b = st === 'idle' ? '<button type="button" class="eg-btn sm mag" data-act="f-go">' + ic('play') + 'Focar</button>'
-        : (st === 'run' ? '<button type="button" class="eg-btn sm" data-act="f-pause">' + ic('pause') + 'Pausar</button>' : '<button type="button" class="eg-btn sm mag" data-act="f-resume">' + ic('play') + 'Retomar</button>')
-          + ' <button type="button" class="eg-btn sm" data-act="f-stop">' + ic('x') + 'Parar</button>';
+    var f = F(), st = fEstado(), now = NOW(), v = fValor(now), cont = f.modo === 'cont';
+    var dig = $('egDig');
+    dig.className = 'eg-dig' + (st === 'run' ? ' run' : '');
+    dig.innerHTML = (cont ? hmsUp(v) : hms(v)) + ' <small>' + (st === 'idle' ? (cont ? 'pronto' : 'zerado') : st === 'run' ? (cont ? 'contando' : 'cronometrando') : 'em pausa') + '</small>';
+    $('egFBarW').hidden = !cont;
+    $('egFBar').style.width = cont && st !== 'idle' && f.total ? Math.min(100, 100 * (1 - v / f.total)) + '%' : '0';
+    var key = st + '|' + f.modo;
+    if (force || key !== fBtnKey) {
+      fBtnKey = key;
+      Array.prototype.forEach.call($('egModes').children, function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === f.modo); b.disabled = st !== 'idle'; });
+      $('egFSet').hidden = st !== 'idle';
+      $('egFTime').hidden = !cont;
+      $('egFLbl').textContent = st === 'idle' ? (cont ? 'Digite horas e minutos.' : 'Conta para cima até você pausar ou encerrar.') : (f.lbl ? 'Focando em: ' + f.lbl : (cont ? 'Até zerar.' : 'Sem limite.'));
+      if (document.activeElement !== $('egFH')) $('egFH').value = f.h;
+      if (document.activeElement !== $('egFM')) $('egFM').value = pad(f.m);
+      if (document.activeElement !== $('egFL')) $('egFL').value = f.lbl || '';
+      var b = st === 'idle' ? '<button type="button" class="eg-btn mag" data-act="f-go">' + ic('play') + 'Começar</button>'
+        : (st === 'run' ? '<button type="button" class="eg-btn" data-act="f-pause">' + ic('pause') + 'Pausar</button>' : '<button type="button" class="eg-btn mag" data-act="f-resume">' + ic('play') + 'Retomar</button>')
+          + '<button type="button" class="eg-btn" data-act="f-stop">' + ic('stop') + 'Encerrar</button>';
       $('egFBtns').innerHTML = b;
-      if (document.activeElement !== $('egFocoLbl')) $('egFocoLbl').value = f.lbl || '';
-      $('egFStat').textContent = f.n ? 'Hoje: ' + f.n + (f.n === 1 ? ' bloco' : ' blocos') + ' de foco · ' + f.mins + ' min' : 'Escolha um tempo curto, diga o que vai fazer e aperte Focar. O resto da página espera.';
-      var opts = S.tarefas.itens.filter(function (i) { return !i.done; }).map(function (i) { return '<option value="' + esc(i.t) + '">'; }).join('');
-      $('egFocoList').innerHTML = opts;
+      $('egFList').innerHTML = S.tarefas.itens.filter(function (i) { return !i.done; }).map(function (i) { return '<option value="' + esc(i.t) + '">'; }).join('');
     }
   }
   function tickFoco() {
-    var f = F(); if (focoEstado() !== 'run') return;
+    var f = F(); if (f.modo !== 'cont' || fEstado() !== 'run') return;
     if (f.end - NOW() <= 0) {
-      f.end = null; f.n += 1; f.mins += Math.round(f.total / 60000); save();
-      chime(3); toast('Bloco de foco concluído' + (f.lbl ? ': ' + f.lbl : '') + '. Respira, levanta, bebe água.');
+      var lbl = f.lbl; f.end = null; save();
+      avisar('Seu timer de foco finalizou. Parabéns!', lbl ? lbl : '', false, 'foco');
+      toast('Seu timer de foco finalizou. Parabéns!');
       renderFoco(true);
     }
   }
@@ -220,37 +237,42 @@
   /* ================= TÍTULO DA ABA ================= */
   var lastTitle = '';
   function titulo() {
-    var st = estado(), fs = focoEstado(), w = trabalhado(NOW()), rest = Math.max(0, durMs() - w), tt;
-    if (fs === 'run') tt = '🎯 ' + mmss(focoRest()) + (st === 'run' ? ' · ⏳ ' + dur(rest, false) : '') + ' · Foco';
-    else if (st === 'run') tt = '⏳ ' + dur(rest, true) + ' · Estágio';
-    else if (st === 'pausa') tt = '⏸ ' + dur(rest, true) + ' · Estágio em pausa';
-    else if (st === 'fim' && dkey(new Date(T().start)) === hoje()) tt = '✓ Estágio cumprido';
+    var now = NOW(), st = jEstado(now), fs = fEstado(), p = [];
+    if (fs !== 'idle') p.push((fs === 'pausa' ? '⏸ ' : '🎯 ') + curto(fValor(now)));
+    if (st === 'run') p.push('⏳ ' + (fs !== 'idle' ? curto(jBase() - now) : hmsUp(jBase() - now)));
+    if (st === 'extra') p.push('⚠ ' + curto(jBase() + EXTRA - now) + ' BATER PONTO');
+    var tt;
+    if (p.length) tt = p.join(' · ') + (st === 'extra' ? '' : (fs !== 'idle' && st !== 'run' ? ' · Foco' : ' · Jornada'));
+    else if (st === 'fim' && J().start && dkey(new Date(J().start)) === hoje()) tt = '✓ Jornada concluída';
     else tt = 'Estágio';
     if (tt !== lastTitle) { lastTitle = tt; document.title = tt; }
   }
 
   /* ================= TAREFAS DO DIA ================= */
-  function virouDia() {
-    if (S.tarefas.dia !== hoje()) { S.tarefas = { dia: hoje(), itens: [] }; save(); return true; }
-    return false;
-  }
+  function virouDia() { if (S.tarefas.dia !== hoje()) { S.tarefas = { dia: hoje(), itens: [] }; save(); return true; } return false; }
   function renderTarefas() {
     var it = S.tarefas.itens, ul = $('egTkList');
-    var feitas = it.filter(function (i) { return i.done; }).length;
-    $('egTkCount').textContent = it.length ? feitas + ' de ' + it.length + ' feitas' : 'Nenhuma tarefa ainda';
-    $('egTkBar').style.width = it.length ? (100 * feitas / it.length) + '%' : '0';
-    $('egTkClear').style.visibility = feitas ? 'visible' : 'hidden';
+    var feitas = it.filter(function (i) { return i.done; }).length, tot = it.length;
+    $('egTDate').textContent = dataExtenso(new Date(NOW()));
+    $('egPNum').textContent = feitas + '/' + tot;
+    var segs = $('egSegs'), n = Math.min(tot, 20), h = '';
+    if (!tot) h = '<i></i>';
+    else if (tot <= 20) for (var i = 0; i < tot; i++) h += '<i class="' + (i < feitas ? 'ok' : '') + '"></i>';
+    else h = '<i class="ok" style="flex:' + feitas + '"></i><i style="flex:' + (tot - feitas) + '"></i>';
+    segs.innerHTML = h;
+    segs.classList.toggle('vazio', !tot);
+    var dn = $('egDone'), ok = tot > 0 && feitas === tot;
+    if (ok !== dn.classList.contains('ok')) dn.classList.toggle('ok', ok);
+    dn.title = ok ? 'Tudo concluído' : 'Ainda faltam ' + (tot - feitas);
     keep(ul, function () {
-      ul.innerHTML = it.length ? it.map(function (i) {
-        return '<li class="eg-titem' + (i.done ? ' done' : '') + '" data-id="' + i.id + '">'
-          + '<button type="button" class="eg-chk" data-act="tk-toggle" aria-pressed="' + !!i.done + '" title="' + (i.done ? 'Desmarcar' : 'Marcar como feita') + '">' + ic('check') + '</button>'
-          + '<span class="tx">' + esc(i.t) + '</span>'
-          + (i.done ? '' : '<button type="button" class="eg-ib" data-act="tk-foco" title="Focar nesta tarefa">' + ic('target') + '</button>')
-          + '<button type="button" class="eg-ib" data-act="tk-del" title="Apagar">' + ic('x') + '</button></li>';
-      }).join('') : '<li class="eg-empty">Coisas rápidas do dia: juntar um documento, responder alguém, conferir um mandado. À meia-noite a lista zera sozinha.</li>';
+      ul.innerHTML = tot ? it.map(function (t) {
+        return '<li class="eg-titem' + (t.done ? ' done' : '') + '" data-id="' + t.id + '">'
+          + '<button type="button" class="eg-chk" data-act="tk-toggle" aria-pressed="' + !!t.done + '" title="' + (t.done ? 'Desmarcar' : 'Marcar como feita') + '">' + ic('check') + '</button>'
+          + '<span class="tx">' + esc(t.t) + '</span>'
+          + '<button type="button" class="eg-ib del" data-act="tk-del" title="Apagar">' + ic('x') + '</button></li>';
+      }).join('') : '<li class="eg-empty">Nenhuma tarefa por enquanto.</li>';
     });
-    renderFoco(true);
-    renderSum();
+    fBtnKey = ''; renderFoco(true);
   }
   $('egTkForm').addEventListener('submit', function (e) {
     e.preventDefault(); virouDia();
@@ -264,17 +286,17 @@
   function P(id) { return S.pautas[id || S.tab]; }
   function tabDe(id) { return TABS.filter(function (t) { return t.id === id; })[0]; }
   function vazia(r) { return !r.proc && !r.hora && !r.reu && !r.aut && !r.st && !r.info && !r.degr && !r.pdf && !r.obs; }
-  function cheias(id) { return P(id).rows.filter(function (r) { return !vazia(r); }); }
   function dataDaPauta(id) {
     var c = {}; P(id).rows.forEach(function (r) { if (r.data) c[r.data] = (c[r.data] || 0) + 1; });
     var best = '', n = 0; Object.keys(c).forEach(function (k) { if (c[k] > n) { n = c[k]; best = k; } });
     return best;
   }
   function contagem(id) {
-    var rows = P(id).rows, r = { tot: 0, ok: 0, and: 0, nao: 0, sem: 0 };
-    rows.forEach(function (x) { if (vazia(x)) return; r.tot++; if (x.st === 'ok') r.ok++; else if (x.st === 'and') r.and++; else if (x.st === 'nao') r.nao++; else r.sem++; });
+    var r = { tot: 0, ok: 0, and: 0, nao: 0, sem: 0 };
+    P(id).rows.forEach(function (x) { if (vazia(x)) return; r.tot++; if (x.st === 'ok') r.ok++; else if (x.st === 'and') r.and++; else if (x.st === 'nao') r.nao++; else r.sem++; });
     return r;
   }
+  function infoTxt(c) { return c.tot ? c.tot + (c.tot === 1 ? ' audiência' : ' audiências') + ' · ' + c.ok + ' concluída' + (c.ok === 1 ? '' : 's') + ' · ' + c.and + ' em andamento · ' + c.nao + ' não iniciada' + (c.nao === 1 ? '' : 's') : 'Pauta em branco: cole do Projudi ou preencha à mão.'; }
 
   /* Leitor da pauta do Projudi: cada audiência começa com "dd/mm/aaaa hh:mm"; os campos vêm separados por Tab ou quebra de linha. */
   function lerProjudi(txt) {
@@ -292,14 +314,16 @@
       var mi = -1;
       for (var j = 0; j < resto.length; j++) { if (/ju[ií]z|ju[ií]za|conciliador|magistrad|titular|substitut|plant[aã]o/i.test(resto[j])) { mi = j; break; } }
       var aut = resto[0] || '', reu, mag = '', sit = '', acao = '';
-      if (mi > 0) { reu = resto.slice(1, mi).join(' / '); mag = resto[mi]; sit = resto[mi + 1] || ''; acao = resto[mi + 2] || ''; }
-      else { reu = resto[1] || ''; mag = resto[2] || ''; sit = resto[3] || ''; acao = resto[4] || ''; }
-      out.push({ data: x.data, hora: x.hora, proc: proc, aut: aut, reu: reu, mag: mag, sit: sit, acao: acao });
+      if (mi > 0) { reu = resto.slice(1, mi).map(nomeProprio).join(' / '); mag = resto[mi]; sit = resto[mi + 1] || ''; acao = resto[mi + 2] || ''; }
+      else { reu = nomeProprio(resto[1] || ''); mag = resto[2] || ''; sit = resto[3] || ''; acao = resto[4] || ''; }
+      out.push({ data: x.data, hora: x.hora, proc: proc, aut: nomeProprio(aut), reu: reu, mag: mag, sit: sit, acao: acao });
     });
     return out;
   }
   window.__egLerProjudi = lerProjudi;
+  window.__egNomeProprio = nomeProprio;
 
+  function ordem(r) { var d = (r.data || '').split('/'); return (d[2] || '9999') + (d[1] || '99') + (d[0] || '99') + (r.hora || '99:99'); }
   function colar(tabId, recs) {
     var p = P(tabId), antes = clone(p), add = 0, rep = 0;
     recs.forEach(function (r) {
@@ -310,7 +334,6 @@
       ['data', 'hora', 'proc', 'aut', 'reu', 'mag', 'sit', 'acao'].forEach(function (k) { slot[k] = r[k] || ''; });
       add++;
     });
-    // ordena as linhas preenchidas por data/hora; as vazias ficam no fim
     var ch = p.rows.filter(function (x) { return !vazia(x); }), vz = p.rows.filter(vazia);
     ch.sort(function (a, b) { return ordem(a) < ordem(b) ? -1 : ordem(a) > ordem(b) ? 1 : 0; });
     p.rows = ch.concat(vz);
@@ -319,76 +342,79 @@
     toast(add ? add + (add === 1 ? ' audiência colada' : ' audiências coladas') + ' em ' + nome + (rep ? ' · ' + rep + ' já estava' + (rep > 1 ? 'm' : '') + ' na pauta' : '') : 'Essas audiências já estavam na pauta de ' + nome + '.',
       add ? function () { S.pautas[tabId] = antes; renderPautas(); } : null);
   }
-  function ordem(r) { var d = (r.data || '').split('/'); return (d[2] || '9999') + (d[1] || '99') + (d[0] || '99') + (r.hora || '99:99'); }
 
-  var pautaData = '';
+  var pautaData = '', abertas = {};
+  function okBtn(r, k, dica) { return '<button type="button" class="eg-ok' + (r[k] ? ' on' : '') + '" data-act="p-chk" data-k="' + k + '" aria-pressed="' + !!r[k] + '" title="' + dica + '">' + ic('check') + '</button>'; }
   function linhaHTML(r, i) {
     var s = ST[r.st] || ST[''];
-    var h = '<div class="eg-r ' + s.c + (r.data && r.data === pautaData ? ' same' : '') + '" data-id="' + r.id + '">'
+    return '<div class="eg-r ' + s.c + (r.data && r.data === pautaData ? ' same' : '') + '" data-id="' + r.id + '">'
       + '<span class="n">' + (i + 1) + '</span>'
       + '<span class="hora"><input class="eg-field eg-f-hora" data-f="hora" value="' + esc(r.hora) + '" placeholder="hh:mm" maxlength="5" inputmode="numeric" aria-label="Horário"><input class="eg-field eg-f-data" data-f="data" value="' + esc(r.data) + '" placeholder="dd/mm/aaaa" maxlength="10" aria-label="Data"></span>'
       + '<span class="proc eg-procw"><input class="eg-field eg-f-proc" data-f="proc" value="' + esc(r.proc) + '" placeholder="nº do processo" aria-label="Processo">' + (r.proc ? '<button type="button" class="eg-ib" data-act="p-copy" title="Copiar nº do processo">' + ic('copy') + '</button>' : '') + '</span>'
       + '<span class="par"><input class="eg-field eg-f-aut" data-f="aut" value="' + esc(r.aut) + '" placeholder="Parte autora" aria-label="Parte autora"><input class="eg-field eg-f-reu" data-f="reu" value="' + esc(r.reu) + '" placeholder="Parte ré" aria-label="Parte ré"></span>'
       + '<span class="mag"><input class="eg-field eg-f-mag" data-f="mag" value="' + esc(r.mag) + '" placeholder="Magistrado" aria-label="Magistrado"></span>'
-      + '<span class="stc"><button type="button" class="eg-st ' + s.c + '" data-act="p-st" aria-haspopup="menu"><i></i>' + s.nome + '</button></span>';
-    CHK.forEach(function (c, n) {
-      h += '<span class="eg-cb k' + (n + 1) + '"><button type="button" class="eg-tg' + (r[c.k] ? ' on' : '') + '" data-act="p-chk" data-k="' + c.k + '" aria-pressed="' + !!r[c.k] + '" title="' + c.dica + '"><span class="o">' + ic('check') + '</span>' + c.nome + '</button></span>';
-    });
-    h += '<span class="ra eg-ra"><button type="button" class="eg-ib' + (r.obs ? ' has' : '') + '" data-act="p-obs" title="Observação">' + ic('note') + '</button><button type="button" class="eg-ib" data-act="p-del" title="Tirar esta linha">' + ic('x') + '</button></span>'
-      + (r.obs ? '<span class="eg-obsv">' + esc(r.obs) + '</span>' : '')
-      + '<div class="eg-obs' + (abertas[r.id] ? ' on' : '') + '"><textarea data-f="obs" placeholder="Observação desta audiência (advogado, laudo, pendência…)">' + esc(r.obs) + '</textarea></div>'
+      + '<span class="stc"><button type="button" class="eg-st ' + s.c + '" data-act="p-st" aria-haspopup="menu"><i></i>' + s.nome + ic('down') + '</button></span>'
+      + '<span class="eg-cb k1" data-l="Checagem">' + okBtn(r, 'info', 'Checagem feita') + '</span>'
+      + '<span class="eg-cb k2" data-l="Degravação"><span class="eg-dg" role="group" aria-label="Degravação"><button type="button" class="sim' + (r.degr === 'sim' ? ' on' : '') + '" data-act="p-degr" data-v="sim" aria-pressed="' + (r.degr === 'sim') + '">Tem</button><button type="button" class="nao' + (r.degr === 'nao' ? ' on' : '') + '" data-act="p-degr" data-v="nao" aria-pressed="' + (r.degr === 'nao') + '">Não tem</button></span></span>'
+      + '<span class="eg-cb k3" data-l="PDF">' + okBtn(r, 'pdf', 'PDF gerado') + '</span>'
+      + '<span class="ra eg-ra"><button type="button" class="eg-ib' + (r.obs ? ' has' : '') + '" data-act="p-obs" title="Observação">' + ic('note') + '</button><button type="button" class="eg-ib" data-act="p-del" title="Tirar esta linha">' + ic('x') + '</button></span>'
       + '</div>';
-    return h;
   }
-  var abertas = {};
   function renderTabs() {
     $('egTabs').innerHTML = TABS.map(function (t) {
-      var c = contagem(t.id), dots = '';
-      P(t.id).rows.forEach(function (r) { if (!vazia(r)) dots += '<i class="' + (ST[r.st] || ST['']).c + '"></i>'; });
+      var c = contagem(t.id);
       return '<button type="button" role="tab" class="eg-tab' + (S.tab === t.id ? ' on' : '') + '" data-act="p-tab" data-tab="' + t.id + '" aria-selected="' + (S.tab === t.id) + '">' + t.nome
-        + '<span class="dots">' + dots + '</span><span class="ct' + (c.tot && c.ok === c.tot ? ' ok' : '') + '">' + (c.tot ? c.ok + '/' + c.tot : 'vazia') + '</span></button>';
+        + '<span class="ct' + (c.tot && c.ok === c.tot ? ' ok' : '') + '">' + c.ok + '/' + c.tot + '</span></button>';
     }).join('');
   }
   function renderPautas() {
     renderTabs();
-    var p = P(), t = tabDe(S.tab), c = contagem(S.tab), dt = dataDaPauta(S.tab);
+    var p = P(), t = tabDe(S.tab), dt = dataDaPauta(S.tab);
     pautaData = dt;
     $('egPTitle').textContent = t.nome + (dt ? ' · ' + dt : '');
-    $('egPInfo').textContent = c.tot ? c.tot + (c.tot === 1 ? ' audiência' : ' audiências') + ' · ' + c.ok + ' concluída' + (c.ok === 1 ? '' : 's') + ' · ' + c.and + ' em andamento · ' + c.nao + ' não iniciada' + (c.nao === 1 ? '' : 's') : 'Pauta em branco: cole do Projudi ou preencha à mão.';
+    $('egPInfo').textContent = infoTxt(contagem(S.tab));
     var g = $('egGBody');
     keep(g, function () {
-      g.innerHTML = '<div class="eg-r eg-rh"><span class="n">#</span><span>Horário</span><span>Processo</span><span>Partes</span><span class="mag">Magistrado</span><span>Status</span>'
-        + CHK.map(function (c) { return '<span class="c" title="' + c.dica + '">' + (c.k === 'info' ? 'Chequei infos' : c.k === 'degr' ? 'Vi degravação' : 'Gerei PDF') + '</span>'; }).join('') + '<span></span></div>'
+      g.innerHTML = '<div class="eg-r eg-rh"><span class="n">#</span><span>Horário</span><span>Processo</span><span>Partes</span><span class="mag">Magistrado</span><span>Status</span><span class="c">Checagem</span><span class="c">Degravação</span><span class="c">PDF</span><span></span></div>'
         + p.rows.map(linhaHTML).join('');
     });
     $('egGFoot').textContent = p.rows.length + (p.rows.length === 1 ? ' linha' : ' linhas');
-    renderHist();
-    renderSum();
+    renderObs(); renderHist();
+  }
+  function renderObs() {
+    var p = P(), box = $('egOList');
+    var rows = p.rows.filter(function (r) { return r.obs || abertas[r.id]; });
+    $('egObsBox').hidden = !rows.length;
+    keep(box, function () {
+      box.innerHTML = rows.map(function (r) {
+        var i = p.rows.indexOf(r) + 1;
+        return '<div class="eg-oitem" data-rid="' + r.id + '"><div class="hd"><i class="' + (ST[r.st] || ST['']).c + '"></i><b>' + (r.hora ? esc(r.hora) : '#' + i) + '</b><span>' + esc(r.reu || r.proc || 'Linha ' + i) + '</span></div>'
+          + '<textarea data-f="obs" placeholder="Advogado, laudo, pendência…" aria-label="Observação">' + esc(r.obs) + '</textarea></div>';
+      }).join('');
+      Array.prototype.forEach.call(box.querySelectorAll('textarea'), autoAltura);
+    });
   }
   function atualizarLinha(row) {
     var el = $('egGBody').querySelector('.eg-r[data-id="' + row.id + '"]'); if (!el) return renderPautas();
     var s = ST[row.st] || ST[''];
     el.className = 'eg-r ' + s.c + (row.data && row.data === pautaData ? ' same' : '');
-    var b = el.querySelector('.eg-st'); b.className = 'eg-st ' + s.c; b.innerHTML = '<i></i>' + s.nome;
-    CHK.forEach(function (c) { var x = el.querySelector('.eg-tg[data-k="' + c.k + '"]'); x.classList.toggle('on', !!row[c.k]); x.setAttribute('aria-pressed', !!row[c.k]); });
+    var b = el.querySelector('.eg-st'); b.className = 'eg-st ' + s.c; b.innerHTML = '<i></i>' + s.nome + ic('down');
+    ['info', 'pdf'].forEach(function (k) { var x = el.querySelector('.eg-ok[data-k="' + k + '"]'); x.classList.toggle('on', !!row[k]); x.setAttribute('aria-pressed', !!row[k]); });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-act="p-degr"]'), function (x) { var on = row.degr === x.getAttribute('data-v'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    var dot = $('egOList').querySelector('[data-rid="' + row.id + '"] .hd i'); if (dot) dot.className = s.c;
     renderTabs();
-    var cc = contagem(S.tab);
-    $('egPInfo').textContent = cc.tot + (cc.tot === 1 ? ' audiência' : ' audiências') + ' · ' + cc.ok + ' concluída' + (cc.ok === 1 ? '' : 's') + ' · ' + cc.and + ' em andamento · ' + cc.nao + ' não iniciada' + (cc.nao === 1 ? '' : 's');
-    renderSum();
+    $('egPInfo').textContent = infoTxt(contagem(S.tab));
   }
   function rowById(id) { return P().rows.filter(function (r) { return r.id === id; })[0]; }
-  function setStatus(row, st, msg) {
-    var antes = row.st; row.st = st; save(); atualizarLinha(row);
-    if (msg) toast(msg, function () { row.st = antes; atualizarLinha(row); });
-  }
-  function toggleChk(row, k) {
+  function setStatus(row, st) { row.st = st; save(); atualizarLinha(row); }
+  function conferir(row, k, v) {
     var antes = clone(row);
-    row[k] = !row[k];
-    var todos = CHK.every(function (c) { return row[c.k]; });
+    if (k === 'degr') row.degr = row.degr === v ? '' : v; else row[k] = !row[k];
+    var tudo = row.info && row.degr && row.pdf, algum = row.info || row.degr || row.pdf, ligou = k === 'degr' ? !!row.degr : row[k];
     var msg = null;
-    if (todos && row.st !== 'ok') { row.st = 'ok'; msg = 'Tudo conferido: marquei como concluída.'; }
-    else if (!todos && row.st === 'ok' && !row[k]) { row.st = 'and'; }
-    else if (row[k] && (row.st === '' || row.st === 'nao')) { row.st = 'and'; }
+    if (tudo && row.st !== 'ok') { row.st = 'ok'; msg = 'Tudo conferido: marquei como concluída.'; }
+    else if (!tudo && row.st === 'ok' && !ligou) row.st = 'and';
+    else if (algum && ligou && (row.st === '' || row.st === 'nao')) row.st = 'and';
     save(); atualizarLinha(row);
     if (msg) toast(msg, function () { Object.assign(row, antes); atualizarLinha(row); });
   }
@@ -399,16 +425,14 @@
     menuRow = row; menuBtn = btn;
     var m = $('egMenu');
     m.innerHTML = ['', 'nao', 'and', 'ok'].map(function (k) { return '<button type="button" role="menuitem" class="' + ST[k].c + (row.st === k ? ' cur' : '') + '" data-st="' + k + '"><i></i>' + ST[k].nome + '</button>'; }).join('');
-    m.classList.add('on');
-    posMenu();
+    m.classList.add('on'); posMenu();
   }
   function posMenu() {
     var m = $('egMenu'), btn = menuBtn; if (!btn || !btn.isConnected) return fecharMenu();
     var r = btn.getBoundingClientRect(), h = m.offsetHeight, w = m.offsetWidth;
     if (r.bottom < 0 || r.top > window.innerHeight) return fecharMenu();
     var top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
-    var left = Math.min(r.left, window.innerWidth - w - 8);
-    m.style.top = top + 'px'; m.style.left = Math.max(8, left) + 'px';
+    m.style.top = top + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
   }
   function fecharMenu() { $('egMenu').classList.remove('on'); menuRow = null; menuBtn = null; }
   $('egMenu').addEventListener('click', function (e) {
@@ -419,7 +443,7 @@
   window.addEventListener('resize', fecharMenu);
   document.addEventListener('scroll', function () { if (menuRow) posMenu(); }, true);
 
-  /* histórico de pautas */
+  /* pautas anteriores */
   var histTodas = false, histAberta = {};
   function renderHist() {
     var h = P().hist, ul = $('egHList');
@@ -459,29 +483,31 @@
     var txt = (e.clipboardData || window.clipboardData).getData('text');
     var recs = lerProjudi(txt);
     if (!recs.length) return;
-    e.preventDefault();
-    colar(S.tab, recs);
+    e.preventDefault(); colar(S.tab, recs);
   });
 
   /* ================= CALENDÁRIO ================= */
   var cal = { y: 0, m: 0, sel: hoje(), tipo: 'comp', edit: null, mais: false };
   (function () { var d = new Date(NOW()); cal.y = d.getFullYear(); cal.m = d.getMonth(); })();
-  function itensDoDia(k) { return S.agenda.filter(function (a) { return a.dia === k; }).sort(function (a, b) { return (a.hora || '99') < (b.hora || '99') ? -1 : 1; }); }
+  function ordenaAg(a, b) { return (a.dia + (a.hora || '99')) < (b.dia + (b.hora || '99')) ? -1 : 1; }
   function renderCal() {
     $('egMes').textContent = MESES[cal.m].charAt(0).toUpperCase() + MESES[cal.m].slice(1) + ' de ' + cal.y;
     var ini = new Date(cal.y, cal.m, 1), off = ini.getDay(), h = '', hk = hoje();
-    var porDia = {}; S.agenda.forEach(function (a) { (porDia[a.dia] = porDia[a.dia] || []).push(a); });
+    var porDia = {}; S.agenda.slice().sort(ordenaAg).forEach(function (a) { (porDia[a.dia] = porDia[a.dia] || []).push(a); });
     for (var i = 0; i < 42; i++) {
       var d = new Date(cal.y, cal.m, 1 - off + i), k = dkey(d), its = porDia[k] || [];
       if (i >= 35 && d.getMonth() !== cal.m) break;
-      var tipos = {}; its.forEach(function (a) { tipos[a.tipo] = 1; });
-      h += '<button type="button" class="eg-day' + (d.getMonth() !== cal.m ? ' out' : '') + (k === hk ? ' hoje' : '') + (k === cal.sel ? ' sel' : '') + '" data-act="c-day" data-k="' + k + '" title="' + its.length + ' na agenda">' + d.getDate()
-        + '<span class="dt">' + Object.keys(tipos).map(function (t) { return '<i class="t-' + t + '"></i>'; }).join('') + '</span></button>';
+      var chips = its.slice(0, 2).map(function (a) { return '<span class="eg-ev t-' + a.tipo + (a.done ? ' done' : '') + (a.hora ? '' : ' bar') + '" title="' + esc((a.hora ? a.hora + ' · ' : '') + a.t) + '">' + (a.hora ? esc(a.hora) : '') + '</span>'; }).join('');
+      var dots = its.map(function (a) { return '<i class="t-' + a.tipo + '"></i>'; }).slice(0, 4).join('');
+      h += '<button type="button" class="eg-day' + (d.getMonth() !== cal.m ? ' out' : '') + (k === hk ? ' hoje' : '') + (k === cal.sel ? ' sel' : '') + '" data-act="c-day" data-k="' + k + '" aria-label="' + d.getDate() + ' de ' + MESES[d.getMonth()] + ', ' + its.length + ' na agenda"><span class="num">' + d.getDate() + '</span>'
+        + chips + (its.length > 2 ? '<span class="eg-more">+' + (its.length - 2) + '</span>' : '') + '<span class="dots">' + dots + '</span></button>';
     }
     $('egDays').innerHTML = h;
     var sd = fromKey(cal.sel);
-    $('egDTitle').textContent = (cal.sel === hk ? 'Hoje, ' : SEM[sd.getDay()].replace('-feira', '') + ', ') + sd.getDate() + ' de ' + MESES[sd.getMonth()];
-    var its = itensDoDia(cal.sel), ul = $('egDList');
+    $('egDNum').textContent = sd.getDate();
+    $('egDWk').textContent = cal.sel === hk ? 'Hoje, ' + SEM[sd.getDay()] : SEM[sd.getDay()];
+    $('egDMo').textContent = MESES[sd.getMonth()] + ' de ' + sd.getFullYear();
+    var its = (porDia[cal.sel] || []), ul = $('egDList');
     keep(ul, function () {
       ul.innerHTML = its.length ? its.map(function (a) {
         return '<li class="eg-ditem t-' + a.tipo + (a.done ? ' done' : '') + '" data-aid="' + a.id + '">'
@@ -490,29 +516,26 @@
           + '<span class="tx">' + esc(a.t) + '</span>'
           + '<button type="button" class="eg-ib" data-act="a-edit" title="Editar">' + ic('edit') + '</button>'
           + '<button type="button" class="eg-ib" data-act="a-del" title="Apagar">' + ic('x') + '</button></li>';
-      }).join('') : '<li class="eg-empty">Nada marcado neste dia.</li>';
+      }).join('') : '<li class="eg-dempty">Nada marcado neste dia.</li>';
     });
     Array.prototype.forEach.call($('egTypes').children, function (b) { b.classList.toggle('on', b.getAttribute('data-tipo') === cal.tipo); });
-    $('egDSubmit').querySelector('span').textContent = cal.edit ? 'Salvar alteração' : 'Adicionar neste dia';
-    // próximos
-    var fut = S.agenda.filter(function (a) { return a.dia >= hk && !a.done; }).sort(function (a, b) { return (a.dia + (a.hora || '99')) < (b.dia + (b.hora || '99')) ? -1 : 1; });
-    var lim = cal.mais ? 15 : 5;
+    $('egDLab').textContent = cal.edit ? 'Editando' : 'Marcar neste dia';
+    $('egDSubmit').querySelector('span').textContent = cal.edit ? 'Salvar' : 'Adicionar';
+    $('egDCancel').hidden = !cal.edit;
+    var fut = S.agenda.filter(function (a) { return a.dia >= hk && !a.done; }).sort(ordenaAg);
+    var lim = cal.mais ? 12 : 4;
     $('egNext').innerHTML = fut.length ? fut.slice(0, lim).map(function (a) {
       var d = fromKey(a.dia);
       return '<li><button type="button" class="eg-nitem t-' + a.tipo + '" data-act="c-day" data-k="' + a.dia + '"><span class="d">' + (a.dia === hk ? 'Hoje' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1)) + (a.hora ? ' ' + esc(a.hora) : '') + '</span><i></i><span class="tx">' + esc(a.t) + '</span></button></li>';
-    }).join('') + (fut.length > 5 ? '<li><button type="button" class="eg-link" data-act="c-mais">' + (cal.mais ? 'Mostrar menos' : 'Ver mais (' + (fut.length - 5) + ')') + '</button></li>' : '')
-      : '<li class="eg-note">Nada pela frente. Use o painel ao lado para marcar.</li>';
-    renderSum();
+    }).join('') + (fut.length > 4 ? '<li><button type="button" class="eg-link" data-act="c-mais">' + (cal.mais ? 'Mostrar menos' : 'Ver mais (' + (fut.length - 4) + ')') + '</button></li>' : '')
+      : '<li class="eg-dempty">Nada pela frente.</li>';
   }
   $('egDForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var t = $('egDText').value.trim(); if (!t) { focusNoScroll($('egDText')); return; }
     var hr = $('egDTime').value || '';
-    if (cal.edit) {
-      var a = S.agenda.filter(function (x) { return x.id === cal.edit; })[0];
-      if (a) { a.t = t; a.hora = hr; a.tipo = cal.tipo; }
-      cal.edit = null;
-    } else S.agenda.push({ id: uid(), dia: cal.sel, hora: hr, t: t, tipo: cal.tipo, done: false });
+    if (cal.edit) { var a = S.agenda.filter(function (x) { return x.id === cal.edit; })[0]; if (a) { a.t = t; a.hora = hr; a.tipo = cal.tipo; } cal.edit = null; }
+    else S.agenda.push({ id: uid(), dia: cal.sel, hora: hr, t: t, tipo: cal.tipo, done: false });
     $('egDText').value = ''; $('egDTime').value = '';
     save(); renderCal();
   });
@@ -532,11 +555,11 @@
           + '<button type="button" class="eg-ib' + (n.pin ? ' on' : '') + '" data-act="n-pin" title="' + (n.pin ? 'Desafixar' : 'Fixar no topo') + '">' + ic('pin') + '</button>'
           + '<button type="button" class="eg-ib" data-act="n-copy" title="Copiar texto">' + ic('copy') + '</button>'
           + '<button type="button" class="eg-ib" data-act="n-del" title="Apagar">' + ic('trash') + '</button></div></div>';
-      }).join('') : '<div class="eg-empty" style="grid-column:1/-1">' + (q ? 'Nada encontrado para “' + esc(nBusca) + '”.' : 'Um lugar para o que aparece no meio do expediente: um artigo para ler depois, um modelo de despacho, um telefone.') + '</div>';
+      }).join('') : '<div class="eg-empty">' + (q ? 'Nada encontrado para “' + esc(nBusca) + '”.' : 'Nenhuma anotação ainda.') + '</div>';
       Array.prototype.forEach.call(box.querySelectorAll('textarea'), autoAltura);
     });
   }
-  function autoAltura(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(160, Math.max(48, ta.scrollHeight)) + 'px'; }
+  function autoAltura(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(160, Math.max(24, ta.scrollHeight)) + 'px'; }
   function novaNota() {
     var v = $('egNIn').value.trim(); if (!v) return;
     S.notas.push({ id: uid(), txt: v, cor: S.ncor, pin: false, at: NOW() });
@@ -547,90 +570,74 @@
   $('egNIn').addEventListener('input', function () { autoAltura(this); });
   $('egNSearch').addEventListener('input', function () { nBusca = this.value.trim(); renderNotas(); });
 
-  /* ================= RESUMO DO TOPO ================= */
-  function renderSum() {
-    var d = new Date(NOW());
-    $('egHoje').textContent = SEM[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear() + ' · 2º JVDFM · Goiânia';
-    var abertas = S.tarefas.itens.filter(function (i) { return !i.done; }).length;
-    var h = '<span class="eg-chip"><b>' + abertas + '</b> ' + (abertas === 1 ? 'tarefa aberta' : 'tarefas abertas') + '</span>';
-    TABS.forEach(function (t) {
-      var c = contagem(t.id); if (!c.tot) return;
-      h += '<button type="button" class="eg-chip" data-act="p-goto" data-tab="' + t.id + '">' + t.nome.replace(' AIJ', '') + ' <b>' + c.ok + '/' + c.tot + '</b><span class="eg-mini"><i style="width:' + (100 * c.ok / c.tot) + '%"></i></span></button>';
-    });
-    var prox = S.agenda.filter(function (a) { return a.dia === hoje() && !a.done; }).length;
-    if (prox) h += '<span class="eg-chip"><b>' + prox + '</b> na agenda hoje</span>';
-    $('egSum').innerHTML = h;
-  }
-
   /* ================= CLIQUES ================= */
   root.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act]'); if (!b || !root.contains(b)) return;
+    var b = e.target.closest('[data-act]');
+    if (e.target.closest('#egEgesp')) { J().egesp = true; save(); renderJornada(true); return; }
+    if (!b || !root.contains(b)) return;
     var act = b.getAttribute('data-act'), now = NOW();
     var rowEl = b.closest('.eg-r[data-id]'), row = rowEl ? rowById(rowEl.getAttribute('data-id')) : null;
     switch (act) {
-      /* timer */
-      case 't-go': novoTurno(now); toast('Turno começou às ' + hm(now) + '. Saída prevista ' + hm(now + durMs()) + '.'); break;
-      case 't-start-open': {
-        var box = $('egTStartBox'); box.classList.add('on'); $('egTDurBox').classList.remove('on');
-        $('egTStartIn').value = T().start && !T().fim ? hm(T().start) : hm(now); $('egTStartErr').textContent = '';
-        focusNoScroll($('egTStartIn')); break;
-      }
-      case 't-start-cancel': $('egTStartBox').classList.remove('on'); break;
-      case 't-start-at': {
-        var v = $('egTStartIn').value; if (!/^\d{2}:\d{2}$/.test(v)) { $('egTStartErr').textContent = 'Digite um horário.'; break; }
+      case 'n-perm': if (notif.state === 'granted') toast('Os avisos já estão ativos.'); else if (notif.state === 'denied') toast('O navegador bloqueou os avisos. Libere em Notificações, no cadeado da barra de endereço, e recarregue.'); else askNotify(); break;
+      /* jornada */
+      case 'j-go': S.jornada = jornadaVazia(J().durMin); S.jornada.extra = false; S.jornada.start = now; save(); renderJornada(true); toast('Jornada começou às ' + hm(now) + '. Saída às ' + hm(jBase()) + '.'); break;
+      case 'j-start-open':
+        $('egJStartBox').classList.add('on'); $('egJDurBox').classList.remove('on');
+        $('egJStartIn').value = J().start && jEstado(now) !== 'fim' ? hm(J().start) : hm(now); $('egJStartErr').textContent = '';
+        focusNoScroll($('egJStartIn')); break;
+      case 'j-start-cancel': $('egJStartBox').classList.remove('on'); break;
+      case 'j-start-at': {
+        var v = $('egJStartIn').value; if (!/^\d{2}:\d{2}$/.test(v)) { $('egJStartErr').textContent = 'Digite um horário.'; break; }
         var d = new Date(now); d.setHours(+v.slice(0, 2), +v.slice(3), 0, 0);
-        if (d.getTime() > now) { $('egTStartErr').textContent = 'Esse horário ainda não chegou.'; break; }
-        if (estado() === 'run' || estado() === 'pausa') { T().start = d.getTime(); T().aviso30 = false; save(); renderTimer(true); tickTimer(); }
-        else { novoTurno(d.getTime()); tickTimer(); }
-        $('egTStartBox').classList.remove('on');
-        if (estado() !== 'fim') toast('Início ajustado para ' + v + '. Saída prevista ' + hm(now + Math.max(0, durMs() - trabalhado(now))) + '.');
+        if (d.getTime() > now) { $('egJStartErr').textContent = 'Esse horário ainda não chegou.'; break; }
+        var st0 = jEstado(now);
+        if (st0 === 'idle' || st0 === 'fim') { var ex = J().extra && st0 === 'idle'; S.jornada = jornadaVazia(J().durMin); S.jornada.extra = ex; }
+        J().start = d.getTime(); J().av5 = now >= jBase(); J().av12 = now >= jBase() + EXTRA; J().egesp = false;
+        save(); $('egJStartBox').classList.remove('on'); renderJornada(true);
+        toast('Início em ' + v + '. Saída às ' + hm(jBase()) + (J().extra ? ', limite do ponto às ' + hm(jBase() + EXTRA) : '') + '.');
         break;
       }
-      case 't-pause': T().pausedAt = now; save(); renderTimer(true); break;
-      case 't-resume': T().pausedMs += now - T().pausedAt; T().pausedAt = null; save(); renderTimer(true); break;
-      case 't-end': confirmEnd = true; renderTimer(true); clearTimeout(confirmT); confirmT = setTimeout(function () { confirmEnd = false; renderTimer(true); }, 5000); break;
-      case 't-end-ok': {
-        confirmEnd = false; var antes = clone(S.timer), horasAntes = clone(S.horas);
-        concluirTurno(false); renderTimer(true);
-        toast('Turno encerrado com ' + dur(trabalhado(NOW()), false) + '.', function () { S.timer = antes; S.horas = horasAntes; renderTimer(true); });
-        break;
-      }
-      case 't-reset': S.timer = { start: null, pausedAt: null, pausedMs: 0, durMin: T().durMin, fim: null, logged: false, aviso30: false }; save(); renderTimer(true); break;
-      case 't-dur': $('egTDurBox').classList.toggle('on'); $('egTStartBox').classList.remove('on'); $('egTDurIn').value = String(T().durMin); break;
-      case 't-dur-ok': T().durMin = +$('egTDurIn').value || 300; T().aviso30 = false; $('egTDurBox').classList.remove('on'); save(); renderTimer(true); tickTimer(); break;
+      case 'j-tol': { J().extra = !J().extra; if (J().extra) J().av12 = NOW() >= jBase() + EXTRA && !!J().start; save(); renderJornada(true); break; }
+      case 'j-end': confirmEnd = true; renderJornada(true); clearTimeout(confirmT); confirmT = setTimeout(function () { confirmEnd = false; renderJornada(true); }, 5000); break;
+      case 'j-end-ok': { confirmEnd = false; var antes = clone(S.jornada); J().fimManual = now; save(); renderJornada(true); toast('Jornada encerrada às ' + hm(now) + '.', function () { S.jornada = antes; renderJornada(true); }); break; }
+      case 'j-reset': { var ex2 = J().extra; S.jornada = jornadaVazia(J().durMin); S.jornada.extra = ex2; save(); renderJornada(true); break; }
+      case 'j-dur': break;
       /* foco */
-      case 'f-min': F().min = +b.getAttribute('data-min'); save(); renderFoco(true); break;
-      case 'f-go': { var f = F(); f.lbl = $('egFocoLbl').value.trim(); f.total = f.min * 60000; f.end = now + f.total; f.pausedLeft = null; save(); renderFoco(true); break; }
-      case 'f-pause': F().pausedLeft = F().end - now; F().end = null; save(); renderFoco(true); break;
-      case 'f-resume': F().end = now + F().pausedLeft; F().pausedLeft = null; save(); renderFoco(true); break;
-      case 'f-stop': F().end = null; F().pausedLeft = null; save(); renderFoco(true); break;
+      case 'f-mode': if (fEstado() === 'idle') { F().modo = b.getAttribute('data-mode'); save(); renderFoco(true); } break;
+      case 'f-go': {
+        var f = F(); f.lbl = $('egFL').value.trim(); $('egFErr').textContent = '';
+        if (f.modo === 'cont') {
+          var hh = Math.max(0, Math.min(9, parseInt($('egFH').value, 10) || 0)), mm = Math.max(0, Math.min(59, parseInt($('egFM').value, 10) || 0));
+          if (!hh && !mm) { $('egFErr').textContent = 'Digite quanto tempo: horas e/ou minutos.'; focusNoScroll($('egFM')); break; }
+          f.h = hh; f.m = mm; f.total = (hh * 60 + mm) * 60000; f.end = now + f.total; f.left = null;
+        } else { f.cStart = now; f.cAcc = 0; }
+        save(); renderFoco(true); break;
+      }
+      case 'f-pause': { var f2 = F(); if (f2.modo === 'cont') { f2.left = Math.max(0, f2.end - now); f2.end = null; } else { f2.cAcc += now - f2.cStart; f2.cStart = null; } save(); renderFoco(true); break; }
+      case 'f-resume': { var f3 = F(); if (f3.modo === 'cont') { f3.end = now + f3.left; f3.left = null; } else { f3.cStart = now; } save(); renderFoco(true); break; }
+      case 'f-stop': { var f4 = F(), antesF = clone(f4); f4.end = null; f4.left = null; f4.cStart = null; f4.cAcc = 0; save(); renderFoco(true); toast('Foco encerrado.', function () { S.foco = antesF; renderFoco(true); }); break; }
       /* tarefas */
-      case 'tk-toggle': case 'tk-del': case 'tk-foco': {
+      case 'tk-toggle': case 'tk-del': {
         virouDia();
         var li = b.closest('[data-id]'), id = li && li.getAttribute('data-id');
         var it = S.tarefas.itens.filter(function (x) { return x.id === id; })[0]; if (!it) { renderTarefas(); break; }
         if (act === 'tk-toggle') { it.done = !it.done; save(); renderTarefas(); }
-        else if (act === 'tk-foco') { $('egFocoLbl').value = it.t; F().lbl = it.t; save(); focusNoScroll($('egFocoLbl')); toast('Escolha o tempo e aperte Focar.'); }
         else { var pos = S.tarefas.itens.indexOf(it); S.tarefas.itens.splice(pos, 1); save(); renderTarefas(); toast('Tarefa apagada.', function () { S.tarefas.itens.splice(pos, 0, it); renderTarefas(); }); }
         break;
       }
-      case 'tk-clear-done': {
-        var antesT = clone(S.tarefas.itens); S.tarefas.itens = S.tarefas.itens.filter(function (x) { return !x.done; }); save(); renderTarefas();
-        toast('Feitas tiradas da lista.', function () { S.tarefas.itens = antesT; renderTarefas(); }); break;
-      }
       /* pautas */
-      case 'p-tab': case 'p-goto': {
-        S.tab = b.getAttribute('data-tab'); save(); fecharMenu();
-        $('egPaste').classList.remove('on'); renderPautas();
-        if (act === 'p-goto') { var top = $('egPautas').getBoundingClientRect().top + window.scrollY - 12; window.scrollTo({ top: top, behavior: 'smooth' }); }
-        break;
-      }
+      case 'p-tab': S.tab = b.getAttribute('data-tab'); save(); fecharMenu(); $('egPaste').classList.remove('on'); renderPautas(); break;
       case 'p-st': if (row) { if (menuRow === row) fecharMenu(); else abrirMenu(b, row); } break;
-      case 'p-chk': if (row) toggleChk(row, b.getAttribute('data-k')); break;
+      case 'p-chk': if (row) conferir(row, b.getAttribute('data-k')); break;
+      case 'p-degr': if (row) conferir(row, 'degr', b.getAttribute('data-v')); break;
       case 'p-copy': if (row && row.proc) copiar(row.proc, 'Processo ' + row.proc + ' copiado.'); break;
-      case 'p-obs': if (row) { abertas[row.id] = !abertas[row.id]; var ob = rowEl.querySelector('.eg-obs'); ob.classList.toggle('on', !!abertas[row.id]); if (abertas[row.id]) focusNoScroll(ob.querySelector('textarea')); } break;
+      case 'p-obs': if (row) {
+        abertas[row.id] = true; renderObs();
+        var ta = $('egOList').querySelector('[data-rid="' + row.id + '"] textarea');
+        if (ta) { ta.closest('.eg-oitem').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); focusNoScroll(ta); }
+      } break;
       case 'p-del': if (row) { var p = P(), pos2 = p.rows.indexOf(row); p.rows.splice(pos2, 1); save(); renderPautas(); toast('Linha tirada.', function () { p.rows.splice(pos2, 0, row); renderPautas(); }); } break;
-      case 'p-add': { var nr = linhaVazia(); P().rows.push(nr); save(); renderPautas(); var g = $('egGBody'); g.scrollTop = g.scrollHeight; var el = g.querySelector('.eg-r[data-id="' + nr.id + '"] .eg-f-hora'); focusNoScroll(el); break; }
+      case 'p-add': { var nr = linhaVazia(); P().rows.push(nr); save(); renderPautas(); var g = $('egGBody'); g.scrollTop = g.scrollHeight; focusNoScroll(g.querySelector('.eg-r[data-id="' + nr.id + '"] .eg-f-hora')); break; }
       case 'p-paste': { var pb = $('egPaste'); pb.classList.toggle('on'); if (pb.classList.contains('on')) { $('egPasteIn').value = ''; lerCaixa(); focusNoScroll($('egPasteIn')); } break; }
       case 'p-paste-cancel': $('egPaste').classList.remove('on'); break;
       case 'p-paste-ok': if (pasteRecs.length) { colar(S.tab, pasteRecs); $('egPaste').classList.remove('on'); $('egPasteIn').value = ''; } break;
@@ -645,9 +652,8 @@
       case 'h-reabrir': {
         var hid2 = b.closest('[data-hid]').getAttribute('data-hid'), pp = P(), antes2 = clone(pp);
         var x = pp.hist.filter(function (h) { return h.id === hid2; })[0]; if (!x) break;
-        pp.hist.splice(pp.hist.indexOf(x), 1);
-        arquivar(S.tab);
-        var rows = clone(x.rows); var t = tabDe(S.tab); while (rows.length < t.linhas) rows.push(linhaVazia());
+        pp.hist.splice(pp.hist.indexOf(x), 1); arquivar(S.tab);
+        var rows = clone(x.rows), t = tabDe(S.tab); while (rows.length < t.linhas) rows.push(linhaVazia());
         pp.rows = rows; save(); renderPautas();
         toast('Pauta de ' + (x.data || 'sem data') + ' reaberta.', function () { S.pautas[S.tab] = antes2; renderPautas(); });
         break;
@@ -658,6 +664,7 @@
       case 'c-today': { var d2 = new Date(NOW()); cal.y = d2.getFullYear(); cal.m = d2.getMonth(); cal.sel = hoje(); renderCal(); break; }
       case 'c-day': { cal.sel = b.getAttribute('data-k'); var d3 = fromKey(cal.sel); cal.y = d3.getFullYear(); cal.m = d3.getMonth(); cal.edit = null; renderCal(); break; }
       case 'c-mais': cal.mais = !cal.mais; renderCal(); break;
+      case 'a-cancel': cal.edit = null; $('egDText').value = ''; $('egDTime').value = ''; renderCal(); break;
       case 'a-toggle': case 'a-del': case 'a-edit': {
         var aid = b.closest('[data-aid]').getAttribute('data-aid'), a = S.agenda.filter(function (x) { return x.id === aid; })[0]; if (!a) break;
         if (act === 'a-toggle') { a.done = !a.done; save(); renderCal(); }
@@ -677,42 +684,48 @@
       }
     }
   });
+  $('egJDur').addEventListener('click', function () { if (jEstado(NOW()) === 'idle') { $('egJDurBox').classList.toggle('on'); $('egJStartBox').classList.remove('on'); $('egJDurIn').value = String(J().durMin); } });
+  root.addEventListener('click', function (e) { if (e.target.closest('[data-act="j-dur-ok"]')) { J().durMin = +$('egJDurIn').value || 300; $('egJDurBox').classList.remove('on'); save(); renderJornada(true); } });
   $('egTypes').addEventListener('click', function (e) { var b = e.target.closest('[data-tipo]'); if (!b) return; cal.tipo = b.getAttribute('data-tipo'); renderCal(); });
 
-  /* digitação nos campos (sem redesenhar a tabela: não perde o cursor nem a rolagem) */
+  /* digitação (sem redesenhar a tabela: não perde o cursor nem a rolagem) */
+  function rowDoCampo(el) { var h = el.closest('[data-id],[data-rid]'); return h ? rowById(h.getAttribute('data-id') || h.getAttribute('data-rid')) : null; }
   root.addEventListener('input', function (e) {
-    var el = e.target;
-    var f = el.getAttribute && el.getAttribute('data-f');
+    var el = e.target, f = el.getAttribute && el.getAttribute('data-f');
     if (f) {
-      var rowEl = el.closest('.eg-r[data-id]'), row = rowEl && rowById(rowEl.getAttribute('data-id')); if (!row) return;
+      var row = rowDoCampo(el); if (!row) return;
       row[f] = el.value; save();
-      if (f === 'obs') { var ib = rowEl.querySelector('[data-act="p-obs"]'); ib.classList.toggle('has', !!el.value.trim()); }
+      if (f === 'obs') { autoAltura(el); var ib = $('egGBody').querySelector('.eg-r[data-id="' + row.id + '"] [data-act="p-obs"]'); if (ib) ib.classList.toggle('has', !!el.value.trim()); }
       return;
     }
     var nf = el.getAttribute && el.getAttribute('data-nf');
-    if (nf) {
-      var nid = el.closest('[data-nid]').getAttribute('data-nid'), n = S.notas.filter(function (x) { return x.id === nid; })[0];
-      if (n) { n.txt = el.value; save(); autoAltura(el); }
-    }
-    if (el.id === 'egFocoLbl') { F().lbl = el.value; save(); }
+    if (nf) { var n = S.notas.filter(function (x) { return x.id === el.closest('[data-nid]').getAttribute('data-nid'); })[0]; if (n) { n.txt = el.value; save(); autoAltura(el); } return; }
+    if (el.id === 'egFL') { F().lbl = el.value; save(); }
   });
-  /* ao sair de um campo da pauta, atualiza o que depende dele (data da pauta, botão de copiar, obs) */
   root.addEventListener('change', function (e) {
     var el = e.target, f = el.getAttribute && el.getAttribute('data-f'); if (!f) return;
-    var rowEl = el.closest('.eg-r[data-id]'), row = rowEl && rowById(rowEl.getAttribute('data-id')); if (!row) return;
+    var row = rowDoCampo(el); if (!row) return;
     if (f === 'hora') { var m = row.hora.replace(/\D/g, ''); if (m.length === 3) m = '0' + m; if (m.length === 4) { row.hora = m.slice(0, 2) + ':' + m.slice(2); el.value = row.hora; } }
-    if (f === 'obs') { row.obs = row.obs.trim(); }
+    if (f === 'obs') { row.obs = row.obs.trim(); if (!row.obs) { delete abertas[row.id]; } save(); return; }
     save();
-    if (f === 'proc' || f === 'obs' || f === 'data') {
+    if (f === 'proc' || f === 'data') {
       var a = document.activeElement, sel = a && a.closest && a.closest('.eg-r[data-id]') ? { id: a.closest('.eg-r').getAttribute('data-id'), f: a.getAttribute('data-f') } : null;
       renderPautas();
-      if (sel && sel.f) { var x = $('egGBody').querySelector('.eg-r[data-id="' + sel.id + '"] [data-f="' + sel.f + '"]'); if (x) { if (sel.f === 'obs') { abertas[sel.id] = true; x.closest('.eg-obs').classList.add('on'); } focusNoScroll(x); } }
-    } else { renderTabs(); renderSum(); }
+      if (sel && sel.f) focusNoScroll($('egGBody').querySelector('.eg-r[data-id="' + sel.id + '"] [data-f="' + sel.f + '"]'));
+    } else { renderTabs(); renderObs(); }
+  });
+  root.addEventListener('focusout', function (e) {
+    var el = e.target; if (!el.matches || !el.matches('#egOList textarea')) return;
+    setTimeout(function () { var r = rowDoCampo(el); if (r && !r.obs.trim() && !$('egOList').contains(document.activeElement)) { delete abertas[r.id]; renderObs(); } }, 150);
   });
   root.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { fecharMenu(); $('egTStartBox').classList.remove('on'); $('egTDurBox').classList.remove('on'); }
-    if (e.key === 'Enter' && e.target.id === 'egTStartIn') { e.preventDefault(); root.querySelector('[data-act="t-start-at"]').click(); }
+    if (e.key === 'Escape') { fecharMenu(); $('egJStartBox').classList.remove('on'); $('egJDurBox').classList.remove('on'); }
+    if (e.key === 'Enter' && e.target.id === 'egJStartIn') { e.preventDefault(); root.querySelector('[data-act="j-start-at"]').click(); }
+    if (e.key === 'Enter' && (e.target.id === 'egFH' || e.target.id === 'egFM' || e.target.id === 'egFL')) { e.preventDefault(); var g = root.querySelector('[data-act="f-go"]'); if (g) g.click(); }
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('eg-field')) { e.preventDefault(); e.target.blur(); }
+  });
+  ['egFH', 'egFM'].forEach(function (id) {
+    $(id).addEventListener('change', function () { var f = F(); f.h = Math.max(0, Math.min(9, parseInt($('egFH').value, 10) || 0)); f.m = Math.max(0, Math.min(59, parseInt($('egFM').value, 10) || 0)); save(); renderFoco(false); });
   });
 
   function copiar(txt, msg) {
@@ -725,21 +738,16 @@
   }
 
   /* ================= RELÓGIO =================
-     Um "worker" bate a cada segundo mesmo com a aba em segundo plano (o navegador freia os timers comuns),
-     para a contagem no título da aba continuar certa. */
+     Um worker bate a cada segundo mesmo com a aba em segundo plano (o navegador freia os timers comuns). */
   var diaVisto = hoje();
+  function novoDia() {
+    if (J().start && dkey(new Date(J().start)) !== hoje()) S.jornada = jornadaVazia(J().durMin);
+    virouDia(); save();
+  }
   function tick() {
-    tickTimer(); tickFoco();
-    if (hoje() !== diaVisto) {
-      diaVisto = hoje();
-      virouDia();
-      if (T().start && dkey(new Date(T().start)) !== hoje()) {
-        if (!T().fim) concluirTurno(true);
-        S.timer = { start: null, pausedAt: null, pausedMs: 0, durMin: T().durMin, fim: null, logged: false, aviso30: false }; save();
-      }
-      cal.sel = hoje(); renderTarefas(); renderCal(); renderTimer(true); renderSum();
-    }
-    renderTimer(false); renderFoco(false); titulo();
+    tickJornada(); tickFoco();
+    if (hoje() !== diaVisto) { diaVisto = hoje(); novoDia(); cal.sel = hoje(); renderTarefas(); renderCal(); renderJornada(true); }
+    renderJornada(false); renderFoco(false); titulo();
   }
   var tickerOk = false;
   try {
@@ -750,13 +758,7 @@
   document.addEventListener('visibilitychange', tick);
 
   /* ================= INÍCIO ================= */
-  // turno de um dia anterior que ficou aberto: fecha e registra
-  if (T().start && dkey(new Date(T().start)) !== hoje()) {
-    if (!T().fim) concluirTurno(true);
-    S.timer = { start: null, pausedAt: null, pausedMs: 0, durMin: T().durMin, fim: null, logged: false, aviso30: false };
-  }
-  virouDia();
-  if (F().end && F().end <= NOW()) { F().end = null; }
-  renderTimer(true); renderFoco(true); renderTarefas(); renderPautas(); renderCal(); renderNotas(); titulo();
-  save();
+  novoDia();
+  initNotify();
+  renderBell(); renderJornada(true); renderFoco(true); renderTarefas(); renderPautas(); renderCal(); renderNotas(); titulo();
 })();
