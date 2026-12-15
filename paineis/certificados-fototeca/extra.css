@@ -229,3 +229,6 @@ a.btn,a.round{text-decoration:none}
 .amed .amerr{font-size:12px}
 .amok{flex-wrap:wrap}.amok>div:not(.amb){flex:1 1 130px}
 .amb{justify-content:flex-end}
+/* janela estreita (ou zoom alto): destaques encolhem sem passar por baixo da vitrola */
+.bento{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+.bento>*{min-width:0}

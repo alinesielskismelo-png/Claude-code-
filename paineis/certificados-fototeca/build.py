@@ -66,6 +66,8 @@ desk = [(s,b) for s,b in desk if keep(s)]
 mob = [(s,b) for s,b in mob if keep(s)]
 css = "\n".join(f"{s}{{{b}}}" for s, b in desk)
 css += "\n@media (max-width:760px){\n" + "\n".join(f"{s}{{{b}}}" for s, b in mob) + "\n}\n"
+# janela estreita ou zoom alto: a Fototeca encolhe os destaques e a vitrola (regra fora do parser)
+css += "@media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 280px!important;gap:14px}.cf-bento{margin:4px 14px 16px;gap:10px}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}.cf-vfoot{flex-wrap:wrap;justify-content:center;gap:6px}}\n"
 # overlays: tela cheia dentro do Painel
 css = css.replace("inset:40px 0 0 0", "inset:0").replace("top:40px;right:0", "top:0;right:0")
 js = open(os.path.join(D, "cf.js")).read()
