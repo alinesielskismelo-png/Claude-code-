@@ -7,6 +7,8 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  // As variáveis criadas no painel do Cloudflare continuam lá a cada publicação.
+  "keep_vars": true,
   "env": {
     // Segundo endereço, só para rodar os artefatos numa origem separada (como o *-run.vercel.app).
     "run": {
