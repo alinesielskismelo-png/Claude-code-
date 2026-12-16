@@ -11,6 +11,8 @@
     // Segundo endereço, só para rodar os artefatos numa origem separada (como o *-run.vercel.app).
     "run": {
       "name": "sielskis-run",
+      // Fotos (/_blob) vêm do site principal por ligação interna: este Worker não guarda segredos.
+      "services": [{ "binding": "APP_SITE", "service": "sielskis-workspace" }],
       "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
       "observability": { "enabled": true }
     }

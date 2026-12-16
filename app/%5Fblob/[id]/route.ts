@@ -1,5 +1,6 @@
 import { ASSET_ID_RE, safeContentType } from "@/lib/assets";
 import { getStore } from "@/lib/store";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,10 @@ export const dynamic = "force-dynamic";
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   if (!ASSET_ID_RE.test(id)) return new Response("Not found", { status: 404 });
+  // No Cloudflare, o endereço dos artefatos (sielskis-run) não guarda chaves do Supabase:
+  // pede a foto ao site principal pela ligação interna entre os dois Workers.
+  const viaApp = await fromAppWorker(id);
+  if (viaApp) return viaApp;
   const a = await (await getStore()).getAsset(id).catch(() => null);
   if (!a) return new Response("Not found", { status: 404 });
   const { type, inline } = safeContentType(a.contentType);
@@ -25,4 +30,16 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       "cross-origin-resource-policy": "cross-origin",
     },
   });
+}
+
+async function fromAppWorker(id: string): Promise<Response | null> {
+  let app: { fetch: (url: string) => Promise<Response> } | undefined;
+  try {
+    app = (getCloudflareContext().env as unknown as Record<string, typeof app>).APP_SITE;
+  } catch {
+    return null; // fora do Cloudflare (Vercel, local)
+  }
+  if (!app) return null;
+  const r = await app.fetch(`https://site/_blob/${id}`);
+  return new Response(r.body, { status: r.status, headers: r.headers });
 }
