@@ -32,10 +32,10 @@
                 <div class="eg-fact"><small>Comecei</small><b id="egFStart">—</b></div>
                 <div class="eg-fact"><small id="egFEndL">Saída</small><b id="egFEnd">—</b></div>
               </div>
-              <button type="button" class="eg-tol" id="egTol" data-act="j-tol" aria-pressed="false"><span class="eg-sw"></span><span><b>+12 min</b><small id="egTolSub">usar a tolerância do ponto</small></span></button>
-              <div class="eg-jbtns" id="egJBtns"></div>
+              <button type="button" class="eg-tol" id="egTol" data-act="j-tol" aria-pressed="false"><span class="eg-sw"></span><span><b>+12 min</b><small id="egTolSub">de tolerância</small></span></button>
             </div>
           </div>
+          <div class="eg-jbtns" id="egJBtns"></div>
           <div class="eg-inline" id="egJStartBox">
             <label for="egJStartIn">Comecei às</label><input type="time" id="egJStartIn">
             <button type="button" class="eg-btn sm mag" data-act="j-start-at">Confirmar</button>
@@ -129,36 +129,18 @@
   <!-- CALENDÁRIO + ANOTAÇÕES -->
   <section class="eg-row3">
     <div class="eg-card eg-calc">
-      <div class="eg-cal">
-        <div>
-          <div class="eg-mhead">
-            <b id="egMes">—</b>
-            <button type="button" class="eg-ib" data-act="c-prev" title="Mês anterior"><svg class="ic"><use href="#i-left"/></svg></button>
-            <button type="button" class="eg-btn sm" data-act="c-today">Hoje</button>
-            <button type="button" class="eg-ib" data-act="c-next" title="Próximo mês"><svg class="ic"><use href="#i-right"/></svg></button>
-          </div>
-          <div class="eg-mgrid">
-            <div class="eg-wd"><span>DOM</span><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span></div>
-            <div class="eg-days" id="egDays"></div>
-          </div>
+      <div class="eg-mhead">
+        <h2 id="egMes">—</h2>
+        <div class="eg-mnav">
+          <button type="button" class="eg-ib" data-act="c-prev" title="Mês anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+          <button type="button" class="eg-btn sm" data-act="c-today">Hoje</button>
+          <button type="button" class="eg-ib" data-act="c-next" title="Próximo mês"><svg class="ic"><use href="#i-right"/></svg></button>
         </div>
-        <div class="eg-dpanel">
-          <div class="eg-dhead"><span class="big" id="egDNum">—</span><span><span class="wk" id="egDWk">—</span><br><span class="mo" id="egDMo">—</span></span></div>
-          <div>
-            <ul class="eg-dlist eg-scroll" id="egDList"></ul>
-          </div>
-          <form class="eg-dadd" id="egDForm" autocomplete="off">
-            <span class="lab" id="egDLab">Marcar neste dia</span>
-            <div class="eg-types" id="egTypes">
-              <button type="button" class="eg-type t-comp on" data-tipo="comp"><i></i>Compromisso</button>
-              <button type="button" class="eg-type t-even" data-tipo="even"><i></i>Evento</button>
-              <button type="button" class="eg-type t-tare" data-tipo="tare"><i></i>Tarefa</button>
-            </div>
-            <div class="in"><input type="time" id="egDTime" title="Horário (opcional)" aria-label="Horário"><input class="t" id="egDText" placeholder="O que é?" maxlength="140" aria-label="Descrição"></div>
-            <div class="bt"><button type="button" class="eg-btn sm" data-act="a-cancel" id="egDCancel" hidden>Cancelar</button><button type="submit" class="eg-btn sm pri" id="egDSubmit"><svg class="ic"><use href="#i-plus"/></svg><span>Adicionar</span></button></div>
-          </form>
-          <div class="eg-next"><h4>Próximos</h4><ul class="eg-nlist" id="egNext"></ul></div>
-        </div>
+        <button type="button" class="eg-btn sm pri" data-act="c-novo"><svg class="ic"><use href="#i-plus"/></svg>Marcar</button>
+      </div>
+      <div class="eg-mgrid">
+        <div class="eg-wd"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+        <div class="eg-days" id="egDays"></div>
       </div>
     </div>
 
@@ -178,6 +160,26 @@
     </div>
   </section>
 
+  <div class="eg-dlg" id="egDlg" hidden>
+    <div class="eg-dlgbox" role="dialog" aria-modal="true" aria-labelledby="egDWk">
+      <div class="eg-dhead">
+        <span class="big" id="egDNum">—</span>
+        <span class="ttl"><span class="wk" id="egDWk">—</span><span class="mo" id="egDMo">—</span></span>
+        <button type="button" class="eg-ib" data-act="c-close" title="Fechar"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+      <ul class="eg-dlist eg-scroll" id="egDList"></ul>
+      <form class="eg-dadd" id="egDForm" autocomplete="off">
+        <span class="lab" id="egDLab">Marcar neste dia</span>
+        <div class="eg-types" id="egTypes">
+          <button type="button" class="eg-type t-comp on" data-tipo="comp"><i></i>Compromisso</button>
+          <button type="button" class="eg-type t-even" data-tipo="even"><i></i>Evento</button>
+          <button type="button" class="eg-type t-tare" data-tipo="tare"><i></i>Tarefa</button>
+        </div>
+        <div class="in"><input type="time" id="egDTime" title="Horário (opcional)" aria-label="Horário"><input class="t" id="egDText" placeholder="O que é?" maxlength="140" aria-label="Descrição"></div>
+        <div class="bt"><button type="button" class="eg-btn" data-act="a-cancel" id="egDCancel" hidden>Cancelar edição</button><button type="submit" class="eg-btn pri" id="egDSubmit"><svg class="ic"><use href="#i-plus"/></svg><span>Adicionar</span></button></div>
+      </form>
+    </div>
+  </div>
   <div class="eg-menu" id="egMenu" role="menu"></div>
   <div class="eg-toast" id="egToast" role="status"><span id="egToastTx"></span><button type="button" id="egToastBtn">Desfazer</button></div>
 

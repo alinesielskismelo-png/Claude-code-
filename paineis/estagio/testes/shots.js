@@ -60,14 +60,14 @@ const centro = async (p, sel) => { await p.$eval(sel, e => { const r = e.getBoun
     await p.screenshot({ path: OUT + '/computador-06-observacoes-fora-da-tabela.png' });
     await centro(p, '.eg-row3');
     await p.screenshot({ path: OUT + '/computador-07-calendario-e-anotacoes.png' });
-    await p.click('[data-k="2026-12-17"]'); await p.waitForTimeout(150);
-    await p.click('#egDList [data-act=a-edit]'); await p.waitForTimeout(150);
-    await p.screenshot({ path: OUT + '/computador-08-calendario-editar.png' });
+    await p.click('[data-k="2026-12-15"]'); await p.waitForTimeout(250);
+    await p.screenshot({ path: OUT + '/computador-08-janela-do-dia.png' });
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
     // jornada no fim, com +12 (limite do ponto)
-    await p.click('[data-act=a-cancel]').catch(() => {});
     await p.clock.setSystemTime(new Date('2026-12-15T18:05:30-03:00')); await p.clock.runFor(1500); await p.waitForTimeout(400);
     await p.clock.runFor(8000); await p.waitForTimeout(500);
-    await p.evaluate(() => { window.scrollTo(0, 0); document.getElementById('egToast').classList.remove('on'); }); await p.waitForTimeout(300);
+    await p.addStyleTag({ content: '.eg *{transition:none!important} .eg-toast{display:none!important}' });
+    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
     await p.screenshot({ path: OUT + '/computador-09-doze-minutos-extras.png' });
     await p.context().close();
     // Dell 23,8" com zoom 125%

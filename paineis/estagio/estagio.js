@@ -146,7 +146,7 @@
     big.classList.toggle('txt', st === 'fim');
     if (st === 'idle') { big.textContent = hms(D); $('egBigLbl').textContent = 'para começar'; }
     else if (st === 'run') { big.textContent = hmsUp(jBase() - now); $('egBigLbl').textContent = 'faltam'; frac = (now - j.start) / D; }
-    else if (st === 'extra') { big.textContent = hmsUp(jBase() + EXTRA - now); $('egBigLbl').textContent = 'para o limite'; frac = (now - jBase()) / EXTRA; }
+    else if (st === 'extra') { big.textContent = hmsUp(jBase() + EXTRA - now); $('egBigLbl').textContent = 'tolerância'; frac = (now - jBase()) / EXTRA; }
     else { big.textContent = 'Concluída'; $('egBigLbl').textContent = 'jornada de hoje'; frac = 1; }
     $('egRingBar').style.strokeDashoffset = String(552.92 * (1 - Math.min(1, Math.max(0, frac))));
     $('egFStart').textContent = j.start ? hm(j.start) : '—';
@@ -154,7 +154,7 @@
     $('egFEnd').textContent = j.start ? hm(j.fimManual || jBase()) : '—';
     $('egJDur').textContent = (j.durMin / 60) + 'h';
     var tol = $('egTol'); tol.classList.toggle('on', !!j.extra); tol.setAttribute('aria-pressed', !!j.extra);
-    $('egTolSub').textContent = j.extra ? (j.start ? 'limite do ponto às ' + hm(jBase() + EXTRA) : 'ligado: avisa no limite') : 'usar a tolerância do ponto';
+    $('egTolSub').textContent = j.extra ? (j.start ? 'limite do ponto às ' + hm(jBase() + EXTRA) : 'ligado') : 'de tolerância';
     tol.disabled = st === 'fim' && !!j.fimManual;
     $('egEgesp').classList.toggle('alerta', (st === 'extra' || st === 'fim') && !j.egesp && !j.fimManual);
     var key = st + '|' + confirmEnd;
@@ -260,7 +260,7 @@
     else if (tot <= 20) for (var i = 0; i < tot; i++) h += '<i class="' + (i < feitas ? 'ok' : '') + '"></i>';
     else h = '<i class="ok" style="flex:' + feitas + '"></i><i style="flex:' + (tot - feitas) + '"></i>';
     segs.innerHTML = h;
-    segs.classList.toggle('vazio', !tot);
+    segs.classList.toggle('vazio', !tot); $('egProg').classList.toggle('vazio', !tot);
     var dn = $('egDone'), ok = tot > 0 && feitas === tot;
     if (ok !== dn.classList.contains('ok')) dn.classList.toggle('ok', ok);
     dn.title = ok ? 'Tudo concluído' : 'Ainda faltam ' + (tot - feitas);
@@ -345,9 +345,11 @@
 
   var pautaData = '', abertas = {};
   function okBtn(r, k, dica) { return '<button type="button" class="eg-ok' + (r[k] ? ' on' : '') + '" data-act="p-chk" data-k="' + k + '" aria-pressed="' + !!r[k] + '" title="' + dica + '">' + ic('check') + '</button>'; }
+  var DG = { '': 'Degravação: clique se viu. Clique de novo se não houver degravação.', sim: 'Degravação vista. Clique de novo se não houver degravação.', nao: 'Sem degravação neste processo. Clique para limpar.' };
+  function dgBtn(r) { return '<button type="button" class="eg-ok' + (r.degr === 'sim' ? ' on' : r.degr === 'nao' ? ' na' : '') + '" data-act="p-degr" title="' + DG[r.degr || ''] + '" aria-label="' + DG[r.degr || ''] + '">' + ic('check') + '<span class="na-x">—</span></button>'; }
   function linhaHTML(r, i) {
     var s = ST[r.st] || ST[''];
-    return '<div class="eg-r ' + s.c + (r.data && r.data === pautaData ? ' same' : '') + '" data-id="' + r.id + '">'
+    return '<div class="eg-r ' + s.c + (r.data && r.data === pautaData ? ' same' : '') + (vazia(r) ? ' vz' : '') + '" data-id="' + r.id + '">'
       + '<span class="n">' + (i + 1) + '</span>'
       + '<span class="hora"><input class="eg-field eg-f-hora" data-f="hora" value="' + esc(r.hora) + '" placeholder="hh:mm" maxlength="5" inputmode="numeric" aria-label="Horário"><input class="eg-field eg-f-data" data-f="data" value="' + esc(r.data) + '" placeholder="dd/mm/aaaa" maxlength="10" aria-label="Data"></span>'
       + '<span class="proc eg-procw"><input class="eg-field eg-f-proc" data-f="proc" value="' + esc(r.proc) + '" placeholder="nº do processo" aria-label="Processo">' + (r.proc ? '<button type="button" class="eg-ib" data-act="p-copy" title="Copiar nº do processo">' + ic('copy') + '</button>' : '') + '</span>'
@@ -355,7 +357,7 @@
       + '<span class="mag"><input class="eg-field eg-f-mag" data-f="mag" value="' + esc(r.mag) + '" placeholder="Magistrado" aria-label="Magistrado"></span>'
       + '<span class="stc"><button type="button" class="eg-st ' + s.c + '" data-act="p-st" aria-haspopup="menu"><i></i>' + s.nome + ic('down') + '</button></span>'
       + '<span class="eg-cb k1" data-l="Checagem">' + okBtn(r, 'info', 'Checagem feita') + '</span>'
-      + '<span class="eg-cb k2" data-l="Degravação"><span class="eg-dg" role="group" aria-label="Degravação"><button type="button" class="sim' + (r.degr === 'sim' ? ' on' : '') + '" data-act="p-degr" data-v="sim" aria-pressed="' + (r.degr === 'sim') + '">Tem</button><button type="button" class="nao' + (r.degr === 'nao' ? ' on' : '') + '" data-act="p-degr" data-v="nao" aria-pressed="' + (r.degr === 'nao') + '">Não tem</button></span></span>'
+      + '<span class="eg-cb k2" data-l="Degravação">' + dgBtn(r) + '</span>'
       + '<span class="eg-cb k3" data-l="PDF">' + okBtn(r, 'pdf', 'PDF gerado') + '</span>'
       + '<span class="ra eg-ra"><button type="button" class="eg-ib' + (r.obs ? ' has' : '') + '" data-act="p-obs" title="Observação">' + ic('note') + '</button><button type="button" class="eg-ib" data-act="p-del" title="Tirar esta linha">' + ic('x') + '</button></span>'
       + '</div>';
@@ -397,10 +399,11 @@
   function atualizarLinha(row) {
     var el = $('egGBody').querySelector('.eg-r[data-id="' + row.id + '"]'); if (!el) return renderPautas();
     var s = ST[row.st] || ST[''];
-    el.className = 'eg-r ' + s.c + (row.data && row.data === pautaData ? ' same' : '');
+    el.className = 'eg-r ' + s.c + (row.data && row.data === pautaData ? ' same' : '') + (vazia(row) ? ' vz' : '');
     var b = el.querySelector('.eg-st'); b.className = 'eg-st ' + s.c; b.innerHTML = '<i></i>' + s.nome + ic('down');
     ['info', 'pdf'].forEach(function (k) { var x = el.querySelector('.eg-ok[data-k="' + k + '"]'); x.classList.toggle('on', !!row[k]); x.setAttribute('aria-pressed', !!row[k]); });
-    Array.prototype.forEach.call(el.querySelectorAll('[data-act="p-degr"]'), function (x) { var on = row.degr === x.getAttribute('data-v'); x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    var dg = el.querySelector('[data-act="p-degr"]'); if (dg) dg.outerHTML = dgBtn(row);
+    el.classList.toggle('vz', vazia(row));
     var dot = $('egOList').querySelector('[data-rid="' + row.id + '"] .hd i'); if (dot) dot.className = s.c;
     renderTabs();
     $('egPInfo').textContent = infoTxt(contagem(S.tab));
@@ -409,7 +412,7 @@
   function setStatus(row, st) { row.st = st; save(); atualizarLinha(row); }
   function conferir(row, k, v) {
     var antes = clone(row);
-    if (k === 'degr') row.degr = row.degr === v ? '' : v; else row[k] = !row[k];
+    if (k === 'degr') row.degr = v; else row[k] = !row[k];
     var tudo = row.info && row.degr && row.pdf, algum = row.info || row.degr || row.pdf, ligou = k === 'degr' ? !!row.degr : row[k];
     var msg = null;
     if (tudo && row.st !== 'ok') { row.st = 'ok'; msg = 'Tudo conferido: marquei como concluída.'; }
@@ -497,10 +500,10 @@
     for (var i = 0; i < 42; i++) {
       var d = new Date(cal.y, cal.m, 1 - off + i), k = dkey(d), its = porDia[k] || [];
       if (i >= 35 && d.getMonth() !== cal.m) break;
-      var chips = its.slice(0, 2).map(function (a) { return '<span class="eg-ev t-' + a.tipo + (a.done ? ' done' : '') + (a.hora ? '' : ' bar') + '" title="' + esc((a.hora ? a.hora + ' · ' : '') + a.t) + '">' + (a.hora ? esc(a.hora) : '') + '</span>'; }).join('');
+      var chips = its.slice(0, its.length > 3 ? 2 : 3).map(function (a) { return '<span class="eg-ev t-' + a.tipo + (a.done ? ' done' : '') + (its.length === 1 ? ' solo' : '') + '" title="' + esc((a.hora ? a.hora + ' · ' : '') + a.t) + '">' + (a.hora ? '<b>' + esc(a.hora) + '</b> ' : '') + esc(a.t) + '</span>'; }).join('');
       var dots = its.map(function (a) { return '<i class="t-' + a.tipo + '"></i>'; }).slice(0, 4).join('');
       h += '<button type="button" class="eg-day' + (d.getMonth() !== cal.m ? ' out' : '') + (k === hk ? ' hoje' : '') + (k === cal.sel ? ' sel' : '') + '" data-act="c-day" data-k="' + k + '" aria-label="' + d.getDate() + ' de ' + MESES[d.getMonth()] + ', ' + its.length + ' na agenda"><span class="num">' + d.getDate() + '</span>'
-        + chips + (its.length > 2 ? '<span class="eg-more">+' + (its.length - 2) + '</span>' : '') + '<span class="dots">' + dots + '</span></button>';
+        + chips + (its.length > 3 ? '<span class="eg-more">+' + (its.length - 2) + ' mais</span>' : '') + '<span class="dots">' + dots + '</span></button>';
     }
     $('egDays').innerHTML = h;
     var sd = fromKey(cal.sel);
@@ -522,14 +525,14 @@
     $('egDLab').textContent = cal.edit ? 'Editando' : 'Marcar neste dia';
     $('egDSubmit').querySelector('span').textContent = cal.edit ? 'Salvar' : 'Adicionar';
     $('egDCancel').hidden = !cal.edit;
-    var fut = S.agenda.filter(function (a) { return a.dia >= hk && !a.done; }).sort(ordenaAg);
-    var lim = cal.mais ? 12 : 4;
-    $('egNext').innerHTML = fut.length ? fut.slice(0, lim).map(function (a) {
-      var d = fromKey(a.dia);
-      return '<li><button type="button" class="eg-nitem t-' + a.tipo + '" data-act="c-day" data-k="' + a.dia + '"><span class="d">' + (a.dia === hk ? 'Hoje' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1)) + (a.hora ? ' ' + esc(a.hora) : '') + '</span><i></i><span class="tx">' + esc(a.t) + '</span></button></li>';
-    }).join('') + (fut.length > 4 ? '<li><button type="button" class="eg-link" data-act="c-mais">' + (cal.mais ? 'Mostrar menos' : 'Ver mais (' + (fut.length - 4) + ')') + '</button></li>' : '')
-      : '<li class="eg-dempty">Nada pela frente.</li>';
   }
+  function abrirDia() {
+    var d = $('egDlg'); d.hidden = false;
+    $('egDText').value = ''; $('egDTime').value = '';
+    if (window.matchMedia && window.matchMedia('(pointer:fine)').matches) focusNoScroll($('egDText'));
+  }
+  function fecharDia() { if ($('egDlg').hidden) return; $('egDlg').hidden = true; cal.edit = null; renderCal(); }
+  $('egDlg').addEventListener('pointerdown', function (e) { if (e.target === this) fecharDia(); });
   $('egDForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var t = $('egDText').value.trim(); if (!t) { focusNoScroll($('egDText')); return; }
@@ -629,7 +632,7 @@
       case 'p-tab': S.tab = b.getAttribute('data-tab'); save(); fecharMenu(); $('egPaste').classList.remove('on'); renderPautas(); break;
       case 'p-st': if (row) { if (menuRow === row) fecharMenu(); else abrirMenu(b, row); } break;
       case 'p-chk': if (row) conferir(row, b.getAttribute('data-k')); break;
-      case 'p-degr': if (row) conferir(row, 'degr', b.getAttribute('data-v')); break;
+      case 'p-degr': if (row) conferir(row, 'degr', row.degr === '' ? 'sim' : row.degr === 'sim' ? 'nao' : ''); break;
       case 'p-copy': if (row && row.proc) copiar(row.proc, 'Processo ' + row.proc + ' copiado.'); break;
       case 'p-obs': if (row) {
         abertas[row.id] = true; renderObs();
@@ -662,8 +665,9 @@
       case 'c-prev': cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } renderCal(); break;
       case 'c-next': cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } renderCal(); break;
       case 'c-today': { var d2 = new Date(NOW()); cal.y = d2.getFullYear(); cal.m = d2.getMonth(); cal.sel = hoje(); renderCal(); break; }
-      case 'c-day': { cal.sel = b.getAttribute('data-k'); var d3 = fromKey(cal.sel); cal.y = d3.getFullYear(); cal.m = d3.getMonth(); cal.edit = null; renderCal(); break; }
-      case 'c-mais': cal.mais = !cal.mais; renderCal(); break;
+      case 'c-day': { cal.sel = b.getAttribute('data-k'); var d3 = fromKey(cal.sel); cal.y = d3.getFullYear(); cal.m = d3.getMonth(); cal.edit = null; renderCal(); abrirDia(); break; }
+      case 'c-novo': { var d4 = new Date(cal.y, cal.m, 1), hj = fromKey(hoje()); if (hj.getFullYear() === cal.y && hj.getMonth() === cal.m) cal.sel = hoje(); else if (fromKey(cal.sel).getMonth() !== cal.m) cal.sel = dkey(d4); cal.edit = null; renderCal(); abrirDia(); break; }
+      case 'c-close': fecharDia(); break;
       case 'a-cancel': cal.edit = null; $('egDText').value = ''; $('egDTime').value = ''; renderCal(); break;
       case 'a-toggle': case 'a-del': case 'a-edit': {
         var aid = b.closest('[data-aid]').getAttribute('data-aid'), a = S.agenda.filter(function (x) { return x.id === aid; })[0]; if (!a) break;
@@ -695,6 +699,7 @@
     if (f) {
       var row = rowDoCampo(el); if (!row) return;
       row[f] = el.value; save();
+      var rl = $('egGBody').querySelector('.eg-r[data-id="' + row.id + '"]'); if (rl) rl.classList.toggle('vz', vazia(row));
       if (f === 'obs') { autoAltura(el); var ib = $('egGBody').querySelector('.eg-r[data-id="' + row.id + '"] [data-act="p-obs"]'); if (ib) ib.classList.toggle('has', !!el.value.trim()); }
       return;
     }
@@ -719,7 +724,7 @@
     setTimeout(function () { var r = rowDoCampo(el); if (r && !r.obs.trim() && !$('egOList').contains(document.activeElement)) { delete abertas[r.id]; renderObs(); } }, 150);
   });
   root.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { fecharMenu(); $('egJStartBox').classList.remove('on'); $('egJDurBox').classList.remove('on'); }
+    if (e.key === 'Escape') { fecharDia(); fecharMenu(); $('egJStartBox').classList.remove('on'); $('egJDurBox').classList.remove('on'); }
     if (e.key === 'Enter' && e.target.id === 'egJStartIn') { e.preventDefault(); root.querySelector('[data-act="j-start-at"]').click(); }
     if (e.key === 'Enter' && (e.target.id === 'egFH' || e.target.id === 'egFM' || e.target.id === 'egFL')) { e.preventDefault(); var g = root.querySelector('[data-act="f-go"]'); if (g) g.click(); }
     if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('eg-field')) { e.preventDefault(); e.target.blur(); }
