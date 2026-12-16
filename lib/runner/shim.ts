@@ -245,6 +245,16 @@ var assetsApi = {
   url: function(id){ return "/_blob/" + id; }
 };
 
+/* ---------- avisos do navegador (Notification): o iframe não pode pedir permissão; a página pai mostra ---------- */
+var notifyApi = {
+  state: function(){ return rpc("notify:state", []); },
+  ask: function(){ return rpc("notify:ask", []); },
+  send: function(title, body, opts){
+    opts = opts || {};
+    return rpc("notify", [String(title || "").slice(0, 120), String(body || "").slice(0, 300), String(opts.tag || "").slice(0, 60), !!opts.urgent]);
+  }
+};
+
 window.claude = {
   complete: complete,
   use: function(name){
@@ -252,6 +262,7 @@ window.claude = {
     if (name === "sample") return Promise.resolve(sample);
     if (name === "mcp") return Promise.resolve(mcpApi);
     if (name === "assets") return Promise.resolve(assetsApi);
+    if (name === "notify") return Promise.resolve(notifyApi);
     return Promise.reject(err("not_granted", "Recurso \"" + name + "\" ainda não existe nesta plataforma"));
   }
 };
@@ -275,6 +286,23 @@ document.addEventListener("click", function(ev){
   if (ref) { ev.preventDefault(); ev.stopPropagation(); send({ type: "open", ref: ref }); return; }
   if (/^(https?:|mailto:|tel:)/i.test(h)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener noreferrer"); }
 }, true);
+
+/* ---------- título da aba: quando o artefato muda document.title, a aba do navegador acompanha ---------- */
+try {
+  var titleDesc = Object.getOwnPropertyDescriptor(Document.prototype, "title");
+  var lastTitle = null;
+  if (titleDesc && titleDesc.get && titleDesc.set) {
+    Object.defineProperty(document, "title", {
+      configurable: true,
+      get: function(){ return titleDesc.get.call(document); },
+      set: function(v){
+        titleDesc.set.call(document, v);
+        var t = String(titleDesc.get.call(document) || "").slice(0, 120);
+        if (t !== lastTitle) { lastTitle = t; send({ type: "title", title: t }); }
+      }
+    });
+  }
+} catch (e) {}
 
 /* ---------- erros e console para a plataforma ---------- */
 function fmt(args){ return Array.prototype.map.call(args, function(x){

@@ -44,7 +44,14 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
         <div className="spacer" />
         <Link className="btn sm" href={`/artifacts/${id}`}>Editar</Link>
       </div>
-      <Runner artifactId={id} code={data.code} kind={data.artifact.kind} title={data.artifact.title} onOpenArtifact={openRef} />
+      <Runner
+        artifactId={id}
+        code={data.code}
+        kind={data.artifact.kind}
+        title={data.artifact.title}
+        onOpenArtifact={openRef}
+        onTitle={(t) => { document.title = t.trim() || data.artifact.title; }}
+      />
     </div>
   );
 }
