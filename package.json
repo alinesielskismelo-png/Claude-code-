@@ -7,11 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types tests/*.test.ts"
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:deploy:run": "opennextjs-cloudflare deploy --env run"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.1",
     "@supabase/supabase-js": "^2.119.2",
-    "next": "^16.4.6",
+    "next": "^16.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -19,6 +24,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.174.0"
   }
 }

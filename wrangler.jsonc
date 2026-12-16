@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Site principal (biblioteca, Painel, login).
+  "name": "sielskis-workspace",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "env": {
+    // Segundo endereço, só para rodar os artefatos numa origem separada (como o *-run.vercel.app).
+    "run": {
+      "name": "sielskis-run",
+      "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+      "observability": { "enabled": true }
+    }
+  }
+}
