@@ -34,7 +34,8 @@ export function GET() {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "content-security-policy": runnerCsp(ancestors),
-      "cache-control": "no-cache",
+      // Página pequena e igual para todos: o navegador guarda por 1 dia (o Runner muda o ?v= quando ela muda).
+      "cache-control": "private, max-age=86400",
       "x-content-type-options": "nosniff",
       "referrer-policy": "no-referrer",
     },

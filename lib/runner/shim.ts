@@ -172,20 +172,32 @@ function fixArgs(server, args){
 }
 /* Pedidos iguais feitos ao mesmo tempo viram um só (o Painel pede a mesma caixa duas vezes ao abrir). */
 var inflight = Object.create(null);
-function callTool(server, tool, args){
+/*
+ * Gmail: no máximo uma consulta por minuto para o mesmo pedido, e nenhuma nova com a aba escondida
+ * (devolve a última resposta). Cada consulta passa pelo servidor do site e gasta a cota de transferência.
+ */
+var MAIL_MIN_MS = 60000;
+var mailCache = Object.create(null);
+function isMail(server){ var k = String(server).toLowerCase().replace(/[^a-z]/g, ""); return k.indexOf("gmail") >= 0 || k === "mail"; }
+function callTool(server, tool, args, force){
   var a = fixArgs(server, args), key;
   try { key = String(server) + "|" + String(tool) + "|" + JSON.stringify(a); } catch (e) { key = null; }
   if (key && inflight[key]) return inflight[key];
+  var mail = key && isMail(server);
+  if (mail && !force) {
+    var c = mailCache[key];
+    if (c && (document.hidden || Date.now() - c.at < MAIL_MIN_MS)) return Promise.resolve(clone(c.result));
+  }
   var p = rpc("mcp", [String(server), String(tool), a]);
   if (key) {
     inflight[key] = p;
     var clear = function(){ if (inflight[key] === p) delete inflight[key]; };
-    p.then(clear, clear);
+    p.then(function(r){ clear(); if (mail) mailCache[key] = { at: Date.now(), result: clone(r) }; }, clear);
   }
   return p;
 }
-function runWatcher(w){
-  callTool(w.server, w.tool, w.args).then(function(r){
+function runWatcher(w, force){
+  callTool(w.server, w.tool, w.args, force).then(function(r){
     if (!w.off) { try { w.cb({ type: "data", result: r }); } catch (e) { console.error(e); } }
   }, function(e){
     if (!w.off) { try { w.cb({ type: "error", error: { code: e.code || "error", message: e.message } }); } catch (x) { console.error(x); } }
@@ -199,7 +211,11 @@ var mcpApi = {
     watchers.push(w);
     runWatcher(w);
     var every = opts && Number(opts.refetchInterval);
-    if (every && every >= 5000) w.timer = setInterval(function(){ runWatcher(w); }, every);
+    if (every && every >= 5000) {
+      if (isMail(server) && every < MAIL_MIN_MS) every = MAIL_MIN_MS;
+      /* Com a aba escondida, não consulta: marca e consulta uma vez quando ela voltar. */
+      w.timer = setInterval(function(){ if (document.hidden) { w.due = true; return; } runWatcher(w); }, every);
+    }
     return function(){ w.off = true; if (w.timer) clearInterval(w.timer); watchers = watchers.filter(function(x){ return x !== w; }); };
   },
   invalidate: function(server, tool, args){
@@ -207,11 +223,15 @@ var mcpApi = {
       if (w.server !== server) return;
       if (tool && w.tool !== tool) return;
       if (args && !sameArgs(args, w.args)) return;
-      runWatcher(w);
+      runWatcher(w, true);
     });
     return Promise.resolve();
   }
 };
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) return;
+  watchers.forEach(function(w){ if (w.due) { w.due = false; runWatcher(w); } });
+});
 
 /* ---------- assets: fotos e arquivos guardados no site ("/_blob/<id>") ---------- */
 var assetsApi = {

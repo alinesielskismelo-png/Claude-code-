@@ -4,13 +4,19 @@ import { HttpError, assertSameOrigin, fail, kind, readJson, str, tags } from "@/
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** Metadados + código da versão atual. */
-export async function GET(_req: Request, { params }: Ctx) {
+/**
+ * Metadados + código da versão atual. Com ?code=0, só os metadados: o código vem de
+ * /api/artifacts/<id>/versions/<vid>?raw=1, que o navegador guarda (uma versão nunca muda).
+ */
+export async function GET(req: Request, { params }: Ctx) {
   try {
     const { id } = await params;
     const store = await getStore();
     const artifact = await store.getArtifact(id);
     if (!artifact) throw new HttpError(404, "Artefato não encontrado.");
+    if (new URL(req.url).searchParams.get("code") === "0") {
+      return NextResponse.json({ artifact }, { headers: { "cache-control": "no-store" } });
+    }
     const version = artifact.currentVersionId ? await store.getVersion(id, artifact.currentVersionId) : null;
     return NextResponse.json({ artifact, code: version?.code ?? "", version: version && { ...version, code: undefined } });
   } catch (e) {

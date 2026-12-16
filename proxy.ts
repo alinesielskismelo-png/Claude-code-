@@ -40,5 +40,8 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png).*)"],
+  // Fotos (/_blob) e a página do runner não passam pelo proxy na origem da plataforma: cada pedido
+  // contaria duas vezes (proxy + rota). Na origem dos artefatos a checagem de host continua valendo
+  // porque o runner só é servido lá por essas mesmas duas rotas.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|_blob/|run/shell).*)"],
 };

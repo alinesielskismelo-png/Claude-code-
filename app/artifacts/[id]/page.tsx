@@ -5,6 +5,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Runner, { type RunnerLog } from "@/components/runner/Runner";
 import type { Artifact, ArtifactKind, Version } from "@/lib/types";
+import { loadArtifact } from "@/lib/client/artifact";
 
 type Tab = "historico" | "console" | "detalhes";
 
@@ -51,7 +52,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
   }, [id]);
 
   useEffect(() => {
-    api<{ artifact: Artifact; code: string }>(`/api/artifacts/${id}`)
+    loadArtifact(id)
       .then((j) => {
         setArtifact(j.artifact);
         setTagsText(j.artifact.tags.join(", "));
@@ -86,7 +87,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
       setRunCode(newCode);
       setRunKey((k) => k + 1);
       setLogs([]);
-      const a = await api<{ artifact: Artifact }>(`/api/artifacts/${id}`);
+      const a = await api<{ artifact: Artifact }>(`/api/artifacts/${id}?code=0`);
       setArtifact(a.artifact);
       await loadVersions();
     },

@@ -4,6 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { buildDocument } from "@/lib/runner/build";
 import type { ArtifactKind, KvMap } from "@/lib/types";
 import { getRunnerOrigin } from "./runnerOrigin";
+import { loadKv } from "@/lib/client/kvCache";
+
+/** Mude quando a página do runner (/run/shell) mudar, para o navegador não usar a cópia antiga. */
+const SHELL_VERSION = "2";
 
 export interface RunnerLog {
   level: "error" | "warn" | "info";
@@ -115,8 +119,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       if (e.data?.type !== "shell:ready" || port) return;
       let kv: KvMap = {};
       try {
-        const r = await fetch(`/api/artifacts/${artifactId}/kv`);
-        if (r.ok) kv = (await r.json()).kv || {};
+        kv = await loadKv(artifactId);
       } catch {
         /* roda sem dados salvos */
       }
@@ -156,7 +159,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
   }, [origin, doc, artifactId, runKey]);
 
   if (!origin) return <div className={className} />;
-  const src = `${origin}/run/shell?parent=${encodeURIComponent(window.location.origin)}`;
+  const src = `${origin}/run/shell?v=${SHELL_VERSION}&parent=${encodeURIComponent(window.location.origin)}`;
   return (
     <div className={`runner ${className || ""}`}>
       {status === "error" && (

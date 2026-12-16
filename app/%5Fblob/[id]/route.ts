@@ -17,7 +17,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     headers: {
       "content-type": type,
       "content-disposition": inline ? "inline" : "attachment",
-      "cache-control": "private, max-age=31536000, immutable",
+      // O arquivo nunca muda (id novo a cada envio): pode ficar guardado no navegador e na CDN.
+      "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "x-content-type-options": "nosniff",
       "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox",
       "referrer-policy": "no-referrer",

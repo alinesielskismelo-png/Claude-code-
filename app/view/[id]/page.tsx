@@ -6,6 +6,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import Runner from "@/components/runner/Runner";
 import type { Artifact } from "@/lib/types";
 import { claudeTag, findByTag } from "@/lib/links";
+import { loadArtifact } from "@/lib/client/artifact";
 
 export default function ViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -24,10 +25,8 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
   );
 
   useEffect(() => {
-    fetch(`/api/artifacts/${id}`)
-      .then(async (r) => {
-        const j = await r.json();
-        if (!r.ok) throw new Error(j.error);
+    loadArtifact(id)
+      .then((j) => {
         setData(j);
         document.title = j.artifact.title;
       })

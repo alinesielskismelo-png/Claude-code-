@@ -4,7 +4,7 @@ import { HttpError, fail } from "@/lib/api";
 
 type Ctx = { params: Promise<{ id: string; vid: string }> };
 
-/** Uma versão com o código. Com ?download=1, baixa como arquivo. */
+/** Uma versão com o código. Com ?download=1, baixa como arquivo; com ?raw=1, só o código (guardado no navegador). */
 export async function GET(req: Request, { params }: Ctx) {
   try {
     const { id, vid } = await params;
@@ -19,6 +19,16 @@ export async function GET(req: Request, { params }: Ctx) {
         headers: {
           "content-type": "application/octet-stream",
           "content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(`${base} v${version.number}.${ext}`)}`,
+        },
+      });
+    }
+    if (new URL(req.url).searchParams.get("raw")) {
+      // Uma versão salva nunca muda: o navegador guarda o código e não pede de novo.
+      return new Response(version.code, {
+        headers: {
+          "content-type": "text/plain; charset=utf-8",
+          "cache-control": "private, max-age=31536000, immutable",
+          "x-content-type-options": "nosniff",
         },
       });
     }
