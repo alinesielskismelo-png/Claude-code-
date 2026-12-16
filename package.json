@@ -10,7 +10,7 @@
     "test": "node --test --experimental-strip-types tests/*.test.ts",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare deploy && opennextjs-cloudflare deploy --env run",
+    "cf:deploy": "opennextjs-cloudflare deploy && env -u WRANGLER_CI_OVERRIDE_NAME -u WRANGLER_CI_MATCH_TAG opennextjs-cloudflare deploy --env run",
     "cf:deploy:run": "opennextjs-cloudflare deploy --env run"
   },
   "dependencies": {
