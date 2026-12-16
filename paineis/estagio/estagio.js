@@ -213,7 +213,7 @@
       Array.prototype.forEach.call($('egModes').children, function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === f.modo); b.disabled = st !== 'idle'; });
       $('egFSet').hidden = st !== 'idle';
       $('egFTime').hidden = !cont;
-      $('egFLbl').textContent = st === 'idle' ? (cont ? 'Digite horas e minutos.' : 'Conta para cima até você pausar ou encerrar.') : (f.lbl ? 'Focando em: ' + f.lbl : (cont ? 'Até zerar.' : 'Sem limite.'));
+      $('egFLbl').textContent = st !== 'idle' && f.lbl ? 'Focando em: ' + f.lbl : '';
       if (document.activeElement !== $('egFH')) $('egFH').value = f.h;
       if (document.activeElement !== $('egFM')) $('egFM').value = pad(f.m);
       if (document.activeElement !== $('egFL')) $('egFL').value = f.lbl || '';
@@ -296,7 +296,7 @@
     P(id).rows.forEach(function (x) { if (vazia(x)) return; r.tot++; if (x.st === 'ok') r.ok++; else if (x.st === 'and') r.and++; else if (x.st === 'nao') r.nao++; else r.sem++; });
     return r;
   }
-  function infoTxt(c) { return c.tot ? c.tot + (c.tot === 1 ? ' audiência' : ' audiências') + ' · ' + c.ok + ' concluída' + (c.ok === 1 ? '' : 's') + ' · ' + c.and + ' em andamento · ' + c.nao + ' não iniciada' + (c.nao === 1 ? '' : 's') : 'Pauta em branco: cole do Projudi ou preencha à mão.'; }
+  function infoTxt(c) { return c.tot ? c.tot + (c.tot === 1 ? ' audiência' : ' audiências') + ' · ' + c.ok + ' concluída' + (c.ok === 1 ? '' : 's') + ' · ' + c.and + ' em andamento · ' + c.nao + ' não iniciada' + (c.nao === 1 ? '' : 's') : 'Nenhuma audiência ainda'; }
 
   /* Leitor da pauta do Projudi: cada audiência começa com "dd/mm/aaaa hh:mm"; os campos vêm separados por Tab ou quebra de linha. */
   function lerProjudi(txt) {

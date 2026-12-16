@@ -64,7 +64,7 @@
           </div>
           <div class="eg-fset" id="egFSet">
             <span id="egFTime"><input class="n" id="egFH" type="number" min="0" max="9" inputmode="numeric" aria-label="Horas"> h <input class="n" id="egFM" type="number" min="0" max="59" inputmode="numeric" aria-label="Minutos"> min</span>
-            <input class="l" id="egFL" list="egFList" placeholder="No que vou focar? (opcional)" maxlength="120" autocomplete="off">
+            <input class="l" id="egFL" list="egFList" placeholder="No que vou focar?" maxlength="120" autocomplete="off">
             <datalist id="egFList"></datalist>
             <span class="eg-ferr" id="egFErr"></span>
           </div>
@@ -78,7 +78,7 @@
       <div class="eg-date" id="egTDate">—</div>
       <div class="eg-h"><h2>Tarefas do Dia:</h2></div>
       <form class="eg-tadd" id="egTkForm" autocomplete="off">
-        <input id="egTkIn" placeholder="Nova tarefa e Enter" maxlength="160" aria-label="Nova tarefa">
+        <input id="egTkIn" placeholder="Nova tarefa" maxlength="160" aria-label="Nova tarefa">
         <button type="submit" class="eg-btn pri"><svg class="ic"><use href="#i-plus"/></svg>Adicionar</button>
       </form>
       <div class="eg-prog" id="egProg">
@@ -106,7 +106,7 @@
       </div>
     </div>
     <div class="eg-paste" id="egPaste">
-      <textarea id="egPasteIn" placeholder="Cole aqui o que você copiou da pauta do Projudi (Ctrl+V). Também dá para colar direto na página, fora de qualquer campo."></textarea>
+      <textarea id="egPasteIn" placeholder="Cole aqui a pauta copiada do Projudi"></textarea>
       <div class="bar">
         <span class="found" id="egPasteFound">Nada reconhecido ainda.</span>
         <span>
@@ -117,7 +117,7 @@
     </div>
     <div class="eg-grid">
       <div class="eg-gbody eg-scroll" id="egGBody"></div>
-      <div class="eg-gfoot"><span class="eg-note" id="egGFoot"></span></div>
+      <div class="eg-gfoot" hidden><span class="eg-note" id="egGFoot"></span></div>
     </div>
     <div class="eg-obsbox" id="egObsBox" hidden>
       <h3><svg class="ic"><use href="#i-note"/></svg>Observações</h3>
@@ -130,7 +130,7 @@
   <section class="eg-row3">
     <div class="eg-card eg-calc">
       <div class="eg-mhead">
-        <h2 id="egMes">—</h2>
+        <div class="eg-mtit"><span class="eg-eyebrow">Agenda do estágio</span><h2 id="egMes">—</h2></div>
         <div class="eg-mnav">
           <button type="button" class="eg-ib" data-act="c-prev" title="Mês anterior"><svg class="ic"><use href="#i-left"/></svg></button>
           <button type="button" class="eg-btn sm" data-act="c-today">Hoje</button>
@@ -146,11 +146,11 @@
 
     <div class="eg-card eg-notes">
       <div class="eg-h">
-        <h2>Anotações</h2>
+        <div><span class="eg-eyebrow">Ideias e lembretes</span><h2>Anotações</h2></div>
         <label class="eg-nsearch"><svg class="ic"><use href="#i-search"/></svg><span class="sr">Buscar</span><input id="egNSearch" placeholder="Buscar"></label>
       </div>
       <div class="eg-nnew">
-        <textarea id="egNIn" placeholder="Escreva e aperte Enter (Shift+Enter quebra a linha)" maxlength="4000" aria-label="Nova anotação"></textarea>
+        <textarea id="egNIn" placeholder="Nova anotação" maxlength="4000" aria-label="Nova anotação"></textarea>
         <div class="bar">
           <div class="eg-cores" id="egNCores"></div>
           <button type="button" class="eg-btn sm pri" data-act="n-add">Guardar</button>
