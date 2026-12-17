@@ -47,7 +47,9 @@ const CAT = {
 };
 const CK = ["ev","cu","ap","ou"];
 const FOLDC = [["#F3B3CB","#FDE3EF"],["#B9C9EC","#E7F0FB"],["#F6C3B4","#FDE9E3"],["#CDBCEB","#F1EBFB"],["#A9DAD4","#E5F5F3"]];
-const TAPE = ["#F8CFDE","#D6C8F0","#FDE0D2","#C8E1F5","#CFEDE6"];
+const TAPE = ["#F8CFDE","#D6C8F0","#FDE0D2","#C8E1F5","#CFEDE6","#F5D3EA","#FBE5BE"];
+/* destaques: até 7 (pedido de 17/12/2026), a primeira grande e seis menores */
+const DEST_MAX = 7;
 const MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const MES3 = MES.map(m => m.slice(0,3));
 const NOME = "Aline Sielskis Franco de Melo";
@@ -370,14 +372,14 @@ function pastaModal(){
 function bento(){
   const ids = dest();
   zl("dest", ids.map(id => S.fotos[id]));
-  const tiles = ids.map((id,i) => { const f = S.fotos[id]; return `<figure class="bt zxh ${U.openRec===id?"chosen":""}" style="--tc:${TAPE[i%5]}" data-act="foto" data-id="${id}"><div class="im"><img src="${esc(url(f.assetId))}" alt="" loading="lazy">${zxBtn(id, "dest")}</div><figcaption><span class="num">${i+1}</span><span class="cap">${esc(f.legenda || "")}</span><button class="memo ${U.openRec===id?"open":""}" data-act="rec" data-id="${id}" title="Recordação">${U.openRec===id?I.minus:I.plus}</button></figcaption></figure>`; });
-  for (let i = ids.length; i < 5; i++) tiles.push(`<button class="bt add" data-act="trocarDest" style="border-top:0">${I.plus.replace("<svg",'<svg style="width:22px;height:22px"')}<br>Escolher foto</button>`);
+  const tiles = ids.map((id,i) => { const f = S.fotos[id]; return `<figure class="bt zxh ${U.openRec===id?"chosen":""}" style="--tc:${TAPE[i%TAPE.length]}" data-act="foto" data-id="${id}"><div class="im"><img src="${esc(url(f.assetId))}" alt="" loading="lazy">${zxBtn(id, "dest")}</div><figcaption><span class="num">${i+1}</span><span class="cap">${esc(f.legenda || "")}</span><button class="memo ${U.openRec===id?"open":""}" data-act="rec" data-id="${id}" title="Recordação">${U.openRec===id?I.minus:I.plus}</button></figcaption></figure>`; });
+  for (let i = ids.length; i < DEST_MAX; i++) tiles.push(`<button class="bt add" data-act="trocarDest" style="border-top:0">${I.plus.replace("<svg",'<svg style="width:22px;height:22px"')}<br>Escolher foto</button>`);
   let strip = "";
   const o = U.openRec && S.fotos[U.openRec];
   if (o) strip = U.recEdit || !o.recordacao
     ? `<div class="recstrip"><img src="${esc(url(o.assetId))}" alt=""><div><small>Recordação${o.legenda?" · "+esc(o.legenda):""}</small><textarea class="inp" data-in="rectxt" style="min-height:56px;margin-top:4px" placeholder="Escreva a lembrança desta foto">${esc(o.recordacao||"")}</textarea></div><button class="btn sm p" data-act="salvarRec">Guardar</button><button class="round" data-act="rec" data-id="${o.id}">${I.x}</button></div>`
     : `<div class="recstrip"><img src="${esc(url(o.assetId))}" alt=""><div><small>Recordação${o.legenda?" · "+esc(o.legenda):""}</small><p>${esc(o.recordacao)}</p></div><button class="btn sm" data-act="editRec">Editar</button><button class="round" data-act="rec" data-id="${o.id}">${I.x}</button></div>`;
-  return `<section class="card mural"><div class="ch pad"><div><div class="eb">Você escolhe até 5<span class="ebx"> · aparecem também no Início</span> <span class="sp">✦</span></div><h2>Meus <em>destaques</em></h2></div><div class="acts"><button class="btn sm" data-act="trocarDest">Trocar destaques</button></div></div>
+  return `<section class="card mural"><div class="ch pad"><div><div class="eb">Você escolhe até ${DEST_MAX} <span class="sp">✦</span></div><h2>Meus <em>destaques</em></h2></div><div class="acts"><button class="btn sm" data-act="trocarDest">Trocar destaques</button></div></div>
     <div class="bento">${tiles.join("")}</div>${strip}</section>`;
 }
 /* ---------- músicas: padrão Apple Music (link → nome, artista, capa) ---------- */
@@ -442,7 +444,8 @@ async function amCapas(k){
 /* o que já foi digitado na pasta ou no mês não se perde quando a música aparece */
 function guardarRascunho(){
   if (U.modal && U.modal.kind === "pasta") { const box = $("[data-pbox]", root.foto); if (box) $$("[data-f]", box).forEach(i => { U.modal.p[i.dataset.f] = i.value; }); }
-  const mt = $('[data-in="mtxt"]', root.foto); if (mt) U.mesDraft = mt.value;
+  const mt = $('[data-in="mtxt"]', root.foto); if (mt) U.mesDraft = { ym:mt.dataset.ym, v:mt.value };
+  const mp = $('[data-in="mpal"]', root.foto); if (mp) U.palDraft = { ym:mp.dataset.ym, v:mp.value };
   }
 async function amBuscar(k){
   const st = U.am[k]; if (!st) return;
@@ -516,13 +519,24 @@ function mesCard(ym, n){
     : `<button class="mempty" data-act="mesFotos" data-ym="${ym}">${I.cam}<b>Escolher as favoritas</b><small>quantas quiser, de qualquer foto</small></button>`;
   return `<article class="mcard${atual?" now":""}" data-mes="${ym}">
     <div class="mhead"><div class="mtop"><span class="eb">Memórias favoritas de</span><span class="grow"></span><button class="round" data-act="mesFotos" data-ym="${ym}" title="Escolher as favoritas do mês">${I.heartO}</button></div>
-      <h3>${nomeMes(ym)} <em>${ym.slice(0,4)}</em></h3><small>${N ? `${N} favorita${N===1?"":"s"}` : "nenhuma favorita ainda"}${atual?`<span class="mpill">este mês</span>`:""}</small></div>
+      <h3>${nomeMes(ym)} <em>${ym.slice(0,4)}</em>${atual?`<span class="mpill">este mês</span>`:""}</h3></div>
     ${mosaic}
     <div class="mcf"><button class="mver" data-act="mesAbrir" data-ym="${ym}">Abrir o mês${I.r}</button></div>
   </article>`;
 }
+/* texto e palavra do mês: guardam sozinhos quando ela sai do campo (ou fecha/troca o mês) */
+async function salvarCampoMes(el){
+  if (!el || !el.dataset || !el.dataset.ym) return;
+  const k = el.dataset.in, campo = k === "mtxt" ? "texto" : k === "mpal" ? "palavra" : ""; if (!campo) return;
+  const ym = el.dataset.ym, v = String(el.value || "").replace(/\s+$/, "").replace(/^\s+/, "").slice(0, campo === "texto" ? TXT_MAX : PAL_MAX);
+  if (v === ((S.meses[ym] || {})[campo] || "")) return;
+  const doc = { [campo]:v }; S.meses[ym] = Object.assign({ id:ym }, S.meses[ym], doc);
+  try { await put("ftmeses", ym, doc); toast(campo === "texto" ? "Texto guardado" : "Palavra guardada"); }
+  catch (e) { console.error(e); toast("Não consegui guardar. Tente de novo."); }
+}
+function salvarMesAberto(){ $$('[data-in="mtxt"],[data-in="mpal"]', root.foto).forEach(salvarCampoMes); U.mesDraft = null; U.palDraft = null; }
 /* texto do mês: o que ela quiser deixar em destaque, até 350 caracteres */
-const TXT_MAX = 350;
+const TXT_MAX = 350, PAL_MAX = 22;
 /* o mês aberto: à esquerda, música e texto (editados ali mesmo); à direita, o mural das fotos,
    numa grade alinhada que se ajusta a 3 ou a 50 fotos. A janela tem a altura da tela: o que passar rola por dentro */
 function gradeMes(n, W, mob, H){
@@ -558,13 +572,12 @@ function mesAlbum(){
       <div class="aleda"><span class="grow"></span><button class="btn sm g" data-act="mesCancelar">Cancelar</button><button class="btn sm p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`;
   else if (temMus) mus = `<div class="alm"><span class="alart"><span class="alcov">${d.musica.capa?`<img src="${esc(d.musica.capa)}" alt="" data-nozx>`:I.mus}</span><span class="aldisc"></span></span><div class="almt"><div class="alk">Música do mês</div><b>${esc(d.musica.nome)}</b><span>${esc(d.musica.artista||"")}</span></div>${lapis("mus", "Trocar ou corrigir a música")}</div>`;
   else mus = `<button class="alfalta" data-act="mesEditar" data-ym="${ym}" data-k="mus"><i>${I.mus}</i><span><b>Música do mês</b><small>cole o link do Apple Music</small></span></button>`;
-  let txt;
-  if (ed === "txt") { const v = U.mesDraft != null ? U.mesDraft : (d.texto || "");
-    txt = `<div class="alq aled"><div class="alk">${nm} em palavras <span class="sp">✦</span></div>
-      <textarea class="alta" data-in="mtxt" maxlength="${TXT_MAX}" placeholder="O que você quiser deixar em destaque: um trecho, uma lembrança, um desabafo.">${esc(v)}</textarea>
-      <div class="aleda"><span class="alcnt"><span data-cnt>${v.length}</span>/${TXT_MAX}</span><span class="grow"></span><button class="btn sm g" data-act="mesCancelar">Cancelar</button><button class="btn sm p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`; }
-  else if (temTxt) txt = `<div class="alq"><div class="alk">${nm} em palavras <span class="sp">✦</span>${lapis("txt", "Editar o texto")}</div><p class="alqt">${esc(d.texto)}</p></div>`;
-  else txt = `<button class="alfalta" data-act="mesEditar" data-ym="${ym}" data-k="txt"><i>${I.edit}</i><span><b>${nm} em palavras</b><small>escreva o que quiser, até ${TXT_MAX} caracteres</small></span></button>`;
+  /* o texto do mês: só o espaço para escrever, no tamanho exato de 350 caracteres. Guarda sozinho ao sair do campo */
+  const vt = U.mesDraft && U.mesDraft.ym === ym ? U.mesDraft.v : (d.texto || "");
+  const txt = `<label class="alq"><textarea class="alta" data-in="mtxt" data-ym="${ym}" maxlength="${TXT_MAX}" spellcheck="true" placeholder="Escreva aqui o que quiser guardar de ${nm.toLowerCase()}.">${esc(vt)}</textarea><span class="alcnt"><span data-cnt>${vt.length}</span>/${TXT_MAX}</span></label>`;
+  /* a palavra do mês: uma palavra só, que resume o mês */
+  const vp = U.palDraft && U.palDraft.ym === ym ? U.palDraft.v : (d.palavra || "");
+  const pal = `<label class="alpal${vp ? " tem" : ""}"><span class="sp">✦</span><input data-in="mpal" data-ym="${ym}" maxlength="${PAL_MAX}" value="${esc(vp)}" placeholder="a palavra de ${nm.toLowerCase()}" autocomplete="off" spellcheck="true"><span class="sp">✦</span></label>`;
   let fotosHtml;
   if (!N) fotosHtml = `<button class="mempty alvazio" data-act="mesFotos" data-ym="${ym}">${I.cam}<b>Escolher as favoritas de ${nm.toLowerCase()}</b><small>quantas quiser, de qualquer foto da Fototeca</small></button>`;
   else {
@@ -575,10 +588,10 @@ function mesAlbum(){
     fotosHtml = `<div class="alg${um ? " um" : r <= 2 ? " fit" : ""}" style="--c:${g.c};--r:${r}${um ? `;--ar:${ar}` : ""}">${fv.l.map((f, i) => `<figure class="alf zxh${g.hero && i === 0 ? " hero" : ""}" data-act="zx" data-id="${f.id}" data-ctx="${ctx}"><img src="${esc(url(f.assetId))}" alt="" loading="lazy" data-ar="${f.id}">${zxBtn(f.id, ctx)}</figure>`).join("")}</div>`;
   }
   return `<div class="dim" data-act="mesFechar"></div><div class="album" role="dialog" aria-label="${esc(nm)} de ${ym.slice(0,4)}">
-    <header class="alh"><div class="alt"><div class="eb">Memórias favoritas de</div><h2>${nm} <em>${ym.slice(0,4)}</em><small>${N ? `${N} favorita${N===1?"":"s"}` : "nenhuma favorita ainda"}</small></h2></div>
+    <header class="alh"><div class="alt"><div class="eb">Memórias favoritas de</div><h2>${nm} <em>${ym.slice(0,4)}</em></h2></div>
       <div class="ala"><button class="btn sm" data-act="mesFotos" data-ym="${ym}">${I.heartO}Escolher favoritas</button>
       <span class="alsep"></span><button class="round" data-act="mesAbrir" data-ym="${ant||""}" title="Mês anterior" ${ant?"":"disabled"}>${I.l}</button><button class="round" data-act="mesAbrir" data-ym="${prox||""}" title="Próximo mês" ${prox?"":"disabled"}>${I.r}</button><button class="round alfx" data-act="mesFechar" title="Fechar">${I.x}</button></div></header>
-    <div class="alcorpo"><aside class="alside">${mus}${txt}</aside><div class="alfotos">${fotosHtml}</div></div></div>`;
+    <div class="alcorpo"><aside class="alside">${mus}${txt}${pal}</aside><div class="alfotos">${fotosHtml}</div></div></div>`;
 }
 function mesesBody(){
   const l = mesesLista();
@@ -661,7 +674,7 @@ function lightbox(){
     <aside class="lbside"><div class="ch"><div><div class="eb">${U.pasta&&S.pastas[U.pasta]?esc(S.pastas[U.pasta].nome)+" · ":""}foto ${i+1} de ${ctx.length}</div><h2>${fotoData(f)?`${Number(fotoData(f).slice(8,10))} de ${MES[monthOf(fotoData(f))-1]} de <em>${yearOf(fotoData(f))}</em>`:"Sem data"}</h2></div><button class="round" data-act="fecharFoto">${I.x}</button></div>
       <label class="field"><span>Legenda</span><input class="inp" data-lb="legenda" value="${esc(f.legenda||"")}" placeholder="Uma legenda curta"></label>
       <label class="field"><span>Recordação (fica escondida atrás do +)</span><textarea class="inp" data-lb="recordacao" placeholder="O que você quer lembrar desta foto?">${esc(f.recordacao||"")}</textarea></label>
-      <button class="lrow" data-act="toggleDest" style="text-align:left"><span>${I.heart.replace("<svg",'<svg style="width:14px;height:14px;color:var(--mag);vertical-align:-2px"')} ${noDest?"Está nos destaques":"Colocar nos destaques"}</span><b style="color:var(--vinho)">${noDest?(ds.indexOf(f.id)+1)+" de 5":ds.length+" de 5"}</b></button>
+      <button class="lrow" data-act="toggleDest" style="text-align:left"><span>${I.heart.replace("<svg",'<svg style="width:14px;height:14px;color:var(--mag);vertical-align:-2px"')} ${noDest?"Está nos destaques":"Colocar nos destaques"}</span><b style="color:var(--vinho)">${noDest?(ds.indexOf(f.id)+1)+" de "+DEST_MAX:ds.length+" de "+DEST_MAX}</b></button>
       <button class="lrow" data-act="toggleFav" style="text-align:left"><span>${f.fav?"♥ Favorita":"♡ Marcar como favorita"}</span></button>
       <label class="lrow"><span>Pasta</span><select class="sel" data-lb="pasta"><option value="">Sem pasta</option>${pastas().map(p => `<option value="${p.id}" ${f.pasta===p.id?"selected":""}>${esc(p.nome)}</option>`).join("")}</select></label>
       <label class="lrow"><span>Data da foto</span><input class="inp" type="date" data-lb="data" value="${esc(fotoData(f))}" style="width:auto;padding:4px 8px"></label>
@@ -772,7 +785,7 @@ function draw(){
   if (root.home) root.home.innerHTML = PX(homeCard());
   const amk = act && act.dataset && act.dataset.am;
   if (amk) { const n = document.querySelector(`[data-am="${amk}"]`); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch (e) {} } }
-  if (key && (key === "q" || key === "fq")) { const n = document.querySelector(`[data-in="${key}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
+  if (key && (key === "q" || key === "fq" || key === "mtxt" || key === "mpal")) { const n = document.querySelector(`[data-in="${key}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }
 }
 
 /* ---------- envio de arquivos ---------- */
@@ -926,7 +939,7 @@ async function onAct(act, el, ev){
     }
     case "pickOk": {
       const m = U.modal;
-      if (m.target === "dest") { await setCfg({ destaques:m.sel.slice(0,5) }); toast("Destaques atualizados"); }
+      if (m.target === "dest") { await setCfg({ destaques:m.sel.slice(0,DEST_MAX) }); toast("Destaques atualizados"); }
       else if (m.target === "cert") { const c = S.certs[U.cert]; c.fotos = m.sel.slice(); await put("certificados", c.id, { fotos:c.fotos }); }
       else if (m.target === "mes") { await put("ftmeses", m.ym, { fotos:m.sel.slice() }); S.meses[m.ym] = Object.assign({ id:m.ym }, S.meses[m.ym], { fotos:m.sel.slice() }); toast("Favoritas do mês guardadas"); }
       else if (m.target === "pasta") { for (const fid of m.sel) { S.fotos[fid].pasta = U.pasta; await put("fotos", fid, { pasta:U.pasta }); } toast("Fotos colocadas na pasta"); }
@@ -934,7 +947,7 @@ async function onAct(act, el, ev){
     }
     case "fecharModal": U.modal = null; break;
     /* fototeca */
-    case "trocarDest": openPicker({ title:"Escolha até 5 destaques", sel:dest().slice(), max:5, target:"dest", hint:"A ordem em que você toca é a ordem do mural", upload:true }); return;
+    case "trocarDest": openPicker({ title:`Escolha até ${DEST_MAX} destaques`, sel:dest().slice(), max:DEST_MAX, target:"dest", hint:"A ordem em que você toca é a ordem do mural", upload:true }); return;
     case "rec": { ev.stopPropagation(); U.openRec = U.openRec === id ? null : id; U.recEdit = false; break; }
     case "editRec": U.recEdit = true; break;
     case "salvarRec": { const t = ($('[data-in="rectxt"]', root.foto) || {}).value || ""; const f = S.fotos[U.openRec]; f.recordacao = t.trim(); await put("fotos", f.id, { recordacao:f.recordacao }); U.recEdit = false; toast("Recordação guardada"); break; }
@@ -970,8 +983,8 @@ async function onAct(act, el, ev){
     case "amCapa": { guardarRascunho(); const st = U.am[el.dataset.k], c = st && st.capas && st.capas[Number(el.dataset.i)]; if (c) { st.m.capa = c.capa; if (!st.m.album || st.m.album === "") st.m.album = c.album || ""; } break; }
     case "amSemCapa": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st && st.m) st.m.capa = ""; break; }
     case "amTrocar": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st) { st.m = null; st.res = null; st.err = ""; st.edit = false; st.capas = null; } break; }
-    case "mesAbrir": if (!el.dataset.ym) return; U.mesAberto = el.dataset.ym; U.mesEdit = null; U.albumZero = true; U.mesDraft = null; delete U.am.mes; break;
-    case "mesFechar": U.mesAberto = null; U.mesEdit = null; break;
+    case "mesAbrir": if (!el.dataset.ym) return; salvarMesAberto(); U.mesAberto = el.dataset.ym; U.mesEdit = null; U.albumZero = true; U.mesDraft = null; delete U.am.mes; break;
+    case "mesFechar": salvarMesAberto(); U.mesAberto = null; U.mesEdit = null; break;
     case "mesEditar": guardarRascunho(); U.mesAberto = el.dataset.ym; U.mesEdit = { ym:el.dataset.ym, k:el.dataset.k || "txt" }; U.mesDraft = null; delete U.am.mes; break;
     case "mesCancelar": U.mesEdit = null; U.mesDraft = null; delete U.am.mes; break;
     case "mesSalvar": {
@@ -1038,7 +1051,7 @@ async function onAct(act, el, ev){
     case "toggleDest": {
       const ds = dest(), f = U.foto;
       if (ds.includes(f)) await setCfg({ destaques:ds.filter(x => x !== f) });
-      else { if (ds.length >= 5) { toast("Já tem 5 destaques. Tire um antes."); return; } await setCfg({ destaques:ds.concat([f]) }); }
+      else { if (ds.length >= DEST_MAX) { toast(`Já tem ${DEST_MAX} destaques. Tire um antes.`); return; } await setCfg({ destaques:ds.concat([f]) }); }
       break;
     }
     case "toggleFav": { const f = S.fotos[U.foto]; f.fav = !f.fav; await put("fotos", f.id, { fav:f.fav }); break; }
@@ -1079,10 +1092,12 @@ function bind(){
     const k = ev.target.dataset && ev.target.dataset.in; if (!k || !ev.target.closest(".cf-root")) return;
     if (k === "q") { U.q = ev.target.value; const r = $("[data-rail]", root.cert); if (r) r.innerHTML = PX(railHtml()); }
     if (k === "tnome" || k === "tart" || k === "tlink") U.tdraft[k] = ev.target.value;
-    if (k === "mtxt") { U.mesDraft = ev.target.value; const c = $("[data-cnt]", root.foto); if (c) c.textContent = ev.target.value.length; }
+    if (k === "mtxt") { U.mesDraft = { ym:ev.target.dataset.ym, v:ev.target.value }; const c = $("[data-cnt]", root.foto); if (c) c.textContent = ev.target.value.length; }
+    if (k === "mpal") { U.palDraft = { ym:ev.target.dataset.ym, v:ev.target.value }; const lb = ev.target.closest("label"); if (lb) lb.classList.toggle("cf-tem", !!ev.target.value); }
     if (k === "mautor") U.mesAutor = ev.target.value;
     if (k === "fq") { U.fq = ev.target.value; if (U.ftab !== "fav") U.ftab = "todas"; clearTimeout(bind.t); bind.t = setTimeout(render, 250); }
   });
+  document.addEventListener("focusout", ev => { const k = ev.target.dataset && ev.target.dataset.in; if ((k === "mtxt" || k === "mpal") && ev.target.closest(".cf-root")) salvarCampoMes(ev.target); });
   document.addEventListener("change", async ev => {
     const t = ev.target, k = t.dataset && t.dataset.in; if (!k || !t.closest(".cf-root")) return;
     if (k === "ano") { U.ano = t.value; render(); }
@@ -1109,11 +1124,12 @@ function bind(){
     }
   });
   document.addEventListener("keydown", ev => {
+    if (ev.key === "Enter" && ev.target.dataset && ev.target.dataset.in === "mpal") { ev.preventDefault(); ev.target.blur(); return; }
     if (ev.key === "Enter" && ev.target.dataset && ev.target.dataset.hb) { ev.preventDefault(); ev.stopPropagation(); hbBuscar(); return; }
     const ak = ev.key === "Enter" && ev.target.dataset && ev.target.dataset.am;
     if (ak) { ev.preventDefault(); guardarRascunho(); amBuscar(ak); return; }
     if (ev.key !== "Escape") return;
-    if (U.modal) U.modal = null; else if (U.foto) U.foto = null; else if (U.mesAberto) { U.mesAberto = null; U.mesEdit = null; } else if (U.up) U.up = null; else if (U.cert) { U.cert = null; U.edit = false; } else return;
+    if (U.modal) U.modal = null; else if (U.foto) U.foto = null; else if (U.mesAberto) { salvarMesAberto(); U.mesAberto = null; U.mesEdit = null; } else if (U.up) U.up = null; else if (U.cert) { U.cert = null; U.edit = false; } else return;
     render();
   });
   window.addEventListener("hashchange", () => setTimeout(route, 0));

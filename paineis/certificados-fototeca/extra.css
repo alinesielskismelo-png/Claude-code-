@@ -626,3 +626,92 @@ a.btn,a.round{text-decoration:none}
 .mob .ebx{display:none}
 .top2 .ch .eb{display:block}
 .top2 .ch .eb .sp{margin-left:5px}
+/* ===== v12 (17/12/2026, 13h): ajustes pedidos depois da v5 =====
+   Mês aberto: fita de uma cor só, sem contagem, texto sem título num bloco rosa clarinho do tamanho
+   exato de 350 caracteres, e a palavra do mês logo abaixo. */
+.album::before{background:var(--rosam)}
+.alq{position:relative;display:block;cursor:text;padding:14px 18px 16px;border-radius:16px;border:1px solid #F3D3DF;background:#FCEBF1;transition:border-color .15s,box-shadow .15s}
+.alq:focus-within{border-color:var(--r4);box-shadow:0 0 0 3px rgba(252,235,241,.9)}
+.alside .alq .alta{display:block;width:100%;height:var(--txh,216px);min-height:0;resize:none;overflow:hidden;border:0;outline:0;padding:0;margin:0;background:transparent;font-family:inherit;font-size:15px;line-height:24px;font-weight:500;color:var(--ink);text-wrap:pretty}
+.alside .alq .alta::placeholder{color:#B98A9E;font-weight:500;font-style:italic}
+.alside .alq .alcnt{position:absolute;right:12px;bottom:6px;font-size:11px;color:var(--muted);opacity:0;transition:opacity .15s;pointer-events:none}
+.alside .alq:focus-within .alcnt{opacity:1}
+.alpal{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(20,27,77,.04);cursor:text;transition:border-color .15s,box-shadow .15s}
+.alpal .sp{color:var(--r4);font-size:12px;flex:none;transition:color .15s}
+.alpal.tem .sp{color:var(--r5)}
+.alpal input{flex:1 1 auto;min-width:0;max-width:220px;border:0;outline:0;background:transparent;padding:0;margin:0;text-align:center;font-family:inherit;font-size:21px;line-height:1.2;font-weight:800;font-style:italic;color:var(--mag);letter-spacing:-.01em}
+.alpal input::placeholder{font-size:14px;font-weight:500;color:#B98A9E;letter-spacing:0}
+.alpal:focus-within{border-color:var(--r4);box-shadow:0 0 0 3px var(--r1)}
+.alpal:hover{border-color:var(--r3)}
+.mob .alside .alq .alta{height:auto;min-height:var(--txhm,216px)}
+/* cartão do mês: sem contagem; "este mês" ao lado do título */
+.mhead h3{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.mhead h3 .mpill{align-self:center;margin-left:4px}
+/* destaques: até 7. A primeira grande ocupa as duas linhas; as outras seis em 3 colunas, mais em retrato,
+   então as fotos aparecem inteiras (menos "zoom"), sem nunca espremer: a imagem só é recortada, nunca achatada */
+.top2 .bento{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.top2 .bt:not(:first-child){padding:6px 6px 0;border-radius:12px}
+.top2 .bt:not(:first-child) .im{border-radius:8px}
+.top2 .bt:not(:first-child) figcaption{height:34px;gap:6px}
+.top2 .bt:not(:first-child) .cap{font-size:11.5px}
+.top2 .bt.add{font-size:12.5px;color:var(--vinho);font-weight:600;background:rgba(255,255,255,.7);border:1.5px dashed var(--r3);box-shadow:none}
+.top2 .bt.add svg{color:var(--r5)}
+.top2 .bt.add:hover{background:#fff;border-color:var(--r4)}
+/* medidas para caber tudo na vista do MacBook (110%): música, texto de 350 caracteres (9 linhas) e a palavra */
+.alh{padding:14px 24px 10px}
+.alcorpo{grid-template-columns:348px minmax(0,1fr);padding:14px 24px 16px}
+.alside{gap:12px}
+.alm{padding:12px}
+.alart{width:96px;height:72px}
+.alcov{width:72px;height:72px;border-radius:11px}
+.aldisc{left:30px;top:5px;width:62px;height:62px}
+.alq{padding:12px 16px}
+.alside .alq .alta{height:216px}
+.alpal{height:44px}
+.alside{gap:10px}
+.alq{padding:11px 16px}
+.alpal{height:42px}
+/* vitrola mais estreita: mais espaço para os destaques */
+.top2{grid-template-columns:minmax(0,1fr) 232px}
+.vitrola .platter{width:188px;height:188px}
+.vitrola .record{width:168px;height:168px}
+.vitrola .record .lbl{width:80px;height:80px}
+.vitrola .arm{height:92px}
+.vitrola .now{padding:12px 14px 0}
+.vitrola .now b{font-size:15.5px}
+.vitrola .now span{font-size:13px}
+.vitrola .vfoot{padding:12px 14px 16px;gap:6px}
+.vitrola .vfoot .btn{font-size:12.5px;padding:7px 4px;gap:5px}
+/* vitrola com cores equilibradas: o mesmo azul do Painel, com a intensidade baixada (nem marinho pesado,
+   nem clarinho), disco preto de verdade e a própria capa como miolo, com um fio preto. Tons neutros em volta
+   para qualquer capa (viva, escura, pastel) ficar bonita. Sem capa, o miolo é creme. */
+.vitrola{background:linear-gradient(180deg,#747DA6 0%,#626B96 100%);border-color:#626B96;color:#fff}
+.vitrola::before{background:var(--rosam)}
+.vitrola .eb{color:#FFD3E3}
+.vitrola .eb .sp{color:#FFB3CF}
+.vitrola h2{color:#fff}
+.vitrola h2 em{color:#FFB0D0}
+.vitrola .platter{background:radial-gradient(circle,transparent 60%,rgba(255,255,255,.08) 100%),#959DC2;box-shadow:0 14px 26px -14px rgba(10,14,40,.7),inset 0 0 0 1px rgba(255,255,255,.22)}
+.vitrola .record{background:radial-gradient(circle,#2A2A2E 0 2.5px,transparent 3px),radial-gradient(circle,#F6EEDA 0 27px,#E7DCC1 27.5px 29px,transparent 29.5px),repeating-radial-gradient(circle,#121214 0 1.5px,#1F1F23 1.5px 3px);box-shadow:0 0 0 1px #0A0A0C,inset 0 0 0 1px rgba(255,255,255,.05)}
+.vitrola .record.tc{background:repeating-radial-gradient(circle,#121214 0 1.5px,#1F1F23 1.5px 3px)}
+.vitrola .record .lbl{box-shadow:0 0 0 2px #0B0B0D}
+.vitrola .arm{background:linear-gradient(#ECEEF4,#A3A8BC)}
+.vitrola .arm::before{background:#F1F2F7;box-shadow:inset 0 0 0 4px #A9AEC2}
+.vitrola .arm::after{background:var(--rosam)}
+.vitrola .now b{color:#fff}
+.vitrola .now span{color:#E6E8F4}
+.vitrola .vfoot .btn{background:#fff;border-color:#fff;color:var(--ink)}
+.vitrola .vfoot .btn:hover{border-color:var(--r3)}
+.vitrola .vform .amhint{color:#E6E8F4}
+.mhead h3{flex-wrap:nowrap;gap:5px}
+.mhead h3 .mpill{flex:none;margin-left:3px;font-size:10.5px;padding:1px 7px;letter-spacing:.01em}
+/* vitrola: disco um pouco maior, ocupa melhor a altura dos destaques */
+.vitrola .platter{width:204px;height:204px}
+.vitrola .record{width:182px;height:182px}
+.vitrola .record .lbl{width:86px;height:86px}
+.vitrola .arm{height:100px}
+/* palavra do mês: as estrelinhas abraçam a palavra */
+.alpal input{flex:0 1 auto;field-sizing:content;min-width:60px}
+/* contador só ao escrever, sobre a borda de baixo, sem tampar o texto */
+.alside .alq .alcnt{right:14px;bottom:-9px;padding:0 7px;line-height:17px;border-radius:999px;background:#fff;border:1px solid var(--r3);font-size:11px;z-index:1}
+.top2 .bt.add{border:1.5px dashed var(--r4);background:rgba(255,255,255,.85)}
