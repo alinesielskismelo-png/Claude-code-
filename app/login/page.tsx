@@ -1,5 +1,6 @@
 import { googleConfigured, passwordConfigured } from "@/lib/auth";
 import LoginForm from "./LoginForm";
+import "./login.css";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const next = sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/";
   return (
-    <main className="login">
+    <main className="lg">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&display=swap"
+      />
       <LoginForm
         google={googleConfigured()}
         password={passwordConfigured()}
