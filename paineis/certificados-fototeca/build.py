@@ -57,7 +57,7 @@ used = set()
 for m in re.finditer(r'class(?:Name)?\s*=\s*"([^"]*)"', jsrc):
     for tok in re.split(r"\s+", re.sub(r"\$\{[^}]*\}", " ", m.group(1))): used.add(tok)
 for m in re.finditer(r'"([a-z][a-z0-9-]*)"', jsrc): used.add(m.group(1))
-used |= {"root","on","done","open","dk","r","l","p","g","sm","ic","no","zero","pink","new","isimg","chosen","more","pl","a","b","c","d","puc","arrow","in","cn","orn","k","t","cf","n","ln","ros","img","ph","mo","yb","th","cnt","col","quote","songpill","minivinyl","rec","vin","ht","big","n1","n2","n3","n4","n5","now","auto","dk","lbl","qc","amc","hf","mcard","mmos","mhead","mpill","mempty","mbody","mtxt","mtadd","medit","mnext","mrail","amf","amrow","amhint","amerr","amok","amres","vcapas","tx","amb","amed","amedtop","amedf","amedc","amcs"}
+used |= {"root","on","done","open","dk","r","l","p","g","sm","ic","no","zero","pink","new","isimg","chosen","more","pl","a","b","c","d","puc","arrow","in","cn","orn","k","t","cf","n","ln","ros","img","ph","mo","yb","th","cnt","col","quote","songpill","minivinyl","rec","vin","ht","big","n1","n2","n3","n4","n5","now","auto","dk","lbl","qc","amc","hf","mcard","mmos","mhead","mpill","mempty","mbody","mtxt","mtadd","medit","mnext","mrail","amf","amrow","amhint","amerr","amok","amres","vcapas","tx","amb","amed","amedtop","amedf","amedc","amcs","mmais","mver","album","alh","alt","ala","alsep","alcorpo","alhero","alvazio","alnota","alq","alm","aspas","alg","alf"}
 def keep(sel):
     for c in re.findall(r"\.cf-([\w-]+)", sel):
         if c not in used: return False
