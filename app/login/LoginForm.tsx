@@ -9,14 +9,6 @@ function saudacao(h: number) {
   return "Boa noite";
 }
 
-function semanaDoAno(d: Date) {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const dia = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - dia);
-  const ini = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t.getTime() - ini.getTime()) / 86400000 + 1) / 7);
-}
-
 const Brilho = ({ className }: { className: string }) => (
   <svg className={`lg-brilho ${className}`} viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 2c.6 4.8 2.2 6.9 7 7.6v.8c-4.8.7-6.4 2.8-7 7.6h-.8c-.6-4.8-2.2-6.9-7-7.6v-.8c4.8-.7 6.4-2.8 7-7.6Z" />
@@ -44,8 +36,7 @@ export default function LoginForm({
   useEffect(() => {
     const d = new Date();
     setOla(saudacao(d.getHours()));
-    const t = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    setHoje(`${t} · semana ${semanaDoAno(d)}`);
+    setHoje(d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }));
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -64,47 +55,38 @@ export default function LoginForm({
 
   return (
     <div className="lg-tela">
-      <aside className="lg-capa">
-        <svg className="lg-arcos" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <circle cx="560" cy="120" r="250" />
-          <circle cx="560" cy="120" r="330" />
-          <circle cx="40" cy="760" r="210" />
-        </svg>
-        <Brilho className="b1" />
-        <Brilho className="b2" />
-        <Brilho className="b3" />
+      <svg className="lg-arcos" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="1320" cy="40" r="300" />
+        <circle cx="1320" cy="40" r="380" />
+        <circle cx="60" cy="900" r="260" />
+        <circle cx="60" cy="900" r="330" />
+      </svg>
+      <Brilho className="b1" />
+      <Brilho className="b2" />
+      <Brilho className="b3" />
+      <Brilho className="b4" />
 
-        <div className="lg-marca">
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M16 29.2C9.6 24.6 1.6 18.6 1.6 10.9 1.6 6.4 5 3 9.2 3c2.9 0 5.4 1.6 6.8 4 1.4-2.4 3.9-4 6.8-4 4.2 0 7.6 3.4 7.6 7.9 0 7.7-8 13.7-14.4 18.3z" fill="#FBF7EA" />
-            <path d="M11.6 19.6 16 9.4l4.4 10.2M13.2 16h5.6" stroke="#16215E" strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Sielskis Workspace
+      <main className="lg-centro">
+        <div className="lg-foto">
+          <span className="lg-anel" aria-hidden="true" />
+          <img src={foto.src} alt="Aline" />
+          <span className="lg-selo" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path d="M16 29.2C9.6 24.6 1.6 18.6 1.6 10.9 1.6 6.4 5 3 9.2 3c2.9 0 5.4 1.6 6.8 4 1.4-2.4 3.9-4 6.8-4 4.2 0 7.6 3.4 7.6 7.9 0 7.7-8 13.7-14.4 18.3z" fill="#16215E" />
+              <path d="M11.6 19.6 16 9.4l4.4 10.2M13.2 16h5.6" stroke="#FBF7EA" strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
         </div>
 
-        <div className="lg-perfil">
-          <div className="lg-foto">
-            <span className="lg-anel" aria-hidden="true" />
-            <img src={foto.src} alt="Aline" />
-          </div>
-          <p className="lg-rotulo">Perfil</p>
-          <p className="lg-nome">Aline Sielskis</p>
-          <p className="lg-cargo">Graduanda em Direito</p>
-        </div>
-
-        <p className="lg-frase">
-          Tudo o que é seu, <em>num só lugar.</em>
+        <h1 className="lg-marca">
+          Sielskis <em>Workspace</em>
+        </h1>
+        <p className="lg-ola">
+          {ola}, <strong>Aline</strong>
+          {hoje && <span> · {hoje}</span>}
         </p>
-      </aside>
 
-      <main className="lg-lado">
-        <div className="lg-form-area">
-          <p className="lg-data">{hoje || "\u00a0"}</p>
-          <h1 className="lg-titulo">
-            {ola}, <em>Aline</em>
-          </h1>
-          <p className="lg-sub">Seu espaço está guardado. Digite a senha para abrir.</p>
-
+        <div className="lg-cartao">
           {hasPassword && (
             <form onSubmit={submit} className="lg-form">
               <label className="lg-campo">
@@ -178,12 +160,13 @@ export default function LoginForm({
             </p>
           )}
 
-          <div className="lg-rodape">
-            <span className="lg-ponto" />
-            <span className="lg-ponto p2" />
-            <span className="lg-ponto p3" />
-            <span>Espaço privado · só você entra aqui</span>
-          </div>
+        </div>
+
+        <div className="lg-rodape">
+          <span className="lg-ponto" />
+          <span className="lg-ponto p2" />
+          <span className="lg-ponto p3" />
+          <span>Espaço privado · só você entra aqui</span>
         </div>
       </main>
     </div>
