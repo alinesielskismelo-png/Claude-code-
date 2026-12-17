@@ -1,11 +1,13 @@
 "use client";
 
-// Registro de autoria do site. Preencher quando o registro sair (Copyrighted.com, plano Basic).
+// Registro de autoria do site no Copyrighted.com (plano Basic), feito em 17/12/2026.
 const REGISTRO = {
   servico: "Copyrighted.com",
-  numero: "", // ex.: "1234-5678-9012"
-  link: "", // página pública do certificado
-  selo: "", // endereço da imagem do selo, se o serviço der um
+  numero: "VZeOLSXvhHefvMkR",
+  data: "17/12/2026",
+  link: "https://app.copyrighted.com/work/VZeOLSXvhHefvMkR/",
+  selo: "https://static.copyrighted.com/badges/125x25/01_1.png",
+  selo2x: "https://static.copyrighted.com/badges/125x25/01_1_2x.png",
 };
 const EMAIL = "alinesielskismelo@gmail.com";
 
@@ -42,10 +44,15 @@ const SECOES: { t: string; ic: string; txt: React.ReactNode }[] = [
     ic: "M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6L12 3Zm-3 9 2 2 4-4",
     txt: (
       <>
-        Obra registrada com certificado de autenticidade no {REGISTRO.servico}
-        {REGISTRO.numero ? <> (registro nº {REGISTRO.numero})</> : null}. A autoria é protegida pela Lei nº
-        9.610/1998 (Direitos Autorais) e pela Lei nº 9.609/1998 (Software), que não dependem de registro para
-        valer.
+        Obra registrada com certificado de autenticidade no {REGISTRO.servico}, registro nº{" "}
+        <b>{REGISTRO.numero}</b>, de {REGISTRO.data}. A autoria é protegida pela Lei nº 9.610/1998 (Direitos
+        Autorais) e pela Lei nº 9.609/1998 (Software), que não dependem de registro para valer.
+        <span className="rd-cert">
+          <SeloOficial />
+          <a href={REGISTRO.link} target="_blank" rel="noopener noreferrer">
+            Ver certificado
+          </a>
+        </span>
       </>
     ),
   },
@@ -68,16 +75,6 @@ const SECOES: { t: string; ic: string; txt: React.ReactNode }[] = [
 ];
 
 function Selo() {
-  if (REGISTRO.selo) {
-    const img = <img src={REGISTRO.selo} alt={`Registrado no ${REGISTRO.servico}`} className="rd-selo-img" />;
-    return REGISTRO.link ? (
-      <a href={REGISTRO.link} target="_blank" rel="noopener noreferrer">
-        {img}
-      </a>
-    ) : (
-      img
-    );
-  }
   return (
     <svg viewBox="0 0 48 48" className="rd-selo-svg" aria-hidden="true">
       <circle cx="24" cy="24" r="21" />
@@ -87,13 +84,27 @@ function Selo() {
   );
 }
 
+function SeloOficial() {
+  return (
+    <a className="rd-oficial" href={REGISTRO.link} target="_blank" rel="noopener noreferrer" title="Ver certificado de registro">
+      <img
+        src={REGISTRO.selo}
+        srcSet={`${REGISTRO.selo2x} 2x`}
+        width={125}
+        height={25}
+        alt={`${REGISTRO.servico} Registered & Protected`}
+      />
+    </a>
+  );
+}
+
 export default function Rodape({ info, setInfo }: { info: boolean; setInfo: (v: boolean) => void }) {
   const ano = new Date().getFullYear();
   const reg = (
     <>
-      <span className="rd-reg-t">Registro de autoria</span>
+      <span className="rd-reg-t">Registrado e protegido</span>
       <span className="rd-reg-s">
-        {REGISTRO.servico} · {REGISTRO.numero ? `nº ${REGISTRO.numero}` : "nº em emissão"}
+        {REGISTRO.servico} · nº {REGISTRO.numero}
       </span>
     </>
   );
@@ -161,10 +172,10 @@ export default function Rodape({ info, setInfo }: { info: boolean; setInfo: (v: 
         </div>
         <div className="rd-dir">
           <span className="rd-copy">© {ano} Sielskis Workspace</span>
-          <div className="rd-reg">
+          <a className="rd-reg" href={REGISTRO.link} target="_blank" rel="noopener noreferrer" title="Ver certificado de registro">
             <Selo />
             <div className="rd-reg-txt">{reg}</div>
-          </div>
+          </a>
         </div>
       </footer>
     </>
