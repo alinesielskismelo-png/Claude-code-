@@ -2,16 +2,22 @@
 
 import { useEffect, useState } from "react";
 import foto from "./perfil.jpg";
-
-function saudacao(h: number) {
-  if (h >= 5 && h < 12) return "Bom dia";
-  if (h >= 12 && h < 18) return "Boa tarde";
-  return "Boa noite";
-}
+import Rodape from "./Rodape";
 
 const Brilho = ({ className }: { className: string }) => (
   <svg className={`lg-brilho ${className}`} viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 2c.6 4.8 2.2 6.9 7 7.6v.8c-4.8.7-6.4 2.8-7 7.6h-.8c-.6-4.8-2.2-6.9-7-7.6v-.8c4.8-.7 6.4-2.8 7-7.6Z" />
+  </svg>
+);
+
+const Ramo = ({ className }: { className: string }) => (
+  <svg className={`lg-ramo ${className}`} viewBox="0 0 160 220" aria-hidden="true">
+    <path d="M80 215C78 160 74 110 86 20" />
+    <path d="M82 170c-18-6-30-20-34-38 18 2 30 16 34 38Z" />
+    <path d="M80 130c16-8 30-22 32-42-18 4-30 20-32 42Z" />
+    <path d="M82 92c-16-6-26-18-28-34 16 2 26 14 28 34Z" />
+    <path d="M84 58c12-6 20-16 22-30-14 3-21 14-22 30Z" />
+    <circle cx="86" cy="18" r="5" />
   </svg>
 );
 
@@ -30,14 +36,14 @@ export default function LoginForm({
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const [ver, setVer] = useState(false);
-  const [ola, setOla] = useState("Olá");
-  const [hoje, setHoje] = useState("");
+  const [info, setInfo] = useState(false);
 
   useEffect(() => {
-    const d = new Date();
-    setOla(saudacao(d.getHours()));
-    setHoje(d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }));
-  }, []);
+    if (!info) return;
+    const fechar = (e: KeyboardEvent) => e.key === "Escape" && setInfo(false);
+    window.addEventListener("keydown", fechar);
+    return () => window.removeEventListener("keydown", fechar);
+  }, [info]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -61,6 +67,8 @@ export default function LoginForm({
         <circle cx="60" cy="900" r="260" />
         <circle cx="60" cy="900" r="330" />
       </svg>
+      <Ramo className="r1" />
+      <Ramo className="r2" />
       <Brilho className="b1" />
       <Brilho className="b2" />
       <Brilho className="b3" />
@@ -81,10 +89,9 @@ export default function LoginForm({
         <h1 className="lg-marca">
           Sielskis <em>Workspace</em>
         </h1>
-        <p className="lg-ola">
-          {ola}, <strong>Aline</strong>
-          {hoje && <span> · {hoje}</span>}
-        </p>
+        <div className="lg-enfeite" aria-hidden="true">
+          <span /> <Brilho className="mini" /> <span />
+        </div>
 
         <div className="lg-cartao">
           {hasPassword && (
@@ -162,13 +169,9 @@ export default function LoginForm({
 
         </div>
 
-        <div className="lg-rodape">
-          <span className="lg-ponto" />
-          <span className="lg-ponto p2" />
-          <span className="lg-ponto p3" />
-          <span>Espaço privado · só você entra aqui</span>
-        </div>
       </main>
+
+      <Rodape info={info} setInfo={setInfo} />
     </div>
   );
 }
