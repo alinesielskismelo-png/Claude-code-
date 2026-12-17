@@ -1,5 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import certificado from "./certificado.jpg";
+import seloImg from "./selo.png";
+
+// Como o registro aparece no canto do rodapé: miniatura do certificado ou selo.
+const VARIANTE: "certificado" | "selo" = "certificado";
+
 // Registro de autoria do site no Copyrighted.com (plano Basic), feito em 17/12/2026.
 const REGISTRO = {
   servico: "Copyrighted.com",
@@ -74,16 +81,6 @@ const SECOES: { t: string; ic: string; txt: React.ReactNode }[] = [
   },
 ];
 
-function Selo() {
-  return (
-    <svg viewBox="0 0 48 48" className="rd-selo-svg" aria-hidden="true">
-      <circle cx="24" cy="24" r="21" />
-      <circle cx="24" cy="24" r="16.5" className="fino" />
-      <path d="M17 24.5l4.5 4.5L31 19.5" className="check" />
-    </svg>
-  );
-}
-
 function SeloOficial() {
   return (
     <a className="rd-oficial" href={REGISTRO.link} target="_blank" rel="noopener noreferrer" title="Ver certificado de registro">
@@ -98,20 +95,37 @@ function SeloOficial() {
   );
 }
 
+const Seta = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="rd-seta">
+    <path d="M8 16 16 8M9.5 8H16v6.5" />
+  </svg>
+);
+
 export default function Rodape({ info, setInfo }: { info: boolean; setInfo: (v: boolean) => void }) {
   const ano = new Date().getFullYear();
-  const reg = (
-    <>
-      <span className="rd-reg-t">Registrado e protegido</span>
-      <span className="rd-reg-s">
-        {REGISTRO.servico} · nº {REGISTRO.numero}
-      </span>
-    </>
-  );
+  const [cert, setCert] = useState(false);
+
+  useEffect(() => {
+    if (!cert) return;
+    const fechar = (e: KeyboardEvent) => e.key === "Escape" && setCert(false);
+    window.addEventListener("keydown", fechar);
+    return () => window.removeEventListener("keydown", fechar);
+  }, [cert]);
+
   return (
     <>
-      {info && <button className="rd-veu" aria-label="Fechar informações" onClick={() => setInfo(false)} />}
-      <section id="rd-info" className={`rd-quadro${info ? " aberto" : ""}`} aria-hidden={!info}>
+      {(info || cert) && (
+        <button
+          className="rd-veu"
+          aria-label="Fechar"
+          onClick={() => {
+            setInfo(false);
+            setCert(false);
+          }}
+        />
+      )}
+
+      <section id="rd-info" className={`rd-quadro${info ? " aberto" : ""}`} aria-hidden={!info} role="dialog" aria-label="Sobre o Sielskis Workspace">
         <div className="rd-quadro-topo">
           <div>
             <p className="rd-eyebrow">Informações do site</p>
@@ -143,39 +157,104 @@ export default function Rodape({ info, setInfo }: { info: boolean; setInfo: (v: 
         </p>
       </section>
 
-      <footer className="rd">
-        <div className="rd-esq">
-          <button
-            className={`rd-info${info ? " ativo" : ""}`}
-            onClick={() => setInfo(!info)}
-            aria-expanded={info}
-            aria-controls="rd-info"
-            title="Informações do site"
-          >
+      {VARIANTE === "certificado" && (
+        <section className={`rd-certq${cert ? " aberto" : ""}`} aria-hidden={!cert} role="dialog" aria-label="Certificado de registro">
+          <button className="rd-fechar claro" onClick={() => setCert(false)} aria-label="Fechar">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v5.5M12 7.6v.1" />
+              <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
-          <div className="rd-dona">
-            <span className="rd-rot">Proprietária</span>
-            <span className="rd-nome">Aline Sielskis</span>
+          <img src={certificado.src} width={1600} height={1131} alt={`Certificado de registro de autoria do Sielskis Workspace, nº ${REGISTRO.numero}`} />
+          <div className="rd-certq-pe">
+            <span>
+              Apresentação do registro nº <b>{REGISTRO.numero}</b>. O certificado oficial fica no {REGISTRO.servico}.
+            </span>
+            <a href={REGISTRO.link} target="_blank" rel="noopener noreferrer">
+              Conferir registro oficial <Seta />
+            </a>
           </div>
-          <span className="rd-sep" aria-hidden="true" />
-          <a className="rd-email" href={`mailto:${EMAIL}`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3.5" y="6" width="17" height="12.5" rx="2.5" />
-              <path d="m4.5 7.5 7.5 6 7.5-6" />
-            </svg>
-            {EMAIL}
-          </a>
+        </section>
+      )}
+
+      <footer className="rd" id="rodape">
+        <div className="rd-corpo">
+          <div className="rd-col rd-marca">
+            <p className="rd-logo">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 29.2C9.6 24.6 1.6 18.6 1.6 10.9 1.6 6.4 5 3 9.2 3c2.9 0 5.4 1.6 6.8 4 1.4-2.4 3.9-4 6.8-4 4.2 0 7.6 3.4 7.6 7.9 0 7.7-8 13.7-14.4 18.3z" fill="#FBF7EA" />
+                <path d="M11.6 19.6 16 9.4l4.4 10.2M13.2 16h5.6" stroke="#16215E" strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Sielskis <em>Workspace</em>
+            </p>
+            <dl className="rd-dona">
+              <dt>Proprietária</dt>
+              <dd>Aline Sielskis</dd>
+            </dl>
+            <a className="rd-email" href={`mailto:${EMAIL}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="6" width="17" height="12.5" rx="2.5" />
+                <path d="m4.5 7.5 7.5 6 7.5-6" />
+              </svg>
+              {EMAIL}
+            </a>
+          </div>
+
+          <nav className="rd-col" aria-label="Informações">
+            <h4>Informações</h4>
+            <ul className="rd-links">
+              <li>
+                <button className={`rd-link${info ? " ativo" : ""}`} onClick={() => setInfo(!info)} aria-expanded={info} aria-controls="rd-info">
+                  <span className="rd-i" aria-hidden="true">i</span>
+                  Sobre o site
+                </button>
+              </li>
+              <li>
+                {VARIANTE === "certificado" ? (
+                  <button className="rd-link" onClick={() => setCert(true)}>
+                    <Ic d="M5 4.5h14v15H5zM8.5 9h7M8.5 12.5h7M8.5 16h4" />
+                    Certificado de registro
+                  </button>
+                ) : (
+                  <a className="rd-link" href={REGISTRO.link} target="_blank" rel="noopener noreferrer">
+                    <Ic d="M5 4.5h14v15H5zM8.5 9h7M8.5 12.5h7M8.5 16h4" />
+                    Certificado de registro
+                  </a>
+                )}
+              </li>
+              <li>
+                <a className="rd-link" href={`mailto:${EMAIL}`}>
+                  <Ic d="M4.5 6.5h15v10h-9l-4 3v-3h-2z" />
+                  Falar com a proprietária
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div className="rd-col rd-registro">
+            <h4>Registro de autoria</h4>
+            <div className="rd-reg">
+              {VARIANTE === "certificado" ? (
+                <button className="rd-mini" onClick={() => setCert(true)} title="Abrir certificado">
+                  <img src={certificado.src} width={1600} height={1131} alt="Miniatura do certificado de registro" />
+                </button>
+              ) : (
+                <a className="rd-selo" href={REGISTRO.link} target="_blank" rel="noopener noreferrer" title="Conferir registro oficial">
+                  <img src={seloImg.src} width={240} height={240} alt="Selo de obra registrada" />
+                </a>
+              )}
+              <div className="rd-reg-txt">
+                <b>Obra registrada e protegida</b>
+                <span className="rd-num">nº {REGISTRO.numero}</span>
+                <a href={REGISTRO.link} target="_blank" rel="noopener noreferrer">
+                  Conferir no {REGISTRO.servico} <Seta />
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="rd-dir">
-          <span className="rd-copy">© {ano} Sielskis Workspace</span>
-          <a className="rd-reg" href={REGISTRO.link} target="_blank" rel="noopener noreferrer" title="Ver certificado de registro">
-            <Selo />
-            <div className="rd-reg-txt">{reg}</div>
-          </a>
+        <div className="rd-base">
+          <span>© {ano} Sielskis Workspace. Todos os direitos reservados.</span>
+          <span>Uso pessoal e restrito · Lei nº 9.610/1998</span>
         </div>
       </footer>
     </>
