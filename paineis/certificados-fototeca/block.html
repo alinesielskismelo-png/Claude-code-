@@ -344,8 +344,6 @@
 .cf-bt .cf-im{flex:1;min-height:0;border-radius:9px;overflow:hidden}
 .cf-bt .cf-im img{width:100%;height:100%;object-fit:cover;display:block}
 .cf-bt figcaption{display:flex;align-items:center;gap:8px;height:38px;flex:none;padding:0 2px}
-.cf-bt .cf-num{position:static;flex:none;width:20px;height:20px;border-radius:50%;background:var(--r2);color:var(--vinho);font-size:11px;font-weight:800;display:grid;place-items:center}
-.cf-bt .cf-cap{position:static;flex:1;font-size:12.5px;color:var(--ink2);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf-bt .cf-memo{position:static;flex:none}
 .cf-bt.cf-pick{box-shadow:0 0 0 2px var(--mag),0 14px 24px -18px rgba(60,20,50,.5)}
 .cf-recstrip{display:flex;align-items:center;gap:14px;margin:-6px 22px 20px;padding:10px 12px;background:var(--amarelo);border-radius:14px;border-left:3px solid var(--mag)}
@@ -775,28 +773,6 @@
 .cf-vitrola .cf-record{width:192px;height:192px}
 .cf-record .cf-lbl{width:98px;height:98px}
 .cf-vitrola .cf-arm{height:104px;right:16px;top:14px}
-.cf-fh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 28px;flex-wrap:wrap;padding:6px 2px 0}
-.cf-fhtx{flex:1 1 440px;min-width:0}
-.cf-fh h1{font-size:40px;margin:6px 0 8px;letter-spacing:-.025em}
-.cf-fhl{margin:0;max-width:60ch;color:var(--ink2);font-size:14.5px;line-height:1.55}
-.cf-fhl b{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--r2);color:var(--vinho);font-size:13px;line-height:1;vertical-align:1px}
-.cf-fhst{display:flex;gap:10px;flex:none}
-.cf-fhst span{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:96px;padding:11px 16px 10px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);overflow:hidden;box-shadow:0 1px 2px rgba(20,27,77,.04)}
-.cf-fhst span::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--rosam)}
-.cf-fhst span:nth-child(2)::before{background:#B69CE6}
-.cf-fhst span:nth-child(3)::before{background:#8FB2E8}
-.cf-fhst b{font-size:24px;line-height:1.15;font-weight:800;color:var(--ink);letter-spacing:-.02em;text-transform:none}
-.cf-fbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 1px 2px rgba(20,27,77,.04),0 14px 28px -24px rgba(60,20,50,.5)}
-.cf-fbar .cf-search{flex:1 1 auto;min-width:0;border:0;background:transparent;padding:6px 0;border-radius:0}
-.cf-fbar .cf-search svg{color:var(--r5)}
-.cf-fbar:focus-within{border-color:var(--r3);box-shadow:0 0 0 3px var(--r1),0 14px 28px -24px rgba(60,20,50,.5)}
-.cf-fsep{width:1px;height:26px;background:var(--line);flex:none}
-.cf-fbtn{display:flex;align-items:center;gap:4px;flex:none}
-.cf-fbtn .cf-btn{border-radius:11px;padding:9px 14px}
-.cf-fbtn .cf-btn.cf-g{color:var(--ink2)}
-.cf-fbtn .cf-btn.cf-g svg{color:var(--r5)}
-.cf-fbtn .cf-btn.cf-g:hover{background:var(--r1);color:var(--vinho)}
-.cf-fbtn .cf-btn.cf-p:hover{background:#1E2A72}
 .cf-alq{padding:22px 26px 24px;gap:12px;background:#fff;overflow:hidden;justify-content:flex-start}
 .cf-alq::before{left:0;right:0;top:0;bottom:auto;width:auto;height:4px;border-radius:0;background:linear-gradient(90deg,var(--rosam),#B69CE6 55%,#8FB2E8)}
 .cf-alqk{font-size:11px;letter-spacing:.1em;color:var(--vinho)}
@@ -804,6 +780,126 @@
 .cf-alq .cf-alqt{margin:0;font-style:normal;font-size:19px;line-height:1.62;font-weight:600;color:var(--ink);letter-spacing:-.005em;white-space:pre-line;text-wrap:pretty;overflow-wrap:anywhere}
 .cf-alq .cf-alqt mark{color:inherit;background:linear-gradient(transparent 56%,rgba(248,207,222,.75) 56%,rgba(248,207,222,.75) 90%,transparent 90%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 2px}
 .cf-aled .cf-aledq textarea{min-height:182px;resize:vertical}
+.cf-fh{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}
+.cf-fhtx{flex:0 1 auto;min-width:0}
+.cf-fh h1{font-size:38px;line-height:1.1;margin:5px 0 6px;letter-spacing:-.025em;white-space:nowrap}
+.cf-fh h1 em{position:relative;display:inline-block;padding-right:3px}
+.cf-fh h1 em::after{content:"";position:absolute;left:3%;right:-2%;bottom:-6px;height:10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23EC6AA3'/%3E%3Cstop offset='.6' stop-color='%23B69CE6'/%3E%3Cstop offset='1' stop-color='%238FB2E8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 8 C 45 2, 90 2, 118 6 S 172 11, 197 4' fill='none' stroke='url(%23g)' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+.cf-fbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.cf-fbar .cf-search{width:224px;min-width:0;height:40px;padding:0 16px 0 14px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,27,77,.04);transition:border-color .15s,box-shadow .15s}
+.cf-fbar .cf-search svg{color:var(--r5)}
+.cf-fbar .cf-search input{font-size:13.5px}
+.cf-fbar .cf-search:focus-within{border-color:var(--r4);box-shadow:0 0 0 3px var(--r1)}
+.cf-fbt{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:13.5px;color:var(--ink);white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px rgba(20,27,77,.04);transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease;margin:0}
+.cf-fbt i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--r1);color:var(--vinho);flex:none}
+.cf-fbt i svg{width:14px;height:14px}
+.cf-fbt:hover{border-color:var(--r3);transform:translateY(-1px);box-shadow:0 10px 18px -12px rgba(158,31,85,.5)}
+.cf-fbt.cf-p{background:var(--navy);border-color:var(--navy);color:#fff}
+.cf-fbt.cf-p i{background:var(--mag);color:#fff}
+.cf-fbt.cf-p:hover{background:#1E2A72;border-color:#1E2A72}
+.cf-top2{--dh:clamp(150px,calc(100vh - 396px),330px);gap:16px;align-items:stretch}
+.cf-dh2{display:flex;align-items:center;gap:10px;padding:13px 18px 11px}
+.cf-dh2 h2{margin:0;font-size:21px;line-height:1.2;white-space:nowrap}
+.cf-dhint{font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cf-top2 .cf-bento{height:var(--dh);margin:0 18px 16px;gap:10px}
+.cf-top2 .cf-bt{padding:6px;border-top-width:3px;border-radius:13px}
+.cf-top2 .cf-bt .cf-im{border-radius:8px}
+.cf-top2 .cf-bt .cf-memo{position:absolute;right:7px;bottom:7px;width:26px;height:26px;z-index:2;background:rgba(255,253,245,.96);box-shadow:0 2px 6px rgba(0,0,0,.18);opacity:0;transition:opacity .15s ease}
+.cf-top2 .cf-bt:hover .cf-memo{opacity:1}
+.cf-top2 .cf-bt .cf-memo.cf-open{opacity:1}
+.cf-top2 .cf-bt .cf-memo.cf-tem{opacity:1}
+.cf-top2 .cf-bt .cf-memo.cf-open{background:var(--mag);color:#fff}
+.cf-top2 .cf-bt.cf-add{padding:6px;font-size:12.5px}
+.cf-vitrola{padding:14px 16px;gap:8px;color:var(--ink);background:linear-gradient(160deg,#FFF8FA 0%,#FCEAF2 55%,#EFE8FB 100%);border:1px solid var(--line)}
+.cf-vitrola::before{border-color:rgba(217,112,154,.22)}
+.cf-vitrola .cf-eb{color:var(--vinho)}
+.cf-vitrola .cf-deck{height:calc(var(--dh) - 74px);margin:0;flex:none;display:grid;place-items:center}
+.cf-vitrola .cf-platter{position:relative;height:100%;width:auto;aspect-ratio:1;max-height:200px;max-width:100%;border-radius:50%;background:#fff;box-shadow:0 12px 24px -12px rgba(60,20,50,.5),inset 0 0 0 1px var(--line);display:grid;place-items:center}
+.cf-vitrola .cf-record{width:88%;height:88%}
+.cf-vitrola .cf-record .cf-lbl{width:50%;height:50%;box-shadow:0 0 0 2px #0c1030,0 0 0 4px rgba(239,169,194,.6)}
+.cf-vitrola .cf-arm{position:absolute;right:-4%;top:0;width:5px;height:56%;border-radius:4px;background:linear-gradient(#C9CCDD,#9097BB);transform-origin:top center;transform:rotate(24deg)}
+.cf-vitrola .cf-arm::before{top:-6px;left:-5px;width:15px;height:15px;background:#D4D7E6;box-shadow:inset 0 0 0 3px #9DA3C4}
+.cf-vitrola .cf-arm::after{bottom:-5px;left:-3px;width:11px;height:12px;border-radius:3px;background:var(--r5)}
+.cf-vitrola .cf-now{min-height:0;gap:1px;padding:0}
+.cf-vitrola .cf-now b{font-size:15px;color:var(--ink);-webkit-line-clamp:1}
+.cf-vitrola .cf-now span{font-size:12.5px;color:var(--ink2)}
+.cf-vitrola .cf-vfoot{gap:6px;padding-top:0;margin-top:auto;flex-wrap:nowrap}
+.cf-vitrola .cf-vfoot .cf-btn{flex:1;justify-content:center;gap:5px;padding:6px 6px;font-size:12.5px;background:#fff;border-color:var(--line);color:var(--ink)}
+.cf-vitrola .cf-vfoot .cf-btn svg{width:13px;height:13px;color:var(--r5)}
+.cf-vitrola .cf-vfoot .cf-btn:hover{border-color:var(--r3);color:var(--vinho)}
+.cf-vitrola .cf-vform .cf-btn.cf-p{background:var(--navy);border-color:var(--navy);color:#fff}
+.cf-vitrola .cf-vform .cf-vcan{background:#fff;border-color:var(--line);color:var(--ink)}
+.cf-album{top:22px;bottom:22px;width:min(1180px,calc(100vw - 48px))}
+.cf-alh{padding:16px 24px 14px;align-items:center}
+.cf-alt h2{font-size:30px;margin:3px 0 0;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px}
+.cf-alt h2 small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px}
+.cf-alcorpo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;padding:20px 24px 24px;overflow:hidden}
+.cf-alside{display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;padding:2px;scrollbar-width:thin;scrollbar-color:var(--r4) transparent}
+.cf-alfotos{min-height:0;overflow-y:auto;padding:16px;border-radius:20px;border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--r4) transparent;background:radial-gradient(circle at 1px 1px,rgba(217,112,154,.2) 1px,transparent 1.5px) 0 0/16px 16px,linear-gradient(150deg,#FFF5F8,#FBF0F7 55%,#F4EEFB)}
+.cf-alg{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));grid-auto-flow:row dense;gap:12px;align-content:start}
+.cf-alg::after{display:none}
+.cf-alf{aspect-ratio:1;width:auto;height:auto;padding:6px;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(20,27,77,.06),0 12px 22px -16px rgba(60,20,50,.55)}
+.cf-alf img{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);border-radius:9px}
+.cf-alf .cf-zx{top:12px;right:12px}
+.cf-alf.cf-hero{grid-column:span 2;grid-row:span 2}
+.cf-alg.cf-um{grid-template-columns:minmax(0,1fr);height:100%;justify-items:center}
+.cf-alg.cf-um .cf-alf{aspect-ratio:var(--ar);height:100%;max-height:600px;max-width:100%}
+.cf-alk{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--vinho)}
+.cf-alk .cf-sp{color:var(--r4);font-size:12px;letter-spacing:0}
+.cf-alpen{margin-left:auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink2);display:grid;place-items:center;flex:none;cursor:pointer;padding:0;transition:color .15s,border-color .15s}
+.cf-alpen svg{width:13px;height:13px}
+.cf-alpen:hover{color:var(--vinho);border-color:var(--r3)}
+.cf-alm{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:14px 14px 14px 14px;border-radius:18px;border:1px solid var(--line);color:var(--ink);background:linear-gradient(150deg,#FFF8FA 0%,#FCEAF2 55%,#EFE8FB 100%);min-height:0}
+.cf-alm::after{border-color:rgba(217,112,154,.2)}
+.cf-alm .cf-almc{width:76px;height:76px;border-radius:12px;box-shadow:0 10px 20px -10px rgba(60,20,50,.5),0 0 0 1px rgba(20,27,77,.06)}
+.cf-alm .cf-almt{gap:2px;padding-right:30px}
+.cf-alm .cf-almt b{font-size:15.5px;color:var(--ink);-webkit-line-clamp:2}
+.cf-alm .cf-almt span{font-size:13px;color:var(--ink2)}
+.cf-alm > .cf-alpen{position:absolute;top:10px;right:10px;z-index:2}
+.cf-alq{flex:none;padding:18px 18px 20px;gap:10px;border-radius:18px}
+.cf-alq .cf-alk{min-height:28px}
+.cf-alq .cf-alqt{font-size:16.5px;line-height:1.66}
+.cf-alfalta{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:0;padding:14px 16px;border:1.5px dashed var(--r4);border-radius:18px;background:rgba(253,239,244,.65);text-align:left;color:var(--ink)}
+.cf-alfalta i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--r5);flex:none;box-shadow:0 1px 2px rgba(20,27,77,.06)}
+.cf-alfalta i svg{width:17px;height:17px}
+.cf-alfalta span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cf-alfalta b{font-size:14px;color:var(--ink)}
+.cf-alfalta small{font-size:12.5px;color:var(--muted);font-weight:500}
+.cf-alfalta:hover{background:var(--r1);border-color:var(--r5)}
+.cf-alside .cf-aled{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:16px 18px;grid-template-columns:none;border:1px solid var(--r3);box-shadow:0 0 0 3px var(--r1)}
+.cf-alside .cf-alq.cf-aled{background:#fff}
+.cf-alside .cf-alta{width:100%;min-height:220px;border:0;outline:0;resize:vertical;padding:0;margin:0;background:repeating-linear-gradient(transparent 0 26.5px,var(--r2) 26.5px 27.5px) local;font-size:16px;line-height:27.5px;font-weight:500;color:var(--ink);font-family:inherit}
+.cf-alside .cf-alta::placeholder{color:var(--muted);font-weight:400}
+.cf-alside .cf-aleda{grid-column:auto;display:flex;align-items:center;justify-content:flex-start;gap:6px;border-top:1px dashed var(--line);padding-top:10px}
+.cf-alside .cf-alcnt{align-self:center;font-size:12px;color:var(--muted)}
+.cf-alside .cf-alcnt span{font-weight:700;color:var(--ink2)}
+.cf-alfotos .cf-alvazio{height:100%;min-height:220px;width:100%}
+.cf-fh h1{font-size:33px;margin:4px 0 4px}
+.cf-fbar .cf-search{width:184px}
+.cf-fbt{gap:7px;padding:0 14px 0 6px;font-size:13px}
+.cf-fbt i{width:26px;height:26px}
+.cf-top2{--dh:clamp(140px,calc(100vh - 392px),330px)}
+.cf-dh2{padding:12px 18px 10px}
+.cf-top2 ~ .cf-card > .cf-tb{padding:10px 18px}
+.cf-mrail{padding:14px 20px 12px}
+.cf-mpill{white-space:nowrap}
+.cf-vitrola .cf-vtop{display:flex;align-items:center;gap:6px;min-height:28px}
+.cf-vbt{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--r5);display:grid;place-items:center;padding:0;cursor:pointer;flex:none;transition:color .15s,border-color .15s}
+.cf-vbt svg{width:13px;height:13px}
+.cf-vbt:hover{color:var(--vinho);border-color:var(--r3)}
+.cf-vitrola .cf-deck{height:calc(var(--dh) - 34px)}
+.cf-vitrola .cf-now{margin-top:auto}
+.cf-alcorpo{grid-template-columns:360px minmax(0,1fr)}
+.cf-alside{padding:4px}
+.cf-alfotos{container-type:size}
+.cf-alg.cf-fit{max-width:calc((100cqh - (var(--r) - 1) * 12px) / var(--r) * var(--c) + (var(--c) - 1) * 12px);margin:0 auto}
+.cf-alg.cf-um{display:flex;flex-direction:row;justify-content:center;align-items:flex-start;height:100%}
+.cf-alg.cf-um .cf-alf{height:100%;width:auto;max-width:100%;aspect-ratio:var(--ar)}
+.cf-alm::after{display:none}
+.cf-alq .cf-alqt{font-size:15.5px;line-height:1.62}
+.cf-mcard.cf-now{text-align:left}
+.cf-top2{--dh:clamp(130px,calc(100vh - 416px),330px)}
+.cf-fh h1{margin:3px 0 2px}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -930,22 +1026,41 @@
 .cf-vitrola .cf-record{width:152px;height:152px}
 .cf-record .cf-lbl{width:78px;height:78px}
 .cf-vitrola .cf-arm{height:100px;right:40px}
-.cf-fh{gap:14px}
-.cf-fh h1{font-size:29px;margin:4px 0 6px}
-.cf-fhst{width:100%}
-.cf-fhst span{flex:1;min-width:0;padding:9px 12px 8px}
-.cf-fhst b{font-size:20px}
-.cf-fbar{flex-wrap:wrap;padding:6px;gap:6px}
-.cf-fbar .cf-search{flex:1 1 100%;padding:7px 10px}
-.cf-fsep{display:none}
-.cf-fbtn{width:100%;border-top:1px solid var(--line);padding-top:6px;gap:4px}
-.cf-fbtn .cf-btn{flex:1;justify-content:center;padding:8px 6px;font-size:12.5px;gap:5px}
 .cf-alq{padding:18px 18px 20px}
 .cf-alq .cf-alqt{font-size:17px;line-height:1.6}
+.cf-fh{gap:12px}
+.cf-fh h1{font-size:31px}
+.cf-fbar{width:100%;gap:6px}
+.cf-fbar .cf-search{flex:1 1 100%;width:auto}
+.cf-fbt{flex:1 1 0;justify-content:center;gap:5px;padding:0 8px 0 4px;font-size:12px;height:38px}
+.cf-fbt i{width:24px;height:24px}
+.cf-dh2{flex-wrap:wrap;padding:14px 16px 10px;row-gap:2px}
+.cf-dhint{order:3;flex-basis:100%}
+.cf-top2 .cf-bento{height:auto;margin:0 14px 14px}
+.cf-vitrola .cf-deck{height:150px}
+.cf-vitrola .cf-platter{height:150px}
+.cf-album{top:0;bottom:0}
+.cf-alt h2{font-size:27px}
+.cf-alcorpo{display:flex;flex-direction:column;overflow-y:auto;padding:14px;gap:14px}
+.cf-alside{overflow:visible;padding:0}
+.cf-alfotos{overflow:visible;padding:10px;border-radius:16px;flex:none}
+.cf-alg{gap:8px}
+.cf-alf{padding:4px;border-radius:11px}
+.cf-alf img{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);border-radius:8px}
+.cf-alg.cf-um{height:auto}
+.cf-alg.cf-um .cf-alf{height:auto;width:100%}
+.cf-alq .cf-alqt{font-size:16px}
+.cf-fh h1{font-size:30px}
+.cf-vitrola .cf-deck{height:150px}
+.cf-alfotos{container-type:normal}
+.cf-alg.cf-fit{max-width:none}
+.cf-alg.cf-um{height:auto;display:grid}
+.cf-alg.cf-um .cf-alf{height:auto;width:100%}
+.cf-alside{flex:none}
 }
-@media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 280px!important;gap:14px}.cf-bento{margin:4px 14px 16px;gap:10px}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}.cf-vfoot{flex-wrap:wrap;justify-content:center;gap:6px}}
+@media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 232px!important;gap:14px}.cf-top2 .cf-bento{margin:0 14px 14px;gap:8px}.cf-dhint{display:none}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}.cf-vfoot{flex-wrap:wrap;justify-content:center;gap:6px}}
 @media (min-width:1201px){.cf-mcard{width:calc((100% - 48px) / 3)}}
-@media (hover:none){.cf-zx{opacity:.92;transform:none;width:26px;height:26px;top:6px;right:6px}.cf-zx svg{width:12px;height:12px}}
+@media (hover:none){.cf-top2 .cf-bt .cf-memo{opacity:1}.cf-zx{opacity:.92;transform:none;width:26px;height:26px;top:6px;right:6px}.cf-zx svg{width:12px;height:12px}}
 .sheet:has(.ps-studio){width:min(1180px,calc(100vw - 40px))!important;max-width:none!important}.ps-studio{grid-template-columns:minmax(0,400px) minmax(0,1fr)!important;gap:22px!important}.pick.ps-pick{max-height:min(66vh,660px)!important;gap:10px!important}.pick.ps-pick[data-tam=p]{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important}.pick.ps-pick[data-tam=m]{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))!important}.pick.ps-pick[data-tam=g]{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}.kthumbs{flex-wrap:wrap;gap:6px!important}.kthumbs img{width:60px!important;height:60px!important;border-radius:9px!important}
 
 </style>
@@ -1322,14 +1437,14 @@ function pastaModal(){
 function bento(){
   const ids = dest();
   zl("dest", ids.map(id => S.fotos[id]));
-  const tiles = ids.map((id,i) => { const f = S.fotos[id]; return `<figure class="bt zxh ${U.openRec===id?"chosen":""}" style="--tc:${TAPE[i%5]}" data-act="foto" data-id="${id}"><div class="im"><img src="${esc(url(f.assetId))}" alt="" loading="lazy">${zxBtn(id, "dest")}</div><figcaption><span class="num">${i+1}</span><span class="cap">${esc(f.legenda || "")}</span><button class="memo ${U.openRec===id?"open":""}" data-act="rec" data-id="${id}" title="Recordação">${U.openRec===id?I.minus:I.plus}</button></figcaption></figure>`; });
+  const tiles = ids.map((id,i) => { const f = S.fotos[id]; return `<figure class="bt zxh ${U.openRec===id?"chosen":""}" style="--tc:${TAPE[i%5]}" data-act="foto" data-id="${id}"><div class="im"><img src="${esc(url(f.assetId))}" alt="" loading="lazy">${zxBtn(id, "dest")}<button class="memo ${U.openRec===id?"open":""}${f.recordacao?" tem":""}" data-act="rec" data-id="${id}" title="Recordação">${U.openRec===id?I.minus:I.plus}</button></div></figure>`; });
   for (let i = ids.length; i < 5; i++) tiles.push(`<button class="bt add" data-act="trocarDest" style="border-top:0">${I.plus.replace("<svg",'<svg style="width:22px;height:22px"')}<br>Escolher foto</button>`);
   let strip = "";
   const o = U.openRec && S.fotos[U.openRec];
   if (o) strip = U.recEdit || !o.recordacao
     ? `<div class="recstrip"><img src="${esc(url(o.assetId))}" alt=""><div><small>Recordação${o.legenda?" · "+esc(o.legenda):""}</small><textarea class="inp" data-in="rectxt" style="min-height:56px;margin-top:4px" placeholder="Escreva a lembrança desta foto">${esc(o.recordacao||"")}</textarea></div><button class="btn sm p" data-act="salvarRec">Guardar</button><button class="round" data-act="rec" data-id="${o.id}">${I.x}</button></div>`
     : `<div class="recstrip"><img src="${esc(url(o.assetId))}" alt=""><div><small>Recordação${o.legenda?" · "+esc(o.legenda):""}</small><p>${esc(o.recordacao)}</p></div><button class="btn sm" data-act="editRec">Editar</button><button class="round" data-act="rec" data-id="${o.id}">${I.x}</button></div>`;
-  return `<section class="card mural"><div class="ch pad"><div><div class="eb">Você escolhe até 5 · aparecem também no Início <span class="sp">✦</span></div><h2>Meus <em>destaques</em></h2></div><div class="acts"><button class="btn sm" data-act="trocarDest">Trocar destaques</button></div></div>
+  return `<section class="card mural"><div class="dh2"><h2>Meus <em>destaques</em></h2><span class="dhint">até 5 · aparecem também no Início</span><span class="grow"></span><button class="btn sm" data-act="trocarDest">Trocar destaques</button></div>
     <div class="bento">${tiles.join("")}</div>${strip}</section>`;
 }
 /* ---------- músicas: padrão Apple Music (link → nome, artista, capa) ---------- */
@@ -1395,8 +1510,7 @@ async function amCapas(k){
 function guardarRascunho(){
   if (U.modal && U.modal.kind === "pasta") { const box = $("[data-pbox]", root.foto); if (box) $$("[data-f]", box).forEach(i => { U.modal.p[i.dataset.f] = i.value; }); }
   const mt = $('[data-in="mtxt"]', root.foto); if (mt) U.mesDraft = mt.value;
-  const ma = $('[data-in="mautor"]', root.foto); if (ma) U.mesAutor = ma.value;
-}
+  }
 async function amBuscar(k){
   const st = U.am[k]; if (!st) return;
   const inp = $(`[data-am="${k}"]`); const v = ((inp && inp.value) || st.txt || "").trim(); st.txt = v;
@@ -1413,11 +1527,11 @@ const musicaAtual = () => { const t = trilha(); const i = t.findIndex(m => m && 
 function vitrola(){
   const a = musicaAtual(), cur = a && a.m;
   if (cur && !cur.capa && !U.vcapaTentou) { U.vcapaTentou = true; capaQueFalta(a.i); }
-  return `<section class="card vitrola pad"><div class="vtop"><div class="eb">Trilha do momento</div><h2>Minha vitrola</h2></div>
-  <div class="deck"><div class="platter"><div class="record${cur&&cur.capa?" tc":""}">${cur&&cur.capa?`<img class="lbl" src="${esc(cur.capa)}" alt="Capa de ${esc(cur.nome)}">`:""}</div></div><span class="arm"></span></div>
+  return `<section class="card vitrola"><div class="vtop"><div class="eb">Minha vitrola <span class="sp">✦</span></div>${cur&&!U.addSong?`<span class="grow"></span><button class="vbt" data-act="addTrk" title="Trocar a música">${I.mus}</button><button class="vbt" data-act="corrigirTrk" title="Corrigir nome, cantor ou capa">${I.edit}</button>`:""}</div>
+  <div class="deck"><div class="platter"><div class="record${cur&&cur.capa?" tc":""}">${cur&&cur.capa?`<img class="lbl" src="${esc(cur.capa)}" alt="Capa de ${esc(cur.nome)}">`:""}</div><span class="arm"></span></div></div>
   <div class="now">${cur ? `<b>${esc(cur.nome)}</b><span>${esc(cur.artista||"")}</span>` : `<b>Nenhuma música ainda</b><span>Cole o link do Apple Music</span>`}</div>
-  ${U.addSong?`<div class="vform">${musField("trk", null, true)}<div class="acts"><button class="btn sm p" data-act="salvarTrk" ${U.am.trk&&U.am.trk.m?"":"disabled"}>Guardar</button><button class="btn sm vcan" data-act="cancelTrk">Cancelar</button></div></div>`
-    :`<div class="vfoot">${cur?`<button class="btn sm" data-act="addTrk">${I.mus}Trocar música</button><button class="btn sm" data-act="corrigirTrk">${I.edit}Corrigir</button>`:`<button class="btn sm" data-act="addTrk">${I.plus}Escolher música</button>`}</div>`}</section>`;
+  ${U.addSong?`<div class="vform">${musField("trk", null)}<div class="acts"><button class="btn sm p" data-act="salvarTrk" ${U.am.trk&&U.am.trk.m?"":"disabled"}>Guardar</button><button class="btn sm vcan" data-act="cancelTrk">Cancelar</button></div></div>`
+    :`${cur?"":`<div class="vfoot"><button class="btn sm" data-act="addTrk">${I.plus}Escolher música</button></div>`}`}</section>`;
 }
 /* música antiga sem capa: procura a capa pelo nome e artista, uma vez */
 async function capaQueFalta(i){
@@ -1476,53 +1590,57 @@ function mesCard(ym, n){
 }
 /* texto do mês: o que ela quiser deixar em destaque, até 350 caracteres */
 const TXT_MAX = 350;
-/* o mês aberto: frase e música no alto, fotos em linhas que respeitam o formato de cada uma */
+/* o mês aberto: à esquerda, música e texto (editados ali mesmo); à direita, o mural das fotos,
+   numa grade alinhada que se ajusta a 3 ou a 50 fotos. A janela tem a altura da tela: o que passar rola por dentro */
+function gradeMes(n, W, mob){
+  if (n <= 1) return { c:1, hero:false };
+  if (n === 2) return { c:2, hero:false };
+  const ideal = mob ? 3 : Math.max(3, Math.min(5, Math.round(W / 175)));
+  const cols = mob ? [2, 3] : [3, 4, 5];
+  let best = null;
+  cols.forEach(c => [true, false].forEach(hero => {
+    if (hero && (c < 3 || n < 3)) return;
+    if (!hero && n < c) return;
+    const cells = n + (hero ? 3 : 0), rows = Math.ceil(cells / c);
+    if (hero && rows < 2) return;
+    const nota = (rows * c - cells) * 10 + Math.abs(c - ideal) * 2 + (hero ? 0 : 1);
+    if (!best || nota < best.nota) best = { c, hero, nota };
+  }));
+  return best || { c:Math.min(n, 4), hero:false };
+}
 function mesAlbum(){
   const ym = U.mesAberto; if (!ym || U.foto) return "";
   const l = mesesLista(), n = l.indexOf(ym), d = S.meses[ym] || {}, fv = favoritasDoMes(ym);
   const ant = n > 0 ? l[n-1] : null, prox = n >= 0 && n < l.length - 1 ? l[n+1] : null;
   const ctx = "mes:" + ym; zl(ctx, fv.l);
-  const ed = U.mesEdit === ym, temTxt = !!(d.texto && d.texto.trim()), temMus = !!(d.musica && d.musica.nome);
-  const mob = innerWidth <= 760, H = mob ? 150 : 230;
-  const ft = (f, w, h) => `<figure class="alf zxh" style="width:${w}px;height:${h}px" data-act="zx" data-id="${f.id}" data-ctx="${ctx}"><img src="${esc(url(f.assetId))}" alt="" loading="lazy" data-ar="${f.id}">${zxBtn(f.id, ctx)}</figure>`;
-  /* linhas equilibradas: cada foto no seu formato, linhas da mesma largura e sem uma foto sobrando sozinha no fim */
-  const galeria = () => {
-    const G = mob ? 8 : 12, W = U.algW || (mob ? innerWidth - 32 : Math.min(1120, innerWidth - 48) - 66);
-    const ars = fv.l.map(f => Math.max(.4, Math.min(2.6, AR[f.id] || .8)));
-    const tot = ars.reduce((a, b) => a + b, 0);
-    const k = Math.max(1, Math.round((tot * H + G * ars.length) / W));
-    const linhas = []; let acc = 0, cur = [];
-    ars.forEach((r, i) => { cur.push(i); acc += r; if (linhas.length < k - 1 && acc >= tot / k * (linhas.length + 1) - r / 2) { linhas.push(cur); cur = []; } });
-    if (cur.length) linhas.push(cur);
-    return linhas.map(li => { const soma = li.reduce((a, i) => a + ars[i], 0); let h = (W - G * (li.length - 1)) / soma; const cheia = h <= H * 1.5; if (!cheia) h = H * 1.5;
-      return `<div class="alrow${cheia ? "" : " solta"}">${li.map(i => ft(fv.l[i], Math.floor(ars[i] * h), Math.round(h))).join("")}</div>`; }).join("");
-  };
-  let topo;
-  if (ed) {
-    const txt = U.mesDraft != null ? U.mesDraft : (d.texto || "");
-    topo = `<div class="aled">
-      <div class="aledq"><div class="field"><span>Em destaque em ${nomeMes(ym).toLowerCase()}</span>
-        <textarea class="inp" data-in="mtxt" maxlength="${TXT_MAX}" placeholder="Escreva o que quiser deixar em destaque neste mês">${esc(txt)}</textarea>
-        <div class="alcnt"><span data-cnt>${txt.length}</span> / ${TXT_MAX}</div></div></div>
-      <div class="aledm"><div class="field"><span>Música do mês</span>${musField("mes", d.musica)}</div><div class="amhint">Cole o link do Apple Music. Nome, cantor e capa vêm sozinhos e você pode corrigir.</div></div>
-      <div class="aleda"><button class="btn g" data-act="mesCancelar">Cancelar</button><button class="btn p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`;
-  } else if (temTxt || temMus) {
-    topo = `<div class="alnota${temTxt&&temMus?"":" so"}">
-      ${temTxt ? `<div class="alq"><div class="alqk">${nomeMes(ym)} em palavras <span class="sp">✦</span></div><p class="alqt"><mark>${esc(d.texto)}</mark></p></div>` : `<button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.plus}Escrever o que fica em destaque</button>`}
-      ${temMus ? `<div class="alm">${d.musica.capa?`<img class="almc" src="${esc(d.musica.capa)}" alt="" data-nozx>`:`<span class="almc rec"></span>`}<div class="almt"><small>Música do mês</small><b>${esc(d.musica.nome)}</b><span>${esc(d.musica.artista||"")}</span></div></div>` : `<button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.mus}Escolher a música do mês</button>`}
-    </div>`;
-  } else {
-    topo = `<div class="alnota vaz"><button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.plus}Escrever o que fica em destaque</button><button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.mus}Escolher a música do mês</button></div>`;
+  const ed = U.mesEdit && U.mesEdit.ym === ym ? U.mesEdit.k : "", temTxt = !!(d.texto && d.texto.trim()), temMus = !!(d.musica && d.musica.nome);
+  const mob = innerWidth <= 760, N = fv.l.length, nm = nomeMes(ym);
+  const lapis = (k, t) => `<button class="alpen" data-act="mesEditar" data-ym="${ym}" data-k="${k}" title="${t}">${I.edit}</button>`;
+  let mus;
+  if (ed === "mus") mus = `<div class="alm aled"><div class="alk">Música do mês</div>${musField("mes", d.musica)}
+      <div class="aleda"><span class="grow"></span><button class="btn sm g" data-act="mesCancelar">Cancelar</button><button class="btn sm p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`;
+  else if (temMus) mus = `<div class="alm">${d.musica.capa?`<img class="almc" src="${esc(d.musica.capa)}" alt="" data-nozx>`:`<span class="almc rec"></span>`}<div class="almt"><div class="alk">Música do mês</div><b>${esc(d.musica.nome)}</b><span>${esc(d.musica.artista||"")}</span></div>${lapis("mus", "Trocar ou corrigir a música")}</div>`;
+  else mus = `<button class="alfalta" data-act="mesEditar" data-ym="${ym}" data-k="mus"><i>${I.mus}</i><span><b>Música do mês</b><small>cole o link do Apple Music</small></span></button>`;
+  let txt;
+  if (ed === "txt") { const v = U.mesDraft != null ? U.mesDraft : (d.texto || "");
+    txt = `<div class="alq aled"><div class="alk">${nm} em palavras <span class="sp">✦</span></div>
+      <textarea class="alta" data-in="mtxt" maxlength="${TXT_MAX}" placeholder="O que você quiser deixar em destaque: um trecho, uma lembrança, um desabafo.">${esc(v)}</textarea>
+      <div class="aleda"><span class="alcnt"><span data-cnt>${v.length}</span>/${TXT_MAX}</span><span class="grow"></span><button class="btn sm g" data-act="mesCancelar">Cancelar</button><button class="btn sm p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`; }
+  else if (temTxt) txt = `<div class="alq"><div class="alk">${nm} em palavras <span class="sp">✦</span>${lapis("txt", "Editar o texto")}</div><p class="alqt"><mark>${esc(d.texto)}</mark></p></div>`;
+  else txt = `<button class="alfalta" data-act="mesEditar" data-ym="${ym}" data-k="txt"><i>${I.edit}</i><span><b>${nm} em palavras</b><small>escreva o que quiser, até ${TXT_MAX} caracteres</small></span></button>`;
+  let fotosHtml;
+  if (!N) fotosHtml = `<button class="mempty alvazio" data-act="mesFotos" data-ym="${ym}">${I.cam}<b>Escolher as favoritas de ${nm.toLowerCase()}</b><small>quantas quiser, de qualquer foto da Fototeca</small></button>`;
+  else {
+    const W = U.algW || (mob ? innerWidth - 32 : Math.min(1180, innerWidth - 48) - 450);
+    const g = gradeMes(N, W, mob), um = N === 1, ar = um ? Math.max(.5, Math.min(2, AR[fv.l[0].id] || .8)) : 1;
+    const r = Math.ceil((N + (g.hero ? 3 : 0)) / g.c);
+    fotosHtml = `<div class="alg${um ? " um" : r <= 2 ? " fit" : ""}" style="--c:${g.c};--r:${r}${um ? `;--ar:${ar}` : ""}">${fv.l.map((f, i) => `<figure class="alf zxh${g.hero && i === 0 ? " hero" : ""}" data-act="zx" data-id="${f.id}" data-ctx="${ctx}"><img src="${esc(url(f.assetId))}" alt="" loading="lazy" data-ar="${f.id}">${zxBtn(f.id, ctx)}</figure>`).join("")}</div>`;
   }
-  return `<div class="dim" data-act="mesFechar"></div><div class="album" role="dialog" aria-label="${esc(nomeMes(ym))} de ${ym.slice(0,4)}">
-    <header class="alh"><div class="alt"><div class="eb">Memórias favoritas de</div><h2>${nomeMes(ym)} <em>${ym.slice(0,4)}</em></h2>
-      <small>${fv.l.length ? `${fv.l.length} favorita${fv.l.length===1?"":"s"}` : "nenhuma favorita ainda"}</small></div>
-      <div class="ala"><button class="btn sm" data-act="mesFotos" data-ym="${ym}">${I.heartO}Favoritas</button>${ed?"":`<button class="btn sm" data-act="mesEditar" data-ym="${ym}">${I.edit}Texto e música</button>`}
+  return `<div class="dim" data-act="mesFechar"></div><div class="album" role="dialog" aria-label="${esc(nm)} de ${ym.slice(0,4)}">
+    <header class="alh"><div class="alt"><div class="eb">Memórias favoritas de</div><h2>${nm} <em>${ym.slice(0,4)}</em><small>${N ? `${N} favorita${N===1?"":"s"}` : "nenhuma favorita ainda"}</small></h2></div>
+      <div class="ala"><button class="btn sm" data-act="mesFotos" data-ym="${ym}">${I.heartO}Escolher favoritas</button>
       <span class="alsep"></span><button class="round" data-act="mesAbrir" data-ym="${ant||""}" title="Mês anterior" ${ant?"":"disabled"}>${I.l}</button><button class="round" data-act="mesAbrir" data-ym="${prox||""}" title="Próximo mês" ${prox?"":"disabled"}>${I.r}</button><button class="round alfx" data-act="mesFechar" title="Fechar">${I.x}</button></div></header>
-    <div class="alcorpo">
-      ${topo}
-      ${fv.l.length ? `<div class="alg">${galeria()}</div>` : `<button class="mempty alvazio" data-act="mesFotos" data-ym="${ym}">${I.cam}<b>Escolher as favoritas de ${nomeMes(ym).toLowerCase()}</b><small>quantas quiser, de qualquer foto da Fototeca</small></button>`}
-    </div></div>`;
+    <div class="alcorpo"><aside class="alside">${mus}${txt}</aside><div class="alfotos">${fotosHtml}</div></div></div>`;
 }
 function mesesBody(){
   const l = mesesLista();
@@ -1564,13 +1682,11 @@ function tabBody(){
 }
 function fotoPage(){
   if (U.pasta && S.pastas[U.pasta]) return pastaPage(S.pastas[U.pasta]);
-  const tabs = [["meses","Memórias do mês"],["pastas","Pastas"],["tempo","Linha do tempo"],["todas","Todas as fotos"],["fav","♥ Favoritas"]];
-  const todas = fotos(), nFav = todas.filter(f => f.fav).length, nPas = pastas().length;
-  return `<header class="fh"><div class="fhtx"><div class="eb">Fototeca <span class="sp">✦</span></div><h1>Minhas <em>memórias</em></h1><p class="fhl">As recordações ficam guardadas atrás do <b>+</b> de cada foto. No dia a dia, você vê só as fotos.</p></div>
-    <div class="fhst"><span><b>${todas.length}</b>foto${todas.length===1?"":"s"}</span><span><b>${nFav}</b>favorita${nFav===1?"":"s"}</span><span><b>${nPas}</b>pasta${nPas===1?"":"s"}</span></div></header>
-  <div class="fbar"><label class="search">${I.search}<input data-in="fq" placeholder="Buscar foto ou recordação" value="${esc(U.fq)}"></label><span class="fsep"></span>
-    <div class="fbtn"><button class="btn g" data-act="posts">${I.note}Planejar posts</button><button class="btn g" data-act="novaPasta">${I.fold}Nova pasta</button><label class="btn p">${I.plus}Adicionar fotos<input type="file" accept="image/*" multiple data-in="fotosNovas" hidden></label></div></div>
-  <div class="top2" style="grid-template-columns:minmax(0,1fr) 320px">${bento()}${vitrola()}</div>
+  const tabs = [["meses","Memórias favoritas do mês"],["pastas","Pastas"],["tempo","Linha do tempo"],["todas","Todas as fotos"],["fav","♥ Favoritas"]];
+  return `<header class="fh"><div class="fhtx"><div class="eb">Fotos, pastas e memórias <span class="sp">✦</span></div><h1>Minha <em>fototeca</em></h1></div>
+  <div class="fbar"><label class="search">${I.search}<input data-in="fq" placeholder="Buscar fotos" title="Busca nas legendas e recordações" value="${esc(U.fq)}"></label>
+    <button class="fbt" data-act="posts"><i>${I.note}</i>Planejar posts</button><button class="fbt" data-act="novaPasta"><i>${I.fold}</i>Nova pasta</button><label class="fbt p"><i>${I.plus}</i>Adicionar fotos<input type="file" accept="image/*" multiple data-in="fotosNovas" hidden></label></div></header>
+  <div class="top2" style="grid-template-columns:minmax(0,1fr) 248px">${bento()}${vitrola()}</div>
   <section class="card"><div class="tb"><div class="ctabs">${tabs.map(([k,t]) => `<button class="${U.ftab===k||(U.fq&&k==="todas"&&U.ftab!=="fav")?"on":""}" data-act="ftab" data-t="${k}">${t}</button>`).join("")}</div><span class="grow"></span>${U.ftab==="pastas"||U.ftab==="meses"?`<button class="round" data-act="fl">${I.l}</button><button class="round dk" data-act="fr">${I.r}</button>`:U.ftab==="tempo"?`<span class="acts"><button class="round" data-act="ano2" data-d="-1">${I.l}</button><b style="font-size:18px">${U.ano2||""}</b><button class="round dk" data-act="ano2" data-d="1">${I.r}</button></span>`:""}</div>
   ${tabBody()}</section>`;
 }
@@ -1705,11 +1821,11 @@ function draw(){
     const sc2 = $("[data-rail]", root.cert); if (sc2) sc2.scrollLeft = sl;
   } else if (h === "fototeca") {
     const fr = $("[data-frail]", root.foto); const fl = fr ? fr.scrollLeft : 0;
-    const box = sel => { const n = $(sel, root.foto); return n ? n.scrollTop : 0; }, pk = box(".cf-pick"), al = box(".cf-alcorpo"), sb = box(".cf-scrollbox");
+    const box = sel => { const n = $(sel, root.foto); return n ? n.scrollTop : 0; }, pk = box(".cf-pick"), al = box(".cf-alcorpo"), af = box(".cf-alfotos"), sd = box(".cf-alside"), sb = box(".cf-scrollbox");
     root.foto.innerHTML = PX(fotoPage() + mesAlbum() + lightbox() + picker() + pastaModal());
     const fr2 = $("[data-frail]", root.foto); if (fr2) fr2.scrollLeft = fl;
     const volta = (sel, v) => { const n = $(sel, root.foto); if (n && v) n.scrollTop = v; };
-    if (!U.rolarZero) volta(".cf-pick", pk); if (!U.albumZero) volta(".cf-alcorpo", al); U.albumZero = false; volta(".cf-scrollbox", sb); U.rolarZero = false;
+    if (!U.rolarZero) volta(".cf-pick", pk); if (!U.albumZero) { volta(".cf-alcorpo", al); volta(".cf-alfotos", af); volta(".cf-alside", sd); } U.albumZero = false; volta(".cf-scrollbox", sb); U.rolarZero = false;
     const ag = $(".cf-alg", root.foto); if (ag && Math.abs(ag.clientWidth - (U.algW || 0)) > 2) { U.algW = ag.clientWidth; render(); }
   }
   if (root.home) root.home.innerHTML = PX(homeCard());
@@ -1915,14 +2031,15 @@ async function onAct(act, el, ev){
     case "amTrocar": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st) { st.m = null; st.res = null; st.err = ""; st.edit = false; st.capas = null; } break; }
     case "mesAbrir": if (!el.dataset.ym) return; U.mesAberto = el.dataset.ym; U.mesEdit = null; U.albumZero = true; U.mesDraft = null; delete U.am.mes; break;
     case "mesFechar": U.mesAberto = null; U.mesEdit = null; break;
-    case "mesEditar": U.mesAberto = el.dataset.ym; U.mesEdit = el.dataset.ym; U.mesDraft = null; U.mesAutor = null; U.mesTipo = null; delete U.am.mes; break;
-    case "mesCancelar": U.mesEdit = null; U.mesDraft = null; U.mesAutor = null; U.mesTipo = null; delete U.am.mes; break;
+    case "mesEditar": guardarRascunho(); U.mesAberto = el.dataset.ym; U.mesEdit = { ym:el.dataset.ym, k:el.dataset.k || "txt" }; U.mesDraft = null; delete U.am.mes; break;
+    case "mesCancelar": U.mesEdit = null; U.mesDraft = null; delete U.am.mes; break;
     case "mesSalvar": {
       guardarRascunho();
-      const ym = el.dataset.ym, d0 = S.meses[ym] || {}, st = U.am.mes;
-      const doc = { texto:String(U.mesDraft != null ? U.mesDraft : (d0.texto || "")).trim().slice(0, TXT_MAX), musica:st && st.m && st.m.nome ? st.m : null };
+      const ym = el.dataset.ym, d0 = S.meses[ym] || {}, st = U.am.mes, k = U.mesEdit && U.mesEdit.k;
+      const doc = k === "mus" ? { musica:st && st.m && st.m.nome ? st.m : null }
+        : { texto:String(U.mesDraft != null ? U.mesDraft : (d0.texto || "")).trim().slice(0, TXT_MAX) };
       await put("ftmeses", ym, doc); S.meses[ym] = Object.assign({ id:ym }, S.meses[ym], doc);
-      U.mesEdit = null; U.mesDraft = null; U.mesAutor = null; U.mesTipo = null; delete U.am.mes; toast("Mês guardado"); break;
+      U.mesEdit = null; U.mesDraft = null; delete U.am.mes; toast(k === "mus" ? "Música do mês guardada" : "Texto guardado"); break;
     }
     case "mesFotos": { const ym = el.dataset.ym; openPicker({ title:`Favoritas de ${MES[Number(ym.slice(5,7))-1]} de ${ym.slice(0,4)}`, sel:favoritasDoMes(ym).l.map(f => f.id), target:"mes", ym, hint:"Quantas quiser, de qualquer data. O ícone no canto de cada foto amplia para você ver melhor.", upload:true }); return; }
     case "cancelTrk": U.addSong = false; U.trkIdx = null; U.tdraft = {}; delete U.am.trk; break;

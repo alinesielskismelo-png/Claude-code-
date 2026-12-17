@@ -370,14 +370,14 @@ function pastaModal(){
 function bento(){
   const ids = dest();
   zl("dest", ids.map(id => S.fotos[id]));
-  const tiles = ids.map((id,i) => { const f = S.fotos[id]; return `<figure class="bt zxh ${U.openRec===id?"chosen":""}" style="--tc:${TAPE[i%5]}" data-act="foto" data-id="${id}"><div class="im"><img src="${esc(url(f.assetId))}" alt="" loading="lazy">${zxBtn(id, "dest")}</div><figcaption><span class="num">${i+1}</span><span class="cap">${esc(f.legenda || "")}</span><button class="memo ${U.openRec===id?"open":""}" data-act="rec" data-id="${id}" title="Recordação">${U.openRec===id?I.minus:I.plus}</button></figcaption></figure>`; });
+  const tiles = ids.map((id,i) => { const f = S.fotos[id]; return `<figure class="bt zxh ${U.openRec===id?"chosen":""}" style="--tc:${TAPE[i%5]}" data-act="foto" data-id="${id}"><div class="im"><img src="${esc(url(f.assetId))}" alt="" loading="lazy">${zxBtn(id, "dest")}<button class="memo ${U.openRec===id?"open":""}${f.recordacao?" tem":""}" data-act="rec" data-id="${id}" title="Recordação">${U.openRec===id?I.minus:I.plus}</button></div></figure>`; });
   for (let i = ids.length; i < 5; i++) tiles.push(`<button class="bt add" data-act="trocarDest" style="border-top:0">${I.plus.replace("<svg",'<svg style="width:22px;height:22px"')}<br>Escolher foto</button>`);
   let strip = "";
   const o = U.openRec && S.fotos[U.openRec];
   if (o) strip = U.recEdit || !o.recordacao
     ? `<div class="recstrip"><img src="${esc(url(o.assetId))}" alt=""><div><small>Recordação${o.legenda?" · "+esc(o.legenda):""}</small><textarea class="inp" data-in="rectxt" style="min-height:56px;margin-top:4px" placeholder="Escreva a lembrança desta foto">${esc(o.recordacao||"")}</textarea></div><button class="btn sm p" data-act="salvarRec">Guardar</button><button class="round" data-act="rec" data-id="${o.id}">${I.x}</button></div>`
     : `<div class="recstrip"><img src="${esc(url(o.assetId))}" alt=""><div><small>Recordação${o.legenda?" · "+esc(o.legenda):""}</small><p>${esc(o.recordacao)}</p></div><button class="btn sm" data-act="editRec">Editar</button><button class="round" data-act="rec" data-id="${o.id}">${I.x}</button></div>`;
-  return `<section class="card mural"><div class="ch pad"><div><div class="eb">Você escolhe até 5 · aparecem também no Início <span class="sp">✦</span></div><h2>Meus <em>destaques</em></h2></div><div class="acts"><button class="btn sm" data-act="trocarDest">Trocar destaques</button></div></div>
+  return `<section class="card mural"><div class="dh2"><h2>Meus <em>destaques</em></h2><span class="dhint">até 5 · aparecem também no Início</span><span class="grow"></span><button class="btn sm" data-act="trocarDest">Trocar destaques</button></div>
     <div class="bento">${tiles.join("")}</div>${strip}</section>`;
 }
 /* ---------- músicas: padrão Apple Music (link → nome, artista, capa) ---------- */
@@ -443,8 +443,7 @@ async function amCapas(k){
 function guardarRascunho(){
   if (U.modal && U.modal.kind === "pasta") { const box = $("[data-pbox]", root.foto); if (box) $$("[data-f]", box).forEach(i => { U.modal.p[i.dataset.f] = i.value; }); }
   const mt = $('[data-in="mtxt"]', root.foto); if (mt) U.mesDraft = mt.value;
-  const ma = $('[data-in="mautor"]', root.foto); if (ma) U.mesAutor = ma.value;
-}
+  }
 async function amBuscar(k){
   const st = U.am[k]; if (!st) return;
   const inp = $(`[data-am="${k}"]`); const v = ((inp && inp.value) || st.txt || "").trim(); st.txt = v;
@@ -461,11 +460,11 @@ const musicaAtual = () => { const t = trilha(); const i = t.findIndex(m => m && 
 function vitrola(){
   const a = musicaAtual(), cur = a && a.m;
   if (cur && !cur.capa && !U.vcapaTentou) { U.vcapaTentou = true; capaQueFalta(a.i); }
-  return `<section class="card vitrola pad"><div class="vtop"><div class="eb">Trilha do momento</div><h2>Minha vitrola</h2></div>
-  <div class="deck"><div class="platter"><div class="record${cur&&cur.capa?" tc":""}">${cur&&cur.capa?`<img class="lbl" src="${esc(cur.capa)}" alt="Capa de ${esc(cur.nome)}">`:""}</div></div><span class="arm"></span></div>
+  return `<section class="card vitrola"><div class="vtop"><div class="eb">Minha vitrola <span class="sp">✦</span></div>${cur&&!U.addSong?`<span class="grow"></span><button class="vbt" data-act="addTrk" title="Trocar a música">${I.mus}</button><button class="vbt" data-act="corrigirTrk" title="Corrigir nome, cantor ou capa">${I.edit}</button>`:""}</div>
+  <div class="deck"><div class="platter"><div class="record${cur&&cur.capa?" tc":""}">${cur&&cur.capa?`<img class="lbl" src="${esc(cur.capa)}" alt="Capa de ${esc(cur.nome)}">`:""}</div><span class="arm"></span></div></div>
   <div class="now">${cur ? `<b>${esc(cur.nome)}</b><span>${esc(cur.artista||"")}</span>` : `<b>Nenhuma música ainda</b><span>Cole o link do Apple Music</span>`}</div>
-  ${U.addSong?`<div class="vform">${musField("trk", null, true)}<div class="acts"><button class="btn sm p" data-act="salvarTrk" ${U.am.trk&&U.am.trk.m?"":"disabled"}>Guardar</button><button class="btn sm vcan" data-act="cancelTrk">Cancelar</button></div></div>`
-    :`<div class="vfoot">${cur?`<button class="btn sm" data-act="addTrk">${I.mus}Trocar música</button><button class="btn sm" data-act="corrigirTrk">${I.edit}Corrigir</button>`:`<button class="btn sm" data-act="addTrk">${I.plus}Escolher música</button>`}</div>`}</section>`;
+  ${U.addSong?`<div class="vform">${musField("trk", null)}<div class="acts"><button class="btn sm p" data-act="salvarTrk" ${U.am.trk&&U.am.trk.m?"":"disabled"}>Guardar</button><button class="btn sm vcan" data-act="cancelTrk">Cancelar</button></div></div>`
+    :`${cur?"":`<div class="vfoot"><button class="btn sm" data-act="addTrk">${I.plus}Escolher música</button></div>`}`}</section>`;
 }
 /* música antiga sem capa: procura a capa pelo nome e artista, uma vez */
 async function capaQueFalta(i){
@@ -524,53 +523,57 @@ function mesCard(ym, n){
 }
 /* texto do mês: o que ela quiser deixar em destaque, até 350 caracteres */
 const TXT_MAX = 350;
-/* o mês aberto: frase e música no alto, fotos em linhas que respeitam o formato de cada uma */
+/* o mês aberto: à esquerda, música e texto (editados ali mesmo); à direita, o mural das fotos,
+   numa grade alinhada que se ajusta a 3 ou a 50 fotos. A janela tem a altura da tela: o que passar rola por dentro */
+function gradeMes(n, W, mob){
+  if (n <= 1) return { c:1, hero:false };
+  if (n === 2) return { c:2, hero:false };
+  const ideal = mob ? 3 : Math.max(3, Math.min(5, Math.round(W / 175)));
+  const cols = mob ? [2, 3] : [3, 4, 5];
+  let best = null;
+  cols.forEach(c => [true, false].forEach(hero => {
+    if (hero && (c < 3 || n < 3)) return;
+    if (!hero && n < c) return;
+    const cells = n + (hero ? 3 : 0), rows = Math.ceil(cells / c);
+    if (hero && rows < 2) return;
+    const nota = (rows * c - cells) * 10 + Math.abs(c - ideal) * 2 + (hero ? 0 : 1);
+    if (!best || nota < best.nota) best = { c, hero, nota };
+  }));
+  return best || { c:Math.min(n, 4), hero:false };
+}
 function mesAlbum(){
   const ym = U.mesAberto; if (!ym || U.foto) return "";
   const l = mesesLista(), n = l.indexOf(ym), d = S.meses[ym] || {}, fv = favoritasDoMes(ym);
   const ant = n > 0 ? l[n-1] : null, prox = n >= 0 && n < l.length - 1 ? l[n+1] : null;
   const ctx = "mes:" + ym; zl(ctx, fv.l);
-  const ed = U.mesEdit === ym, temTxt = !!(d.texto && d.texto.trim()), temMus = !!(d.musica && d.musica.nome);
-  const mob = innerWidth <= 760, H = mob ? 150 : 230;
-  const ft = (f, w, h) => `<figure class="alf zxh" style="width:${w}px;height:${h}px" data-act="zx" data-id="${f.id}" data-ctx="${ctx}"><img src="${esc(url(f.assetId))}" alt="" loading="lazy" data-ar="${f.id}">${zxBtn(f.id, ctx)}</figure>`;
-  /* linhas equilibradas: cada foto no seu formato, linhas da mesma largura e sem uma foto sobrando sozinha no fim */
-  const galeria = () => {
-    const G = mob ? 8 : 12, W = U.algW || (mob ? innerWidth - 32 : Math.min(1120, innerWidth - 48) - 66);
-    const ars = fv.l.map(f => Math.max(.4, Math.min(2.6, AR[f.id] || .8)));
-    const tot = ars.reduce((a, b) => a + b, 0);
-    const k = Math.max(1, Math.round((tot * H + G * ars.length) / W));
-    const linhas = []; let acc = 0, cur = [];
-    ars.forEach((r, i) => { cur.push(i); acc += r; if (linhas.length < k - 1 && acc >= tot / k * (linhas.length + 1) - r / 2) { linhas.push(cur); cur = []; } });
-    if (cur.length) linhas.push(cur);
-    return linhas.map(li => { const soma = li.reduce((a, i) => a + ars[i], 0); let h = (W - G * (li.length - 1)) / soma; const cheia = h <= H * 1.5; if (!cheia) h = H * 1.5;
-      return `<div class="alrow${cheia ? "" : " solta"}">${li.map(i => ft(fv.l[i], Math.floor(ars[i] * h), Math.round(h))).join("")}</div>`; }).join("");
-  };
-  let topo;
-  if (ed) {
-    const txt = U.mesDraft != null ? U.mesDraft : (d.texto || "");
-    topo = `<div class="aled">
-      <div class="aledq"><div class="field"><span>Em destaque em ${nomeMes(ym).toLowerCase()}</span>
-        <textarea class="inp" data-in="mtxt" maxlength="${TXT_MAX}" placeholder="Escreva o que quiser deixar em destaque neste mês">${esc(txt)}</textarea>
-        <div class="alcnt"><span data-cnt>${txt.length}</span> / ${TXT_MAX}</div></div></div>
-      <div class="aledm"><div class="field"><span>Música do mês</span>${musField("mes", d.musica)}</div><div class="amhint">Cole o link do Apple Music. Nome, cantor e capa vêm sozinhos e você pode corrigir.</div></div>
-      <div class="aleda"><button class="btn g" data-act="mesCancelar">Cancelar</button><button class="btn p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`;
-  } else if (temTxt || temMus) {
-    topo = `<div class="alnota${temTxt&&temMus?"":" so"}">
-      ${temTxt ? `<div class="alq"><div class="alqk">${nomeMes(ym)} em palavras <span class="sp">✦</span></div><p class="alqt"><mark>${esc(d.texto)}</mark></p></div>` : `<button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.plus}Escrever o que fica em destaque</button>`}
-      ${temMus ? `<div class="alm">${d.musica.capa?`<img class="almc" src="${esc(d.musica.capa)}" alt="" data-nozx>`:`<span class="almc rec"></span>`}<div class="almt"><small>Música do mês</small><b>${esc(d.musica.nome)}</b><span>${esc(d.musica.artista||"")}</span></div></div>` : `<button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.mus}Escolher a música do mês</button>`}
-    </div>`;
-  } else {
-    topo = `<div class="alnota vaz"><button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.plus}Escrever o que fica em destaque</button><button class="alfalta" data-act="mesEditar" data-ym="${ym}">${I.mus}Escolher a música do mês</button></div>`;
+  const ed = U.mesEdit && U.mesEdit.ym === ym ? U.mesEdit.k : "", temTxt = !!(d.texto && d.texto.trim()), temMus = !!(d.musica && d.musica.nome);
+  const mob = innerWidth <= 760, N = fv.l.length, nm = nomeMes(ym);
+  const lapis = (k, t) => `<button class="alpen" data-act="mesEditar" data-ym="${ym}" data-k="${k}" title="${t}">${I.edit}</button>`;
+  let mus;
+  if (ed === "mus") mus = `<div class="alm aled"><div class="alk">Música do mês</div>${musField("mes", d.musica)}
+      <div class="aleda"><span class="grow"></span><button class="btn sm g" data-act="mesCancelar">Cancelar</button><button class="btn sm p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`;
+  else if (temMus) mus = `<div class="alm">${d.musica.capa?`<img class="almc" src="${esc(d.musica.capa)}" alt="" data-nozx>`:`<span class="almc rec"></span>`}<div class="almt"><div class="alk">Música do mês</div><b>${esc(d.musica.nome)}</b><span>${esc(d.musica.artista||"")}</span></div>${lapis("mus", "Trocar ou corrigir a música")}</div>`;
+  else mus = `<button class="alfalta" data-act="mesEditar" data-ym="${ym}" data-k="mus"><i>${I.mus}</i><span><b>Música do mês</b><small>cole o link do Apple Music</small></span></button>`;
+  let txt;
+  if (ed === "txt") { const v = U.mesDraft != null ? U.mesDraft : (d.texto || "");
+    txt = `<div class="alq aled"><div class="alk">${nm} em palavras <span class="sp">✦</span></div>
+      <textarea class="alta" data-in="mtxt" maxlength="${TXT_MAX}" placeholder="O que você quiser deixar em destaque: um trecho, uma lembrança, um desabafo.">${esc(v)}</textarea>
+      <div class="aleda"><span class="alcnt"><span data-cnt>${v.length}</span>/${TXT_MAX}</span><span class="grow"></span><button class="btn sm g" data-act="mesCancelar">Cancelar</button><button class="btn sm p" data-act="mesSalvar" data-ym="${ym}">Guardar</button></div></div>`; }
+  else if (temTxt) txt = `<div class="alq"><div class="alk">${nm} em palavras <span class="sp">✦</span>${lapis("txt", "Editar o texto")}</div><p class="alqt"><mark>${esc(d.texto)}</mark></p></div>`;
+  else txt = `<button class="alfalta" data-act="mesEditar" data-ym="${ym}" data-k="txt"><i>${I.edit}</i><span><b>${nm} em palavras</b><small>escreva o que quiser, até ${TXT_MAX} caracteres</small></span></button>`;
+  let fotosHtml;
+  if (!N) fotosHtml = `<button class="mempty alvazio" data-act="mesFotos" data-ym="${ym}">${I.cam}<b>Escolher as favoritas de ${nm.toLowerCase()}</b><small>quantas quiser, de qualquer foto da Fototeca</small></button>`;
+  else {
+    const W = U.algW || (mob ? innerWidth - 32 : Math.min(1180, innerWidth - 48) - 450);
+    const g = gradeMes(N, W, mob), um = N === 1, ar = um ? Math.max(.5, Math.min(2, AR[fv.l[0].id] || .8)) : 1;
+    const r = Math.ceil((N + (g.hero ? 3 : 0)) / g.c);
+    fotosHtml = `<div class="alg${um ? " um" : r <= 2 ? " fit" : ""}" style="--c:${g.c};--r:${r}${um ? `;--ar:${ar}` : ""}">${fv.l.map((f, i) => `<figure class="alf zxh${g.hero && i === 0 ? " hero" : ""}" data-act="zx" data-id="${f.id}" data-ctx="${ctx}"><img src="${esc(url(f.assetId))}" alt="" loading="lazy" data-ar="${f.id}">${zxBtn(f.id, ctx)}</figure>`).join("")}</div>`;
   }
-  return `<div class="dim" data-act="mesFechar"></div><div class="album" role="dialog" aria-label="${esc(nomeMes(ym))} de ${ym.slice(0,4)}">
-    <header class="alh"><div class="alt"><div class="eb">Memórias favoritas de</div><h2>${nomeMes(ym)} <em>${ym.slice(0,4)}</em></h2>
-      <small>${fv.l.length ? `${fv.l.length} favorita${fv.l.length===1?"":"s"}` : "nenhuma favorita ainda"}</small></div>
-      <div class="ala"><button class="btn sm" data-act="mesFotos" data-ym="${ym}">${I.heartO}Favoritas</button>${ed?"":`<button class="btn sm" data-act="mesEditar" data-ym="${ym}">${I.edit}Texto e música</button>`}
+  return `<div class="dim" data-act="mesFechar"></div><div class="album" role="dialog" aria-label="${esc(nm)} de ${ym.slice(0,4)}">
+    <header class="alh"><div class="alt"><div class="eb">Memórias favoritas de</div><h2>${nm} <em>${ym.slice(0,4)}</em><small>${N ? `${N} favorita${N===1?"":"s"}` : "nenhuma favorita ainda"}</small></h2></div>
+      <div class="ala"><button class="btn sm" data-act="mesFotos" data-ym="${ym}">${I.heartO}Escolher favoritas</button>
       <span class="alsep"></span><button class="round" data-act="mesAbrir" data-ym="${ant||""}" title="Mês anterior" ${ant?"":"disabled"}>${I.l}</button><button class="round" data-act="mesAbrir" data-ym="${prox||""}" title="Próximo mês" ${prox?"":"disabled"}>${I.r}</button><button class="round alfx" data-act="mesFechar" title="Fechar">${I.x}</button></div></header>
-    <div class="alcorpo">
-      ${topo}
-      ${fv.l.length ? `<div class="alg">${galeria()}</div>` : `<button class="mempty alvazio" data-act="mesFotos" data-ym="${ym}">${I.cam}<b>Escolher as favoritas de ${nomeMes(ym).toLowerCase()}</b><small>quantas quiser, de qualquer foto da Fototeca</small></button>`}
-    </div></div>`;
+    <div class="alcorpo"><aside class="alside">${mus}${txt}</aside><div class="alfotos">${fotosHtml}</div></div></div>`;
 }
 function mesesBody(){
   const l = mesesLista();
@@ -612,13 +615,11 @@ function tabBody(){
 }
 function fotoPage(){
   if (U.pasta && S.pastas[U.pasta]) return pastaPage(S.pastas[U.pasta]);
-  const tabs = [["meses","Memórias do mês"],["pastas","Pastas"],["tempo","Linha do tempo"],["todas","Todas as fotos"],["fav","♥ Favoritas"]];
-  const todas = fotos(), nFav = todas.filter(f => f.fav).length, nPas = pastas().length;
-  return `<header class="fh"><div class="fhtx"><div class="eb">Fototeca <span class="sp">✦</span></div><h1>Minhas <em>memórias</em></h1><p class="fhl">As recordações ficam guardadas atrás do <b>+</b> de cada foto. No dia a dia, você vê só as fotos.</p></div>
-    <div class="fhst"><span><b>${todas.length}</b>foto${todas.length===1?"":"s"}</span><span><b>${nFav}</b>favorita${nFav===1?"":"s"}</span><span><b>${nPas}</b>pasta${nPas===1?"":"s"}</span></div></header>
-  <div class="fbar"><label class="search">${I.search}<input data-in="fq" placeholder="Buscar foto ou recordação" value="${esc(U.fq)}"></label><span class="fsep"></span>
-    <div class="fbtn"><button class="btn g" data-act="posts">${I.note}Planejar posts</button><button class="btn g" data-act="novaPasta">${I.fold}Nova pasta</button><label class="btn p">${I.plus}Adicionar fotos<input type="file" accept="image/*" multiple data-in="fotosNovas" hidden></label></div></div>
-  <div class="top2" style="grid-template-columns:minmax(0,1fr) 320px">${bento()}${vitrola()}</div>
+  const tabs = [["meses","Memórias favoritas do mês"],["pastas","Pastas"],["tempo","Linha do tempo"],["todas","Todas as fotos"],["fav","♥ Favoritas"]];
+  return `<header class="fh"><div class="fhtx"><div class="eb">Fotos, pastas e memórias <span class="sp">✦</span></div><h1>Minha <em>fototeca</em></h1></div>
+  <div class="fbar"><label class="search">${I.search}<input data-in="fq" placeholder="Buscar fotos" title="Busca nas legendas e recordações" value="${esc(U.fq)}"></label>
+    <button class="fbt" data-act="posts"><i>${I.note}</i>Planejar posts</button><button class="fbt" data-act="novaPasta"><i>${I.fold}</i>Nova pasta</button><label class="fbt p"><i>${I.plus}</i>Adicionar fotos<input type="file" accept="image/*" multiple data-in="fotosNovas" hidden></label></div></header>
+  <div class="top2" style="grid-template-columns:minmax(0,1fr) 248px">${bento()}${vitrola()}</div>
   <section class="card"><div class="tb"><div class="ctabs">${tabs.map(([k,t]) => `<button class="${U.ftab===k||(U.fq&&k==="todas"&&U.ftab!=="fav")?"on":""}" data-act="ftab" data-t="${k}">${t}</button>`).join("")}</div><span class="grow"></span>${U.ftab==="pastas"||U.ftab==="meses"?`<button class="round" data-act="fl">${I.l}</button><button class="round dk" data-act="fr">${I.r}</button>`:U.ftab==="tempo"?`<span class="acts"><button class="round" data-act="ano2" data-d="-1">${I.l}</button><b style="font-size:18px">${U.ano2||""}</b><button class="round dk" data-act="ano2" data-d="1">${I.r}</button></span>`:""}</div>
   ${tabBody()}</section>`;
 }
@@ -753,11 +754,11 @@ function draw(){
     const sc2 = $("[data-rail]", root.cert); if (sc2) sc2.scrollLeft = sl;
   } else if (h === "fototeca") {
     const fr = $("[data-frail]", root.foto); const fl = fr ? fr.scrollLeft : 0;
-    const box = sel => { const n = $(sel, root.foto); return n ? n.scrollTop : 0; }, pk = box(".cf-pick"), al = box(".cf-alcorpo"), sb = box(".cf-scrollbox");
+    const box = sel => { const n = $(sel, root.foto); return n ? n.scrollTop : 0; }, pk = box(".cf-pick"), al = box(".cf-alcorpo"), af = box(".cf-alfotos"), sd = box(".cf-alside"), sb = box(".cf-scrollbox");
     root.foto.innerHTML = PX(fotoPage() + mesAlbum() + lightbox() + picker() + pastaModal());
     const fr2 = $("[data-frail]", root.foto); if (fr2) fr2.scrollLeft = fl;
     const volta = (sel, v) => { const n = $(sel, root.foto); if (n && v) n.scrollTop = v; };
-    if (!U.rolarZero) volta(".cf-pick", pk); if (!U.albumZero) volta(".cf-alcorpo", al); U.albumZero = false; volta(".cf-scrollbox", sb); U.rolarZero = false;
+    if (!U.rolarZero) volta(".cf-pick", pk); if (!U.albumZero) { volta(".cf-alcorpo", al); volta(".cf-alfotos", af); volta(".cf-alside", sd); } U.albumZero = false; volta(".cf-scrollbox", sb); U.rolarZero = false;
     const ag = $(".cf-alg", root.foto); if (ag && Math.abs(ag.clientWidth - (U.algW || 0)) > 2) { U.algW = ag.clientWidth; render(); }
   }
   if (root.home) root.home.innerHTML = PX(homeCard());
@@ -963,14 +964,15 @@ async function onAct(act, el, ev){
     case "amTrocar": { guardarRascunho(); const st = U.am[el.dataset.k]; if (st) { st.m = null; st.res = null; st.err = ""; st.edit = false; st.capas = null; } break; }
     case "mesAbrir": if (!el.dataset.ym) return; U.mesAberto = el.dataset.ym; U.mesEdit = null; U.albumZero = true; U.mesDraft = null; delete U.am.mes; break;
     case "mesFechar": U.mesAberto = null; U.mesEdit = null; break;
-    case "mesEditar": U.mesAberto = el.dataset.ym; U.mesEdit = el.dataset.ym; U.mesDraft = null; U.mesAutor = null; U.mesTipo = null; delete U.am.mes; break;
-    case "mesCancelar": U.mesEdit = null; U.mesDraft = null; U.mesAutor = null; U.mesTipo = null; delete U.am.mes; break;
+    case "mesEditar": guardarRascunho(); U.mesAberto = el.dataset.ym; U.mesEdit = { ym:el.dataset.ym, k:el.dataset.k || "txt" }; U.mesDraft = null; delete U.am.mes; break;
+    case "mesCancelar": U.mesEdit = null; U.mesDraft = null; delete U.am.mes; break;
     case "mesSalvar": {
       guardarRascunho();
-      const ym = el.dataset.ym, d0 = S.meses[ym] || {}, st = U.am.mes;
-      const doc = { texto:String(U.mesDraft != null ? U.mesDraft : (d0.texto || "")).trim().slice(0, TXT_MAX), musica:st && st.m && st.m.nome ? st.m : null };
+      const ym = el.dataset.ym, d0 = S.meses[ym] || {}, st = U.am.mes, k = U.mesEdit && U.mesEdit.k;
+      const doc = k === "mus" ? { musica:st && st.m && st.m.nome ? st.m : null }
+        : { texto:String(U.mesDraft != null ? U.mesDraft : (d0.texto || "")).trim().slice(0, TXT_MAX) };
       await put("ftmeses", ym, doc); S.meses[ym] = Object.assign({ id:ym }, S.meses[ym], doc);
-      U.mesEdit = null; U.mesDraft = null; U.mesAutor = null; U.mesTipo = null; delete U.am.mes; toast("Mês guardado"); break;
+      U.mesEdit = null; U.mesDraft = null; delete U.am.mes; toast(k === "mus" ? "Música do mês guardada" : "Texto guardado"); break;
     }
     case "mesFotos": { const ym = el.dataset.ym; openPicker({ title:`Favoritas de ${MES[Number(ym.slice(5,7))-1]} de ${ym.slice(0,4)}`, sel:favoritasDoMes(ym).l.map(f => f.id), target:"mes", ym, hint:"Quantas quiser, de qualquer data. O ícone no canto de cada foto amplia para você ver melhor.", upload:true }); return; }
     case "cancelTrk": U.addSong = false; U.trkIdx = null; U.tdraft = {}; delete U.am.trk; break;
