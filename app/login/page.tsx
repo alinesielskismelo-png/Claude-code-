@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const next = sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/";
   return (
-    <main className="lg">
+    <div className="lg">
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link
         rel="stylesheet"
@@ -28,6 +28,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         next={next}
         initialError={(sp.erro && ERROS[sp.erro]) || ""}
       />
-    </main>
+    </div>
   );
 }
