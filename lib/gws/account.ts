@@ -19,6 +19,8 @@ export const SCOPES = [
   "https://www.googleapis.com/auth/drive.readonly",
   "https://www.googleapis.com/auth/spreadsheets",
   "https://www.googleapis.com/auth/gmail.readonly",
+  // entrega as mensagens do "Fale comigo" na caixa de entrada (não envia e-mails)
+  "https://www.googleapis.com/auth/gmail.insert",
 ];
 
 export function gwsConfigured(): boolean {

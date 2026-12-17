@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, authDisabled, authProblem, verifySessionToken } from "@/lib/auth";
 import { runnerHost } from "@/lib/origins";
 
-const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/auth/google", "/api/auth/google/callback"]);
+const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/contato", "/api/auth/google", "/api/auth/google/callback"]);
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
