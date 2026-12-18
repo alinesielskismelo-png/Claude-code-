@@ -715,3 +715,14 @@ a.btn,a.round{text-decoration:none}
 /* contador só ao escrever, sobre a borda de baixo, sem tampar o texto */
 .alside .alq .alcnt{right:14px;bottom:-9px;padding:0 7px;line-height:17px;border-radius:999px;background:#fff;border:1px solid var(--r3);font-size:11px;z-index:1}
 .top2 .bt.add{border:1.5px dashed var(--r4);background:rgba(255,255,255,.85)}
+/* 18/12: cor escolhida por ela para a vitrola: malva (opção 3). Disco preto e a capa como miolo continuam */
+.vitrola{background:linear-gradient(180deg,#E3D3EA 0%,#D3BEDD 100%);border-color:#CDB7D8;color:var(--ink)}
+.vitrola .eb{color:var(--vinho)}
+.vitrola .eb .sp{color:var(--r5)}
+.vitrola h2{color:var(--ink)}
+.vitrola h2 em{color:var(--mag)}
+.vitrola .now b{color:var(--ink)}
+.vitrola .now span{color:var(--ink2)}
+.vitrola .platter{background:#FAF6FC;box-shadow:0 14px 26px -14px rgba(60,40,90,.4),inset 0 0 0 1px rgba(255,255,255,.6)}
+.vitrola .vfoot .btn{border-color:rgba(20,27,77,.08)}
+.vitrola .vform .amhint{color:var(--muted)}
