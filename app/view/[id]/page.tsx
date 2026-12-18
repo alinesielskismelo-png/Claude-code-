@@ -6,6 +6,7 @@ import { use, useCallback, useEffect, useState } from "react";
 import Runner from "@/components/runner/Runner";
 import type { Artifact } from "@/lib/types";
 import { claudeTag, findByTag } from "@/lib/links";
+import { loadArtifact } from "@/lib/client/artifact";
 
 export default function ViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -24,10 +25,8 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
   );
 
   useEffect(() => {
-    fetch(`/api/artifacts/${id}`)
-      .then(async (r) => {
-        const j = await r.json();
-        if (!r.ok) throw new Error(j.error);
+    loadArtifact(id)
+      .then((j) => {
         setData(j);
         document.title = j.artifact.title;
       })
@@ -45,7 +44,14 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
         <div className="spacer" />
         <Link className="btn sm" href={`/artifacts/${id}`}>Editar</Link>
       </div>
-      <Runner artifactId={id} code={data.code} kind={data.artifact.kind} title={data.artifact.title} onOpenArtifact={openRef} />
+      <Runner
+        artifactId={id}
+        code={data.code}
+        kind={data.artifact.kind}
+        title={data.artifact.title}
+        onOpenArtifact={openRef}
+        onTitle={(t) => { document.title = t.trim() || data.artifact.title; }}
+      />
     </div>
   );
 }

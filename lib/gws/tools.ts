@@ -4,6 +4,7 @@
  * Cada função devolve o mesmo formato de resposta que os conectores do claude.ai devolvem.
  */
 import { GwsError, accessToken } from "./account";
+import { parseBatch, type BatchPart } from "./batch";
 
 type Args = Record<string, unknown>;
 const MAX_DOWNLOAD = 8 * 1024 * 1024;
@@ -286,6 +287,28 @@ function msgOut(m: GMsg, full: boolean) {
 }
 
 const threadCache = new Map<string, unknown>();
+const BATCH = 20;
+
+/** Lote do Gmail: várias chamadas GET num só pedido HTTP (multipart/mixed). Devolve na mesma ordem. */
+async function gmailBatch(paths: string[]): Promise<(BatchPart | null)[]> {
+  const boundary = "lote_" + Math.random().toString(36).slice(2);
+  const body =
+    paths.map((p, i) => `--${boundary}\r\nContent-Type: application/http\r\nContent-ID: <p${i}>\r\n\r\nGET ${p}\r\n\r\n`).join("") +
+    `--${boundary}--`;
+  const token = await accessToken();
+  const r = await fetch("https://gmail.googleapis.com/batch/gmail/v1", {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": `multipart/mixed; boundary=${boundary}` },
+    body,
+  });
+  const text = await r.text();
+  if (!r.ok) {
+    if (isRateLimit(r.status, text)) return paths.map(() => null);
+    throw httpError(r.status, text);
+  }
+  return parseBatch(text, r.headers.get("content-type") || "", paths.length);
+}
+
 
 async function searchThreads(a: Args) {
   const list = (await g(`${GMAIL}/threads?` + qs({ q: s(a.query), maxResults: n(a.pageSize, 20, 50), pageToken: s(a.pageToken) }))) as {
@@ -296,34 +319,44 @@ async function searchThreads(a: Args) {
   // Cada conversa custa 10 "unidades" e o Gmail aceita ~250 por segundo: poucas por vez, com pausa,
   // e cache por historyId (a conversa só é buscada de novo quando muda).
   // Se o Google pedir calma no meio do caminho, devolve as conversas que já vieram em vez de falhar tudo.
+  // Cada conversa custa 10 "unidades" e o Gmail aceita ~250 por segundo. As conversas que faltam vão
+  // em lotes (um só pedido HTTP para várias conversas): no Cloudflare cada pedido conta no limite de
+  // 50 por chamada, então buscar uma por uma estourava com 20+ conversas. Cache por historyId: a
+  // conversa só é buscada de novo quando muda. Se o Google pedir calma, devolve o que já veio.
   const deadline = Date.now() + 14_000;
   let limited: GwsError | null = null;
-  const got = await pool(list.threads || [], 2, async (t) => {
-    const key = `${t.id}:${t.historyId || ""}`;
-    const hit = threadCache.get(key);
-    if (hit) return hit;
-    if (limited || Date.now() > deadline) return null;
-    const started = Date.now();
-    let th: { id: string; messages?: GMsg[] };
-    try {
-      th = (await g(`${GMAIL}/threads/${enc(t.id)}?${meta}`)) as { id: string; messages?: GMsg[] };
-    } catch (e) {
-      if (e instanceof GwsError && e.code === "rate_limited") {
-        limited = e;
-        return null;
-      }
-      throw e;
+  const items = list.threads || [];
+  const got: unknown[] = items.map((t) => threadCache.get(`${t.id}:${t.historyId || ""}`) ?? null);
+  let missing = items.map((_, i) => i).filter((i) => got[i] === null);
+  for (let round = 0; missing.length && round < 4 && Date.now() < deadline; round++) {
+    if (round) await sleep(1000 * round);
+    const retry: number[] = [];
+    for (let c = 0; c < missing.length && Date.now() < deadline; c += BATCH) {
+      if (c) await sleep(1000);
+      const chunk = missing.slice(c, c + BATCH);
+      const res = await gmailBatch(chunk.map((i) => `/gmail/v1/users/me/threads/${enc(items[i].id)}?${meta}`));
+      chunk.forEach((i, k) => {
+        const r = res[k];
+        if (r && r.status === 200) {
+          const th = r.body as { id: string; messages?: GMsg[] };
+          const msgs = th.messages || [];
+          const out = { id: th.id, messageCount: msgs.length, viewUrl: viewUrl(th.id), messages: msgs.map((m) => msgOut(m, false)) };
+          got[i] = out;
+          const t = items[i];
+          if (t.historyId) {
+            if (threadCache.size > 3000) threadCache.clear();
+            threadCache.set(`${t.id}:${t.historyId}`, out);
+          }
+        } else if (!r || isRateLimit(r.status, JSON.stringify(r.body ?? ""))) {
+          retry.push(i);
+        } else if (r.status === 401) {
+          throw new GwsError("needs_reauth", "A conexão com o Google expirou.");
+        }
+      });
     }
-    const msgs = th.messages || [];
-    const out = { id: th.id, messageCount: msgs.length, viewUrl: viewUrl(th.id), messages: msgs.map((m) => msgOut(m, false)) };
-    if (t.historyId) {
-      if (threadCache.size > 3000) threadCache.clear();
-      threadCache.set(key, out);
-    }
-    const wait = 150 - (Date.now() - started);
-    if (wait > 0) await sleep(wait);
-    return out;
-  });
+    missing = retry;
+  }
+  if (missing.length) limited = new GwsError("rate_limited", "Muitas chamadas ao Google; tente daqui a pouco.");
   const threads = got.filter((x) => x !== null);
   if (!threads.length && limited) throw limited;
   return { threads, nextPageToken: list.nextPageToken };
