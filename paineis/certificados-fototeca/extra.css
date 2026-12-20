@@ -1240,3 +1240,24 @@ a.btn,a.round{text-decoration:none}
 .mob .kxb:has(> .kxf){justify-content:flex-start}
 .mob .kxb > .kxmem,.mob .kxb > .kmf{margin-top:0}
 .mob .kxi{padding-bottom:0}
+/* ===== v8: paleta dos gráficos (rosa, azul suave, amarelo, lilás), controles no marinho claro aprovado, PUC-GO só texto ===== */
+.kring .ok{stroke:#E0508E}
+.kring .pe{stroke:#F2C35B}
+.kd.kdok{background:#E0508E}
+.kd.kdpe{background:#F2C35B}
+.kbar .kb:not(.kbp){background:var(--nv1);border-color:var(--nv3);color:var(--navy)}
+.kbar .kb:not(.kbp):hover{background:var(--nv2);border-color:var(--nv4)}
+.kbar .kb:not(.kbp) svg{color:var(--navy)}
+.ksel .sel{background-color:var(--nv1);border-color:var(--nv3)}
+.ksel .sel:hover{border-color:var(--nv4)}
+.kcol .ctabs button{background:var(--nv1);border-color:var(--nv3)}
+.kcol .ctabs button:hover{border-color:var(--nv4);background:var(--nv2)}
+.kcol .ctabs button.on{background:var(--navy);border-color:var(--navy)}
+.kr{background:var(--nv1);border-color:var(--nv3);color:var(--navy)}
+.kr:hover{background:var(--nv2);border-color:var(--nv4)}
+.kpg .tag.puc,.kx .tag.puc{background:var(--nv2);color:var(--navy);gap:0}
+.kvit .tag.puc{background:rgba(255,255,255,.16);color:#fff}
+.kpuc{height:28px;padding:0 12px;gap:0;background:var(--nv2);color:var(--navy);font-size:13px}
+/* quadradinhos do expansor: conteúdo centralizado */
+.kxf div,.kxf div:first-child{align-items:center;text-align:center;padding:14px 8px}
+.mob .kxf div,.mob .kxf div:first-child{padding:14px 6px}

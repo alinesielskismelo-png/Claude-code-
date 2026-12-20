@@ -50,7 +50,7 @@ const CAT = {
 };
 const CK = ["ev","cu","ap","ou"];
 /* cores dos gráficos: tons da identidade, bem distintos entre si */
-const CHC = { ev:"#E0508E", cu:"#3E5AA8", ap:"#8E1B4C", ou:"#8B6CC4" };
+const CHC = { ev:"#E0508E", cu:"#7C8FD8", ap:"#F2C35B", ou:"#A88BD9" };
 const FOLDC = [["#F3B3CB","#FDE3EF"],["#B9C9EC","#E7F0FB"],["#F6C3B4","#FDE9E3"],["#CDBCEB","#F1EBFB"],["#A9DAD4","#E5F5F3"]];
 const TAPE = ["#F8CFDE","#D6C8F0","#FDE0D2","#C8E1F5","#CFEDE6","#F5D3EA","#FBE5BE"];
 /* destaques: até 7 (pedido de 17/12/2026), a primeira grande e seis menores */
@@ -199,7 +199,7 @@ function pic(c){
   return capa ? `<img class="kpic" src="${esc(url(capa))}" alt="" decoding="async" loading="lazy">` : paper(c);
 }
 const tagCat = c => { const k = CAT[c.cat] || CAT.ou; return `<span class="tag" style="--c:${k.c};--bgc:${k.bg}"><i class="d"></i>${k.s}</span>`; };
-const tagPuc = c => c.puc ? '<span class="tag puc"><span class="seal">P</span>PUC-GO</span>' : "";
+const tagPuc = c => c.puc ? '<span class="tag puc">PUC-GO</span>' : "";
 const ftype = c => c.arquivo ? (c.arquivo.tipo === "img" ? (/png$/i.test(c.arquivo.nome||"") ? "PNG" : "JPG") : "PDF") : "—";
 function memc(c){
   const f = certFotos(c).length, n = (c.notas || []).length;
@@ -288,7 +288,7 @@ function certPage(){
           <dl class="kleg"><div><dt><i class="kd kdok"></i>Enviadas ao SOL</dt><dd>${env} h</dd></div><div><dt><i class="kd kdpe"></i>Falta enviar</dt><dd>${tot-env} h</dd></div><div><dt><i class="kd kdre"></i>Faltam para a meta</dt><dd>${Math.max(0, meta-tot)} h</dd></div></dl></div>
       </div>
       <footer class="kpf"><span class="kpfi ${falta.length ? "alerta" : ""}">${falta.length ? I.up : I.check}</span>${nota}</footer></section>
-    <section class="kpanel kyr"><header class="kph"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="kpuc"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></header>
+    <section class="kpanel kyr"><header class="kph"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="kpuc">${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></header>
       <div class="kpbody"><div class="kyrs">${[...yrs].reverse().map(yrow).join("")}</div></div>
       <footer class="kpf klg">${CK.map(k => `<span style="--c:${CHC[k]}"><i></i>${CAT[k].s}<b>${all.filter(c => c.cat === k).length}</b></span>`).join("")}</footer></section>
   </div>
@@ -296,7 +296,7 @@ function certPage(){
     <header class="kph"><div><div class="eb">Coleção</div><h2>Todos os certificados <small>${all.length}</small></h2></div>
       <div class="ksel"><button class="sw ${U.puc?"on":""}" data-act="puc"><i></i>Só PUC-GO</button><select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
       <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div></header>
-    <div class="ktb"><div class="ctabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all">Todos <small>${all.length}</small></button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" style="--c:${CAT[k].fc}"><i class="d"></i>${CAT[k].s} <small>${all.filter(c => c.cat===k).length}</small></button>`).join("")}</div>
+    <div class="ktb"><div class="ctabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all">Todos <small>${all.length}</small></button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" style="--c:${CHC[k]}"><i class="d"></i>${CAT[k].s} <small>${all.filter(c => c.cat===k).length}</small></button>`).join("")}</div>
       <span class="grow"></span>${filtrados().length > 3 ? `<span class="kar"><button class="kr" data-act="rl" title="Anteriores">${I.l}</button><button class="kr" data-act="rr" title="Próximos">${I.r}</button></span>` : ""}</div>
     <div class="krailw"><div class="krail" data-rail>${railHtml()}</div></div>
   </section></div>`;
