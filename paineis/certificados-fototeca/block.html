@@ -1081,6 +1081,19 @@
 .cf-kar{display:flex;gap:8px}
 .cf-kar .cf-round{width:34px;height:34px}
 .cf-kst .cf-legend{margin-top:16px}
+.cf-kxh{min-height:52px}
+.cf-kxg{padding:20px 24px;gap:28px}
+.cf-kxk{margin:0 0 4px}
+.cf-kxb h2{font-size:21px}
+.cf-kxb .cf-emi{font-size:13.5px;margin-top:4px}
+.cf-kxf{margin-top:12px}
+.cf-kxf div{padding:7px 0}
+.cf-kxc{margin-top:12px}
+.cf-kchk{padding:9px 12px}
+.cf-ksol{padding:7px 12px 7px 46px}
+.cf-seg button{padding:4px 14px}
+.cf-kxadd{margin-top:10px;padding-top:8px;min-height:32px}
+.cf-kxh{padding:0 24px}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1508,7 +1521,7 @@ function certPage(){
   const vit = !f ? "" : `<section class="card kvit"><div class="kvh"><div><div class="eb">Fixados por você <span class="sp">✦</span></div><h2>Vitrine</h2></div>${pins.length>1?`<div class="acts"><span class="cnt">${U.vit+1} de ${pins.length}</span><button class="round" data-act="vitp">${I.l}</button><button class="round dk" data-act="vitn">${I.r}</button></div>`:""}</div>
     <div class="kvg"><button class="kvimg" data-act="abrir" data-id="${f.id}">${paper(f)}</button>
       <div class="kvinfo"><div class="tags">${tagCat(f)}${tagPuc(f)}</div><h3>${esc(f.titulo)}</h3><p class="emi">${esc(f.emissor || "")}</p>
-        <div class="kfacts"><div><b>Data</b>${br(f.data) || "—"}</div><div><b>Carga horária</b>${f.horas ? f.horas + " horas" : "—"}</div></div>${solChip(f)}
+        <div class="kfacts"><div><b>Emitido em</b>${br(f.data) || "—"}</div><div><b>Carga horária</b>${f.horas ? f.horas + " horas" : "—"}</div></div>${solChip(f)}
         <div class="acts"><button class="btn p sm" data-act="abrir" data-id="${f.id}">Abrir certificado</button></div></div></div></section>`;
   return `<div class="kpg">
   <div class="khead"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>

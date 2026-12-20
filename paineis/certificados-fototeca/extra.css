@@ -901,3 +901,17 @@ a.btn,a.round{text-decoration:none}
 .mob .kxb h2{font-size:21px}
 .mob .ksol{padding-left:14px;flex-wrap:wrap}
 .mob .kzv{padding:56px 12px 12px}
+/* compacto: a tela do notebook tem pouca altura */
+.kxh{min-height:52px}
+.kxg{padding:20px 24px;gap:28px}
+.kxk{margin:0 0 4px}
+.kxb h2{font-size:21px}
+.kxb .emi{font-size:13.5px;margin-top:4px}
+.kxf{margin-top:12px}
+.kxf div{padding:7px 0}
+.kxc{margin-top:12px}
+.kchk{padding:9px 12px}
+.ksol{padding:7px 12px 7px 46px}
+.seg button{padding:4px 14px}
+.kxadd{margin-top:10px;padding-top:8px;min-height:32px}
+.kxh{padding:0 24px}

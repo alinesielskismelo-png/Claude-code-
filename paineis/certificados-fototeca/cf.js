@@ -247,7 +247,7 @@ function certPage(){
   const vit = !f ? "" : `<section class="card kvit"><div class="kvh"><div><div class="eb">Fixados por você <span class="sp">✦</span></div><h2>Vitrine</h2></div>${pins.length>1?`<div class="acts"><span class="cnt">${U.vit+1} de ${pins.length}</span><button class="round" data-act="vitp">${I.l}</button><button class="round dk" data-act="vitn">${I.r}</button></div>`:""}</div>
     <div class="kvg"><button class="kvimg" data-act="abrir" data-id="${f.id}">${paper(f)}</button>
       <div class="kvinfo"><div class="tags">${tagCat(f)}${tagPuc(f)}</div><h3>${esc(f.titulo)}</h3><p class="emi">${esc(f.emissor || "")}</p>
-        <div class="kfacts"><div><b>Data</b>${br(f.data) || "—"}</div><div><b>Carga horária</b>${f.horas ? f.horas + " horas" : "—"}</div></div>${solChip(f)}
+        <div class="kfacts"><div><b>Emitido em</b>${br(f.data) || "—"}</div><div><b>Carga horária</b>${f.horas ? f.horas + " horas" : "—"}</div></div>${solChip(f)}
         <div class="acts"><button class="btn p sm" data-act="abrir" data-id="${f.id}">Abrir certificado</button></div></div></div></section>`;
   return `<div class="kpg">
   <div class="khead"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
