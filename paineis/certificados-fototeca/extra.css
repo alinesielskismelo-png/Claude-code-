@@ -883,3 +883,14 @@ a.btn,a.round{text-decoration:none}
 .kmx svg{width:13px;height:13px}
 .kmx:hover{background:var(--r1);color:var(--vinho)}
 .mob .kmm{flex-wrap:wrap}
+/* celular: canto do Drive, botões em linha cheia, abas que rolam de lado */
+.mob .khead{position:relative;display:block}
+.mob .kdrive{position:absolute;top:-5px;right:0;padding:6px 10px 6px 9px;font-size:13px}
+.mob .kbar .grow{display:none}
+.mob .kbar .btn{flex:1 1 100%;justify-content:center}
+.mob .kbar .btn.p{order:1}
+.mob .kbar .btn:not(.p){order:2}
+.mob .kcol .ktb{padding:12px 14px}
+.mob .kcol .ctabs{overflow-x:auto!important;max-width:100%;flex:none;scrollbar-width:none}
+.mob .kcol .ctabs::-webkit-scrollbar{display:none}
+.mob .kcol .ctabs button{flex:none}
