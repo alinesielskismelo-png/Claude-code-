@@ -144,7 +144,7 @@ function zxFlutuante(){
   let alvo = null, t = 0;
   const pode = im => {
     if (!im || im.tagName !== "IMG" || !im.currentSrc && !im.src) return false;
-    if (im.closest("#cf-zv, #nav, nav, .cf-zxh, .cf-lb, .cf-record, .cf-amf, .cf-amres, .pk, .lb, .lb-film, .ps-phone, [data-nozx]")) return false;
+    if (im.closest("#cf-zv, #nav, nav, .cf-kx, .cf-kzv, .cf-cc, .cf-kvimg, .cf-zxh, .cf-lb, .cf-record, .cf-amf, .cf-amres, .pk, .lb, .lb-film, .ps-phone, [data-nozx]")) return false;
     const r = im.getBoundingClientRect(); return r.width >= 64 && r.height >= 64;
   };
   const esconder = () => { clearTimeout(t); t = setTimeout(() => { b.hidden = true; alvo = null; }, 140); };
