@@ -857,7 +857,7 @@ a.btn,a.round{text-decoration:none}
 .mob .kvg{grid-template-columns:1fr;gap:16px}
 .mob .kx{left:0;top:auto;bottom:0;transform:none;width:100%;height:calc(100vh - 28px);border-radius:18px 18px 0 0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
 .mob .kxv{border-right:0;border-bottom:1px solid var(--line);max-height:44vh}
-.mob .kximg{padding:22px 18px 6px}
+.mob .kximg{padding:16px 14px 4px}
 .mob .kxtools{padding:6px 10px 12px}
 .mob .kxb{padding:18px}
 .mob .kxb h2{font-size:21px}
