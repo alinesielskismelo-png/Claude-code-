@@ -1098,6 +1098,35 @@
 .cf-kxed::before{display:none}
 .cf-kxa2{display:none}
 .cf-kmb{display:none}
+.cf-frame.cf-isimg .cf-paper[style*="--ar"]{aspect-ratio:var(--ar)}
+.cf-kvimg .cf-frame.cf-isimg{padding:0;border:0;background:transparent;box-shadow:none;border-radius:4px}
+.cf-kvimg .cf-frame.cf-isimg .cf-paper{border-radius:4px;box-shadow:0 0 0 1px rgba(20,27,77,.09),0 20px 36px -20px rgba(20,27,77,.5)}
+.cf-kvimg .cf-paper .cf-img{object-fit:contain;background:#fff}
+.cf-kvg{grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:32px}
+.cf-kvimg{transition:transform .2s}
+.cf-kvimg:hover{transform:translateY(-2px)}
+.cf-cc .cf-mat .cf-frame.cf-isimg{padding:0;border:0;background:#fff;border-radius:3px;overflow:hidden}
+.cf-cc .cf-mat .cf-frame.cf-isimg .cf-paper{aspect-ratio:1.414;border:0}
+.cf-cc .cf-mat .cf-frame.cf-isimg .cf-paper .cf-img{object-fit:contain;background:#fff}
+.cf-cc .cf-cfo{gap:10px}
+.cf-cc .cf-cfo .cf-grow{flex:1}
+.cf-cc .cf-cfo .cf-mem{padding:0;gap:8px;color:var(--ink2)}
+.cf-cc .cf-cfo .cf-mem span{display:inline-flex;align-items:center;gap:4px}
+.cf-kst .cf-khr{flex:1;align-items:center;margin-bottom:16px}
+.cf-yb.cf-zero .cf-col{height:0;background:none}
+.cf-yb.cf-zero span{color:var(--muted);font-weight:600}
+.cf-kfoot.cf-few{display:none}
+.cf-kx{width:auto;max-width:calc(100vw - 48px)}
+.cf-kxg{grid-template-columns:auto 360px}
+.cf-kxv{width:min(calc((min(660px, 100vh - 32px) - 129px) * var(--ar) + 34px), calc(100vw - 486px));flex-direction:column}
+.cf-kximg{width:100%;height:100%;flex:1;padding:16px}
+.cf-kximg img{width:100%;height:100%;object-fit:contain;box-shadow:0 0 0 1px rgba(20,27,77,.08),0 14px 30px -14px rgba(20,27,77,.4)}
+.cf-kxsem{width:100%}
+.cf-kxeb{font-size:13px}
+.cf-kxtg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.cf-kxb > .cf-kxc{margin-top:auto}
+.cf-kxf{margin-bottom:16px}
+.cf-kximg img{width:auto;height:auto;max-width:100%;max-height:100%}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1308,6 +1337,18 @@
 .cf-kxb{flex:none;margin-bottom:18px}
 .cf-kyh{flex-direction:column;align-items:flex-start;gap:10px}
 .cf-kst .cf-years{flex:none;height:150px;min-height:130px}
+.cf-kx{max-width:none}
+.cf-kxv{width:auto}
+.cf-kximg{height:auto}
+.cf-kximg img{height:auto}
+.cf-kfoot.cf-few{display:flex}
+.cf-kfoot.cf-one{display:none}
+.cf-kxeb{font-size:12.5px}
+.cf-kxb > .cf-kxc{margin-top:16px}
+.cf-kxf{margin-bottom:0}
+.cf-kximg img{width:100%;height:auto;max-height:none}
+.cf-kcol .cf-ctabs{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:28px}
+.cf-kxi{margin-top:18px}
 }
 @media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 216px!important;gap:14px}.cf-top2 .cf-bento{gap:10px;margin:14px 16px 16px}.cf-top2 .cf-ch.cf-pad{padding:16px 16px 0}.cf-vitrola .cf-platter{width:168px;height:168px}.cf-vitrola .cf-record{width:150px;height:150px}.cf-vitrola .cf-record .cf-lbl{width:72px;height:72px}.cf-vitrola .cf-vfoot{padding:12px 14px 16px;gap:6px}.cf-vitrola .cf-vfoot .cf-btn{font-size:12.5px;padding:7px 4px}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}}
 @media (max-height:520px) and (min-width:761px){.cf-alh{padding:12px 24px 8px}.cf-alcorpo{padding-top:12px}.cf-alm{padding:10px}.cf-alside .cf-alq .cf-alta{height:189px;font-size:14px;line-height:21px}.cf-alside{gap:8px}.cf-alpal{height:38px}.cf-alq{padding:9px 16px}}
@@ -1502,7 +1543,8 @@ function paper(c){
   const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
   if (capa) {
     const alto = c.arquivo.ch && c.arquivo.cw && c.arquivo.ch > c.arquivo.cw * 0.8;
-    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}"><img class="img${alto ? " ct" : ""}" src="${esc(url(capa))}" alt="" decoding="async"></div></div>`;
+    const ar = c.arquivo.cw && c.arquivo.ch ? `;--ar:${(c.arquivo.cw / c.arquivo.ch).toFixed(4)}` : "";
+    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}${ar}"><img class="img${alto ? " ct" : ""}" src="${esc(url(capa))}" alt="" decoding="async"></div></div>`;
   }
   if (c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy === c.id)
     return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="pdfwait"><i></i><span>Preparando a imagem do certificado…</span></div></div></div>`;
@@ -1512,9 +1554,9 @@ const tagCat = c => { const k = CAT[c.cat] || CAT.ou; return `<span class="tag" 
 const tagPuc = c => c.puc ? '<span class="tag puc"><span class="seal">P</span>PUC-GO</span>' : "";
 const ftype = c => c.arquivo ? (c.arquivo.tipo === "img" ? (/png$/i.test(c.arquivo.nome||"") ? "PNG" : "JPG") : "PDF") : "—";
 function memc(c){
-  const f = certFotos(c).length, n = (c.notas || []).length, m = (c.musicas || []).length;
-  if (!(f + n + m)) return "";
-  return `<span class="mem">${f?`<span>${I.cam}${f}</span>`:""}${n?`<span>${I.note}${n}</span>`:""}${m?`<span>${I.mus}${m}</span>`:""}</span>`;
+  const f = certFotos(c).length, n = (c.notas || []).length;
+  if (!(f + n)) return "";
+  return `<span class="mem" title="Memórias">${f?`<span>${I.cam}${f}</span>`:""}${n?`<span>${I.note}${n}</span>`:""}</span>`;
 }
 /* horas complementares: marca e situação no SOL (sistema da PUC) */
 const solChip = c => !c.complementar ? "" : c.sol === "sim"
@@ -1524,7 +1566,7 @@ function cc(c){
   const k = CAT[c.cat] || CAT.ou;
   return `<article class="cc" data-act="abrir" data-id="${c.id}" style="--bgc:${k.bg};--fc:${k.fc}"><div class="mat"><div class="mh"><span class="ftype">${ftype(c)}</span><button class="pinb ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button></div>${paper(c)}</div>
   <div class="cbody"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><div class="t">${esc(c.titulo)}</div><small class="emi">${esc(c.emissor || "")}</small>
-  ${solChip(c)}<div class="cfo"><span class="dt">${I.cal}${br(c.data) || "sem data"}</span>${c.horas?`<span class="hrs">${c.horas}h</span>`:'<span class="hrs no">sem carga</span>'}</div>${memc(c)}</div></article>`;
+  ${solChip(c)}<div class="cfo"><span class="dt">${I.cal}${br(c.data) || "sem data"}</span><span class="grow"></span>${memc(c)}${c.horas?`<span class="hrs">${c.horas}h</span>`:'<span class="hrs no">sem carga</span>'}</div></div></article>`;
 }
 
 /* ---------- página: certificados ---------- */
@@ -1562,7 +1604,7 @@ function certPage(){
   const ylast = yrsData.length ? yrsData[yrsData.length-1] : new Date().getFullYear();
   const yrs = [ylast-3, ylast-2, ylast-1, ylast];
   const ymx = Math.max(1, ...yrs.map(y => all.filter(c => yearOf(c.data) === y).length));
-  const ybar = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="yb ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}"><em>${l.length||"–"}</em><div class="col">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CAT[k].fc};height:${Math.max(8, Math.round(n / ymx * 92))}px"></i>` : ""; }).join("")}</div><span>${y}</span></button>`; };
+  const ybar = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="yb ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}"><em>${l.length||""}</em><div class="col">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CAT[k].fc};height:${Math.max(8, Math.round(n / ymx * 92))}px"></i>` : ""; }).join("")}</div><span>${y}</span></button>`; };
   const vit = !f ? "" : `<section class="card kvit"><div class="kvh"><div><div class="eb">Fixados por você <span class="sp">✦</span></div><h2>Vitrine</h2></div>${pins.length>1?`<div class="acts"><span class="cnt">${U.vit+1} de ${pins.length}</span><button class="round" data-act="vitp">${I.l}</button><button class="round dk" data-act="vitn">${I.r}</button></div>`:""}</div>
     <div class="kvg"><button class="kvimg" data-act="abrir" data-id="${f.id}">${paper(f)}</button>
       <div class="kvinfo"><div class="tags">${tagCat(f)}${tagPuc(f)}</div><h3>${esc(f.titulo)}</h3><p class="emi">${esc(f.emissor || "")}</p>
@@ -1589,7 +1631,7 @@ function certPage(){
       <select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
       <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div></div>
     <div class="railw"><div class="rail" data-rail>${railHtml()}</div></div>
-    <div class="cfoot kfoot"><span>${pins.length ? "Arraste para o lado ou use as setas para ver os outros anos" : `${I.pin.replace("<svg",'<svg style="width:13px;height:13px;vertical-align:-2px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine`}</span><span class="kar"><button class="round" data-act="rl" title="Anteriores">${I.l}</button><button class="round dk" data-act="rr" title="Próximos">${I.r}</button></span></div>
+    <div class="cfoot kfoot ${filtrados().length <= 3 ? "few" : ""} ${filtrados().length <= 1 ? "one" : ""}"><span>${pins.length ? "Arraste para o lado ou use as setas para ver os outros anos" : `${I.pin.replace("<svg",'<svg style="width:13px;height:13px;vertical-align:-2px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine`}</span><span class="kar"><button class="round" data-act="rl" title="Anteriores">${I.l}</button><button class="round dk" data-act="rr" title="Próximos">${I.r}</button></span></div>
   </section></div>`;
 }
 
@@ -1622,12 +1664,13 @@ function drawer(){
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
   const botoes = arq ? `<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button>` : "";
   const acoes = botoes ? `<div class="kxa">${botoes}</div><span class="kxsep"></span>` : "";
-  return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg}" role="dialog" aria-label="${esc(c.titulo)}">
-    <header class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
+  return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg};--ar:${c.arquivo && c.arquivo.cw && c.arquivo.ch ? (c.arquivo.cw / c.arquivo.ch).toFixed(4) : "1.4142"}" role="dialog" aria-label="${esc(c.titulo)}">
+    <header class="kxh"><div class="eb kxeb">Pessoal › Certificados <span class="sp">✦</span></div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
     <div class="kxg">
       <div class="kxv">${viewer}${botoes ? `<div class="kxa2">${botoes}</div>` : ""}</div>
       <div class="kxi">
         <div class="kxb">
+          <div class="tags kxtg">${tagCat(c)}${tagPuc(c)}</div>
           ${verMem ? `<div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2>${memorias}${addForm}` : `
           <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
           <h2>${esc(c.titulo)}</h2>
@@ -2537,6 +2580,7 @@ function bind(){
         const ehPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
         U.up.d.arquivo = { id:r.id, tipo:ehPdf ? "pdf" : "img", nome:file.name };
         if (ehPdf) { const cp = await capaDoPdf(file); if (cp) Object.assign(U.up.d.arquivo, cp); }
+        else { try { const bm = await createImageBitmap(blob); Object.assign(U.up.d.arquivo, { cw:bm.width, ch:bm.height }); bm.close && bm.close(); } catch (x) {} }
         if (!U.up.d.titulo) U.up.d.titulo = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
       } catch (e) { U.up.err = e && e.code === "too_large" ? "O arquivo passa de 4 MB. Tente uma versão menor." : "Não consegui enviar o arquivo."; }
       U.up.busy = false; render();

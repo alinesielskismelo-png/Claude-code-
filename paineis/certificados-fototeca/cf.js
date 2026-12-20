@@ -183,7 +183,8 @@ function paper(c){
   const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
   if (capa) {
     const alto = c.arquivo.ch && c.arquivo.cw && c.arquivo.ch > c.arquivo.cw * 0.8;
-    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}"><img class="img${alto ? " ct" : ""}" src="${esc(url(capa))}" alt="" decoding="async"></div></div>`;
+    const ar = c.arquivo.cw && c.arquivo.ch ? `;--ar:${(c.arquivo.cw / c.arquivo.ch).toFixed(4)}` : "";
+    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}${ar}"><img class="img${alto ? " ct" : ""}" src="${esc(url(capa))}" alt="" decoding="async"></div></div>`;
   }
   if (c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy === c.id)
     return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="pdfwait"><i></i><span>Preparando a imagem do certificado…</span></div></div></div>`;
@@ -193,9 +194,9 @@ const tagCat = c => { const k = CAT[c.cat] || CAT.ou; return `<span class="tag" 
 const tagPuc = c => c.puc ? '<span class="tag puc"><span class="seal">P</span>PUC-GO</span>' : "";
 const ftype = c => c.arquivo ? (c.arquivo.tipo === "img" ? (/png$/i.test(c.arquivo.nome||"") ? "PNG" : "JPG") : "PDF") : "—";
 function memc(c){
-  const f = certFotos(c).length, n = (c.notas || []).length, m = (c.musicas || []).length;
-  if (!(f + n + m)) return "";
-  return `<span class="mem">${f?`<span>${I.cam}${f}</span>`:""}${n?`<span>${I.note}${n}</span>`:""}${m?`<span>${I.mus}${m}</span>`:""}</span>`;
+  const f = certFotos(c).length, n = (c.notas || []).length;
+  if (!(f + n)) return "";
+  return `<span class="mem" title="Memórias">${f?`<span>${I.cam}${f}</span>`:""}${n?`<span>${I.note}${n}</span>`:""}</span>`;
 }
 /* horas complementares: marca e situação no SOL (sistema da PUC) */
 const solChip = c => !c.complementar ? "" : c.sol === "sim"
@@ -205,7 +206,7 @@ function cc(c){
   const k = CAT[c.cat] || CAT.ou;
   return `<article class="cc" data-act="abrir" data-id="${c.id}" style="--bgc:${k.bg};--fc:${k.fc}"><div class="mat"><div class="mh"><span class="ftype">${ftype(c)}</span><button class="pinb ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button></div>${paper(c)}</div>
   <div class="cbody"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><div class="t">${esc(c.titulo)}</div><small class="emi">${esc(c.emissor || "")}</small>
-  ${solChip(c)}<div class="cfo"><span class="dt">${I.cal}${br(c.data) || "sem data"}</span>${c.horas?`<span class="hrs">${c.horas}h</span>`:'<span class="hrs no">sem carga</span>'}</div>${memc(c)}</div></article>`;
+  ${solChip(c)}<div class="cfo"><span class="dt">${I.cal}${br(c.data) || "sem data"}</span><span class="grow"></span>${memc(c)}${c.horas?`<span class="hrs">${c.horas}h</span>`:'<span class="hrs no">sem carga</span>'}</div></div></article>`;
 }
 
 /* ---------- página: certificados ---------- */
@@ -243,7 +244,7 @@ function certPage(){
   const ylast = yrsData.length ? yrsData[yrsData.length-1] : new Date().getFullYear();
   const yrs = [ylast-3, ylast-2, ylast-1, ylast];
   const ymx = Math.max(1, ...yrs.map(y => all.filter(c => yearOf(c.data) === y).length));
-  const ybar = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="yb ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}"><em>${l.length||"–"}</em><div class="col">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CAT[k].fc};height:${Math.max(8, Math.round(n / ymx * 92))}px"></i>` : ""; }).join("")}</div><span>${y}</span></button>`; };
+  const ybar = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="yb ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}"><em>${l.length||""}</em><div class="col">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CAT[k].fc};height:${Math.max(8, Math.round(n / ymx * 92))}px"></i>` : ""; }).join("")}</div><span>${y}</span></button>`; };
   const vit = !f ? "" : `<section class="card kvit"><div class="kvh"><div><div class="eb">Fixados por você <span class="sp">✦</span></div><h2>Vitrine</h2></div>${pins.length>1?`<div class="acts"><span class="cnt">${U.vit+1} de ${pins.length}</span><button class="round" data-act="vitp">${I.l}</button><button class="round dk" data-act="vitn">${I.r}</button></div>`:""}</div>
     <div class="kvg"><button class="kvimg" data-act="abrir" data-id="${f.id}">${paper(f)}</button>
       <div class="kvinfo"><div class="tags">${tagCat(f)}${tagPuc(f)}</div><h3>${esc(f.titulo)}</h3><p class="emi">${esc(f.emissor || "")}</p>
@@ -270,7 +271,7 @@ function certPage(){
       <select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
       <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div></div>
     <div class="railw"><div class="rail" data-rail>${railHtml()}</div></div>
-    <div class="cfoot kfoot"><span>${pins.length ? "Arraste para o lado ou use as setas para ver os outros anos" : `${I.pin.replace("<svg",'<svg style="width:13px;height:13px;vertical-align:-2px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine`}</span><span class="kar"><button class="round" data-act="rl" title="Anteriores">${I.l}</button><button class="round dk" data-act="rr" title="Próximos">${I.r}</button></span></div>
+    <div class="cfoot kfoot ${filtrados().length <= 3 ? "few" : ""} ${filtrados().length <= 1 ? "one" : ""}"><span>${pins.length ? "Arraste para o lado ou use as setas para ver os outros anos" : `${I.pin.replace("<svg",'<svg style="width:13px;height:13px;vertical-align:-2px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine`}</span><span class="kar"><button class="round" data-act="rl" title="Anteriores">${I.l}</button><button class="round dk" data-act="rr" title="Próximos">${I.r}</button></span></div>
   </section></div>`;
 }
 
@@ -303,12 +304,13 @@ function drawer(){
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
   const botoes = arq ? `<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button>` : "";
   const acoes = botoes ? `<div class="kxa">${botoes}</div><span class="kxsep"></span>` : "";
-  return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg}" role="dialog" aria-label="${esc(c.titulo)}">
-    <header class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
+  return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg};--ar:${c.arquivo && c.arquivo.cw && c.arquivo.ch ? (c.arquivo.cw / c.arquivo.ch).toFixed(4) : "1.4142"}" role="dialog" aria-label="${esc(c.titulo)}">
+    <header class="kxh"><div class="eb kxeb">Pessoal › Certificados <span class="sp">✦</span></div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
     <div class="kxg">
       <div class="kxv">${viewer}${botoes ? `<div class="kxa2">${botoes}</div>` : ""}</div>
       <div class="kxi">
         <div class="kxb">
+          <div class="tags kxtg">${tagCat(c)}${tagPuc(c)}</div>
           ${verMem ? `<div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2>${memorias}${addForm}` : `
           <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
           <h2>${esc(c.titulo)}</h2>
@@ -1218,6 +1220,7 @@ function bind(){
         const ehPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
         U.up.d.arquivo = { id:r.id, tipo:ehPdf ? "pdf" : "img", nome:file.name };
         if (ehPdf) { const cp = await capaDoPdf(file); if (cp) Object.assign(U.up.d.arquivo, cp); }
+        else { try { const bm = await createImageBitmap(blob); Object.assign(U.up.d.arquivo, { cw:bm.width, ch:bm.height }); bm.close && bm.close(); } catch (x) {} }
         if (!U.up.d.titulo) U.up.d.titulo = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
       } catch (e) { U.up.err = e && e.code === "too_large" ? "O arquivo passa de 4 MB. Tente uma versão menor." : "Não consegui enviar o arquivo."; }
       U.up.busy = false; render();

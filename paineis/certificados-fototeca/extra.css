@@ -961,3 +961,53 @@ a.btn,a.round{text-decoration:none}
 .mob .kxb{flex:none;margin-bottom:18px}
 .mob .kyh{flex-direction:column;align-items:flex-start;gap:10px}
 .mob .kst .years{flex:none;height:150px;min-height:130px}
+
+/* ===== v4 (20/12 06h): acabamento ===== */
+/* imagem do certificado na proporção real, sem moldura branca dupla */
+.frame.isimg .paper[style*="--ar"]{aspect-ratio:var(--ar)}
+.kvimg .frame.isimg{padding:0;border:0;background:transparent;box-shadow:none;border-radius:4px}
+.kvimg .frame.isimg .paper{border-radius:4px;box-shadow:0 0 0 1px rgba(20,27,77,.09),0 20px 36px -20px rgba(20,27,77,.5)}
+.kvimg .paper .img{object-fit:contain;background:#fff}
+.kvg{grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:32px}
+.kvimg{transition:transform .2s}
+.kvimg:hover{transform:translateY(-2px)}
+.cc .mat .frame.isimg{padding:0;border:0;background:#fff;border-radius:3px;overflow:hidden}
+.cc .mat .frame.isimg .paper{aspect-ratio:1.414;border:0}
+.cc .mat .frame.isimg .paper .img{object-fit:contain;background:#fff}
+/* rodapé do cartão: data | memórias | horas na mesma linha */
+.cc .cfo{gap:10px}
+.cc .cfo .grow{flex:1}
+.cc .cfo .mem{padding:0;gap:8px;color:var(--ink2)}
+.cc .cfo .mem span{display:inline-flex;align-items:center;gap:4px}
+/* horas complementares: bloco central equilibrado */
+.kst .khr{flex:1;align-items:center;margin-bottom:16px}
+/* por ano: ano vazio sem tracinhos */
+.yb.zero .col{height:0;background:none}
+.yb.zero span{color:var(--muted);font-weight:600}
+/* coleção: setas só quando há o que rolar */
+.kfoot.few{display:none}
+/* expansor: moldura abraça a imagem (sem sobras dos lados) */
+.kx{width:auto;max-width:calc(100vw - 48px)}
+.kxg{grid-template-columns:auto 360px}
+.kxv{width:min(calc((min(660px, 100vh - 32px) - 129px) * var(--ar) + 34px), calc(100vw - 486px));flex-direction:column}
+.kximg{width:100%;height:100%;flex:1;padding:16px}
+.kximg img{width:100%;height:100%;object-fit:contain;box-shadow:0 0 0 1px rgba(20,27,77,.08),0 14px 30px -14px rgba(20,27,77,.4)}
+.kxsem{width:100%}
+.kxeb{font-size:13px}
+.kxtg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.kxb > .kxc{margin-top:auto}
+.kxf{margin-bottom:16px}
+/* celular */
+.mob .kx{max-width:none}
+.mob .kxv{width:auto}
+.mob .kximg{height:auto}
+.mob .kximg img{height:auto}
+.mob .kfoot.few{display:flex}
+.mob .kfoot.one{display:none}
+.mob .kxeb{font-size:12.5px}
+.mob .kxb > .kxc{margin-top:16px}
+.mob .kxf{margin-bottom:0}
+.kximg img{width:auto;height:auto;max-width:100%;max-height:100%}
+.mob .kximg img{width:100%;height:auto;max-height:none}
+.mob .kcol .ctabs{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent);padding-right:28px}
+.mob .kxi{margin-top:18px}
