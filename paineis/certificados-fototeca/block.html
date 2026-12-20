@@ -29,7 +29,6 @@
 .cf-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);position:relative;min-width:0}
 .cf-pad{padding:18px 20px}
 .cf-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.cf-dots{border-top:1.5px dotted var(--r4);margin:12px 0}
 .cf-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--bgc);color:var(--c);white-space:nowrap}
 .cf-tag .cf-d{width:7px;height:7px;border-radius:50%;background:var(--c)}
 .cf-tag.cf-puc{background:var(--navy);color:#fff;padding-left:4px}
@@ -52,37 +51,18 @@
 .cf-vit{overflow:hidden;background:radial-gradient(120% 90% at 0% 0%,var(--r1),transparent 60%),radial-gradient(80% 80% at 100% 100%,var(--lil),transparent 60%),var(--card)}
 .cf-vit::before{content:"";position:absolute;right:-90px;top:-120px;width:340px;height:340px;border-radius:50%;border:1px solid var(--r3)}
 .cf-vit::after{content:"";position:absolute;right:-40px;top:-70px;width:240px;height:240px;border-radius:50%;border:1px dashed var(--r3)}
-.cf-vgrid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:26px;align-items:center;padding:6px 22px 18px;position:relative;z-index:1}
-.cf-vinfo{display:flex;flex-direction:column;gap:10px}
-.cf-vinfo h2{font-size:25px}
-.cf-facts{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
-.cf-facts b{display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em}
-.cf-memrow{display:flex;gap:14px;align-items:center}
-.cf-pstack{display:flex}
-.cf-pstack img{width:58px;height:66px;object-fit:cover;border:4px solid #fff;border-bottom-width:12px;box-shadow:0 3px 8px rgba(0,0,0,.18);margin-right:-16px;border-radius:2px}
 .cf-quote{font-style:italic;color:var(--vinho);font-size:14.5px;border-left:3px solid var(--r4);padding-left:10px}
 .cf-songpill{display:inline-flex;align-items:center;gap:9px;border-radius:999px;background:#fff;border:1px solid var(--r3);padding:4px 12px 4px 4px;font-size:13px}
 .cf-songpill b{font-weight:700}
 .cf-minivinyl{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle,var(--r4) 0 3px,#fff 3.5px 4.5px,var(--r5) 5px 7px,#1a1f45 7.5px);flex:none}
-.cf-pager{display:flex;align-items:center;gap:8px;padding:12px 22px 16px;border-top:1px dashed var(--r3);position:relative;z-index:1}
-.cf-pager .cf-th{width:62px;border-radius:5px;opacity:.6;transition:.2s}
-.cf-pager .cf-th.cf-on{opacity:1;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--mag)}
-.cf-pager .cf-th .cf-frame{padding:4%;box-shadow:none}
-.cf-pager .cf-cnt{margin-left:auto;font-size:13px;color:var(--muted);font-weight:600}
 .cf-round{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}
 .cf-round svg{width:15px;height:15px}
 .cf-round.cf-dk{background:var(--navy);color:#fff;border-color:var(--navy)}
-.cf-tools{display:flex;flex-direction:column;gap:18px}
 .cf-horas{display:flex;gap:16px;align-items:center}
 .cf-ring{width:112px;height:112px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--mag) 0 calc(var(--p)*1%),var(--r2) 0)}
 .cf-ring>div{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;line-height:1.1}
 .cf-ring b{font-size:24px;font-weight:800}
 .cf-ring small{font-size:11px;color:var(--muted);font-weight:600}
-.cf-hb{display:flex;flex-direction:column;gap:7px;flex:1}
-.cf-hb div{display:grid;grid-template-columns:84px 1fr 34px;gap:8px;align-items:center;font-size:12.5px;color:var(--ink2)}
-.cf-hb i{display:block;height:7px;border-radius:999px;background:var(--trilho);position:relative;overflow:hidden}
-.cf-hb i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--c);border-radius:999px}
-.cf-hb span:last-child{text-align:right;font-weight:700;color:var(--ink)}
 .cf-years{display:flex;align-items:flex-end;gap:14px;height:110px;padding-top:6px}
 .cf-yb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
 .cf-yb .cf-col{width:100%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:7px 7px 3px 3px;overflow:hidden}
@@ -129,10 +109,7 @@
 .cf-mem.cf-no{color:var(--muted);font-weight:500}
 .cf-cfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 20px 16px;font-size:13px;color:var(--muted)}
 .cf-dim{position:fixed;inset:0;background:rgba(22,33,94,.36);backdrop-filter:blur(1.5px)}
-.cf-drawer{position:fixed;top:0;right:0;bottom:0;width:600px;background:var(--bg);box-shadow:-20px 0 50px rgba(0,0,0,.25);display:flex;flex-direction:column;border-left:1px solid var(--line)}
-.cf-dh{display:flex;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
 .cf-db{padding:18px 22px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
-.cf-zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
 .cf-ftab{display:flex;gap:18px;border-bottom:1px solid var(--line)}
 .cf-ftab span{padding:8px 2px;font-weight:600;color:var(--muted);font-size:14px}
 .cf-ftab span.cf-on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--mag)}
@@ -269,20 +246,14 @@
 .cf-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .cf-search{min-width:210px}
 .cf-vit{display:flex;flex-direction:column}
-.cf-vit .cf-vgrid{flex:1}
 .cf-years{height:84px}
 .cf-yb .cf-col i{height:calc(var(--h)*1px)}
 .cf-legend{font-size:11.5px;gap:6px 10px}
 .cf-cc .cf-tags{flex-wrap:nowrap;overflow:hidden}
-.cf-tools .cf-pad{padding:16px 18px}
 .cf-folder .cf-front b{padding-right:52px}
 .cf-dim{z-index:50}
-.cf-drawer{z-index:60}
 .cf-modal{z-index:60}
 .cf-lb{z-index:60}
-.cf-dtop{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:center}
-.cf-dtop .cf-zoom{right:6px;bottom:6px}
-.cf-dtop .cf-zoom .cf-round{width:28px;height:28px}
 .cf-lb{background:rgba(14,19,58,.97)}
 .cf-link .cf-frame{padding:4px}
 .cf-frame{padding:6%;border-radius:4px;background:linear-gradient(#fff,#FFFDF8);border:1px solid #ECE4D3}
@@ -306,11 +277,6 @@
 .cf-paper .cf-ros{flex:none;width:8cqw;height:8cqw;margin:0 4cqw;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle,#fff 0 46%,transparent 47%),repeating-conic-gradient(var(--fc) 0 10deg,color-mix(in srgb,var(--fc) 55%,#fff) 10deg 20deg);box-shadow:0 0 0 .5px var(--fc)}
 .cf-paper .cf-ros b{font-size:3cqw;color:var(--fc);line-height:1}
-.cf-vgrid .cf-frame{box-shadow:0 1px 2px rgba(20,27,77,.06),0 22px 40px -22px rgba(158,31,85,.45)}
-.cf-pstack{gap:8px}
-.cf-pstack img{width:62px;height:62px;margin:0;border:0;border-radius:10px;box-shadow:0 0 0 3px #fff,0 4px 10px -4px rgba(0,0,0,.25)}
-.cf-pager .cf-th{width:70px}
-.cf-pager .cf-th .cf-frame{padding:5%}
 .cf-years{height:132px;gap:10px;border-bottom:1px dashed var(--r3);padding-bottom:0;align-items:flex-end}
 .cf-yb{gap:5px;position:relative}
 .cf-yb em{font-style:normal;font-size:12px;font-weight:800;color:var(--ink2)}
@@ -383,10 +349,6 @@
 .cf-yb.cf-on span{text-decoration:underline 2px var(--mag);text-underline-offset:5px}
 .cf-bt .cf-im{position:relative}
 .cf-bt .cf-im img{position:absolute;inset:0}
-.cf-vinfo .cf-memrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
-.cf-vinfo .cf-memrow>div:last-child{margin-left:0!important;min-width:0}
-.cf-vinfo .cf-quote{font-size:15px}
-.cf-vinfo .cf-songpill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cf-collage{grid-template-rows:91px 91px;height:auto;width:250px}
 .cf-collage img{height:100%!important;min-height:0}
 .cf-collage img:first-child{height:190px!important}
@@ -432,7 +394,6 @@
 .cf-folder{cursor:pointer}
 .cf-cc:hover{box-shadow:0 1px 2px rgba(20,27,77,.04),0 16px 28px -18px rgba(158,31,85,.5)}
 .cf-dim{position:fixed;inset:0;background:rgba(22,33,94,.36);z-index:9000;backdrop-filter:blur(1.5px)}
-.cf-drawer{top:0;z-index:9001;width:min(600px,100%)}
 .cf-db{overflow:auto;flex:1}
 .cf-modal{inset:0;z-index:9002}
 .cf-mbox{max-height:calc(100vh - 40px);display:flex;flex-direction:column}
@@ -477,7 +438,6 @@
 .cf-home .cf-card{display:flex;flex-direction:column}
 .cf-hcert{display:flex;gap:14px;align-items:center;padding:16px 20px}
 .cf-hcert .cf-frame{width:130px;flex:none}
-.cf-hint{font-size:12.5px;color:var(--muted)}
 .cf-metain{width:64px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;font-size:12px;text-align:center}
 .cf-bt.cf-chosen{box-shadow:0 0 0 2px var(--mag),0 14px 24px -18px rgba(60,20,50,.5)}
 .cf-root{contain:inline-size;min-width:0;max-width:100%}
@@ -1000,15 +960,114 @@
 .cf-paper .cf-ln{display:none}
 .cf-paper .cf-k{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.22em}
 .cf-paper .cf-t{-webkit-line-clamp:2}
+.cf-kpg{display:flex;flex-direction:column;gap:18px;min-width:0}
+.cf-khead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.cf-khead > div:first-child{min-width:0}
+.cf-khead h1{white-space:nowrap}
+.cf-kdrive{flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(20,27,77,.04)}
+.cf-kdrive img{width:20px;height:20px;display:block}
+.cf-kdrive svg{width:13px;height:13px;color:var(--muted)}
+.cf-kdrive:hover{border-color:var(--r3);background:var(--r1)}
+.cf-kbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cf-kbar .cf-search{flex:0 1 360px;min-width:220px}
+.cf-kvit{overflow:hidden;background:radial-gradient(120% 120% at 0% 0%,var(--r1),transparent 55%),var(--card)}
+.cf-kvh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 0}
+.cf-kvh .cf-acts{display:flex;align-items:center;gap:8px}
+.cf-kvh .cf-cnt{font-size:12.5px;color:var(--muted);font-weight:600}
+.cf-kvg{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:center;padding:16px 22px 22px}
+.cf-kvimg{border:0;padding:0;background:transparent;cursor:pointer;display:block}
+.cf-kvinfo{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cf-kvinfo h3{font-size:21px;line-height:1.25;margin:2px 0 0;color:var(--ink)}
+.cf-kvinfo .cf-tags{display:flex;gap:6px;flex-wrap:wrap}
+.cf-emi{color:var(--ink2);font-size:14px;margin:0;line-height:1.4}
+.cf-kfacts{display:flex;gap:26px;margin:4px 0 2px}
+.cf-kfacts div{font-size:14px;color:var(--ink);font-weight:600}
+.cf-kfacts b{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:1px}
+.cf-kvinfo .cf-acts{margin-top:6px}
+.cf-kstats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.cf-kst{padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.cf-kst h2{margin:0 0 10px}
+.cf-khr{display:flex;gap:20px;align-items:center}
+.cf-kln{display:flex;flex-direction:column;gap:9px;flex:1;min-width:0}
+.cf-kln > div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:13.5px;color:var(--ink2)}
+.cf-kln b{color:var(--ink);font-size:14px}
+.cf-kln .cf-dot{width:10px;height:10px;border-radius:50%}
+.cf-kln .cf-dot.cf-ok{background:#2E8B6A}
+.cf-kln .cf-dot.cf-pend{background:var(--r4)}
+.cf-kln .cf-meta{grid-template-columns:auto auto auto;justify-content:start;gap:7px;padding-top:9px;border-top:1px dashed var(--line);margin-top:2px}
+.cf-kln .cf-metain{width:64px}
+.cf-knote{margin:12px 0 0;font-size:13px;color:var(--ink2);background:var(--amarelo);border-radius:10px;padding:9px 12px;box-shadow:inset 4px 0 0 var(--mag);line-height:1.45}
+.cf-knote b{color:var(--vinho)}
+.cf-kyh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.cf-kyh .cf-tag.cf-puc{flex:none;margin-top:2px}
+.cf-kst .cf-years{margin-top:8px}
+.cf-kcol .cf-ktb{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+.cf-kfil{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cf-kfil .cf-sel{width:auto!important;min-width:0}
+.cf-cc .cf-emi{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cf-cc .cf-mat .cf-frame.cf-isimg{padding:5px;background:#fff}
+.cf-cc .cf-mat .cf-frame.cf-isimg .cf-paper{background:#fff}
+.cf-solc{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px 2px 7px;margin-top:3px}
+.cf-solc svg{width:12px;height:12px}
+.cf-solc.cf-ok{background:#E3F3EC;color:#22684F}
+.cf-solc.cf-pend{background:#fff;color:var(--vinho);border:1px dashed var(--r4);padding-left:9px}
+.cf-kx{position:fixed;z-index:9001;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,calc(100vw - 48px));height:min(720px,calc(100vh - 48px));display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(22,33,94,.45)}
+.cf-kxv{position:relative;display:flex;flex-direction:column;min-height:0;background:radial-gradient(circle,rgba(22,33,94,.07) 1px,transparent 1.3px) 0 0/16px 16px,linear-gradient(160deg,var(--bgc),#FBF7EA 70%);border-right:1px solid var(--line)}
+.cf-kximg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:34px 34px 10px;border:0;background:transparent;cursor:zoom-in}
+.cf-kximg img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;background:#fff;border-radius:3px;box-shadow:0 0 0 1px rgba(20,27,77,.06),0 2px 4px rgba(20,27,77,.06),0 24px 48px -18px rgba(20,27,77,.45)}
+.cf-kxsem{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:34px}
+.cf-kxsem .cf-frame{width:min(520px,100%)}
+.cf-kxtools{display:flex;justify-content:center;gap:6px;padding:8px 16px 18px}
+.cf-kt{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:rgba(255,255,255,.7);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink2);text-decoration:none;cursor:pointer}
+.cf-kt svg{width:14px;height:14px;color:var(--muted)}
+.cf-kt:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+.cf-kt[disabled]{opacity:.6;cursor:default}
+.cf-kxi{display:flex;flex-direction:column;min-height:0}
+.cf-kxh{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cf-kxh .cf-tags{display:flex;gap:6px;flex-wrap:wrap}
+.cf-kxh .cf-round.cf-on{background:var(--mag);border-color:var(--mag);color:#fff}
+.cf-kxh .cf-round svg{width:14px;height:14px}
+.cf-kxb{flex:1;min-height:0;overflow:auto;padding:22px 24px 24px;display:flex;flex-direction:column;gap:14px}
+.cf-kxk{font-size:12.5px;font-weight:700;color:var(--vinho)}
+.cf-kxb h2{font-size:24px;line-height:1.22;margin:-8px 0 0;color:var(--ink)}
+.cf-kxb .cf-emi{font-size:14.5px;margin-top:-6px}
+.cf-kxf{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:2px 0 0;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cf-kxf div{background:#fff;padding:10px 14px}
+.cf-kxf dt{font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 2px}
+.cf-kxf dd{margin:0;font-size:14.5px;font-weight:600;color:var(--ink)}
+.cf-kxc{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.cf-kxc.cf-on{border-color:var(--r3)}
+.cf-kchk{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.cf-kchk .cf-bx{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--r4);display:grid;place-items:center;background:#fff;color:#fff}
+.cf-kchk .cf-bx svg{width:15px;height:15px}
+.cf-kxc.cf-on .cf-kchk .cf-bx{background:var(--navy);border-color:var(--navy)}
+.cf-kchk b{display:block;font-size:14.5px}
+.cf-kchk small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.cf-ksol{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 12px 48px;background:var(--r1);border-top:1px solid var(--r2);font-size:14px;font-weight:600;color:var(--ink)}
+.cf-seg{display:inline-flex;background:#fff;border:1px solid var(--r3);border-radius:9px;padding:2px}
+.cf-seg button{border:0;background:transparent;padding:5px 16px;border-radius:7px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+.cf-seg button.cf-on{background:var(--navy);color:#fff}
+.cf-kxmem{display:flex;flex-direction:column;gap:10px}
+.cf-kxst{display:flex;align-items:center;gap:10px}
+.cf-kxst i{flex:1;border-top:1px dashed var(--line)}
+.cf-kxmem .cf-polas{display:flex;gap:10px;flex-wrap:wrap}
+.cf-kxmem .cf-pola{width:104px;position:relative}
+.cf-kxmem .cf-pola .cf-memo{position:absolute;top:4px;right:4px}
+.cf-kxadd{margin-top:auto;padding-top:6px}
+.cf-klink{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:4px 2px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.cf-klink svg{width:14px;height:14px}
+.cf-klink:hover{color:var(--vinho)}
+.cf-kmm{display:flex;gap:6px;flex-wrap:wrap}
+.cf-kzv{position:fixed;inset:0;z-index:9100;background:rgba(14,20,58,.9);display:flex;align-items:center;justify-content:center;padding:28px;cursor:zoom-out}
+.cf-kzv img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.cf-kzv .cf-round{position:absolute;top:16px;right:16px}
+.cf-kxed{display:flex;flex-direction:column;width:min(640px,calc(100vw - 48px));height:auto;max-height:calc(100vh - 48px)}
+.cf-kxed .cf-db{overflow:auto}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
 .cf-search{min-width:0;flex:1}
 .cf-top2{grid-template-columns:1fr}
-.cf-vgrid{grid-template-columns:1fr;gap:14px;padding:4px 16px 14px}
-.cf-vgrid .cf-frame{max-width:250px;margin:0 auto}
-.cf-vinfo h2{font-size:20px}
-.cf-pager .cf-th:nth-child(n+5){display:none}
 .cf-tb{padding:12px 14px;overflow:hidden;flex-wrap:nowrap}
 .cf-ctabs{overflow:hidden;flex:none}
 .cf-rail{padding:8px 14px}
@@ -1020,17 +1079,12 @@
 .cf-phead{grid-template-columns:1fr;padding:16px}
 .cf-collage{height:170px;width:250px;margin:0 auto}
 .cf-pgrid{grid-template-columns:repeat(2,1fr);padding:12px 14px}
-.cf-drawer{width:100%;top:120px;border-radius:20px 20px 0 0}
 .cf-dim{inset:0}
 .cf-deck{height:150px}
 .cf-platter{width:140px;height:140px}
 .cf-record{width:124px;height:124px}
 .cf-head{grid-template-columns:1fr}
-.cf-dtop{grid-template-columns:1fr}
-.cf-vgrid .cf-frame{width:250px}
 .cf-search{flex-basis:100%}
-.cf-tools{flex-direction:row;overflow:hidden;gap:12px}
-.cf-tools>.cf-card{flex:none;width:320px}
 .cf-cfoot{flex-direction:column;align-items:flex-start;gap:4px}
 .cf-songpill{flex-wrap:wrap}
 .cf-top2{grid-template-columns:1fr!important}
@@ -1040,8 +1094,6 @@
 .cf-arm{height:84px;right:80px}
 .cf-folder.cf-new{width:120px}
 .cf-pgrid .cf-ph:nth-child(n+7){display:none}
-.cf-dh .cf-btn:not(.cf-r){display:none}
-.cf-dh{flex-wrap:nowrap;overflow:hidden}
 .cf-cfoot{align-items:center}
 .cf-paper .cf-in{padding-top:7%;gap:2.2cqw}
 .cf-bento{display:flex;height:auto;overflow:hidden;margin:4px 14px 14px;gap:12px}
@@ -1050,14 +1102,12 @@
 .cf-recstrip{margin:0 14px 14px;flex-wrap:wrap}
 .cf-cc{width:200px}
 .cf-folder .cf-peek img{height:84px}
-.cf-vinfo .cf-memrow{grid-template-columns:1fr}
 .cf-cc .cf-tags{flex-wrap:wrap}
 .cf-recstrip{display:grid;grid-template-columns:44px 1fr;gap:10px 12px}
 .cf-recstrip .cf-btn{grid-column:2;justify-self:start}
 .cf-recstrip .cf-round{display:none}
 .cf-folder.cf-new{display:none}
 .cf-home{grid-template-columns:1fr}
-.cf-drawer{width:100%}
 .cf-lb{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}
 .cf-lbimg{padding:16px}
 .cf-lbimg img{max-height:50vh}
@@ -1067,7 +1117,6 @@
 .cf-mgal{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cf-opts{grid-template-columns:1fr}
 .cf-bento{overflow-x:auto!important}
-.cf-tools{overflow-x:auto!important}
 .cf-hgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px}
 .cf-ht:nth-child(n+7){display:none}
 .cf-hvin{padding:12px 14px 0}
@@ -1155,6 +1204,18 @@
 .cf-alq .cf-alqt{font-size:15.5px}
 .cf-ebx{display:none}
 .cf-alside .cf-alq .cf-alta{height:auto;min-height:var(--txhm,216px)}
+.cf-khead{flex-wrap:wrap}
+.cf-khead h1{white-space:normal}
+.cf-kbar .cf-search{flex:1 1 100%}
+.cf-kstats{grid-template-columns:1fr}
+.cf-kvg{grid-template-columns:1fr;gap:16px}
+.cf-kx{left:0;top:auto;bottom:0;transform:none;width:100%;height:calc(100vh - 28px);border-radius:18px 18px 0 0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.cf-kxv{border-right:0;border-bottom:1px solid var(--line);max-height:44vh}
+.cf-kximg{padding:22px 18px 6px}
+.cf-kxtools{padding:6px 10px 12px}
+.cf-kxb{padding:18px}
+.cf-kxb h2{font-size:21px}
+.cf-ksol{padding-left:14px;flex-wrap:wrap}
 }
 @media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 216px!important;gap:14px}.cf-top2 .cf-bento{gap:10px;margin:14px 16px 16px}.cf-top2 .cf-ch.cf-pad{padding:16px 16px 0}.cf-vitrola .cf-platter{width:168px;height:168px}.cf-vitrola .cf-record{width:150px;height:150px}.cf-vitrola .cf-record .cf-lbl{width:72px;height:72px}.cf-vitrola .cf-vfoot{padding:12px 14px 16px;gap:6px}.cf-vitrola .cf-vfoot .cf-btn{font-size:12.5px;padding:7px 4px}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}}
 @media (max-height:520px) and (min-width:761px){.cf-alh{padding:12px 24px 8px}.cf-alcorpo{padding-top:12px}.cf-alm{padding:10px}.cf-alside .cf-alq .cf-alta{height:189px;font-size:14px;line-height:21px}.cf-alside{gap:8px}.cf-alpal{height:38px}.cf-alq{padding:9px 16px}}
@@ -1202,6 +1263,8 @@ const I = {
   edit:sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
   expand:sv('<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>'),
   info:sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+  ext:sv('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  drive:sv('<path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>'),
   check:sv('<path d="m5 12.5 4.5 4.5L19 7"/>'),
   apple:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3z"/></svg>',
 };
@@ -1358,14 +1421,18 @@ const tagPuc = c => c.puc ? '<span class="tag puc"><span class="seal">P</span>PU
 const ftype = c => c.arquivo ? (c.arquivo.tipo === "img" ? (/png$/i.test(c.arquivo.nome||"") ? "PNG" : "JPG") : "PDF") : "—";
 function memc(c){
   const f = certFotos(c).length, n = (c.notas || []).length, m = (c.musicas || []).length;
-  if (!(f + n + m)) return `<span class="mem no">+ adicionar memórias</span>`;
+  if (!(f + n + m)) return "";
   return `<span class="mem">${f?`<span>${I.cam}${f}</span>`:""}${n?`<span>${I.note}${n}</span>`:""}${m?`<span>${I.mus}${m}</span>`:""}</span>`;
 }
+/* horas complementares: marca e situação no SOL (sistema da PUC) */
+const solChip = c => !c.complementar ? "" : c.sol === "sim"
+  ? `<span class="solc ok">${I.check}Enviado ao SOL</span>`
+  : `<span class="solc pend">Falta enviar ao SOL</span>`;
 function cc(c){
   const k = CAT[c.cat] || CAT.ou;
   return `<article class="cc" data-act="abrir" data-id="${c.id}" style="--bgc:${k.bg};--fc:${k.fc}"><div class="mat"><div class="mh"><span class="ftype">${ftype(c)}</span><button class="pinb ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button></div>${paper(c)}</div>
-  <div class="cbody"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><div class="t">${esc(c.titulo)}</div><small>${esc(c.emissor || "")}</small>
-  <div class="cfo"><span class="dt">${I.cal}${br(c.data) || "sem data"}</span>${c.horas?`<span class="hrs">${c.horas}h</span>`:'<span class="hrs no">sem carga</span>'}</div>${memc(c)}</div></article>`;
+  <div class="cbody"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><div class="t">${esc(c.titulo)}</div><small class="emi">${esc(c.emissor || "")}</small>
+  ${solChip(c)}<div class="cfo"><span class="dt">${I.cal}${br(c.data) || "sem data"}</span>${c.horas?`<span class="hrs">${c.horas}h</span>`:'<span class="hrs no">sem carga</span>'}</div>${memc(c)}</div></article>`;
 }
 
 /* ---------- página: certificados ---------- */
@@ -1389,81 +1456,92 @@ function railHtml(){
   l.forEach(c => { const y = yearOf(c.data) || "s/d"; if (y !== last) { out += `<div class="ymark"><span></span><b>${y}</b><i></i></div>`; last = y; } out += cc(c); });
   return out;
 }
+/* pasta de certificados no Google Drive (link enviado por ela em 20/12/2026) */
+const DRIVE_PASTA = "https://drive.google.com/drive/folders/1NvoHvQfdaaGlbhQRAzOKCA3OHbRhKsxy?usp=drive_link";
+const DRIVE_ICO = "https://ssl.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png";
 function certPage(){
   const all = certs(), pins = all.filter(c => c.fixado).sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")));
   if (U.vit >= pins.length) U.vit = 0;
   const f = pins[U.vit];
-  const tot = all.reduce((a,c) => a + (Number(c.horas) || 0), 0), meta = metaH();
-  const hcat = k => all.filter(c => c.cat === k).reduce((a,c) => a + (Number(c.horas) || 0), 0);
-  const hmax = Math.max(10, ...CK.map(hcat));
-  const semH = all.filter(c => !c.horas).length;
+  const comp = all.filter(c => c.complementar), meta = metaH();
+  const hsum = l => l.reduce((a,c) => a + (Number(c.horas) || 0), 0);
+  const tot = hsum(comp), env = hsum(comp.filter(c => c.sol === "sim")), falta = comp.filter(c => c.sol !== "sim");
   const yrsData = [...new Set(all.map(c => yearOf(c.data)).filter(Boolean))].sort();
   const ylast = yrsData.length ? yrsData[yrsData.length-1] : new Date().getFullYear();
   const yrs = [ylast-3, ylast-2, ylast-1, ylast];
   const ybar = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="yb ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}"><em>${l.length||"–"}</em><div class="col">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CAT[k].fc};height:${n*12}px"></i>` : ""; }).join("")}</div><span>${y}</span></button>`; };
-  const semMem = all.filter(c => !memCount(c)).length;
-  const vit = f ? `<div class="vgrid">${paper(f)}
-        <div class="vinfo"><div class="acts" style="gap:6px">${tagCat(f)}${tagPuc(f)}${f.horas?`<span class="hrs">${f.horas}h</span>`:""}</div><h2>${esc(f.titulo)}</h2>
-          <div class="facts"><div><b>EMISSOR</b>${esc(f.emissor || "—")}</div><div><b>DATA</b>${br(f.data) || "—"}</div><div><b>CARGA</b>${f.horas ? f.horas + " horas" : "—"}</div></div>
-          <div class="dots" style="margin:4px 0"></div>
-          ${memCount(f) ? `<div class="memrow">${certFotos(f).length?`<div class="pstack">${certFotos(f).slice(0,3).map(id => `<img src="${esc(url(S.fotos[id].assetId))}" alt="">`).join("")}</div>`:""}<div style="display:flex;flex-direction:column;gap:8px">
-            ${(f.notas||[]).find(n => n.tipo==="pensamento") ? `<span class="quote">“${esc(f.notas.find(n => n.tipo==="pensamento").texto)}”</span>` : (f.notas||[])[0] ? `<span class="quote">${esc(f.notas[0].texto)}</span>` : ""}
-            ${(f.musicas||[])[0] ? `<span class="songpill"><i class="minivinyl"></i><b>${esc(f.musicas[0].nome)}</b>· ${esc(f.musicas[0].artista||"")}</span>` : ""}</div></div>` : `<span class="hint">Ainda sem memórias. Abra o certificado para ligar fotos, um pensamento ou uma música.</span>`}
-          <div class="acts"><button class="btn p" data-act="abrir" data-id="${f.id}">Abrir certificado</button><button class="btn r" data-act="fixar" data-id="${f.id}">${I.pin}Fixado</button></div></div></div>
-      <div class="pager">${pins.slice(0,8).map((c,i) => `<button class="th ${i===U.vit?"on":""}" data-act="vit" data-i="${i}" style="border:0;padding:0;background:transparent">${paper(c)}</button>`).join("")}<span class="cnt">${U.vit+1} de ${pins.length} fixados</span></div>`
-    : `<div class="empty" style="padding:40px 20px"><b>Sua vitrine está vazia.</b>Toque no alfinete de um certificado para ele aparecer aqui.</div>`;
-  return `
-  <div class="head"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
+  const vit = !f ? "" : `<section class="card kvit"><div class="kvh"><div><div class="eb">Fixados por você <span class="sp">✦</span></div><h2>Vitrine</h2></div>${pins.length>1?`<div class="acts"><span class="cnt">${U.vit+1} de ${pins.length}</span><button class="round" data-act="vitp">${I.l}</button><button class="round dk" data-act="vitn">${I.r}</button></div>`:""}</div>
+    <div class="kvg"><button class="kvimg" data-act="abrir" data-id="${f.id}">${paper(f)}</button>
+      <div class="kvinfo"><div class="tags">${tagCat(f)}${tagPuc(f)}</div><h3>${esc(f.titulo)}</h3><p class="emi">${esc(f.emissor || "")}</p>
+        <div class="kfacts"><div><b>Data</b>${br(f.data) || "—"}</div><div><b>Carga horária</b>${f.horas ? f.horas + " horas" : "—"}</div></div>${solChip(f)}
+        <div class="acts"><button class="btn p sm" data-act="abrir" data-id="${f.id}">Abrir certificado</button></div></div></div></section>`;
+  return `<div class="kpg">
+  <div class="khead"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
     <p class="lede">Cada certificado com a sua história: fotos, pensamentos e a música do dia.</p></div>
-    <div class="acts"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><button class="btn" data-act="curriculo">${I.copy}Lista para o currículo</button><button class="btn p" data-act="subir">${I.up}Subir certificado</button></div></div>
-  <div class="top2">
-    <section class="card vit"><div class="ch pad" style="position:relative;z-index:1;padding-bottom:8px"><div><div class="eb">Fixados por você <span class="sp">✦</span></div><h2>Vitrine</h2></div>${pins.length>1?`<div class="acts"><button class="round" data-act="vitp">${I.l}</button><button class="round dk" data-act="vitn">${I.r}</button></div>`:""}</div>${vit}</section>
-    <div class="tools">
-      <section class="card pad"><div class="eb">Atividades complementares</div><h2 style="margin-bottom:12px">Horas guardadas</h2>
-        <div class="horas"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
-          <div class="hb">${CK.map(k => `<div><span>${CAT[k].s}</span><i style="--c:${CAT[k].fc};--w:${Math.round(hcat(k)/hmax*100)}%"></i><span>${hcat(k)}h</span></div>`).join("")}</div></div>
-        <div class="pend" style="margin-top:14px"><span>✦</span><span>Meta <input class="metain" data-in="meta" type="number" min="1" value="${meta}"> h · ${tot >= meta ? "<b>Meta cumprida!</b>" : `Faltam <b>${meta-tot}h</b>.`}${semH ? ` ${semH} certificado${semH>1?"s estão":" está"} <b>sem carga horária</b>.` : ""}</span></div></section>
-      <section class="card pad"><div class="ch"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="tag puc" style="align-self:center"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></div>
-        <div class="years">${yrs.map(ybar).join("")}</div>
-        <div class="legend">${CK.map(k => `<span style="--c:${CAT[k].fc}"><i></i>${CAT[k].s}</span>`).join("")}</div></section>
-    </div>
+    <a class="kdrive" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20"><span>Pasta no Drive</span>${I.ext}</a></div>
+  <div class="kbar"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><span class="grow"></span><button class="btn" data-act="curriculo">${I.copy}Lista para o currículo</button><button class="btn p" data-act="subir">${I.up}Subir certificado</button></div>
+  ${vit}
+  <div class="kstats">
+    <section class="card kst"><div class="eb">Atividades complementares</div><h2>Horas complementares</h2>
+      <div class="khr"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
+        <div class="kln"><div><span class="dot ok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="dot pend"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
+      <p class="knote">${!comp.length ? "Marque <b>Horas complementares</b> no certificado aberto para ele entrar nesta conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} <b>falta${falta.length>1?"m":""} enviar ao SOL</b>.` : tot >= meta ? "<b>Meta cumprida.</b> Tudo enviado ao SOL." : "Tudo enviado ao SOL."}</p></section>
+    <section class="card kst"><div class="kyh"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="tag puc"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></div>
+      <div class="years">${yrs.map(ybar).join("")}</div>
+      <div class="legend">${CK.map(k => `<span style="--c:${CAT[k].fc}"><i></i>${CAT[k].s}</span>`).join("")}</div></section>
   </div>
-  <section class="card">
-    <div class="tb"><div class="ctabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all">Todos <small>${all.length}</small></button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" style="--c:${CAT[k].fc}"><i class="d"></i>${k==="ev"?"Eventos e congressos":CAT[k].n} <small>${all.filter(c => c.cat===k).length}</small></button>`).join("")}</div>
-      <span class="grow"></span><button class="sw ${U.puc?"on":""}" data-act="puc"><i></i>Só PUC-GO</button>
+  <section class="card kcol">
+    <div class="ktb"><div class="ctabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all">Todos <small>${all.length}</small></button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" style="--c:${CAT[k].fc}"><i class="d"></i>${CAT[k].s} <small>${all.filter(c => c.cat===k).length}</small></button>`).join("")}</div>
+      <div class="kfil"><button class="sw ${U.puc?"on":""}" data-act="puc"><i></i>Só PUC-GO</button>
       <select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
-      <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div>
+      <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div></div>
     <div class="railw"><button class="round arrow l" data-act="rl">${I.l}</button><div class="rail" data-rail>${railHtml()}</div><button class="round dk arrow r" data-act="rr">${I.r}</button></div>
-    <div class="cfoot"><span>Arraste para o lado ou use as setas · os anos ficam marcados na linha</span>${semMem?`<span><b style="color:var(--vinho)">${semMem} certificado${semMem>1?"s":""}</b> ainda sem memórias</span>`:"<span></span>"}</div>
-  </section>`;
+    <div class="cfoot"><span>Arraste para o lado ou use as setas · os anos ficam marcados na linha</span>${pins.length ? "<span></span>" : `<span>${I.pin.replace("<svg",'<svg style="width:12px;height:12px;vertical-align:-1px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine</span>`}</div>
+  </section></div>`;
 }
 
-/* gaveta do certificado */
+/* expansor do certificado (abre no centro da tela) */
 function drawer(){
   const c = S.certs[U.cert]; if (!c) return "";
+  const k = CAT[c.cat] || CAT.ou;
+  if (U.edit) return `<div class="dim" data-act="fecharCert"></div><aside class="kx kxed"><div class="kxh"><b>Editar certificado</b><span class="grow"></span><button class="round" data-act="cancelEdit">${I.x}</button></div>
+    <div class="db">${formCert(c)}<div class="acts"><button class="btn p" data-act="salvarEdit">Salvar</button><button class="btn g" data-act="cancelEdit">Cancelar</button><span class="grow"></span><button class="btn sm g" style="color:#B3261E" data-act="excluirCert">${I.trash}Excluir certificado</button></div></div></aside>`;
   const notas = c.notas || [], mus = c.musicas || [], fs = certFotos(c);
   const pastaLig = pastas().find(p => p.certId === c.id);
-  if (U.edit) return `<div class="dim" data-act="fecharCert"></div><aside class="drawer"><div class="dh"><b>Editar certificado</b><span class="grow"></span><button class="round" data-act="cancelEdit">${I.x}</button></div>
-    <div class="db">${formCert(c)}<div class="acts"><button class="btn p" data-act="salvarEdit">Salvar</button><button class="btn g" data-act="cancelEdit">Cancelar</button><span class="grow"></span><button class="btn sm g" style="color:#B3261E" data-act="excluirCert">${I.trash}Excluir certificado</button></div></div></aside>`;
-  const fileBtns = c.arquivo && c.arquivo.id ? `<div class="zoom"><a class="round" href="${esc(url(c.arquivo.id))}" target="_blank" rel="noopener" title="Abrir arquivo">${I.zoomin}</a><a class="round" href="${esc(url(c.arquivo.id))}" download="${esc(c.arquivo.nome || "certificado")}" title="Baixar">${I.dl}</a></div>` : "";
+  const temMem = fs.length + notas.length + mus.length > 0;
+  const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
+  const arq = c.arquivo && c.arquivo.id;
+  const nomeArq = (c.arquivo && c.arquivo.nome) || "certificado";
   const add = U.addMem;
   const addForm = add === "comentario" || add === "pensamento" ? `<div class="mi" style="flex-direction:column;align-items:stretch"><span class="field"><span>${add === "comentario" ? "Comentário" : "Pensamento"}</span><textarea class="inp" data-in="memtxt" placeholder="${add === "comentario" ? "O que aconteceu, como foi…" : "Uma frase para lembrar"}"></textarea></span><div class="acts"><button class="btn p sm" data-act="salvarNota">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>`
     : add === "musica" ? `<div class="mi" style="flex-direction:column;align-items:stretch">${musField("cert")}<div class="acts"><button class="btn p sm" data-act="salvarMus">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>` : "";
-  return `<div class="dim" data-act="fecharCert"></div><aside class="drawer">
-    <div class="dh">${tagCat(c)}${tagPuc(c)}<span class="grow"></span><button class="btn sm ${c.fixado?"r":""}" data-act="fixar" data-id="${c.id}">${I.pin}${c.fixado?"Fixado":"Fixar"}</button><button class="btn sm" data-act="editar">${I.edit}Editar</button><button class="round" data-act="fecharCert">${I.x}</button></div>
-    <div class="db">
-      <div class="dtop"><div><div style="position:relative">${paper(c)}${fileBtns}</div>${c.arquivo && c.arquivo.tipo === "pdf" && !c.arquivo.capa && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err" style="margin-top:8px">${esc(U.capaErr.msg)}</div>` : ""}</div>
-      <div><h2 style="font-size:20px">${esc(c.titulo)}</h2><div class="facts" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><b>EMISSOR</b>${esc(c.emissor || "—")}</div><div><b>DATA</b>${br(c.data) || "—"}</div><div><b>CARGA</b>${c.horas ? c.horas + " horas" : "—"}</div><div><b>ARQUIVO</b>${c.arquivo ? ftype(c) : "—"}</div></div></div></div>
-      <div class="ftab"><button class="on">Memórias (${memCount(c)})</button></div>
-      <div class="polas">${fs.map(id => `<div class="pola" style="width:118px"><img src="${esc(url(S.fotos[id].assetId))}" alt=""><em>${esc(S.fotos[id].legenda || br(fotoData(S.fotos[id])))}</em><button class="memo" style="top:4px;right:4px;bottom:auto;position:absolute" data-act="tirarFoto" data-id="${id}" title="Tirar">${I.x}</button></div>`).join("")}<button class="add" style="width:118px;height:140px" data-act="pickCert">+ Escolher<br>da Fototeca</button></div>
+  const menuMem = U.memMenu ? `<div class="kmm"><button class="btn sm" data-act="pickCert">${I.cam}Foto</button><button class="btn sm" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="btn sm" data-act="addMem" data-t="musica">${I.mus}Música</button><button class="btn sm g" data-act="memMenu">Fechar</button></div>` : "";
+  const memorias = !temMem ? "" : `<section class="kxmem"><div class="kxst"><span class="eb">Memórias</span><i></i></div>
+      ${fs.length ? `<div class="polas">${fs.map(id => `<div class="pola"><img src="${esc(url(S.fotos[id].assetId))}" alt=""><button class="memo" data-act="tirarFoto" data-id="${id}" title="Tirar">${I.x}</button></div>`).join("")}</div>` : ""}
       ${pastaLig ? `<div class="link"><span>${I.fold.replace("<svg",'<svg style="width:18px;height:18px"')}</span><div><small class="muted" style="font-weight:600">Pasta ligada</small><br><b>${esc(pastaLig.nome)}</b></div></div>` : ""}
       ${notas.map((n,i) => n.tipo === "pensamento"
         ? `<div class="mi postit"><span class="ic" style="--c:var(--mag);--bgc:#fff">${I.idea}</span><div style="flex:1"><small>Pensamento</small><p>“${esc(n.texto)}”</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`
         : `<div class="mi" style="--c:var(--azul);--bgc:var(--azulc)"><span class="ic">${I.note}</span><div style="flex:1"><small>Comentário${n.data?" · "+br(n.data):""}</small><p>${esc(n.texto)}</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`).join("")}
-      ${mus.map((m,i) => musRow(m, `<button class="qx" data-act="tirarMus" data-i="${i}" title="Tirar">${I.x.replace("<svg",'<svg style="width:14px;height:14px"')}</button>`)).join("")}
-      ${addForm}
-      <div class="acts"><button class="btn sm r" data-act="pickCert">${I.cam}Foto</button><button class="btn sm r" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm r" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="btn sm r" data-act="addMem" data-t="musica">${I.mus}Música</button></div>
-    </div></aside>`;
+      ${mus.map((m,i) => musRow(m, `<button class="qx" data-act="tirarMus" data-i="${i}" title="Tirar">${I.x.replace("<svg",'<svg style="width:14px;height:14px"')}</button>`)).join("")}</section>`;
+  const viewer = capa
+    ? `<button class="kximg" data-act="kxZoom" title="Ver em tela cheia"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
+    : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
+  return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg}" role="dialog" aria-label="${esc(c.titulo)}">
+    <div class="kxv">${viewer}
+      ${arq ? `<div class="kxtools">${capa ? `<button class="kt" data-act="kxZoom">${I.expand}Ampliar</button>` : ""}<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}>${I.drive}${U.driveBusy ? "Enviando…" : c.driveId ? "No Drive" : "Salvar no Drive"}</button></div>` : ""}</div>
+    <div class="kxi">
+      <div class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div>
+      <div class="kxb">
+        <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
+        <h2>${esc(c.titulo)}</h2>
+        <p class="emi">${esc(c.emissor || "Emissor não informado")}</p>
+        <dl class="kxf"><div><dt>Data</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Categoria</dt><dd>${esc(k.n)}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
+        <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Este certificado conta como atividade complementar</small></span></button>
+          ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol==="nao"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
+        ${memorias}${addForm}
+        <div class="kxadd">${menuMem || `<button class="klink" data-act="memMenu">${I.plus}Adicionar memória</button>`}</div>
+      </div>
+    </div></aside>${U.kxZoom && capa ? `<div class="kzv" data-act="kxZoomX"><img src="${esc(url(capa))}" alt=""><button class="round" data-act="kxZoomX" title="Fechar">${I.x}</button></div>` : ""}`;
 }
 function formCert(c){
   c = c || {};
@@ -1974,6 +2052,21 @@ function shrink(file, max=2000){
     img.src = u;
   });
 }
+/* guarda o arquivo do certificado na pasta do Drive (precisa da permissão de escrita do Google no site) */
+const DRIVE_PASTA_ID = "1NvoHvQfdaaGlbhQRAzOKCA3OHbRhKsxy";
+async function salvarNoDrive(c){
+  if (!c || !c.arquivo || U.driveBusy) return;
+  U.driveBusy = true; render();
+  try {
+    if (!MCP) MCP = await window.claude.use("mcp");
+    const r = await MCP.callTool("Google Drive", "upload_file", { assetId:c.arquivo.id, nome:c.arquivo.nome || (c.titulo + ".pdf"), pasta:DRIVE_PASTA_ID });
+    if (r && r.error) throw new Error(r.error.message || "erro");
+    const p = r && (r.payload || r); const fid = p && (p.id || p.fileId);
+    if (!fid) throw new Error("sem id");
+    c.driveId = fid; await put("certificados", c.id, { driveId:fid }); toast("Guardado na pasta do Drive");
+  } catch (e) { toast("Não consegui enviar ao Drive agora"); }
+  U.driveBusy = false; render();
+}
 /* PDF do certificado -> imagem da 1ª página (pdf.js no navegador; o PDF original continua guardado) */
 let pdfLib = null;
 function carregarPdfJs(){
@@ -2074,8 +2167,14 @@ async function onAct(act, el, ev){
   const id = el.dataset.id;
   switch (act) {
     /* certificados */
-    case "abrir": U.cert = id; U.edit = false; U.addMem = null; break;
-    case "fecharCert": U.cert = null; U.edit = false; U.addMem = null; break;
+    case "abrir": U.cert = id; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; break;
+    case "fecharCert": U.cert = null; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; break;
+    case "memMenu": U.memMenu = !U.memMenu; U.addMem = null; break;
+    case "kxZoom": U.kxZoom = true; break;
+    case "kxZoomX": U.kxZoom = false; break;
+    case "comp": { const c = S.certs[U.cert]; c.complementar = !c.complementar; await put("certificados", c.id, { complementar:c.complementar }); break; }
+    case "sol": { const c = S.certs[U.cert]; c.sol = el.dataset.v; await put("certificados", c.id, { sol:c.sol }); break; }
+    case "driveUp": { await salvarNoDrive(S.certs[U.cert]); break; }
     case "fixar": { ev.stopPropagation(); const c = S.certs[id]; if (!c) return; c.fixado = !c.fixado; await put("certificados", id, { fixado:c.fixado }); toast(c.fixado ? "Fixado na vitrine" : "Saiu da vitrine"); break; }
     case "vit": U.vit = Number(el.dataset.i); break;
     case "vitp": case "vitn": { const n = certs().filter(c => c.fixado).length; U.vit = (U.vit + (act==="vitn"?1:-1) + n) % n; break; }
@@ -2116,7 +2215,7 @@ async function onAct(act, el, ev){
       Object.assign(c, o); await put("certificados", c.id, o); U.edit = false; toast("Certificado atualizado"); break;
     }
     case "excluirCert": { if (!confirm("Excluir este certificado? As fotos continuam na Fototeca.")) return; await del("certificados", U.cert); delete S.certs[U.cert]; U.cert = null; U.edit = false; toast("Certificado excluído"); break; }
-    case "addMem": U.addMem = el.dataset.t; delete U.am.cert; break;
+    case "addMem": U.addMem = el.dataset.t; U.memMenu = false; delete U.am.cert; break;
     case "cancelMem": U.addMem = null; break;
     case "salvarNota": {
       const t = ($('[data-in="memtxt"]', root.cert) || {}).value || ""; if (!t.trim()) return;
@@ -2355,7 +2454,7 @@ function bind(){
     const ak = ev.key === "Enter" && ev.target.dataset && ev.target.dataset.am;
     if (ak) { ev.preventDefault(); guardarRascunho(); amBuscar(ak); return; }
     if (ev.key !== "Escape") return;
-    if (U.modal) U.modal = null; else if (U.foto) U.foto = null; else if (U.mesAberto) { salvarMesAberto(); U.mesAberto = null; U.mesEdit = null; } else if (U.up) U.up = null; else if (U.cert) { U.cert = null; U.edit = false; } else return;
+    if (U.kxZoom) U.kxZoom = false; else if (U.modal) U.modal = null; else if (U.foto) U.foto = null; else if (U.mesAberto) { salvarMesAberto(); U.mesAberto = null; U.mesEdit = null; } else if (U.up) U.up = null; else if (U.cert) { U.cert = null; U.edit = false; } else return;
     render();
   });
   window.addEventListener("hashchange", () => setTimeout(route, 0));
