@@ -251,12 +251,12 @@ function certPage(){
         <div class="acts"><button class="btn p sm" data-act="abrir" data-id="${f.id}">Abrir certificado</button></div></div></div></section>`;
   return `<div class="kpg">
   <div class="khead"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
-    <p class="lede">Cada certificado com a sua história: fotos, pensamentos e a música do dia.</p></div>
+    <p class="lede">Cada certificado com a sua história: fotos, comentários e pensamentos.</p></div>
     <a class="kdrive" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20"><span>Pasta no Drive</span>${I.ext}</a></div>
   <div class="kbar"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><span class="grow"></span><button class="btn" data-act="curriculo">${I.copy}Lista para o currículo</button><button class="btn p" data-act="subir">${I.up}Subir certificado</button></div>
   ${vit}
   <div class="kstats">
-    <section class="card kst"><div class="eb">Atividades complementares</div><h2>Horas complementares</h2>
+    <section class="card kst"><div class="eb">Contagem para o SOL</div><h2>Horas complementares</h2>
       <div class="khr"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
         <div class="kln"><div><span class="kd kdok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd kdpe"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
       <p class="knote">${!comp.length ? "Marque <b>Horas complementares</b> no certificado aberto para ele entrar nesta conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} <b>falta${falta.length>1?"m":""} enviar ao SOL</b>.` : tot >= meta ? "<b>Meta cumprida.</b> Tudo enviado ao SOL." : "Tudo enviado ao SOL."}</p></section>
@@ -269,8 +269,8 @@ function certPage(){
       <div class="kfil"><button class="sw ${U.puc?"on":""}" data-act="puc"><i></i>Só PUC-GO</button>
       <select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
       <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div></div>
-    <div class="railw"><button class="round arrow l" data-act="rl">${I.l}</button><div class="rail" data-rail>${railHtml()}</div><button class="round dk arrow r" data-act="rr">${I.r}</button></div>
-    <div class="cfoot"><span>Arraste para o lado ou use as setas · os anos ficam marcados na linha</span>${pins.length ? "<span></span>" : `<span>${I.pin.replace("<svg",'<svg style="width:12px;height:12px;vertical-align:-1px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine</span>`}</div>
+    <div class="railw"><div class="rail" data-rail>${railHtml()}</div></div>
+    <div class="cfoot kfoot"><span>${pins.length ? "Arraste para o lado ou use as setas para ver os outros anos" : `${I.pin.replace("<svg",'<svg style="width:13px;height:13px;vertical-align:-2px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine`}</span><span class="kar"><button class="round" data-act="rl" title="Anteriores">${I.l}</button><button class="round dk" data-act="rr" title="Próximos">${I.r}</button></span></div>
   </section></div>`;
 }
 
@@ -280,40 +280,44 @@ function drawer(){
   const k = CAT[c.cat] || CAT.ou;
   if (U.edit) return `<div class="dim" data-act="fecharCert"></div><aside class="kx kxed"><div class="kxh"><b>Editar certificado</b><span class="grow"></span><button class="round" data-act="cancelEdit">${I.x}</button></div>
     <div class="db">${formCert(c)}<div class="acts"><button class="btn p" data-act="salvarEdit">Salvar</button><button class="btn g" data-act="cancelEdit">Cancelar</button><span class="grow"></span><button class="btn sm g" style="color:#B3261E" data-act="excluirCert">${I.trash}Excluir certificado</button></div></div></aside>`;
-  const notas = c.notas || [], mus = c.musicas || [], fs = certFotos(c);
+  const notas = c.notas || [], fs = certFotos(c);
   const pastaLig = pastas().find(p => p.certId === c.id);
-  const temMem = fs.length + notas.length + mus.length > 0;
+  const nMem = fs.length + notas.length, temMem = nMem > 0;
+  const verMem = !!U.addMem || (U.kxMem && temMem);
   const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
   const arq = c.arquivo && c.arquivo.id;
   const nomeArq = (c.arquivo && c.arquivo.nome) || "certificado";
   const add = U.addMem;
   const addForm = add === "comentario" || add === "pensamento" ? `<div class="mi" style="flex-direction:column;align-items:stretch"><span class="field"><span>${add === "comentario" ? "Comentário" : "Pensamento"}</span><textarea class="inp" data-in="memtxt" placeholder="${add === "comentario" ? "O que aconteceu, como foi…" : "Uma frase para lembrar"}"></textarea></span><div class="acts"><button class="btn p sm" data-act="salvarNota">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>`
-    : add === "musica" ? `<div class="mi" style="flex-direction:column;align-items:stretch">${musField("cert")}<div class="acts"><button class="btn p sm" data-act="salvarMus">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>` : "";
-  const menuMem = U.memMenu ? `<div class="kmm"><button class="btn sm" data-act="pickCert">${I.cam}Foto</button><button class="btn sm" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="btn sm" data-act="addMem" data-t="musica">${I.mus}Música</button><button class="kmx" data-act="memMenu" title="Fechar">${I.x}</button></div>` : "";
-  const memorias = !temMem ? "" : `<section class="kxmem"><div class="kxst"><span class="eb">Memórias</span><i></i></div>
+    : "";
+  const menuMem = U.memMenu ? `<div class="kmm"><button class="btn sm" data-act="pickCert">${I.cam}Foto</button><button class="btn sm" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="kmx" data-act="memMenu" title="Fechar">${I.x}</button></div>` : "";
+  const memorias = !temMem ? "" : `<section class="kxmem"><h3 class="kxst">Memórias deste certificado</h3>
       ${fs.length ? `<div class="polas">${fs.map(id => `<div class="pola"><img src="${esc(url(S.fotos[id].assetId))}" alt=""><button class="memo" data-act="tirarFoto" data-id="${id}" title="Tirar">${I.x}</button></div>`).join("")}</div>` : ""}
       ${pastaLig ? `<div class="link"><span>${I.fold.replace("<svg",'<svg style="width:18px;height:18px"')}</span><div><small class="muted" style="font-weight:600">Pasta ligada</small><br><b>${esc(pastaLig.nome)}</b></div></div>` : ""}
       ${notas.map((n,i) => n.tipo === "pensamento"
         ? `<div class="mi postit"><span class="ic" style="--c:var(--mag);--bgc:#fff">${I.idea}</span><div style="flex:1"><small>Pensamento</small><p>“${esc(n.texto)}”</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`
         : `<div class="mi" style="--c:var(--azul);--bgc:var(--azulc)"><span class="ic">${I.note}</span><div style="flex:1"><small>Comentário${n.data?" · "+br(n.data):""}</small><p>${esc(n.texto)}</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`).join("")}
-      ${mus.map((m,i) => musRow(m, `<button class="qx" data-act="tirarMus" data-i="${i}" title="Tirar">${I.x.replace("<svg",'<svg style="width:14px;height:14px"')}</button>`)).join("")}</section>`;
+</section>`;
   const viewer = capa
-    ? `<button class="kximg" data-act="kxZoom" title="Ver em tela cheia"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
+    ? `<button class="kximg" data-act="kxZoom" title="Clique para ampliar"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
+  const acoes = arq ? `<div class="kxa"><a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button></div><span class="kxsep"></span>` : "";
   return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg}" role="dialog" aria-label="${esc(c.titulo)}">
-    <div class="kxv">${viewer}
-      ${arq ? `<div class="kxtools">${capa ? `<button class="kt" data-act="kxZoom">${I.expand}Ampliar</button>` : ""}<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "No Drive" : "Salvar no Drive"}</button></div>` : ""}</div>
-    <div class="kxi">
-      <div class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div>
-      <div class="kxb">
-        <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
-        <h2>${esc(c.titulo)}</h2>
-        <p class="emi">${esc(c.emissor || "Emissor não informado")}</p>
-        <dl class="kxf"><div><dt>Data</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Categoria</dt><dd>${esc(k.n)}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
-        <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Este certificado conta como atividade complementar</small></span></button>
-          ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol==="nao"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
-        ${memorias}${addForm}
-        <div class="kxadd">${menuMem || `<button class="klink" data-act="memMenu">${I.plus}Adicionar memória</button>`}</div>
+    <header class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
+    <div class="kxg">
+      <div class="kxv">${viewer}</div>
+      <div class="kxi">
+        <div class="kxb">
+          ${verMem ? `<div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2>${memorias}${addForm}` : `
+          <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
+          <h2>${esc(c.titulo)}</h2>
+          <p class="emi">${esc(c.emissor || "Emissor não informado")}</p>
+          <dl class="kxf"><div><dt>Emitido em</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
+          <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Conta como atividade complementar</small></span></button>
+            ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol==="nao"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
+`}
+        </div>
+        <div class="kxadd">${menuMem || `${temMem ? `<button class="klink" data-act="kxMem">${verMem ? I.l + "Voltar às informações" : I.note + `Ver memórias (${nMem})`}</button><span class="grow"></span>` : ""}<button class="klink" data-act="memMenu">${I.plus}Adicionar memória</button>`}</div>
       </div>
     </div></aside>${U.kxZoom && capa ? `<div class="kzv" data-act="kxZoomX"><img src="${esc(url(capa))}" alt=""><button class="round" data-act="kxZoomX" title="Fechar">${I.x}</button></div>` : ""}`;
 }
@@ -941,8 +945,9 @@ async function onAct(act, el, ev){
   const id = el.dataset.id;
   switch (act) {
     /* certificados */
-    case "abrir": U.cert = id; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; break;
-    case "fecharCert": U.cert = null; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; break;
+    case "abrir": U.cert = id; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; U.kxMem = false; break;
+    case "fecharCert": U.cert = null; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; U.kxMem = false; break;
+    case "kxMem": U.kxMem = !U.kxMem; U.addMem = null; U.memMenu = false; break;
     case "memMenu": U.memMenu = !U.memMenu; U.addMem = null; break;
     case "kxZoom": U.kxZoom = true; break;
     case "kxZoomX": U.kxZoom = false; break;
@@ -994,7 +999,7 @@ async function onAct(act, el, ev){
     case "salvarNota": {
       const t = ($('[data-in="memtxt"]', root.cert) || {}).value || ""; if (!t.trim()) return;
       const c = S.certs[U.cert]; c.notas = (c.notas || []).concat([{ tipo:U.addMem, texto:t.trim(), data:today() }]);
-      await put("certificados", c.id, { notas:c.notas }); U.addMem = null; break;
+      await put("certificados", c.id, { notas:c.notas }); U.addMem = null; U.kxMem = true; break;
     }
     case "salvarMus": {
       const m = U.am.cert && U.am.cert.m; if (!m) { toast("Cole o link do Apple Music e toque em Buscar"); return; }

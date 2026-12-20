@@ -417,7 +417,6 @@
 .cf-scrollbox{max-height:560px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--r4) transparent}
 .cf-paper .cf-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cf-frame.cf-isimg .cf-paper{border:0}
-.cf-qx{margin-left:6px;opacity:.55;border:0;background:transparent;color:#fff;padding:0 4px}
 .cf-vform{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .cf-vform .cf-inp{background:rgba(255,255,255,.95);padding:7px 10px;font-size:13px}
 .cf-bt{cursor:pointer}
@@ -994,7 +993,7 @@
 .cf-kln .cf-kd.cf-kdpe{background:var(--r4)}
 .cf-kln .cf-meta{grid-template-columns:auto auto auto;justify-content:start;gap:7px;padding-top:9px;border-top:1px dashed var(--line);margin-top:2px}
 .cf-kln .cf-metain{width:64px}
-.cf-knote{margin:12px 0 0;font-size:13px;color:var(--ink2);background:var(--amarelo);border-radius:10px;padding:9px 12px;box-shadow:inset 4px 0 0 var(--mag);line-height:1.45}
+.cf-knote{margin:auto 0 0;font-size:13px;color:var(--ink2);background:var(--r1);border:1px solid var(--r2);border-radius:10px;padding:9px 12px;line-height:1.45}
 .cf-knote b{color:var(--vinho)}
 .cf-kyh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .cf-kyh .cf-tag.cf-puc{flex:none;margin-top:2px}
@@ -1009,79 +1008,79 @@
 .cf-solc svg{width:12px;height:12px}
 .cf-solc.cf-solok{background:#E3F3EC;color:#22684F}
 .cf-solc.cf-solpe{background:#fff;color:var(--vinho);border:1px dashed var(--r4);padding-left:9px}
-.cf-kx{position:fixed;z-index:9001;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,calc(100vw - 48px));height:min(720px,calc(100vh - 48px));display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(22,33,94,.45)}
-.cf-kxv{position:relative;display:flex;flex-direction:column;min-height:0;background:radial-gradient(circle,rgba(22,33,94,.07) 1px,transparent 1.3px) 0 0/16px 16px,linear-gradient(160deg,var(--bgc),#FBF7EA 70%);border-right:1px solid var(--line)}
-.cf-kximg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:34px 34px 10px;border:0;background:transparent;cursor:zoom-in}
-.cf-kximg img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;background:#fff;border-radius:3px;box-shadow:0 0 0 1px rgba(20,27,77,.06),0 2px 4px rgba(20,27,77,.06),0 24px 48px -18px rgba(20,27,77,.45)}
-.cf-kxsem{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:34px}
-.cf-kxsem .cf-frame{width:min(520px,100%)}
-.cf-kxtools{display:flex;justify-content:center;gap:6px;padding:8px 16px 18px}
-.cf-kt{display:inline-flex;align-items:center;gap:6px;font-family:inherit;line-height:1.3;border:1px solid transparent;background:rgba(255,255,255,.7);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink2);text-decoration:none;cursor:pointer}
-.cf-kt svg{width:14px;height:14px;color:var(--muted)}
-.cf-kt:hover{background:#fff;border-color:var(--line);color:var(--ink)}
-.cf-kt[disabled]{opacity:.6;cursor:default}
-.cf-kxi{display:flex;flex-direction:column;min-height:0}
-.cf-kxh{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.cf-kst .cf-years{flex:1;height:auto;min-height:132px}
+.cf-kst .cf-khr{margin-bottom:16px}
+.cf-kx{position:fixed;z-index:9001;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,calc(100vw - 48px));height:min(660px,calc(100vh - 32px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(22,33,94,.45)}
+.cf-kxh{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 28px;border-bottom:1px solid var(--line)}
 .cf-kxh .cf-tags{display:flex;gap:6px;flex-wrap:wrap}
+.cf-kxh > b{font-size:16px;color:var(--ink)}
+.cf-kxa{display:flex;align-items:center;gap:8px}
+.cf-kxsep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.cf-kxr{display:flex;align-items:center;gap:6px}
+.cf-kxh .cf-round{width:34px;height:34px}
+.cf-kxh .cf-round svg{width:15px;height:15px}
 .cf-kxh .cf-round.cf-on{background:var(--mag);border-color:var(--mag);color:#fff}
-.cf-kxh .cf-round svg{width:14px;height:14px}
-.cf-kxb{flex:1;min-height:0;overflow:auto;padding:22px 24px 24px;display:flex;flex-direction:column;gap:14px}
-.cf-kxk{font-size:12.5px;font-weight:700;color:var(--vinho)}
-.cf-kxb h2{font-size:24px;line-height:1.22;margin:-8px 0 0;color:var(--ink)}
-.cf-kxb .cf-emi{font-size:14.5px;margin-top:-6px}
-.cf-kxf{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:2px 0 0;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.cf-kxf div{background:#fff;padding:10px 14px}
-.cf-kxf dt{font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 2px}
+.cf-kt{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--line);background:#fff;border-radius:10px;font-family:inherit;font-size:13px!important;font-weight:600!important;line-height:1;color:var(--ink2)!important;text-decoration:none!important;cursor:pointer;white-space:nowrap}
+.cf-kt svg{width:15px;height:15px;color:var(--muted)}
+.cf-kt .cf-kdi{width:16px;height:16px;display:block}
+.cf-kt:hover{border-color:var(--r3);background:var(--r1);color:var(--ink)!important}
+.cf-kt[disabled]{opacity:.6;cursor:default}
+.cf-kxg{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:32px;padding:24px 28px}
+.cf-kxv{min-width:0;min-height:0;display:flex}
+.cf-kximg{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px;margin:0;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--bgc),#FBF7EA);cursor:zoom-in}
+.cf-kximg img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;background:#fff;border-radius:2px;box-shadow:0 0 0 1px rgba(20,27,77,.08),0 14px 30px -14px rgba(20,27,77,.4)}
+.cf-kximg:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.cf-kxsem{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--bgc),#FBF7EA)}
+.cf-kxsem .cf-frame{width:min(480px,100%)}
+.cf-kxi{min-width:0;min-height:0;display:flex;flex-direction:column}
+.cf-kxb{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;scrollbar-width:thin}
+.cf-kxb > *{flex-shrink:0}
+.cf-kxk{font-size:12.5px;font-weight:700;color:var(--vinho);line-height:1.3;margin:0 0 6px}
+.cf-kxb h2{font-size:22px;line-height:1.22;margin:0;color:var(--ink);letter-spacing:-.01em}
+.cf-kxb .cf-emi{font-size:14px;line-height:1.45;margin:6px 0 0;color:var(--ink2)}
+.cf-kxf{margin:16px 0 0;border-top:1px solid var(--line)}
+.cf-kxf div{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cf-kxf dt{font-size:13px;font-weight:600;color:var(--muted);margin:0}
 .cf-kxf dd{margin:0;font-size:14.5px;font-weight:600;color:var(--ink)}
-.cf-kxc{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.cf-kxc{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
 .cf-kxc.cf-on{border-color:var(--r3)}
 .cf-kchk{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
 .cf-kchk .cf-bx{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--r4);display:grid;place-items:center;background:#fff;color:#fff}
-.cf-kchk .cf-bx svg{width:15px;height:15px}
+.cf-kchk .cf-bx svg{width:14px;height:14px}
 .cf-kxc.cf-on .cf-kchk .cf-bx{background:var(--navy);border-color:var(--navy)}
-.cf-kchk b{display:block;font-size:14.5px}
-.cf-kchk small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
-.cf-ksol{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 12px 48px;background:var(--r1);border-top:1px solid var(--r2);font-size:14px;font-weight:600;color:var(--ink)}
+.cf-kchk b{display:block;font-size:14.5px;line-height:1.3}
+.cf-kchk small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.cf-ksol{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 10px 48px;background:var(--r1);border-top:1px solid var(--r2);font-size:14px;font-weight:600;color:var(--ink)}
 .cf-seg{display:inline-flex;background:#fff;border:1px solid var(--r3);border-radius:9px;padding:2px}
 .cf-seg button{border:0;background:transparent;padding:5px 16px;border-radius:7px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer}
 .cf-seg button.cf-on{background:var(--navy);color:#fff}
-.cf-kxmem{display:flex;flex-direction:column;gap:10px}
-.cf-kxst{display:flex;align-items:center;gap:10px}
-.cf-kxst i{flex:1;border-top:1px dashed var(--line)}
-.cf-kxmem .cf-polas{display:flex;gap:10px;flex-wrap:wrap}
-.cf-kxmem .cf-pola{width:104px;position:relative}
+.cf-kxmem{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.cf-kxst{margin:0;font-size:14px!important;line-height:1.3;font-weight:700;color:var(--vinho)}
+.cf-kxmem .cf-postit{background:var(--r1)}
+.cf-kxmem .cf-polas{display:flex;gap:8px;flex-wrap:wrap}
+.cf-kxmem .cf-pola{width:88px;position:relative}
 .cf-kxmem .cf-pola .cf-memo{position:absolute;top:4px;right:4px}
-.cf-kxadd{margin-top:auto;padding-top:6px}
-.cf-klink{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:4px 2px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
-.cf-klink svg{width:14px;height:14px}
+.cf-kxmem .cf-mi{margin:0}
+.cf-kxb > .cf-mi{margin-top:14px}
+.cf-kxadd{flex:none;display:flex;align-items:center;min-height:36px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.cf-klink{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:4px 0;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+.cf-klink svg{width:15px;height:15px;color:var(--mag)}
 .cf-klink:hover{color:var(--vinho)}
-.cf-kmm{display:flex;gap:6px;flex-wrap:wrap}
-.cf-kzv{position:fixed;inset:0;z-index:9100;background:rgba(14,20,58,.9);display:flex;align-items:center;justify-content:center;padding:28px;cursor:zoom-out}
-.cf-kzv img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:3px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.cf-kzv .cf-round{position:absolute;top:16px;right:16px}
-.cf-kxed{display:flex;flex-direction:column;width:min(640px,calc(100vw - 48px));height:auto;max-height:calc(100vh - 48px)}
-.cf-kxed .cf-db{overflow:auto}
-.cf-kt .cf-kdi{width:15px;height:15px;display:block}
-.cf-kxb > *{flex-shrink:0}
-.cf-kxb > .cf-kxadd{flex-shrink:1}
-.cf-kst .cf-years{flex:1;height:auto;min-height:132px}
-.cf-kxtools .cf-kt{font-size:12.5px!important;font-weight:600!important;color:var(--ink2)!important;text-decoration:none!important}
-.cf-kxtools a.cf-kt{font-size:12.5px!important;font-weight:600!important;color:var(--ink2)!important;text-decoration:none!important}
-.cf-kx{height:min(720px,calc(100vh - 40px))}
-.cf-kxb{padding:18px 22px 18px;gap:12px}
-.cf-kxb h2{font-size:22px;margin-top:-7px}
-.cf-kxb .cf-emi{font-size:14px;margin-top:-5px}
-.cf-kxf div{padding:8px 13px}
-.cf-kxf dd{font-size:14px}
-.cf-kchk{padding:10px 13px}
-.cf-ksol{padding:8px 13px 10px 47px}
-.cf-kxh{padding:12px 16px}
-.cf-kmm{align-items:center;gap:5px;flex-wrap:nowrap}
-.cf-kmm .cf-btn{padding:4px 9px;font-size:12.5px;gap:5px}
-.cf-kmm .cf-btn svg{width:13px;height:13px}
-.cf-kmx{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
-.cf-kmx svg{width:13px;height:13px}
+.cf-kmm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cf-kmm .cf-btn{height:32px;padding:0 11px;font-size:13px;gap:6px}
+.cf-kmm .cf-btn svg{width:14px;height:14px}
+.cf-kmx{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;margin-left:2px}
+.cf-kmx svg{width:14px;height:14px}
 .cf-kmx:hover{background:var(--r1);color:var(--vinho)}
+.cf-kzv{position:fixed;inset:0;z-index:9100;background:rgba(14,20,58,.94);display:flex;align-items:center;justify-content:center;padding:32px 72px;cursor:zoom-out}
+.cf-kzv img{max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:2px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.cf-kzv .cf-round{position:absolute;top:18px;right:18px}
+.cf-kxed{width:min(640px,calc(100vw - 48px));height:auto;max-height:calc(100vh - 40px)}
+.cf-kxed .cf-db{overflow:auto;padding:22px 28px}
+.cf-kfoot{border-top:1px solid var(--line);padding:12px 20px 14px}
+.cf-kar{display:flex;gap:8px}
+.cf-kar .cf-round{width:34px;height:34px}
+.cf-kst .cf-legend{margin-top:16px}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1223,29 +1222,34 @@
 .cf-alq .cf-alqt{font-size:15.5px}
 .cf-ebx{display:none}
 .cf-alside .cf-alq .cf-alta{height:auto;min-height:var(--txhm,216px)}
-.cf-khead{flex-wrap:wrap}
-.cf-khead h1{white-space:normal}
-.cf-kbar .cf-search{flex:1 1 100%}
-.cf-kstats{grid-template-columns:1fr}
-.cf-kvg{grid-template-columns:1fr;gap:16px}
-.cf-kx{left:0;top:auto;bottom:0;transform:none;width:100%;height:calc(100vh - 28px);border-radius:18px 18px 0 0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
-.cf-kxv{border-right:0;border-bottom:1px solid var(--line);max-height:44vh}
-.cf-kximg{padding:16px 14px 4px}
-.cf-kxtools{padding:6px 10px 12px}
-.cf-kxb{padding:18px}
-.cf-kxb h2{font-size:21px}
-.cf-ksol{padding-left:14px;flex-wrap:wrap}
-.cf-kmm{flex-wrap:wrap}
+.cf-kfoot{flex-direction:row;align-items:center;gap:12px}
 .cf-khead{position:relative;display:block}
+.cf-khead h1{white-space:normal}
 .cf-kdrive{position:absolute;top:-5px;right:0;padding:6px 10px 6px 9px;font-size:13px}
+.cf-kbar .cf-search{flex:1 1 100%}
 .cf-kbar .cf-grow{display:none}
 .cf-kbar .cf-btn{flex:1 1 100%;justify-content:center}
 .cf-kbar .cf-btn.cf-p{order:1}
 .cf-kbar .cf-btn:not(.cf-p){order:2}
+.cf-kstats{grid-template-columns:1fr}
+.cf-kvg{grid-template-columns:1fr;gap:16px}
 .cf-kcol .cf-ktb{padding:12px 14px}
 .cf-kcol .cf-ctabs{overflow-x:auto!important;max-width:100%;flex:none;scrollbar-width:none}
 .cf-kcol .cf-ctabs::-webkit-scrollbar{display:none}
 .cf-kcol .cf-ctabs button{flex:none}
+.cf-kx{left:0;top:auto;bottom:0;transform:none;width:100%;height:calc(100vh - 24px);border-radius:18px 18px 0 0}
+.cf-kxh{flex-wrap:wrap;row-gap:10px;padding:12px 14px 12px 16px}
+.cf-kxsep{display:none}
+.cf-kxa{order:5;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cf-kxg{display:flex;flex-direction:column;gap:20px;overflow:auto;padding:16px}
+.cf-kxv{flex:none}
+.cf-kximg{padding:12px}
+.cf-kximg img{max-height:46vh}
+.cf-kxi{flex:none}
+.cf-kxb{overflow:visible}
+.cf-kxb h2{font-size:21px}
+.cf-ksol{padding-left:14px;flex-wrap:wrap}
+.cf-kzv{padding:56px 12px 12px}
 }
 @media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 216px!important;gap:14px}.cf-top2 .cf-bento{gap:10px;margin:14px 16px 16px}.cf-top2 .cf-ch.cf-pad{padding:16px 16px 0}.cf-vitrola .cf-platter{width:168px;height:168px}.cf-vitrola .cf-record{width:150px;height:150px}.cf-vitrola .cf-record .cf-lbl{width:72px;height:72px}.cf-vitrola .cf-vfoot{padding:12px 14px 16px;gap:6px}.cf-vitrola .cf-vfoot .cf-btn{font-size:12.5px;padding:7px 4px}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}}
 @media (max-height:520px) and (min-width:761px){.cf-alh{padding:12px 24px 8px}.cf-alcorpo{padding-top:12px}.cf-alm{padding:10px}.cf-alside .cf-alq .cf-alta{height:189px;font-size:14px;line-height:21px}.cf-alside{gap:8px}.cf-alpal{height:38px}.cf-alq{padding:9px 16px}}
@@ -1508,12 +1512,12 @@ function certPage(){
         <div class="acts"><button class="btn p sm" data-act="abrir" data-id="${f.id}">Abrir certificado</button></div></div></div></section>`;
   return `<div class="kpg">
   <div class="khead"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
-    <p class="lede">Cada certificado com a sua história: fotos, pensamentos e a música do dia.</p></div>
+    <p class="lede">Cada certificado com a sua história: fotos, comentários e pensamentos.</p></div>
     <a class="kdrive" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20"><span>Pasta no Drive</span>${I.ext}</a></div>
   <div class="kbar"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><span class="grow"></span><button class="btn" data-act="curriculo">${I.copy}Lista para o currículo</button><button class="btn p" data-act="subir">${I.up}Subir certificado</button></div>
   ${vit}
   <div class="kstats">
-    <section class="card kst"><div class="eb">Atividades complementares</div><h2>Horas complementares</h2>
+    <section class="card kst"><div class="eb">Contagem para o SOL</div><h2>Horas complementares</h2>
       <div class="khr"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
         <div class="kln"><div><span class="kd kdok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd kdpe"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
       <p class="knote">${!comp.length ? "Marque <b>Horas complementares</b> no certificado aberto para ele entrar nesta conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} <b>falta${falta.length>1?"m":""} enviar ao SOL</b>.` : tot >= meta ? "<b>Meta cumprida.</b> Tudo enviado ao SOL." : "Tudo enviado ao SOL."}</p></section>
@@ -1526,8 +1530,8 @@ function certPage(){
       <div class="kfil"><button class="sw ${U.puc?"on":""}" data-act="puc"><i></i>Só PUC-GO</button>
       <select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
       <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div></div>
-    <div class="railw"><button class="round arrow l" data-act="rl">${I.l}</button><div class="rail" data-rail>${railHtml()}</div><button class="round dk arrow r" data-act="rr">${I.r}</button></div>
-    <div class="cfoot"><span>Arraste para o lado ou use as setas · os anos ficam marcados na linha</span>${pins.length ? "<span></span>" : `<span>${I.pin.replace("<svg",'<svg style="width:12px;height:12px;vertical-align:-1px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine</span>`}</div>
+    <div class="railw"><div class="rail" data-rail>${railHtml()}</div></div>
+    <div class="cfoot kfoot"><span>${pins.length ? "Arraste para o lado ou use as setas para ver os outros anos" : `${I.pin.replace("<svg",'<svg style="width:13px;height:13px;vertical-align:-2px;color:var(--r5)"')} Fixe um certificado para ele ir para a vitrine`}</span><span class="kar"><button class="round" data-act="rl" title="Anteriores">${I.l}</button><button class="round dk" data-act="rr" title="Próximos">${I.r}</button></span></div>
   </section></div>`;
 }
 
@@ -1537,40 +1541,44 @@ function drawer(){
   const k = CAT[c.cat] || CAT.ou;
   if (U.edit) return `<div class="dim" data-act="fecharCert"></div><aside class="kx kxed"><div class="kxh"><b>Editar certificado</b><span class="grow"></span><button class="round" data-act="cancelEdit">${I.x}</button></div>
     <div class="db">${formCert(c)}<div class="acts"><button class="btn p" data-act="salvarEdit">Salvar</button><button class="btn g" data-act="cancelEdit">Cancelar</button><span class="grow"></span><button class="btn sm g" style="color:#B3261E" data-act="excluirCert">${I.trash}Excluir certificado</button></div></div></aside>`;
-  const notas = c.notas || [], mus = c.musicas || [], fs = certFotos(c);
+  const notas = c.notas || [], fs = certFotos(c);
   const pastaLig = pastas().find(p => p.certId === c.id);
-  const temMem = fs.length + notas.length + mus.length > 0;
+  const nMem = fs.length + notas.length, temMem = nMem > 0;
+  const verMem = !!U.addMem || (U.kxMem && temMem);
   const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
   const arq = c.arquivo && c.arquivo.id;
   const nomeArq = (c.arquivo && c.arquivo.nome) || "certificado";
   const add = U.addMem;
   const addForm = add === "comentario" || add === "pensamento" ? `<div class="mi" style="flex-direction:column;align-items:stretch"><span class="field"><span>${add === "comentario" ? "Comentário" : "Pensamento"}</span><textarea class="inp" data-in="memtxt" placeholder="${add === "comentario" ? "O que aconteceu, como foi…" : "Uma frase para lembrar"}"></textarea></span><div class="acts"><button class="btn p sm" data-act="salvarNota">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>`
-    : add === "musica" ? `<div class="mi" style="flex-direction:column;align-items:stretch">${musField("cert")}<div class="acts"><button class="btn p sm" data-act="salvarMus">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>` : "";
-  const menuMem = U.memMenu ? `<div class="kmm"><button class="btn sm" data-act="pickCert">${I.cam}Foto</button><button class="btn sm" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="btn sm" data-act="addMem" data-t="musica">${I.mus}Música</button><button class="kmx" data-act="memMenu" title="Fechar">${I.x}</button></div>` : "";
-  const memorias = !temMem ? "" : `<section class="kxmem"><div class="kxst"><span class="eb">Memórias</span><i></i></div>
+    : "";
+  const menuMem = U.memMenu ? `<div class="kmm"><button class="btn sm" data-act="pickCert">${I.cam}Foto</button><button class="btn sm" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="kmx" data-act="memMenu" title="Fechar">${I.x}</button></div>` : "";
+  const memorias = !temMem ? "" : `<section class="kxmem"><h3 class="kxst">Memórias deste certificado</h3>
       ${fs.length ? `<div class="polas">${fs.map(id => `<div class="pola"><img src="${esc(url(S.fotos[id].assetId))}" alt=""><button class="memo" data-act="tirarFoto" data-id="${id}" title="Tirar">${I.x}</button></div>`).join("")}</div>` : ""}
       ${pastaLig ? `<div class="link"><span>${I.fold.replace("<svg",'<svg style="width:18px;height:18px"')}</span><div><small class="muted" style="font-weight:600">Pasta ligada</small><br><b>${esc(pastaLig.nome)}</b></div></div>` : ""}
       ${notas.map((n,i) => n.tipo === "pensamento"
         ? `<div class="mi postit"><span class="ic" style="--c:var(--mag);--bgc:#fff">${I.idea}</span><div style="flex:1"><small>Pensamento</small><p>“${esc(n.texto)}”</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`
         : `<div class="mi" style="--c:var(--azul);--bgc:var(--azulc)"><span class="ic">${I.note}</span><div style="flex:1"><small>Comentário${n.data?" · "+br(n.data):""}</small><p>${esc(n.texto)}</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`).join("")}
-      ${mus.map((m,i) => musRow(m, `<button class="qx" data-act="tirarMus" data-i="${i}" title="Tirar">${I.x.replace("<svg",'<svg style="width:14px;height:14px"')}</button>`)).join("")}</section>`;
+</section>`;
   const viewer = capa
-    ? `<button class="kximg" data-act="kxZoom" title="Ver em tela cheia"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
+    ? `<button class="kximg" data-act="kxZoom" title="Clique para ampliar"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
+  const acoes = arq ? `<div class="kxa"><a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button></div><span class="kxsep"></span>` : "";
   return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg}" role="dialog" aria-label="${esc(c.titulo)}">
-    <div class="kxv">${viewer}
-      ${arq ? `<div class="kxtools">${capa ? `<button class="kt" data-act="kxZoom">${I.expand}Ampliar</button>` : ""}<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "No Drive" : "Salvar no Drive"}</button></div>` : ""}</div>
-    <div class="kxi">
-      <div class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div>
-      <div class="kxb">
-        <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
-        <h2>${esc(c.titulo)}</h2>
-        <p class="emi">${esc(c.emissor || "Emissor não informado")}</p>
-        <dl class="kxf"><div><dt>Data</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Categoria</dt><dd>${esc(k.n)}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
-        <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Este certificado conta como atividade complementar</small></span></button>
-          ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol==="nao"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
-        ${memorias}${addForm}
-        <div class="kxadd">${menuMem || `<button class="klink" data-act="memMenu">${I.plus}Adicionar memória</button>`}</div>
+    <header class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
+    <div class="kxg">
+      <div class="kxv">${viewer}</div>
+      <div class="kxi">
+        <div class="kxb">
+          ${verMem ? `<div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2>${memorias}${addForm}` : `
+          <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
+          <h2>${esc(c.titulo)}</h2>
+          <p class="emi">${esc(c.emissor || "Emissor não informado")}</p>
+          <dl class="kxf"><div><dt>Emitido em</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
+          <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Conta como atividade complementar</small></span></button>
+            ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol==="nao"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
+`}
+        </div>
+        <div class="kxadd">${menuMem || `${temMem ? `<button class="klink" data-act="kxMem">${verMem ? I.l + "Voltar às informações" : I.note + `Ver memórias (${nMem})`}</button><span class="grow"></span>` : ""}<button class="klink" data-act="memMenu">${I.plus}Adicionar memória</button>`}</div>
       </div>
     </div></aside>${U.kxZoom && capa ? `<div class="kzv" data-act="kxZoomX"><img src="${esc(url(capa))}" alt=""><button class="round" data-act="kxZoomX" title="Fechar">${I.x}</button></div>` : ""}`;
 }
@@ -2198,8 +2206,9 @@ async function onAct(act, el, ev){
   const id = el.dataset.id;
   switch (act) {
     /* certificados */
-    case "abrir": U.cert = id; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; break;
-    case "fecharCert": U.cert = null; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; break;
+    case "abrir": U.cert = id; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; U.kxMem = false; break;
+    case "fecharCert": U.cert = null; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; U.kxMem = false; break;
+    case "kxMem": U.kxMem = !U.kxMem; U.addMem = null; U.memMenu = false; break;
     case "memMenu": U.memMenu = !U.memMenu; U.addMem = null; break;
     case "kxZoom": U.kxZoom = true; break;
     case "kxZoomX": U.kxZoom = false; break;
@@ -2251,7 +2260,7 @@ async function onAct(act, el, ev){
     case "salvarNota": {
       const t = ($('[data-in="memtxt"]', root.cert) || {}).value || ""; if (!t.trim()) return;
       const c = S.certs[U.cert]; c.notas = (c.notas || []).concat([{ tipo:U.addMem, texto:t.trim(), data:today() }]);
-      await put("certificados", c.id, { notas:c.notas }); U.addMem = null; break;
+      await put("certificados", c.id, { notas:c.notas }); U.addMem = null; U.kxMem = true; break;
     }
     case "salvarMus": {
       const m = U.am.cert && U.am.cert.m; if (!m) { toast("Cole o link do Apple Music e toque em Buscar"); return; }
