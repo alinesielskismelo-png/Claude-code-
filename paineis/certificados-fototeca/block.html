@@ -33,7 +33,6 @@
 .cf-tag .cf-d{width:7px;height:7px;border-radius:50%;background:var(--c)}
 .cf-tag.cf-puc{background:var(--navy);color:#fff;padding-left:4px}
 .cf-seal{width:15px;height:15px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;font-size:7px;font-weight:800}
-.cf-hrs{font-size:11.5px;font-weight:700;color:var(--ink2);background:var(--trilho);border-radius:6px;padding:1px 7px}
 .cf-frame{background:#fff;border-radius:6px;padding:7%;box-shadow:0 1px 2px rgba(20,27,77,.08),0 12px 24px -14px rgba(20,27,77,.35);position:relative;border:1px solid #F1EBDD}
 .cf-paper{aspect-ratio:1.414;background:linear-gradient(160deg,#FFFEFA,#FBF6EC);position:relative;overflow:hidden;container-type:inline-size;border:1px solid #EFE7D6}
 .cf-paper .cf-in{position:absolute;inset:6%;border:1px solid var(--fc);outline:1px solid color-mix(in srgb,var(--fc) 45%,transparent);outline-offset:-5px;padding:8% 9% 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3cqw;font-family:"Cormorant Garamond",Georgia,serif}
@@ -59,7 +58,6 @@
 .cf-round svg{width:15px;height:15px}
 .cf-round.cf-dk{background:var(--navy);color:#fff;border-color:var(--navy)}
 .cf-horas{display:flex;gap:16px;align-items:center}
-.cf-years{display:flex;align-items:flex-end;gap:14px;height:110px;padding-top:6px}
 .cf-yb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
 .cf-yb .cf-col{width:100%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:7px 7px 3px 3px;overflow:hidden}
 .cf-yb .cf-col i{display:block;background:var(--c)}
@@ -99,13 +97,6 @@
 .cf-pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .cf-pola em{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:11px;color:var(--ink2);font-style:italic}
 .cf-add{border:1.5px dashed var(--r4);background:var(--r1);color:var(--vinho);border-radius:10px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:12.5px}
-.cf-mi{border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:#fff;display:flex;gap:12px;align-items:flex-start}
-.cf-mi .cf-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--bgc);color:var(--c)}
-.cf-mi .cf-ic svg{width:16px;height:16px}
-.cf-mi small{color:var(--muted);font-size:12px;font-weight:600;display:block}
-.cf-mi p{margin:2px 0 0;font-size:14.5px}
-.cf-postit{background:var(--amarelo);border-color:#F3E3B2;box-shadow:inset 4px 0 0 var(--mag)}
-.cf-postit p{font-style:italic;color:var(--vinho);font-weight:600}
 .cf-vin{display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 14px 10px 10px;background:linear-gradient(110deg,var(--navy),#3A2E78 75%,#7A3270);color:#fff}
 .cf-vin .cf-rec{width:52px;height:52px;border-radius:50%;flex:none;background:radial-gradient(circle,#fff 0 2px,var(--r4) 2.5px 9px,#0c1030 9.5px 10.5px,transparent 11px),repeating-radial-gradient(circle,#11163a 0 1.5px,#232a5c 1.5px 3px);box-shadow:0 0 0 2px rgba(255,255,255,.15)}
 .cf-vin b{display:block;font-size:14.5px}
@@ -227,7 +218,6 @@
 .cf-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
 .cf-search{min-width:210px}
 .cf-vit{display:flex;flex-direction:column}
-.cf-years{height:84px}
 .cf-yb .cf-col i{height:calc(var(--h)*1px)}
 .cf-folder .cf-front b{padding-right:52px}
 .cf-dim{z-index:50}
@@ -256,7 +246,6 @@
 .cf-paper .cf-ros{flex:none;width:8cqw;height:8cqw;margin:0 4cqw;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle,#fff 0 46%,transparent 47%),repeating-conic-gradient(var(--fc) 0 10deg,color-mix(in srgb,var(--fc) 55%,#fff) 10deg 20deg);box-shadow:0 0 0 .5px var(--fc)}
 .cf-paper .cf-ros b{font-size:3cqw;color:var(--fc);line-height:1}
-.cf-years{height:132px;gap:10px;border-bottom:1px dashed var(--r3);padding-bottom:0;align-items:flex-end}
 .cf-yb{gap:5px;position:relative}
 .cf-yb em{font-style:normal;font-size:12px;font-weight:800;color:var(--ink2)}
 .cf-yb .cf-col{max-width:26px;gap:2px;border-radius:999px;box-shadow:none!important;flex-direction:column-reverse}
@@ -264,9 +253,7 @@
 .cf-yb.cf-on .cf-col{outline:2px solid var(--mag);outline-offset:3px}
 .cf-yb.cf-on em{color:var(--mag)}
 .cf-yb span{margin-top:6px;margin-bottom:-26px}
-.cf-years{margin-bottom:28px}
 .cf-yb.cf-zero .cf-col{height:3px;width:26px;background:repeating-linear-gradient(90deg,var(--r3) 0 4px,transparent 4px 7px)}
-.cf-hrs.cf-no{background:transparent;border:1px dashed var(--r4);color:var(--vinho);font-weight:600}
 .cf-bento{display:grid;grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;height:400px;margin:4px 22px 20px}
 .cf-bt{margin:0;background:#fff;border-radius:14px;padding:8px 8px 0;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.05),0 14px 24px -18px rgba(60,20,50,.5);border-top:4px solid var(--tc,var(--r3));min-height:0}
 .cf-bt:first-child{grid-row:span 2}
@@ -985,18 +972,6 @@
 .cf-kstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .cf-kmeta{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
 .cf-kmeta .cf-metain{width:64px;height:32px;box-sizing:border-box;padding:0 8px;text-align:center;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--ink)}
-.cf-khn{display:flex;align-items:baseline;gap:8px}
-.cf-khn b{font-size:36px;line-height:1;font-weight:800;color:var(--ink);letter-spacing:-.02em}
-.cf-khn b small{font-size:20px;font-weight:800;margin-left:1px}
-.cf-khn span{font-size:14px;color:var(--muted);font-weight:600}
-.cf-khn em{margin-left:auto;font-style:normal;font-size:14px;font-weight:700;color:var(--vinho)}
-.cf-kpb{display:flex;height:10px;margin-top:14px;border-radius:999px;background:var(--trilho);overflow:hidden}
-.cf-kpb i{display:block;height:100%}
-.cf-kpb .cf-ok{background:#2E8B6A}
-.cf-kpb .cf-pe{background:var(--mag)}
-.cf-kln{display:flex;align-items:center;gap:24px;margin-top:14px;font-size:13.5px;color:var(--ink2)}
-.cf-kln > span{display:inline-flex;align-items:center;gap:8px}
-.cf-kln b{color:var(--ink);margin-left:2px}
 .cf-kd{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .cf-kd.cf-kdok{background:#2E8B6A}
 .cf-kd.cf-kdpe{background:var(--mag)}
@@ -1005,7 +980,6 @@
 .cf-kpfi.cf-alerta{background:var(--r2);color:var(--vinho)}
 .cf-kpuc{flex:none;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 5px;border-radius:999px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
 .cf-kyr .cf-kpbody{justify-content:flex-end;padding-bottom:12px}
-.cf-kyr .cf-years{display:flex;align-items:flex-end;gap:0;height:120px;margin:0;padding:0;border-bottom:1px solid var(--line)}
 .cf-kyr .cf-yb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;border:0;background:transparent;padding:0;cursor:pointer;position:relative}
 .cf-kyr .cf-yb em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--ink2);line-height:1}
 .cf-kyr .cf-yb .cf-col{width:28px;max-width:none;display:flex;flex-direction:column-reverse;gap:2px;border-radius:6px 6px 0 0;overflow:hidden;outline:0}
@@ -1059,12 +1033,9 @@
 .cf-kcs{min-height:24px;margin-top:10px;display:flex;align-items:center}
 .cf-kcs .cf-solc{margin:0}
 .cf-kcb footer{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink2)}
-.cf-kcb footer .cf-dt{display:inline-flex;align-items:center;gap:6px}
 .cf-kcb footer svg{width:14px;height:14px;color:var(--r5)}
 .cf-kcb .cf-mem{display:inline-flex;gap:8px;padding:0;color:var(--ink2)}
 .cf-kcb .cf-mem span{display:inline-flex;align-items:center;gap:4px}
-.cf-kcb .cf-hrs{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:6px;background:var(--trilho);color:var(--ink);font-size:12px;font-weight:700}
-.cf-kcb .cf-hrs.cf-no{background:transparent;border:1px dashed var(--r4);color:var(--vinho);font-weight:600}
 .cf-solc{display:inline-flex;align-items:center;gap:5px;height:22px;box-sizing:border-box;font-size:11.5px;font-weight:700;border-radius:999px;padding:0 9px 0 7px;white-space:nowrap}
 .cf-solc svg{width:12px;height:12px}
 .cf-solc.cf-solok{background:#E3F3EC;color:#22684F}
@@ -1117,15 +1088,11 @@
 .cf-seg{display:inline-flex;background:#fff;border:1px solid var(--r3);border-radius:9px;padding:2px}
 .cf-seg button{height:28px;border:0;background:transparent;padding:0 14px;border-radius:7px;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
 .cf-seg button.cf-on{background:var(--navy);color:#fff}
-.cf-kxb > .cf-mi + .cf-kxmem{margin-top:24px}
 .cf-kxmem{margin-top:16px;display:flex;flex-direction:column;gap:8px}
 .cf-kxst{margin:0 0 4px;font-size:13px!important;line-height:1.3;font-weight:700;color:var(--vinho)}
-.cf-kxmem .cf-postit{background:var(--r1);border-color:var(--r2);box-shadow:none}
 .cf-kxmem .cf-polas{display:flex;gap:8px;flex-wrap:wrap}
 .cf-kxmem .cf-pola{width:88px;position:relative}
 .cf-kxmem .cf-pola .cf-memo{position:absolute;top:4px;right:4px}
-.cf-kxmem .cf-mi{margin:0;padding:16px;align-items:flex-start}
-.cf-kxb > .cf-mi{margin-top:12px}
 .cf-kxadd{display:flex;align-items:center;gap:8px}
 .cf-klink{display:inline-flex;align-items:center;gap:8px;height:36px;border:0;background:transparent;padding:0;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer}
 .cf-klink svg{width:15px;height:15px;color:var(--mag)}
@@ -1146,7 +1113,6 @@
 .cf-kxed .cf-db{overflow:auto;padding:22px 28px}
 .cf-krail{scroll-padding-inline:24px}
 .cf-kvg > *{min-width:0}
-.cf-kln > span{white-space:nowrap}
 .cf-root .cf-kb{font-size:14px;font-weight:600}
 .cf-root .cf-kbw{font-size:13.5px;font-weight:700}
 .cf-root .cf-klink{font-size:13.5px;font-weight:600}
@@ -1154,6 +1120,152 @@
 .cf-root .cf-kmi{font-size:13.5px;font-weight:600}
 .cf-root .cf-kx .cf-btn{font-size:13.5px;font-weight:600}
 .cf-root .cf-kmx{margin:0 0 0 auto;padding:0;place-items:center end}
+.cf-kpg{--muted:#585C7C;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#D9DCEC;--nv4:#AEB4D4}
+.cf-kx{--muted:#585C7C;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#D9DCEC;--nv4:#AEB4D4}
+.cf-kpg .cf-eb{font-size:14px}
+.cf-kx .cf-eb{font-size:14px}
+.cf-kpg .cf-tag{font-size:12.5px;padding:3px 10px}
+.cf-kx .cf-tag{font-size:12.5px;padding:3px 10px}
+.cf-kph h2{font-size:22px}
+.cf-kph h2 small{font-size:16px;color:var(--ink2)}
+.cf-kpf{font-size:14px}
+.cf-kbar .cf-kb:not(.cf-kbp){background:var(--r1);border-color:var(--r3);color:var(--vinho)}
+.cf-kbar .cf-kb:not(.cf-kbp):hover{background:var(--r2);border-color:var(--r4)}
+.cf-kbar .cf-kb:not(.cf-kbp) svg{color:var(--vinho)}
+.cf-kpic{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;background:#fff}
+.cf-kvimg{width:300px;height:212px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.cf-kvimg .cf-kpic{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 22px 40px -16px rgba(0,0,0,.6)}
+.cf-kvimg > .cf-frame{width:100%}
+.cf-kvth{border-radius:5px}
+.cf-kvst{font-size:14px}
+.cf-kvtt b{font-size:13.5px}
+.cf-kvtt small{font-size:12.5px;color:rgba(255,255,255,.8)}
+.cf-kvinfo .cf-emi{font-size:14.5px;color:rgba(255,255,255,.84)}
+.cf-kfacts dt{font-size:13.5px}
+.cf-kfacts dd{font-size:16px}
+.cf-kvit .cf-solc{font-size:13px;height:28px;padding:0 12px}
+.cf-kximg img{border-radius:8px}
+.cf-khg{display:grid;grid-template-columns:128px minmax(0,1fr);gap:28px;align-items:center}
+.cf-kring{position:relative;width:128px;height:128px}
+.cf-kring svg{display:block;width:128px;height:128px}
+.cf-kring circle{fill:none;stroke-width:12}
+.cf-kring .cf-tr{stroke:var(--nv2)}
+.cf-kring .cf-ok{stroke:#2E8B6A}
+.cf-kring .cf-pe{stroke:var(--mag)}
+.cf-kringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cf-kringc b{font-size:28px;line-height:1;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.cf-kringc span{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.cf-kleg{margin:0;display:flex;flex-direction:column}
+.cf-kleg div{display:flex;align-items:center;justify-content:space-between;gap:12px;height:42px}
+.cf-kleg div + div{border-top:1px solid var(--line)}
+.cf-kleg dt{display:inline-flex;align-items:center;gap:10px;margin:0;font-size:14px;font-weight:600;color:var(--ink2)}
+.cf-kleg dd{margin:0;font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.cf-kd{width:10px;height:10px}
+.cf-kd.cf-kdre{background:var(--nv2);box-shadow:inset 0 0 0 1px var(--nv4)}
+.cf-kmeta{font-size:14px;color:var(--ink2)}
+.cf-kmeta .cf-metain{height:36px;width:68px;font-size:15px}
+.cf-kyr .cf-kpbody{padding:20px 24px;justify-content:center}
+.cf-kyrs{display:flex;flex-direction:column;gap:14px}
+.cf-kyrow{display:grid;grid-template-columns:44px minmax(0,1fr) 24px;align-items:center;gap:16px;width:100%;height:24px;padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
+.cf-kyl{font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.cf-kyt{display:flex;gap:2px;height:14px;border-radius:999px;background:var(--nv2);overflow:hidden}
+.cf-kyt i{display:block;height:100%;background:var(--c)}
+.cf-kyt i:last-child{border-radius:0 999px 999px 0}
+.cf-kyrow b{font-size:15px;font-weight:800;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.cf-kyrow.cf-zero .cf-kyl{color:var(--muted);font-weight:600}
+.cf-kyrow.cf-zero b{color:var(--muted);font-weight:600}
+.cf-kyrow:hover .cf-kyt{box-shadow:0 0 0 2px var(--r3)}
+.cf-kyrow.cf-on .cf-kyl{color:var(--mag)}
+.cf-kyrow.cf-on b{color:var(--mag)}
+.cf-kyrow.cf-on .cf-kyt{box-shadow:0 0 0 2px var(--mag)}
+.cf-klg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:14px;font-weight:600;color:var(--ink2)}
+.cf-klg span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.cf-klg i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.cf-klg b{color:var(--ink);font-weight:800}
+.cf-kcol .cf-kph h2{font-size:24px}
+.cf-ksel .cf-sel{height:40px;padding:0 34px 0 14px;font-size:14.5px;background-color:var(--r1);border:1px solid var(--r3);color:var(--ink);background-position:right 12px center}
+.cf-ksel .cf-sel:hover{border-color:var(--r4)}
+.cf-kcol .cf-ctabs{display:flex;gap:8px;background:transparent;padding:0;border-radius:0}
+.cf-kcol .cf-ctabs button{height:36px;padding:0 14px;border:1px solid var(--r3);background:var(--r1);border-radius:999px;font-size:14.5px;font-weight:600;color:var(--ink);gap:8px;box-shadow:none}
+.cf-kcol .cf-ctabs button:hover{border-color:var(--r4)}
+.cf-kcol .cf-ctabs button.cf-on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:none}
+.cf-kcol .cf-ctabs button.cf-on .cf-d{box-shadow:0 0 0 2px #fff}
+.cf-kcol .cf-ctabs small{font-size:13px;opacity:1;color:inherit;font-weight:800}
+.cf-kcol .cf-ctabs button:not(.cf-on) small{color:var(--ink2)}
+.cf-root .cf-kcol .cf-ctabs button{font-size:14.5px;font-weight:600}
+.cf-root .cf-kcol .cf-sw{font-size:14.5px;font-weight:600;color:var(--ink)}
+.cf-kr{width:36px;height:36px;background:var(--r1);border-color:var(--r3);color:var(--vinho)}
+.cf-kr:hover{background:var(--r2);border-color:var(--r4)}
+.cf-kyear{width:56px}
+.cf-kyear b{font-size:20px;padding-top:4px}
+.cf-kyear i{border-left:1.5px solid var(--r3)}
+.cf-kc{width:256px}
+.cf-kcm{height:200px;box-sizing:border-box;padding:40px 24px 16px;display:flex}
+.cf-kcpic{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.cf-kcpic .cf-kpic{box-shadow:0 10px 20px -12px rgba(20,27,77,.45)}
+.cf-kcpic > .cf-frame{width:204px;box-shadow:0 10px 20px -12px rgba(20,27,77,.45)}
+.cf-kcf{font-size:11.5px;height:22px;padding:0 8px}
+.cf-kcp{width:28px;height:28px}
+.cf-kcb{padding:16px 18px 18px}
+.cf-kcb h3{font-size:16.5px;min-height:43px}
+.cf-kcb p{font-size:14px;color:var(--ink2)}
+.cf-solc{font-size:12.5px;height:26px;padding:0 11px 0 9px}
+.cf-solc.cf-solpe{padding-left:11px}
+.cf-kcs{min-height:26px;margin-top:12px}
+.cf-kcb footer{display:grid;grid-template-columns:minmax(0,1fr) 64px 36px;align-items:center;gap:8px;margin-top:14px;padding-top:14px;font-size:14px;font-weight:600;color:var(--ink2)}
+.cf-kfi{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;min-width:0}
+.cf-kfi svg{width:15px;height:15px;flex:none;color:var(--r5)}
+.cf-kfm{justify-content:flex-end}
+.cf-kxb:has(> .cf-kxf){justify-content:space-between}
+.cf-kxhd{display:flex;flex-direction:column}
+.cf-kxk{font-size:14px;margin:0 0 8px}
+.cf-kxb h2{font-size:22px;line-height:1.28}
+.cf-kxb .cf-emi{font-size:14.5px;line-height:1.5;margin:8px 0 0;color:var(--ink2)}
+.cf-kxf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cf-kxf div{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;height:auto;padding:14px 0 14px 16px;border:0;border-left:1px solid var(--line)}
+.cf-kxf div:first-child{border-left:0;padding-left:0}
+.cf-kxf dt{font-size:13px;font-weight:600;color:var(--ink2)}
+.cf-kxf dd{font-size:16px;font-weight:800}
+.cf-kxc{margin-top:0;border:1px solid var(--nv3);background:var(--nv1)}
+.cf-kxc.cf-on{border-color:var(--nv3)}
+.cf-kchk{padding:14px 16px}
+.cf-kchk .cf-bx{border-color:var(--nv4);background:#fff}
+.cf-kchk b{font-size:14.5px}
+.cf-kchk small{font-size:13px;color:var(--ink2)}
+.cf-ksol{padding:0 8px 0 48px;height:52px;background:var(--nv2);border-top:1px solid var(--nv3);font-size:14px}
+.cf-seg{border-color:var(--nv3)}
+.cf-root .cf-seg button{font-size:13.5px;font-weight:600}
+.cf-kxmem{margin-top:24px;gap:12px}
+.cf-kxb > .cf-kmf + .cf-kxmem{margin-top:24px}
+.cf-kxst{font-size:14.5px!important;margin:0 0 4px}
+.cf-kmc{display:grid;grid-template-columns:36px minmax(0,1fr) 28px;gap:14px;align-items:start;padding:16px;border-radius:12px;border:1px solid var(--nv3);background:var(--nv1)}
+.cf-kmic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--navy);color:#fff}
+.cf-kmic svg{width:17px;height:17px}
+.cf-kmp{background:var(--r1);border-color:var(--r3)}
+.cf-kmp .cf-kmic{background:var(--vinho)}
+.cf-kmt small{display:block;font-size:13px;font-weight:600;color:var(--ink2);line-height:1.3}
+.cf-kmt p{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--ink)}
+.cf-kmp .cf-kmt p{font-style:italic}
+.cf-kmdel{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer;padding:0}
+.cf-kmdel svg{width:14px;height:14px}
+.cf-kmdel:hover{background:#fff;color:var(--vinho)}
+.cf-kmf{margin-top:24px;padding:16px;border-radius:12px;border:1px solid var(--nv3);background:var(--nv1)}
+.cf-kmf .cf-field span{font-size:13.5px;color:var(--ink)}
+.cf-kmf textarea{min-height:88px;font-size:15px}
+.cf-kmf .cf-acts{display:flex;gap:8px;margin-top:12px}
+.cf-kvtt b{-webkit-line-clamp:2;line-clamp:2}
+.cf-kvl{max-height:none}
+.cf-klg{display:flex;justify-content:space-between;gap:16px}
+.cf-ksel{align-items:center;gap:12px}
+.cf-kcol .cf-ksel .cf-sw{margin-right:4px;white-space:nowrap}
+.cf-kar{border-left:0;padding-left:0}
+.cf-klg{flex-wrap:nowrap;gap:8px;font-size:13.5px}
+.cf-klg span{gap:7px}
+.cf-kupic{height:220px;box-sizing:border-box;padding:16px;border-radius:12px;background:var(--r1);border:1px solid var(--r2);display:flex;align-items:center;justify-content:center}
+.cf-kupic .cf-kpic{box-shadow:0 10px 20px -12px rgba(20,27,77,.45)}
+.cf-kupic > .cf-frame{width:100%}
+.cf-kleg dt{white-space:nowrap}
+.cf-kleg dd{white-space:nowrap}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1351,10 +1463,29 @@
 .cf-kzv{padding:56px 12px 12px}
 .cf-krail{scroll-padding-inline:16px}
 .cf-kvimg{width:100%}
-.cf-kln{gap:16px}
 .cf-khc .cf-kph{flex-direction:column;gap:12px}
 .cf-klg{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
 .cf-kar{display:none}
+.cf-kvimg{height:auto}
+.cf-kvimg .cf-kpic{width:100%;max-height:none}
+.cf-khg{grid-template-columns:112px minmax(0,1fr);gap:20px}
+.cf-klg{grid-template-columns:1fr 1fr;gap:10px 16px}
+.cf-kyr .cf-kpbody{padding:16px}
+.cf-kcol .cf-ctabs{gap:8px}
+.cf-kc{width:256px}
+.cf-kxf div{padding:14px 0 14px 12px}
+.cf-kxf div:first-child{padding-left:0}
+.cf-ksol{padding:0 8px 0 48px}
+.cf-ksel{grid-template-columns:1fr 1fr;gap:8px}
+.cf-kcol .cf-ksel .cf-sw{grid-column:1/-1;justify-self:start;height:32px}
+.cf-klg{display:grid}
+.cf-khg{grid-template-columns:1fr;justify-items:center;gap:20px}
+.cf-kleg{width:100%}
+.cf-kxb{display:flex;flex-direction:column;gap:24px}
+.cf-kxb:has(> .cf-kxf){justify-content:flex-start}
+.cf-kxb > .cf-kxmem{margin-top:0}
+.cf-kxb > .cf-kmf{margin-top:0}
+.cf-kxi{padding-bottom:0}
 }
 @media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 216px!important;gap:14px}.cf-top2 .cf-bento{gap:10px;margin:14px 16px 16px}.cf-top2 .cf-ch.cf-pad{padding:16px 16px 0}.cf-vitrola .cf-platter{width:168px;height:168px}.cf-vitrola .cf-record{width:150px;height:150px}.cf-vitrola .cf-record .cf-lbl{width:72px;height:72px}.cf-vitrola .cf-vfoot{padding:12px 14px 16px;gap:6px}.cf-vitrola .cf-vfoot .cf-btn{font-size:12.5px;padding:7px 4px}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}}
 @media (max-height:520px) and (min-width:761px){.cf-alh{padding:12px 24px 8px}.cf-alcorpo{padding-top:12px}.cf-alm{padding:10px}.cf-alside .cf-alq .cf-alta{height:189px;font-size:14px;line-height:21px}.cf-alside{gap:8px}.cf-alpal{height:38px}.cf-alq{padding:9px 16px}}
@@ -1396,6 +1527,7 @@ const I = {
   next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>',
   zoomin:sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/>'),
   dl:sv('<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'),
+  clock:sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   cal:sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),
   award:sv('<circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/>'),
   trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
@@ -1414,6 +1546,8 @@ const CAT = {
   ou:{n:"Outros",s:"Outros",c:"#6E4C9A",bg:"#EEE6FA",fc:"#7B5DA8",k:"Declaração",d:"Monitoria, liga, voluntariado",ic:'<circle cx="12" cy="12" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>'},
 };
 const CK = ["ev","cu","ap","ou"];
+/* cores dos gráficos: tons da identidade, bem distintos entre si */
+const CHC = { ev:"#E0508E", cu:"#3E5AA8", ap:"#8E1B4C", ou:"#8B6CC4" };
 const FOLDC = [["#F3B3CB","#FDE3EF"],["#B9C9EC","#E7F0FB"],["#F6C3B4","#FDE9E3"],["#CDBCEB","#F1EBFB"],["#A9DAD4","#E5F5F3"]];
 const TAPE = ["#F8CFDE","#D6C8F0","#FDE0D2","#C8E1F5","#CFEDE6","#F5D3EA","#FBE5BE"];
 /* destaques: até 7 (pedido de 17/12/2026), a primeira grande e seis menores */
@@ -1556,6 +1690,11 @@ function paper(c){
     return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="pdfwait"><i></i><span>Preparando a imagem do certificado…</span></div></div></div>`;
   return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="in"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><span class="orn">✦</span><span class="k">${esc(c.tipoDoc || cat.k)}</span><span class="t">${esc(c.titulo || "Sem título")}</span><span class="cf">conferido a</span><span class="n">${NOME}</span></div><div class="ln"><i></i><span class="ros"><b>✦</b></span><i></i></div></div></div>`;
 }
+/* imagem do certificado na proporção real (foto ou 1ª página do PDF); sem imagem, o desenho */
+function pic(c){
+  const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
+  return capa ? `<img class="kpic" src="${esc(url(capa))}" alt="" decoding="async" loading="lazy">` : paper(c);
+}
 const tagCat = c => { const k = CAT[c.cat] || CAT.ou; return `<span class="tag" style="--c:${k.c};--bgc:${k.bg}"><i class="d"></i>${k.s}</span>`; };
 const tagPuc = c => c.puc ? '<span class="tag puc"><span class="seal">P</span>PUC-GO</span>' : "";
 const ftype = c => c.arquivo ? (c.arquivo.tipo === "img" ? (/png$/i.test(c.arquivo.nome||"") ? "PNG" : "JPG") : "PDF") : "—";
@@ -1571,10 +1710,10 @@ const solChip = c => !c.complementar ? "" : c.sol === "sim"
 function cc(c){
   const k = CAT[c.cat] || CAT.ou;
   return `<article class="kc" data-act="abrir" data-id="${c.id}" style="--bgc:${k.bg};--fc:${k.fc}">
-    <div class="kcm"><span class="kcf">${ftype(c)}</span><button class="kcp ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar dos destaques":"Fixar nos destaques"}">${I.pin}</button>${paper(c)}</div>
+    <div class="kcm"><span class="kcf">${ftype(c)}</span><button class="kcp ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar dos destaques":"Fixar nos destaques"}">${I.pin}</button><div class="kcpic">${pic(c)}</div></div>
     <div class="kcb"><div class="kct">${tagCat(c)}${tagPuc(c)}</div><h3>${esc(c.titulo)}</h3><p>${esc(c.emissor || "Emissor não informado")}</p>
       <div class="kcs">${solChip(c)}</div>
-      <footer><span class="dt">${I.cal}${br(c.data) || "sem data"}</span><span class="grow"></span>${memc(c)}<span class="hrs ${c.horas?"":"no"}">${c.horas ? c.horas + " h" : "sem carga"}</span></footer></div></article>`;
+      <footer><span class="kfi">${I.cal}${br(c.data) || "Sem data"}</span><span class="kfi">${I.clock}${c.horas ? c.horas + " h" : "—"}</span><span class="kfi kfm">${(c.notas||[]).length + certFotos(c).length ? I.note + ((c.notas||[]).length + certFotos(c).length) : ""}</span></footer></div></article>`;
 }
 function railHtml(){
   const l = filtrados();
@@ -1610,13 +1749,16 @@ function certPage(){
   const yrsData = [...new Set(all.map(c => yearOf(c.data)).filter(Boolean))].sort();
   const ylast = yrsData.length ? yrsData[yrsData.length-1] : new Date().getFullYear();
   const yrs = [ylast-3, ylast-2, ylast-1, ylast];
-  const ymx = Math.max(1, ...yrs.map(y => all.filter(c => yearOf(c.data) === y).length));
-  const ybar = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="yb ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}"><em>${l.length||""}</em><div class="col">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CAT[k].fc};height:${Math.max(8, Math.round(n / ymx * 92))}px"></i>` : ""; }).join("")}</div><span>${y}</span></button>`; };
   const pct = Math.min(100, Math.round(tot / meta * 100));
+  const R = 52, C = 2 * Math.PI * R, fa = Math.min(1, env / meta), fb = Math.max(0, Math.min(1 - fa, (tot - env) / meta));
+  const arc = (cls, f, off) => f > 0 ? `<circle class="${cls}" cx="64" cy="64" r="${R}" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off*C).toFixed(2)}"/>` : "";
+  const ring = `<div class="kring" role="img" aria-label="${tot} de ${meta} horas"><svg viewBox="0 0 128 128"><g transform="rotate(-90 64 64)"><circle class="tr" cx="64" cy="64" r="${R}"/>${arc("ok", fa, 0)}${arc("pe", fb, fa)}</g></svg><div class="kringc"><b>${pct}%</b><span>${tot} de ${meta} h</span></div></div>`;
+  const ymxr = Math.max(1, ...yrs.map(y => all.filter(c => yearOf(c.data) === y).length));
+  const yrow = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="kyrow ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}" title="Mostrar só ${y}"><span class="kyl">${y}</span><span class="kyt">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CHC[k]};width:${(n / ymxr * 100).toFixed(2)}%"></i>` : ""; }).join("")}</span><b>${l.length}</b></button>`; };
   const thumb = c => { const cp = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa); return cp ? `<img src="${esc(url(cp))}" alt="" loading="lazy">` : `<span class="kth0" style="--fc:${(CAT[c.cat]||CAT.ou).fc}">✦</span>`; };
   const vit = !f ? `<section class="kvit kvit0"><i class="karc"></i><div class="kv0"><div class="eb">Destaques <span class="sp">✦</span></div><h2>Seus certificados favoritos aparecem aqui</h2><p>Toque no alfinete de um certificado na coleção para fixá-lo nos destaques.</p></div></section>` : `<section class="kvit"><i class="karc"></i><i class="karc b"></i>
     <div class="kvg">
-      <button class="kvimg" data-act="abrir" data-id="${f.id}" title="Abrir certificado">${paper(f)}</button>
+      <button class="kvimg" data-act="abrir" data-id="${f.id}" title="Abrir certificado">${pic(f)}</button>
       <div class="kvinfo">
         <div class="eb">Destaques <span class="sp">✦</span></div>
         <div class="tags">${tagCat(f)}${tagPuc(f)}</div>
@@ -1631,7 +1773,7 @@ function certPage(){
     </div></section>`;
   const nota = !comp.length ? "Marque Horas complementares no certificado aberto para ele entrar na conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} ainda ${falta.length>1?"precisam":"precisa"} ir para o SOL.` : tot >= meta ? "Meta cumprida e tudo enviado ao SOL." : "Tudo enviado ao SOL.";
   return `<div class="kpg">
-  <header class="khead"><div class="kht"><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
+  <header class="khead"><div class="kht"><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Meus <em>certificados</em></h1>
     <p class="lede">Cada certificado com a sua história: fotos, comentários e pensamentos.</p></div>
     <a class="kdrive" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive"><img src="${DRIVE_ICO}" alt="" width="18" height="18"><span class="kdl">Pasta no Drive</span>${I.ext}</a></header>
   <div class="kbar"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><button class="kb" data-act="curriculo">${I.copy}<span class="kdk">Lista para o currículo</span><span class="kmb">Currículo</span></button><button class="kb kbp" data-act="subir">${I.up}Subir certificado</button></div>
@@ -1639,21 +1781,20 @@ function certPage(){
   <div class="kstats">
     <section class="kpanel khc"><header class="kph"><div><div class="eb">Contagem para o SOL</div><h2>Horas complementares</h2></div><label class="kmeta">Meta<input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></label></header>
       <div class="kpbody">
-        <div class="khn"><b>${tot}<small>h</small></b><span>de ${meta} h</span><em>${pct}%</em></div>
-        <div class="kpb" role="img" aria-label="${tot} de ${meta} horas"><i class="ok" style="width:${Math.min(100, env/meta*100)}%"></i><i class="pe" style="width:${Math.max(0, Math.min(100 - env/meta*100, (tot-env)/meta*100))}%"></i></div>
-        <div class="kln"><span><i class="kd kdok"></i>Enviadas ao SOL<b>${env} h</b></span><span><i class="kd kdpe"></i>Falta enviar<b>${tot-env} h</b></span></div>
+        <div class="khg">${ring}
+          <dl class="kleg"><div><dt><i class="kd kdok"></i>Enviadas ao SOL</dt><dd>${env} h</dd></div><div><dt><i class="kd kdpe"></i>Falta enviar</dt><dd>${tot-env} h</dd></div><div><dt><i class="kd kdre"></i>Faltam para a meta</dt><dd>${Math.max(0, meta-tot)} h</dd></div></dl></div>
       </div>
       <footer class="kpf"><span class="kpfi ${falta.length ? "alerta" : ""}">${falta.length ? I.up : I.check}</span>${nota}</footer></section>
     <section class="kpanel kyr"><header class="kph"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="kpuc"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></header>
-      <div class="kpbody"><div class="years">${yrs.map(ybar).join("")}</div></div>
-      <footer class="kpf klg">${CK.map(k => `<span style="--c:${CAT[k].fc}"><i></i>${CAT[k].s}</span>`).join("")}</footer></section>
+      <div class="kpbody"><div class="kyrs">${[...yrs].reverse().map(yrow).join("")}</div></div>
+      <footer class="kpf klg">${CK.map(k => `<span style="--c:${CHC[k]}"><i></i>${CAT[k].s}<b>${all.filter(c => c.cat === k).length}</b></span>`).join("")}</footer></section>
   </div>
   <section class="kpanel kcol">
     <header class="kph"><div><div class="eb">Coleção</div><h2>Todos os certificados <small>${all.length}</small></h2></div>
-      <div class="ksel"><select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
+      <div class="ksel"><button class="sw ${U.puc?"on":""}" data-act="puc"><i></i>Só PUC-GO</button><select class="sel" data-in="ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select>
       <select class="sel" data-in="ord"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div></header>
     <div class="ktb"><div class="ctabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all">Todos <small>${all.length}</small></button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" style="--c:${CAT[k].fc}"><i class="d"></i>${CAT[k].s} <small>${all.filter(c => c.cat===k).length}</small></button>`).join("")}</div>
-      <span class="grow"></span><button class="sw ${U.puc?"on":""}" data-act="puc"><i></i>Só PUC-GO</button>${filtrados().length > 3 ? `<span class="kar"><button class="kr" data-act="rl" title="Anteriores">${I.l}</button><button class="kr" data-act="rr" title="Próximos">${I.r}</button></span>` : ""}</div>
+      <span class="grow"></span>${filtrados().length > 3 ? `<span class="kar"><button class="kr" data-act="rl" title="Anteriores">${I.l}</button><button class="kr" data-act="rr" title="Próximos">${I.r}</button></span>` : ""}</div>
     <div class="krailw"><div class="krail" data-rail>${railHtml()}</div></div>
   </section></div>`;
 }
@@ -1672,15 +1813,15 @@ function drawer(){
   const arq = c.arquivo && c.arquivo.id;
   const nomeArq = (c.arquivo && c.arquivo.nome) || "certificado";
   const add = U.addMem;
-  const addForm = add === "comentario" || add === "pensamento" ? `<div class="mi" style="flex-direction:column;align-items:stretch"><span class="field"><span>${add === "comentario" ? "Comentário" : "Pensamento"}</span><textarea class="inp" data-in="memtxt" placeholder="${add === "comentario" ? "O que aconteceu, como foi…" : "Uma frase para lembrar"}"></textarea></span><div class="acts"><button class="btn p sm" data-act="salvarNota">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>`
+  const addForm = add === "comentario" || add === "pensamento" ? `<div class="kmf"><span class="field"><span>${add === "comentario" ? "Novo comentário" : "Novo pensamento"}</span><textarea class="inp" data-in="memtxt" placeholder="${add === "comentario" ? "O que aconteceu, como foi…" : "Uma frase para lembrar"}"></textarea></span><div class="acts"><button class="btn p sm" data-act="salvarNota">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>`
     : "";
   const menuMem = U.memMenu ? `<div class="kmm" role="menu"><button class="kmi" data-act="pickCert">${I.cam}Foto</button><button class="kmi" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="kmi" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="kmx" data-act="memMenu" title="Fechar">${I.x}</button></div>` : "";
   const memorias = !temMem ? "" : `<section class="kxmem"><h3 class="kxst">Memórias deste certificado</h3>
       ${fs.length ? `<div class="polas">${fs.map(id => `<div class="pola"><img src="${esc(url(S.fotos[id].assetId))}" alt=""><button class="memo" data-act="tirarFoto" data-id="${id}" title="Tirar">${I.x}</button></div>`).join("")}</div>` : ""}
       ${pastaLig ? `<div class="link"><span>${I.fold.replace("<svg",'<svg style="width:18px;height:18px"')}</span><div><small class="muted" style="font-weight:600">Pasta ligada</small><br><b>${esc(pastaLig.nome)}</b></div></div>` : ""}
       ${notas.map((n,i) => n.tipo === "pensamento"
-        ? `<div class="mi postit"><span class="ic" style="--c:var(--mag);--bgc:#fff">${I.idea}</span><div style="flex:1"><small>Pensamento</small><p>“${esc(n.texto)}”</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`
-        : `<div class="mi" style="--c:var(--azul);--bgc:var(--azulc)"><span class="ic">${I.note}</span><div style="flex:1"><small>Comentário${n.data?" · "+br(n.data):""}</small><p>${esc(n.texto)}</p></div><button class="memo" style="position:static" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`).join("")}
+        ? `<div class="kmc kmp"><span class="kmic">${I.idea}</span><div class="kmt"><small>Pensamento${n.data?" · "+br(n.data):""}</small><p>“${esc(n.texto)}”</p></div><button class="kmdel" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`
+        : `<div class="kmc"><span class="kmic">${I.note}</span><div class="kmt"><small>Comentário${n.data?" · "+br(n.data):""}</small><p>${esc(n.texto)}</p></div><button class="kmdel" data-act="tirarNota" data-i="${i}" title="Apagar">${I.x}</button></div>`).join("")}
 </section>`;
   const viewer = capa
     ? `<button class="kximg" data-act="kxZoom" title="Clique para ampliar"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
@@ -1696,10 +1837,10 @@ function drawer(){
     <div class="kxi">
       <div class="kxit"><div class="tags">${tagCat(c)}${tagPuc(c)}</div>${rounds}</div>
         <div class="kxb">
-          ${verMem ? `<div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2>${addForm}${memorias}` : `
-          <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
+          ${verMem ? `<div class="kxhd"><div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2></div>${addForm}${memorias}` : `
+          <div class="kxhd"><div class="kxk">${esc(c.tipoDoc || k.k)}</div>
           <h2>${esc(c.titulo)}</h2>
-          <p class="emi">${esc(c.emissor || "Emissor não informado")}</p>
+          <p class="emi">${esc(c.emissor || "Emissor não informado")}</p></div>
           <dl class="kxf"><div><dt>Emitido em</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
           <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Conta como atividade complementar</small></span></button>
             ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol==="nao"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
@@ -1730,7 +1871,7 @@ function readForm(box, base){
 function uploadModal(){
   const u = U.up; if (!u) return "";
   const st = (n, t) => `<span class="stp ${u.step>n?"done":u.step===n?"on":""}"><i>${u.step>n?"✓":n}</i>${t}</span>`;
-  const prev = u.d.arquivo ? paper(u.d) : `<div class="frame"><div class="paper" style="--fc:#C2457E"><div class="in"><span class="orn">✦</span><span class="k">seu certificado</span><span class="t">aparece aqui</span></div></div></div>`;
+  const prev = u.d.arquivo ? `<div class="kupic">${pic(u.d)}</div>` : `<div class="frame"><div class="paper" style="--fc:#C2457E"><div class="in"><span class="orn">✦</span><span class="k">seu certificado</span><span class="t">aparece aqui</span></div></div></div>`;
   let body = "";
   if (u.step === 1) body = `<div class="mright"><div class="lab">Escolha o arquivo do certificado</div>
       <label class="drop">${I.up}<span>${u.busy ? "Enviando e preparando a imagem…" : "Toque para escolher um PDF, PNG ou JPEG"}</span><small class="muted" style="font-weight:500">até 4 MB</small><input type="file" accept="application/pdf,image/png,image/jpeg" data-in="arquivo" hidden></label>
@@ -2183,6 +2324,12 @@ function draw(){
     const sc = $("[data-rail]", root.cert); const sl = sc ? sc.scrollLeft : 0;
     const pk = $(".cf-pick", root.cert), pkt = pk ? pk.scrollTop : 0;
     root.cert.innerHTML = PX(certPage() + (U.cert ? drawer() : "") + (U.up ? uploadModal() : "") + picker());
+    if (U.cert) { const c = S.certs[U.cert], im = root.cert.querySelector(".cf-kximg img");
+      if (c && c.arquivo && !(c.arquivo.cw && c.arquivo.ch) && im) {
+        const fix = () => { if (!im.naturalWidth) return; c.arquivo.cw = im.naturalWidth; c.arquivo.ch = im.naturalHeight;
+          const kx = root.cert.querySelector(".cf-kx"); if (kx) kx.style.setProperty("--ar", (c.arquivo.cw / c.arquivo.ch).toFixed(4));
+          Promise.resolve(put("certificados", c.id, { arquivo: Object.assign({}, c.arquivo) })).catch(() => {}); };
+        if (im.complete) fix(); else im.addEventListener("load", fix, { once:true }); } }
     if (U.cert && U.addMem) { const t = root.cert.querySelector(".cf-kxb textarea"); if (t && document.activeElement !== t) t.focus(); }
     const pk2 = $(".cf-pick", root.cert); if (pk2 && pkt && !U.rolarZero) pk2.scrollTop = pkt; U.rolarZero = false;
     const sc2 = $("[data-rail]", root.cert); if (sc2) sc2.scrollLeft = sl;
