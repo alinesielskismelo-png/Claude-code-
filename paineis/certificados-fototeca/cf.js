@@ -183,7 +183,7 @@ function paper(c){
   const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
   if (capa) {
     const alto = c.arquivo.ch && c.arquivo.cw && c.arquivo.ch > c.arquivo.cw * 0.8;
-    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}"><img class="img${alto ? " ct" : ""}" src="${esc(url(capa))}" alt="" loading="lazy"></div></div>`;
+    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}"><img class="img${alto ? " ct" : ""}" src="${esc(url(capa))}" alt="" decoding="async"></div></div>`;
   }
   if (c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy === c.id)
     return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="pdfwait"><i></i><span>Preparando a imagem do certificado…</span></div></div></div>`;
@@ -257,7 +257,7 @@ function certPage(){
   <div class="kstats">
     <section class="card kst"><div class="eb">Atividades complementares</div><h2>Horas complementares</h2>
       <div class="khr"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
-        <div class="kln"><div><span class="dot ok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="dot pend"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
+        <div class="kln"><div><span class="kd ok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd pend"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
       <p class="knote">${!comp.length ? "Marque <b>Horas complementares</b> no certificado aberto para ele entrar nesta conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} <b>falta${falta.length>1?"m":""} enviar ao SOL</b>.` : tot >= meta ? "<b>Meta cumprida.</b> Tudo enviado ao SOL." : "Tudo enviado ao SOL."}</p></section>
     <section class="card kst"><div class="kyh"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="tag puc"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></div>
       <div class="years">${yrs.map(ybar).join("")}</div>
@@ -301,7 +301,7 @@ function drawer(){
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
   return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg}" role="dialog" aria-label="${esc(c.titulo)}">
     <div class="kxv">${viewer}
-      ${arq ? `<div class="kxtools">${capa ? `<button class="kt" data-act="kxZoom">${I.expand}Ampliar</button>` : ""}<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}>${I.drive}${U.driveBusy ? "Enviando…" : c.driveId ? "No Drive" : "Salvar no Drive"}</button></div>` : ""}</div>
+      ${arq ? `<div class="kxtools">${capa ? `<button class="kt" data-act="kxZoom">${I.expand}Ampliar</button>` : ""}<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "No Drive" : "Salvar no Drive"}</button></div>` : ""}</div>
     <div class="kxi">
       <div class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div>
       <div class="kxb">
