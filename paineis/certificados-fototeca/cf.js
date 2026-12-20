@@ -199,8 +199,8 @@ function memc(c){
 }
 /* horas complementares: marca e situação no SOL (sistema da PUC) */
 const solChip = c => !c.complementar ? "" : c.sol === "sim"
-  ? `<span class="solc ok">${I.check}Enviado ao SOL</span>`
-  : `<span class="solc pend">Falta enviar ao SOL</span>`;
+  ? `<span class="solc solok">${I.check}Enviado ao SOL</span>`
+  : `<span class="solc solpe">Falta enviar ao SOL</span>`;
 function cc(c){
   const k = CAT[c.cat] || CAT.ou;
   return `<article class="cc" data-act="abrir" data-id="${c.id}" style="--bgc:${k.bg};--fc:${k.fc}"><div class="mat"><div class="mh"><span class="ftype">${ftype(c)}</span><button class="pinb ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button></div>${paper(c)}</div>
@@ -257,7 +257,7 @@ function certPage(){
   <div class="kstats">
     <section class="card kst"><div class="eb">Atividades complementares</div><h2>Horas complementares</h2>
       <div class="khr"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
-        <div class="kln"><div><span class="kd ok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd pend"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
+        <div class="kln"><div><span class="kd kdok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd kdpe"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
       <p class="knote">${!comp.length ? "Marque <b>Horas complementares</b> no certificado aberto para ele entrar nesta conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} <b>falta${falta.length>1?"m":""} enviar ao SOL</b>.` : tot >= meta ? "<b>Meta cumprida.</b> Tudo enviado ao SOL." : "Tudo enviado ao SOL."}</p></section>
     <section class="card kst"><div class="kyh"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="tag puc"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></div>
       <div class="years">${yrs.map(ybar).join("")}</div>

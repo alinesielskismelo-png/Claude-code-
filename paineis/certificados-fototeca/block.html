@@ -73,8 +73,6 @@
 .cf-legend{display:flex;gap:10px 14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
 .cf-legend span{display:inline-flex;gap:6px;align-items:center}
 .cf-legend i{width:9px;height:9px;border-radius:3px;background:var(--c)}
-.cf-pend{display:flex;gap:10px;align-items:center;background:var(--amarelo);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:inset 4px 0 0 var(--mag)}
-.cf-pend b{color:var(--vinho)}
 .cf-tb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
 .cf-ctabs{display:flex;gap:2px;background:var(--trilho);border-radius:11px;padding:3px}
 .cf-ctabs span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:8px;font-weight:600;font-size:13.5px;color:var(--ink2)}
@@ -992,8 +990,8 @@
 .cf-kln > div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:9px;align-items:center;font-size:13.5px;color:var(--ink2)}
 .cf-kln b{color:var(--ink);font-size:14px}
 .cf-kln .cf-kd{width:10px;height:10px;border-radius:50%}
-.cf-kln .cf-kd.cf-ok{background:#2E8B6A}
-.cf-kln .cf-kd.cf-pend{background:var(--r4)}
+.cf-kln .cf-kd.cf-kdok{background:#2E8B6A}
+.cf-kln .cf-kd.cf-kdpe{background:var(--r4)}
 .cf-kln .cf-meta{grid-template-columns:auto auto auto;justify-content:start;gap:7px;padding-top:9px;border-top:1px dashed var(--line);margin-top:2px}
 .cf-kln .cf-metain{width:64px}
 .cf-knote{margin:12px 0 0;font-size:13px;color:var(--ink2);background:var(--amarelo);border-radius:10px;padding:9px 12px;box-shadow:inset 4px 0 0 var(--mag);line-height:1.45}
@@ -1009,8 +1007,8 @@
 .cf-cc .cf-mat .cf-frame.cf-isimg .cf-paper{background:#fff}
 .cf-solc{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px 2px 7px;margin-top:3px}
 .cf-solc svg{width:12px;height:12px}
-.cf-solc.cf-ok{background:#E3F3EC;color:#22684F}
-.cf-solc.cf-pend{background:#fff;color:var(--vinho);border:1px dashed var(--r4);padding-left:9px}
+.cf-solc.cf-solok{background:#E3F3EC;color:#22684F}
+.cf-solc.cf-solpe{background:#fff;color:var(--vinho);border:1px dashed var(--r4);padding-left:9px}
 .cf-kx{position:fixed;z-index:9001;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1120px,calc(100vw - 48px));height:min(720px,calc(100vh - 48px));display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(22,33,94,.45)}
 .cf-kxv{position:relative;display:flex;flex-direction:column;min-height:0;background:radial-gradient(circle,rgba(22,33,94,.07) 1px,transparent 1.3px) 0 0/16px 16px,linear-gradient(160deg,var(--bgc),#FBF7EA 70%);border-right:1px solid var(--line)}
 .cf-kximg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:34px 34px 10px;border:0;background:transparent;cursor:zoom-in}
@@ -1066,6 +1064,7 @@
 .cf-kt .cf-kdi{width:15px;height:15px;display:block}
 .cf-kxb > *{flex-shrink:0}
 .cf-kxb > .cf-kxadd{flex-shrink:1}
+.cf-kst .cf-years{flex:1;height:auto;min-height:132px}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1429,8 +1428,8 @@ function memc(c){
 }
 /* horas complementares: marca e situação no SOL (sistema da PUC) */
 const solChip = c => !c.complementar ? "" : c.sol === "sim"
-  ? `<span class="solc ok">${I.check}Enviado ao SOL</span>`
-  : `<span class="solc pend">Falta enviar ao SOL</span>`;
+  ? `<span class="solc solok">${I.check}Enviado ao SOL</span>`
+  : `<span class="solc solpe">Falta enviar ao SOL</span>`;
 function cc(c){
   const k = CAT[c.cat] || CAT.ou;
   return `<article class="cc" data-act="abrir" data-id="${c.id}" style="--bgc:${k.bg};--fc:${k.fc}"><div class="mat"><div class="mh"><span class="ftype">${ftype(c)}</span><button class="pinb ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button></div>${paper(c)}</div>
@@ -1487,7 +1486,7 @@ function certPage(){
   <div class="kstats">
     <section class="card kst"><div class="eb">Atividades complementares</div><h2>Horas complementares</h2>
       <div class="khr"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
-        <div class="kln"><div><span class="kd ok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd pend"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
+        <div class="kln"><div><span class="kd kdok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd kdpe"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
       <p class="knote">${!comp.length ? "Marque <b>Horas complementares</b> no certificado aberto para ele entrar nesta conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} <b>falta${falta.length>1?"m":""} enviar ao SOL</b>.` : tot >= meta ? "<b>Meta cumprida.</b> Tudo enviado ao SOL." : "Tudo enviado ao SOL."}</p></section>
     <section class="card kst"><div class="kyh"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="tag puc"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></div>
       <div class="years">${yrs.map(ybar).join("")}</div>
