@@ -252,8 +252,8 @@ function certPage(){
   return `<div class="kpg">
   <div class="khead"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
     <p class="lede">Cada certificado com a sua história: fotos, comentários e pensamentos.</p></div>
-    <a class="kdrive" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20"><span>Pasta no Drive</span>${I.ext}</a></div>
-  <div class="kbar"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><span class="grow"></span><button class="btn" data-act="curriculo">${I.copy}Lista para o currículo</button><button class="btn p" data-act="subir">${I.up}Subir certificado</button></div>
+    <a class="kdrive" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20"><span class="kdl">Pasta no Drive</span>${I.ext}</a></div>
+  <div class="kbar"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><span class="grow"></span><button class="btn" data-act="curriculo">${I.copy}<span class="kdk">Lista para o currículo</span><span class="kmb">Currículo</span></button><button class="btn p" data-act="subir">${I.up}Subir certificado</button></div>
   ${vit}
   <div class="kstats">
     <section class="card kst"><div class="eb">Contagem para o SOL</div><h2>Horas complementares</h2>
@@ -301,11 +301,12 @@ function drawer(){
   const viewer = capa
     ? `<button class="kximg" data-act="kxZoom" title="Clique para ampliar"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
-  const acoes = arq ? `<div class="kxa"><a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button></div><span class="kxsep"></span>` : "";
+  const botoes = arq ? `<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button>` : "";
+  const acoes = botoes ? `<div class="kxa">${botoes}</div><span class="kxsep"></span>` : "";
   return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg}" role="dialog" aria-label="${esc(c.titulo)}">
     <header class="kxh"><div class="tags">${tagCat(c)}${tagPuc(c)}</div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
     <div class="kxg">
-      <div class="kxv">${viewer}</div>
+      <div class="kxv">${viewer}${botoes ? `<div class="kxa2">${botoes}</div>` : ""}</div>
       <div class="kxi">
         <div class="kxb">
           ${verMem ? `<div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2>${memorias}${addForm}` : `
