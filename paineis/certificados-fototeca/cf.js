@@ -245,11 +245,12 @@ function certPage(){
   const yrs = [ylast-3, ylast-2, ylast-1, ylast];
   const ymx = Math.max(1, ...yrs.map(y => all.filter(c => yearOf(c.data) === y).length));
   const ybar = y => { const l = all.filter(c => yearOf(c.data) === y); return `<button class="yb ${String(U.ano)===String(y)?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}"><em>${l.length||""}</em><div class="col">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CAT[k].fc};height:${Math.max(8, Math.round(n / ymx * 92))}px"></i>` : ""; }).join("")}</div><span>${y}</span></button>`; };
-  const vit = !f ? "" : `<section class="card kvit"><div class="kvh"><div><div class="eb">Fixados por você <span class="sp">✦</span></div><h2>Vitrine</h2></div>${pins.length>1?`<div class="acts"><span class="cnt">${U.vit+1} de ${pins.length}</span><button class="round" data-act="vitp">${I.l}</button><button class="round dk" data-act="vitn">${I.r}</button></div>`:""}</div>
-    <div class="kvg"><button class="kvimg" data-act="abrir" data-id="${f.id}">${paper(f)}</button>
-      <div class="kvinfo"><div class="tags">${tagCat(f)}${tagPuc(f)}</div><h3>${esc(f.titulo)}</h3><p class="emi">${esc(f.emissor || "")}</p>
-        <div class="kfacts"><div><b>Emitido em</b>${br(f.data) || "—"}</div><div><b>Carga horária</b>${f.horas ? f.horas + " horas" : "—"}</div></div>${solChip(f)}
-        <div class="acts"><button class="btn p sm" data-act="abrir" data-id="${f.id}">Abrir certificado</button></div></div></div></section>`;
+  const vit = !f ? "" : `<section class="kvit"><i class="karc"></i><i class="karc b"></i>
+    <div class="kvh"><div class="eb">Sua vitrine <span class="sp">✦</span></div>${pins.length>1?`<div class="acts"><span class="cnt">${U.vit+1} de ${pins.length}</span><button class="kround" data-act="vitp" title="Anterior">${I.l}</button><button class="kround" data-act="vitn" title="Próximo">${I.r}</button></div>`:""}</div>
+    <div class="kvg"><button class="kvimg" data-act="abrir" data-id="${f.id}" title="Abrir certificado">${paper(f)}</button>
+      <div class="kvinfo"><div class="tags">${tagCat(f)}${tagPuc(f)}</div><h2>${esc(f.titulo)}</h2><p class="emi">${esc(f.emissor || "")}</p>
+        <dl class="kfacts"><div><dt>Emitido em</dt><dd>${br(f.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${f.horas ? f.horas + " horas" : "—"}</dd></div></dl>
+        <div class="acts"><button class="kbw" data-act="abrir" data-id="${f.id}">Abrir certificado</button>${solChip(f)}</div></div></div></section>`;
   return `<div class="kpg">
   <div class="khead"><div><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div><h1>Minhas <em>conquistas</em></h1>
     <p class="lede">Cada certificado com a sua história: fotos, comentários e pensamentos.</p></div>
@@ -257,9 +258,10 @@ function certPage(){
   <div class="kbar"><label class="search">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" value="${esc(U.q)}"></label><span class="grow"></span><button class="btn" data-act="curriculo">${I.copy}<span class="kdk">Lista para o currículo</span><span class="kmb">Currículo</span></button><button class="btn p" data-act="subir">${I.up}Subir certificado</button></div>
   ${vit}
   <div class="kstats">
-    <section class="card kst"><div class="eb">Contagem para o SOL</div><h2>Horas complementares</h2>
-      <div class="khr"><div class="ring" style="--p:${Math.min(100, Math.round(tot/meta*100))}"><div><b>${tot}h</b><small>de ${meta}h</small></div></div>
-        <div class="kln"><div><span class="kd kdok"></span><span>Enviadas ao SOL</span><b>${env}h</b></div><div><span class="kd kdpe"></span><span>Falta enviar</span><b>${tot-env}h</b></div><div class="meta"><span>Meta</span><input class="metain" data-in="meta" type="number" min="1" value="${meta}"><span>h</span></div></div></div>
+    <section class="card kst khc"><div class="eb">Contagem para o SOL</div><h2>Horas complementares</h2>
+      <div class="khn"><b>${tot}h</b><span>de ${meta}h</span><span class="grow"></span><em>${Math.min(100, Math.round(tot/meta*100))}%</em></div>
+      <div class="kpb"><i class="ok" style="width:${Math.min(100, env/meta*100)}%"></i><i class="pe" style="width:${Math.max(0, Math.min(100 - env/meta*100, (tot-env)/meta*100))}%"></i></div>
+      <div class="kln"><span><i class="kd kdok"></i>Enviadas ao SOL <b>${env}h</b></span><span><i class="kd kdpe"></i>Falta enviar <b>${tot-env}h</b></span><span class="grow"></span><label class="meta">Meta<input class="metain" data-in="meta" type="number" min="1" value="${meta}">h</label></div>
       <p class="knote">${!comp.length ? "Marque <b>Horas complementares</b> no certificado aberto para ele entrar nesta conta." : falta.length ? `${falta.length} certificado${falta.length>1?"s":""} <b>falta${falta.length>1?"m":""} enviar ao SOL</b>.` : tot >= meta ? "<b>Meta cumprida.</b> Tudo enviado ao SOL." : "Tudo enviado ao SOL."}</p></section>
     <section class="card kst"><div class="kyh"><div><div class="eb">Toque num ano para filtrar</div><h2>Por ano</h2></div><span class="tag puc"><span class="seal">P</span>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</span></div>
       <div class="years">${yrs.map(ybar).join("")}</div>
@@ -303,14 +305,16 @@ function drawer(){
     ? `<button class="kximg" data-act="kxZoom" title="Clique para ampliar"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
   const botoes = arq ? `<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button>` : "";
-  const acoes = botoes ? `<div class="kxa">${botoes}</div><span class="kxsep"></span>` : "";
+    const rounds = `<div class="kxr"><button class="kround ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="kround" data-act="editar" title="Editar">${I.edit}</button><button class="kround" data-act="fecharCert" title="Fechar">${I.x}</button></div>`;
   return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg};--ar:${c.arquivo && c.arquivo.cw && c.arquivo.ch ? (c.arquivo.cw / c.arquivo.ch).toFixed(4) : "1.4142"}" role="dialog" aria-label="${esc(c.titulo)}">
-    <header class="kxh"><div class="eb kxeb">Pessoal › Certificados <span class="sp">✦</span></div><span class="grow"></span>${acoes}<div class="kxr"><button class="round ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="round" data-act="editar" title="Editar">${I.edit}</button><button class="round" data-act="fecharCert" title="Fechar">${I.x}</button></div></header>
-    <div class="kxg">
-      <div class="kxv">${viewer}${botoes ? `<div class="kxa2">${botoes}</div>` : ""}</div>
-      <div class="kxi">
+    <div class="kxv">
+      <div class="kxvt"><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div>${rounds}</div>
+      <div class="kxpic">${viewer}</div>
+      ${botoes ? `<div class="kxa">${botoes}</div>` : ""}
+    </div>
+    <div class="kxi">
+      <div class="kxit"><div class="tags">${tagCat(c)}${tagPuc(c)}</div>${rounds}</div>
         <div class="kxb">
-          <div class="tags kxtg">${tagCat(c)}${tagPuc(c)}</div>
           ${verMem ? `<div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2>${memorias}${addForm}` : `
           <div class="kxk">${esc(c.tipoDoc || k.k)}</div>
           <h2>${esc(c.titulo)}</h2>
