@@ -866,3 +866,13 @@ a.btn,a.round{text-decoration:none}
 .kxb > *{flex-shrink:0}
 .kxb > .kxadd{flex-shrink:1}
 .kst .years{flex:1;height:auto;min-height:132px}
+.kxtools .kt,.kxtools a.kt{font-size:12.5px!important;font-weight:600!important;color:var(--ink2)!important;text-decoration:none!important}
+.kx{height:min(720px,calc(100vh - 40px))}
+.kxb{padding:18px 22px 18px;gap:12px}
+.kxb h2{font-size:22px;margin-top:-7px}
+.kxb .emi{font-size:14px;margin-top:-5px}
+.kxf div{padding:8px 13px}
+.kxf dd{font-size:14px}
+.kchk{padding:10px 13px}
+.ksol{padding:8px 13px 10px 47px}
+.kxh{padding:12px 16px}
