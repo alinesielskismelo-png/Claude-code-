@@ -987,6 +987,18 @@
 .cf-vitrola .cf-platter{background:#FAF6FC;box-shadow:0 14px 26px -14px rgba(60,40,90,.4),inset 0 0 0 1px rgba(255,255,255,.6)}
 .cf-vitrola .cf-vfoot .cf-btn{border-color:rgba(20,27,77,.08)}
 .cf-vitrola .cf-vform .cf-amhint{color:var(--muted)}
+.cf-paper .cf-img.cf-ct{object-fit:contain;background:#FFFDF8}
+.cf-paper .cf-pdfwait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;font:600 3.4cqw Inter;color:var(--ink2);text-align:center;padding:0 10%}
+.cf-paper .cf-pdfwait i{width:7cqw;height:7cqw;border-radius:50%;border:2px solid var(--r3);border-top-color:var(--mag);animation:cfgira .9s linear infinite}
+.cf-root @keyframes cfgira{to{transform:rotate(360deg)}
+.cf-root }
+.cf-pdfcapa{margin-top:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px dashed var(--r4);background:var(--r1);border-radius:12px;color:var(--vinho);font-weight:600;font-size:13.5px;cursor:pointer;line-height:1.3}
+.cf-pdfcapa:hover{background:var(--r2)}
+.cf-pdfcapa svg{width:20px;height:20px;flex:none}
+.cf-pdfcapa small{display:block;font-weight:500;font-size:12px;color:var(--ink2)}
+.cf-paper .cf-in{overflow:hidden;padding-bottom:20%}
+.cf-paper .cf-k{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.22em}
+.cf-paper .cf-t{-webkit-line-clamp:2}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1331,8 +1343,13 @@ function toast(msg){
 /* ---------- certificado (papel ou imagem) ---------- */
 function paper(c){
   const cat = CAT[c.cat] || CAT.ou;
-  if (c.arquivo && c.arquivo.tipo === "img" && c.arquivo.id)
-    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}"><img class="img" src="${esc(url(c.arquivo.id))}" alt="" loading="lazy"></div></div>`;
+  const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
+  if (capa) {
+    const alto = c.arquivo.ch && c.arquivo.cw && c.arquivo.ch > c.arquivo.cw * 0.8;
+    return `<div class="frame isimg"><div class="paper" style="--fc:${cat.fc}"><img class="img${alto ? " ct" : ""}" src="${esc(url(capa))}" alt="" loading="lazy"></div></div>`;
+  }
+  if (c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy === c.id)
+    return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="pdfwait"><i></i><span>Preparando a imagem do certificado…</span></div></div></div>`;
   return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="in"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><span class="orn">✦</span><span class="k">${esc(c.tipoDoc || cat.k)}</span><span class="t">${esc(c.titulo || "Sem título")}</span><span class="cf">conferido a</span><span class="n">${NOME}</span></div><div class="ln"><i></i><span class="ros"><b>✦</b></span><i></i></div></div></div>`;
 }
 const tagCat = c => { const k = CAT[c.cat] || CAT.ou; return `<span class="tag" style="--c:${k.c};--bgc:${k.bg}"><i class="d"></i>${k.s}</span>`; };
@@ -1434,7 +1451,7 @@ function drawer(){
   return `<div class="dim" data-act="fecharCert"></div><aside class="drawer">
     <div class="dh">${tagCat(c)}${tagPuc(c)}<span class="grow"></span><button class="btn sm ${c.fixado?"r":""}" data-act="fixar" data-id="${c.id}">${I.pin}${c.fixado?"Fixado":"Fixar"}</button><button class="btn sm" data-act="editar">${I.edit}Editar</button><button class="round" data-act="fecharCert">${I.x}</button></div>
     <div class="db">
-      <div class="dtop"><div style="position:relative">${paper(c)}${fileBtns}</div>
+      <div class="dtop"><div><div style="position:relative">${paper(c)}${fileBtns}</div>${c.arquivo && c.arquivo.tipo === "pdf" && !c.arquivo.capa && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err" style="margin-top:8px">${esc(U.capaErr.msg)}</div>` : ""}</div>
       <div><h2 style="font-size:20px">${esc(c.titulo)}</h2><div class="facts" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><b>EMISSOR</b>${esc(c.emissor || "—")}</div><div><b>DATA</b>${br(c.data) || "—"}</div><div><b>CARGA</b>${c.horas ? c.horas + " horas" : "—"}</div><div><b>ARQUIVO</b>${c.arquivo ? ftype(c) : "—"}</div></div></div></div>
       <div class="ftab"><button class="on">Memórias (${memCount(c)})</button></div>
       <div class="polas">${fs.map(id => `<div class="pola" style="width:118px"><img src="${esc(url(S.fotos[id].assetId))}" alt=""><em>${esc(S.fotos[id].legenda || br(fotoData(S.fotos[id])))}</em><button class="memo" style="top:4px;right:4px;bottom:auto;position:absolute" data-act="tirarFoto" data-id="${id}" title="Tirar">${I.x}</button></div>`).join("")}<button class="add" style="width:118px;height:140px" data-act="pickCert">+ Escolher<br>da Fototeca</button></div>
@@ -1471,7 +1488,7 @@ function uploadModal(){
   const prev = u.d.arquivo ? paper(u.d) : `<div class="frame"><div class="paper" style="--fc:#C2457E"><div class="in"><span class="orn">✦</span><span class="k">seu certificado</span><span class="t">aparece aqui</span></div></div></div>`;
   let body = "";
   if (u.step === 1) body = `<div class="mright"><div class="lab">Escolha o arquivo do certificado</div>
-      <label class="drop">${I.up}<span>${u.busy ? "Enviando…" : "Toque para escolher um PDF, PNG ou JPEG"}</span><small class="muted" style="font-weight:500">até 4 MB</small><input type="file" accept="application/pdf,image/png,image/jpeg" data-in="arquivo" hidden></label>
+      <label class="drop">${I.up}<span>${u.busy ? "Enviando e preparando a imagem…" : "Toque para escolher um PDF, PNG ou JPEG"}</span><small class="muted" style="font-weight:500">até 4 MB</small><input type="file" accept="application/pdf,image/png,image/jpeg" data-in="arquivo" hidden></label>
       ${u.d.arquivo ? `<div class="sum"><dt>Arquivo</dt><dd>${esc(u.d.arquivo.nome)}</dd></div>` : ""}${u.err ? `<div class="err">${esc(u.err)}</div>` : ""}</div>`;
   else if (u.step === 2) body = `<div class="mright">${formCert(u.d).split('<div><div class="lab">Categoria')[0]}</div>`;
   else body = `<div class="mright"><div><div class="lab">Que tipo de certificado é?</div><div class="opts">${CK.map(k => `<button class="opt ${u.d.cat===k?"on":""}" data-act="fcat" data-cat="${k}" style="--c:${CAT[k].c};--bgc:${CAT[k].bg}"><span class="oi">${sv(CAT[k].ic)}</span><div style="text-align:left"><b>${CAT[k].n}</b><small>${CAT[k].d}</small></div></button>`).join("")}</div></div>
@@ -1956,6 +1973,37 @@ function shrink(file, max=2000){
     img.src = u;
   });
 }
+/* PDF do certificado -> imagem da 1ª página (pdf.js no navegador; o PDF original continua guardado) */
+let pdfLib = null;
+function carregarPdfJs(){
+  if (pdfLib) return pdfLib;
+  const base = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/";
+  const tag = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("pdfjs")); document.head.appendChild(s); });
+  pdfLib = tag(base + "pdf.min.js").then(() => {
+    const lib = window.pdfjsLib;
+    try { lib.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([`importScripts("${base}pdf.worker.min.js")`], { type:"text/javascript" }))); }
+    catch (e) { return tag(base + "pdf.worker.min.js").then(() => lib); }
+    return lib;
+  }).catch(e => { pdfLib = null; throw e; });
+  return pdfLib;
+}
+async function capaDoPdf(file){
+  try {
+    const lib = await carregarPdfJs();
+    const doc = await lib.getDocument({ data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false }).promise;
+    const pg = await doc.getPage(1), v1 = pg.getViewport({ scale:1 });
+    const k = Math.min(4, 2000 / Math.max(v1.width, v1.height)), vp = pg.getViewport({ scale:k });
+    const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+    await pg.render({ canvasContext:cx, viewport:vp }).promise;
+    doc.destroy();
+    let q = 0.88, b = null;
+    do { b = await new Promise(r => cv.toBlob(r, "image/jpeg", q)); q -= 0.12; } while (b && b.size > 3.5*1024*1024 && q > 0.4);
+    if (!b) return null;
+    const r = await AS.upload(b);
+    return { capa:r.id, cw:cv.width, ch:cv.height };
+  } catch (e) { console.warn("capa do PDF", e); return null; }
+}
 /* data real da foto: lê o EXIF (DateTimeOriginal) do arquivo original, antes de encolher */
 async function dataDaFotoExif(file){
   try {
@@ -2257,6 +2305,15 @@ function bind(){
     if (k === "ord") { U.ord = t.value; render(); }
     if (k === "meta") { const v = Math.max(1, Number(t.value) || 200); await setCfg({ metaHoras:v }); render(); }
     if (k === "upasta") U.up.pasta = t.value;
+    if (k === "capaPdf") {
+      const file = t.files && t.files[0], c = S.certs[U.cert]; if (!file || !c) return;
+      U.capaErr = null; U.capaBusy = c.id; render();
+      const cp = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "") ? await capaDoPdf(file) : null;
+      U.capaBusy = null;
+      if (cp) { c.arquivo = Object.assign({}, c.arquivo, cp); await put("certificados", c.id, { arquivo:c.arquivo }); }
+      else U.capaErr = { id:c.id, msg:"Não consegui ler esse PDF. Confira se é o arquivo do certificado e tente de novo." };
+      render(); return;
+    }
     if (k === "arquivo") {
       const file = t.files && t.files[0]; if (!file) return;
       if (!/pdf|png|jpe?g/i.test(file.type + file.name)) { U.up.err = "Use PDF, PNG ou JPEG."; render(); return; }
@@ -2265,7 +2322,9 @@ function bind(){
         const blob = /^image\//.test(file.type) ? await shrink(file, 2400) : file;
         if (blob.size > 4*1024*1024) throw Object.assign(new Error("grande"), { code:"too_large" });
         const r = await AS.upload(blob);
-        U.up.d.arquivo = { id:r.id, tipo:/pdf/i.test(file.type) ? "pdf" : "img", nome:file.name };
+        const ehPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
+        U.up.d.arquivo = { id:r.id, tipo:ehPdf ? "pdf" : "img", nome:file.name };
+        if (ehPdf) { const cp = await capaDoPdf(file); if (cp) Object.assign(U.up.d.arquivo, cp); }
         if (!U.up.d.titulo) U.up.d.titulo = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
       } catch (e) { U.up.err = e && e.code === "too_large" ? "O arquivo passa de 4 MB. Tente uma versão menor." : "Não consegui enviar o arquivo."; }
       U.up.busy = false; render();

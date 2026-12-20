@@ -726,3 +726,17 @@ a.btn,a.round{text-decoration:none}
 .vitrola .platter{background:#FAF6FC;box-shadow:0 14px 26px -14px rgba(60,40,90,.4),inset 0 0 0 1px rgba(255,255,255,.6)}
 .vitrola .vfoot .btn{border-color:rgba(20,27,77,.08)}
 .vitrola .vform .amhint{color:var(--muted)}
+
+/* ===== 20/12/2026: PDF vira imagem da 1ª página ===== */
+.paper .img.ct{object-fit:contain;background:#FFFDF8}
+.paper .pdfwait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;font:600 3.4cqw Inter;color:var(--ink2);text-align:center;padding:0 10%}
+.paper .pdfwait i{width:7cqw;height:7cqw;border-radius:50%;border:2px solid var(--r3);border-top-color:var(--mag);animation:cfgira .9s linear infinite}
+@keyframes cfgira{to{transform:rotate(360deg)}}
+.pdfcapa{margin-top:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px dashed var(--r4);background:var(--r1);border-radius:12px;color:var(--vinho);font-weight:600;font-size:13.5px;cursor:pointer;line-height:1.3}
+.pdfcapa:hover{background:var(--r2)}
+.pdfcapa svg{width:20px;height:20px;flex:none}
+.pdfcapa small{display:block;font-weight:500;font-size:12px;color:var(--ink2)}
+/* cartão desenhado (sem imagem): texto nunca passa por cima do enfeite */
+.paper .in{overflow:hidden;padding-bottom:20%}
+.paper .k{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.22em}
+.paper .t{-webkit-line-clamp:2}
