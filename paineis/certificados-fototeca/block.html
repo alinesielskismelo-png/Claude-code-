@@ -1076,6 +1076,12 @@
 .cf-kchk{padding:10px 13px}
 .cf-ksol{padding:8px 13px 10px 47px}
 .cf-kxh{padding:12px 16px}
+.cf-kmm{align-items:center;gap:5px;flex-wrap:nowrap}
+.cf-kmm .cf-btn{padding:4px 9px;font-size:12.5px;gap:5px}
+.cf-kmm .cf-btn svg{width:13px;height:13px}
+.cf-kmx{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.cf-kmx svg{width:13px;height:13px}
+.cf-kmx:hover{background:var(--r1);color:var(--vinho)}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1229,6 +1235,7 @@
 .cf-kxb{padding:18px}
 .cf-kxb h2{font-size:21px}
 .cf-ksol{padding-left:14px;flex-wrap:wrap}
+.cf-kmm{flex-wrap:wrap}
 }
 @media (max-width:1200px) and (min-width:761px){.cf-top2{grid-template-columns:minmax(0,1fr) 216px!important;gap:14px}.cf-top2 .cf-bento{gap:10px;margin:14px 16px 16px}.cf-top2 .cf-ch.cf-pad{padding:16px 16px 0}.cf-vitrola .cf-platter{width:168px;height:168px}.cf-vitrola .cf-record{width:150px;height:150px}.cf-vitrola .cf-record .cf-lbl{width:72px;height:72px}.cf-vitrola .cf-vfoot{padding:12px 14px 16px;gap:6px}.cf-vitrola .cf-vfoot .cf-btn{font-size:12.5px;padding:7px 4px}.cf-bt figcaption{gap:5px;padding:0}.cf-bt .cf-cap{font-size:11.5px;text-overflow:clip}.cf-bt .cf-num{width:18px;height:18px;font-size:10px}}
 @media (max-height:520px) and (min-width:761px){.cf-alh{padding:12px 24px 8px}.cf-alcorpo{padding-top:12px}.cf-alm{padding:10px}.cf-alside .cf-alq .cf-alta{height:189px;font-size:14px;line-height:21px}.cf-alside{gap:8px}.cf-alpal{height:38px}.cf-alq{padding:9px 16px}}
@@ -1528,7 +1535,7 @@ function drawer(){
   const add = U.addMem;
   const addForm = add === "comentario" || add === "pensamento" ? `<div class="mi" style="flex-direction:column;align-items:stretch"><span class="field"><span>${add === "comentario" ? "Comentário" : "Pensamento"}</span><textarea class="inp" data-in="memtxt" placeholder="${add === "comentario" ? "O que aconteceu, como foi…" : "Uma frase para lembrar"}"></textarea></span><div class="acts"><button class="btn p sm" data-act="salvarNota">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>`
     : add === "musica" ? `<div class="mi" style="flex-direction:column;align-items:stretch">${musField("cert")}<div class="acts"><button class="btn p sm" data-act="salvarMus">Guardar</button><button class="btn g sm" data-act="cancelMem">Cancelar</button></div></div>` : "";
-  const menuMem = U.memMenu ? `<div class="kmm"><button class="btn sm" data-act="pickCert">${I.cam}Foto</button><button class="btn sm" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="btn sm" data-act="addMem" data-t="musica">${I.mus}Música</button><button class="btn sm g" data-act="memMenu">Fechar</button></div>` : "";
+  const menuMem = U.memMenu ? `<div class="kmm"><button class="btn sm" data-act="pickCert">${I.cam}Foto</button><button class="btn sm" data-act="addMem" data-t="comentario">${I.note}Comentário</button><button class="btn sm" data-act="addMem" data-t="pensamento">${I.idea}Pensamento</button><button class="btn sm" data-act="addMem" data-t="musica">${I.mus}Música</button><button class="kmx" data-act="memMenu" title="Fechar">${I.x}</button></div>` : "";
   const memorias = !temMem ? "" : `<section class="kxmem"><div class="kxst"><span class="eb">Memórias</span><i></i></div>
       ${fs.length ? `<div class="polas">${fs.map(id => `<div class="pola"><img src="${esc(url(S.fotos[id].assetId))}" alt=""><button class="memo" data-act="tirarFoto" data-id="${id}" title="Tirar">${I.x}</button></div>`).join("")}</div>` : ""}
       ${pastaLig ? `<div class="link"><span>${I.fold.replace("<svg",'<svg style="width:18px;height:18px"')}</span><div><small class="muted" style="font-weight:600">Pasta ligada</small><br><b>${esc(pastaLig.nome)}</b></div></div>` : ""}

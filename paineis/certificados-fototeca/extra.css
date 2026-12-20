@@ -876,3 +876,10 @@ a.btn,a.round{text-decoration:none}
 .kchk{padding:10px 13px}
 .ksol{padding:8px 13px 10px 47px}
 .kxh{padding:12px 16px}
+.kmm{align-items:center;gap:5px;flex-wrap:nowrap}
+.kmm .btn{padding:4px 9px;font-size:12.5px;gap:5px}
+.kmm .btn svg{width:13px;height:13px}
+.kmx{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.kmx svg{width:13px;height:13px}
+.kmx:hover{background:var(--r1);color:var(--vinho)}
+.mob .kmm{flex-wrap:wrap}
