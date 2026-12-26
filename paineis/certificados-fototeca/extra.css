@@ -1282,3 +1282,9 @@ a.btn,a.round{text-decoration:none}
 .mob .kc{width:calc(100% - 60px)}
 .mob .kcb footer{column-gap:12px}
 .kcol .ctabs small{font-size:inherit;line-height:inherit}
+.kupic{width:100%;min-width:0}
+.mleft .kupic .kpic,.kupic .kpic{max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;object-fit:contain}
+.mob .stp:not(.on){font-size:0;gap:0}
+.mob .stp i{font-size:12.5px}
+.mob .steps .round{flex:none}
+.mfoot .muted{text-wrap:balance}
