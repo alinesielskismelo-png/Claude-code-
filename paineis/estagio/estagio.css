@@ -395,10 +395,10 @@ html,body{margin:0;background:#FBF7EA}
 }
 /* tabela mais justa (dentro do Painel, com o menu lateral aberto) */
 @media (max-width:1056px){
-  .eg-r{grid-template-columns:30px 70px 128px minmax(180px,1fr) 150px 78px 96px 46px 56px}
+  .eg-r{grid-template-columns:30px 80px 124px minmax(170px,1fr) 148px 78px 96px 46px 56px}
 }
 @media (max-width:936px){
-  .eg-r{grid-template-columns:26px 66px 120px minmax(170px,1fr) 52px 74px 92px 44px 52px}
+  .eg-r{grid-template-columns:26px 76px 118px minmax(160px,1fr) 52px 74px 92px 44px 52px}
   .eg-r .eg-st{font-size:0;gap:4px;padding:7px 7px 7px 9px}
   .eg-r .eg-st svg.ic{margin-left:0}
 }
