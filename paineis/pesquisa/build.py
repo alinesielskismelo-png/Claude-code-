@@ -8,7 +8,7 @@ def b(n):
 css,js,dados=r('pesquisa.css'),r('pesquisa.js'),open(sys.argv[1] if len(sys.argv)>1 else os.path.join(D,'dados.js'),encoding='utf-8').read()
 for x in (js,dados): assert '</script' not in x.lower()
 import json
-img=json.dumps({'puc':b('s-puc.png'),'pucfull':b('s-pucfull.png'),'fdrp':b('s-fdrp.png'),'ccti':b('ccti.jpg'),'banner':b('ccti-banner.jpg')})
+img=json.dumps({'pucfull':b('s-pucfull.png'),'fdrp':b('s-fdrp.png')})
 MONTA=r'''
 (function(){
 var v=document.getElementById("view-pesquisa");if(!v)return;
@@ -20,6 +20,6 @@ window.renderPesquisa=function(){try{if(antigo)antigo.apply(this,arguments)}catc
 window.PESQUISA2.montar(n);
 })();
 '''
-out='<!--PESQUISA2:INICIO-->\n<style id="pz-style">\n'+css+'\n</style>\n<script>window.PZ_IMG='+img+';</script>\n<script>\n'+dados+'\n</script>\n<script>\n'+js+'\n</script>\n<script>'+MONTA+'</script>\n<!--PESQUISA2:FIM-->\n'
+out='<!--PESQUISA2:INICIO-->\n<style id="pz-style">\n'+css+'\n</style>\n<script>window.PZ_IMG='+img+';</script>\n'+r('desenhos.svg')+'\n<script>\n'+dados+'\n</script>\n<script>\n'+js+'\n</script>\n<script>'+MONTA+'</script>\n<!--PESQUISA2:FIM-->\n'
 open(os.path.join(D,'bloco.html'),'w',encoding='utf-8').write(out)
 print(len(out))
