@@ -109,7 +109,7 @@ def processar(s):
 
 BASE = f"""
 #view-estagio{{container:egv / inline-size;letter-spacing:normal;word-spacing:normal;font-feature-settings:normal;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto;text-align:start}}
-{P} :where(.eg,.eg *:not(svg,svg *)){{all:revert}}
+{P} :where(.eg,.eg *:not(svg,svg *),.eg svg:not([width])){{all:revert}}
 {P} .eg *{{font-family:inherit !important}}
 {P} .eg :is(h1,h2,h3){{font-weight:bold !important;font-style:normal !important;letter-spacing:normal !important}}
 """
