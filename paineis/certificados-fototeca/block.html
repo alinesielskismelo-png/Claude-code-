@@ -2366,6 +2366,8 @@ let raf = 0;
 /* texto que não cabe: corta numa palavra inteira (nunca no meio) e põe reticências */
 const MIUDA = /^(de|da|do|das|dos|e|em|no|na|para|a|o|-|–|—|·)$/i;
 function caber(sc){
+  /* travessão/hífen de separação nunca começa linha: fica preso à palavra de antes */
+  sc.querySelectorAll(".cf-kvtt b, .cf-kcb h3, .cf-kvinfo h2, .cf-kx h2").forEach(el => { if (/ [-–—] /.test(el.textContent)) el.textContent = el.textContent.replace(/ ([-–—]) /g, "\u00a0$1 "); });
   sc.querySelectorAll(".cf-kvtt b, .cf-kcb h3, .cf-kcb p, .cf-kvinfo h2, .cf-kvinfo .cf-emi").forEach(el => {
     const cheio = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
     if (!el.clientHeight || !cheio()) return;
