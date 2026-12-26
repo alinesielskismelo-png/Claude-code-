@@ -5,6 +5,9 @@
   var KEY = 'estagio:v1';
   var root = document.getElementById('eg');
   if (!root) return;
+  /* dentro do Painel: a página é a seção #view-estagio; fora dele, é a página inteira */
+  var PAGINA = root.closest('#view-estagio');
+  var TITULO_BASE = PAGINA ? (document.title || 'Painel da Aline') : 'Estágio';
   var $ = function (id) { return document.getElementById(id); };
   var NOW = function () { return window.__EG_NOW ? window.__EG_NOW() : Date.now(); };
   var EXTRA = 12 * 60000;
@@ -244,7 +247,7 @@
     var tt;
     if (p.length) tt = p.join(' · ') + (st === 'extra' ? '' : (fs !== 'idle' && st !== 'run' ? ' · Foco' : ' · Jornada'));
     else if (st === 'fim' && J().start && dkey(new Date(J().start)) === hoje()) tt = '✓ Jornada concluída';
-    else tt = 'Estágio';
+    else tt = TITULO_BASE;
     if (tt !== lastTitle) { lastTitle = tt; document.title = tt; }
   }
 
@@ -432,10 +435,13 @@
   }
   function posMenu() {
     var m = $('egMenu'), btn = menuBtn; if (!btn || !btn.isConnected) return fecharMenu();
-    var r = btn.getBoundingClientRect(), h = m.offsetHeight, w = m.offsetWidth;
+    var r = btn.getBoundingClientRect(), mr = m.getBoundingClientRect(), h = mr.height, w = mr.width;
     if (r.bottom < 0 || r.top > window.innerHeight) return fecharMenu();
     var top = r.bottom + 6; if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
-    m.style.top = top + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+    var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+    /* o Painel aplica zoom na área principal quando o menu lateral está recolhido: compensa */
+    var z = m.offsetWidth ? w / m.offsetWidth : 1; if (!(z > 0.2 && z < 5)) z = 1;
+    m.style.top = (top / z) + 'px'; m.style.left = (left / z) + 'px';
   }
   function fecharMenu() { $('egMenu').classList.remove('on'); menuRow = null; menuBtn = null; }
   $('egMenu').addEventListener('click', function (e) {
@@ -481,6 +487,7 @@
   }
   $('egPasteIn').addEventListener('input', lerCaixa);
   document.addEventListener('paste', function (e) {
+    if (PAGINA && PAGINA.hidden) return;
     var a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return;
     var txt = (e.clipboardData || window.clipboardData).getData('text');
