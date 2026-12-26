@@ -138,7 +138,7 @@ function zvDraw(){
   </div>`);
   const im = w.querySelector(".cf-zvimg"); if (im.complete) zvMedir(); else im.onload = zvMedir;
 }
-window.addEventListener("resize", () => { if (ZV.on) zvMedir(); if (U.mesAberto) { U.algW = 0; U.algH = 0; render(); } });
+window.addEventListener("resize", () => { if (pageFromHash() === "certificados") render(); if (ZV.on) zvMedir(); if (U.mesAberto) { U.algW = 0; U.algH = 0; render(); } });
 /* fotos de fora da Fototeca: o ícone aparece quando o mouse chega perto */
 function zxFlutuante(){
   if (document.getElementById("cf-zxf")) return;
@@ -817,6 +817,22 @@ function abrirVelha(){
   window.scrollTo(0, 0);
 }
 let raf = 0;
+/* texto que não cabe: corta numa palavra inteira (nunca no meio) e põe reticências */
+const MIUDA = /^(de|da|do|das|dos|e|em|no|na|para|a|o|-|–|—|·)$/i;
+function caber(sc){
+  sc.querySelectorAll(".cf-kvtt b, .cf-kcb h3, .cf-kcb p, .cf-kvinfo h2, .cf-kvinfo .cf-emi").forEach(el => {
+    const cheio = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    if (!el.clientHeight || !cheio()) return;
+    const todo = el.textContent.trim(); let w = todo.split(/\s+/);
+    while (w.length > 1) {
+      w.pop(); while (w.length > 1 && MIUDA.test(w[w.length - 1])) w.pop();
+      el.textContent = w.join(" ").replace(/[\s,;:.\-–—]+$/, "") + "…";
+      if (!cheio()) break;
+    }
+    if (!el.title) el.title = todo;
+  });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
 function render(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
 function draw(){
   if (!root.cert) return;
@@ -836,6 +852,7 @@ function draw(){
     if (U.cert && U.addMem) { const t = root.cert.querySelector(".cf-kxb textarea"); if (t && document.activeElement !== t) t.focus(); }
     const pk2 = $(".cf-pick", root.cert); if (pk2 && pkt && !U.rolarZero) pk2.scrollTop = pkt; U.rolarZero = false;
     const sc2 = $("[data-rail]", root.cert); if (sc2) sc2.scrollLeft = sl;
+    caber(root.cert);
   } else if (h === "fototeca") {
     const fr = $("[data-frail]", root.foto); const fl = fr ? fr.scrollLeft : 0;
     const box = sel => { const n = $(sel, root.foto); return n ? n.scrollTop : 0; }, pk = box(".cf-pick"), al = box(".cf-alcorpo"), af = box(".cf-alfotos"), sd = box(".cf-alside"), sb = box(".cf-scrollbox");

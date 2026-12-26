@@ -1261,3 +1261,24 @@ a.btn,a.round{text-decoration:none}
 /* quadradinhos do expansor: conteúdo centralizado */
 .kxf div,.kxf div:first-child{align-items:center;text-align:center;padding:14px 8px}
 .mob .kxf div,.mob .kxf div:first-child{padding:14px 6px}
+/* ===== v9: organização e alinhamento dos textos ===== */
+.kpg,.kx,.kup{text-wrap:pretty}
+.kcb footer{grid-template-columns:auto auto minmax(0,1fr);column-gap:22px;font-variant-numeric:tabular-nums}
+.kcb footer .kfm{justify-self:end}
+.kyrow.zero .kyl{color:var(--ink);font-weight:700}
+.kyrow.zero b{color:var(--ink2);font-weight:700}
+.krail{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 22px),transparent calc(100% - 10px));mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 22px),transparent calc(100% - 10px))}
+.mob .kvl{flex-direction:column;overflow:visible}
+.mob .kvt{width:100%}
+.mob .kcol .ctabs{flex-wrap:wrap;overflow:visible!important;-webkit-mask-image:none;mask-image:none;padding-right:0}
+.mob .kxf div,.mob .kxf div:first-child{height:auto;padding:16px 6px}
+.kcb footer{column-gap:16px}
+.kpf{text-wrap:balance}
+.mob .kcol .ctabs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}
+.mob .kcol .ctabs button{justify-content:center;width:100%}
+.mob .kcol .ctabs button:nth-child(5){grid-column:1/-1}
+.mob .krail{padding:20px 16px;gap:12px;scroll-padding-inline:16px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent calc(100% - 4px));mask-image:linear-gradient(90deg,transparent 0,#000 12px,#000 calc(100% - 12px),transparent calc(100% - 4px))}
+.mob .kyear{width:48px}
+.mob .kc{width:calc(100% - 60px)}
+.mob .kcb footer{column-gap:12px}
+.kcol .ctabs small{font-size:inherit;line-height:inherit}
