@@ -27,6 +27,11 @@ export interface Store {
   /** Cria uma nova versão e a torna a atual. */
   saveVersion(artifactId: string, input: SaveVersionInput): Promise<Version | null>;
   getKv(artifactId: string): Promise<KvMap>;
+  /**
+   * Só o que mudou desde `since` (ISO), mais a lista de todas as chaves atuais (para saber o que foi apagado).
+   * Opcional: quem não tiver devolve tudo por getKv.
+   */
+  getKvChangedSince?(artifactId: string, since: string): Promise<{ keys: string[]; changed: KvMap }>;
   /** value === null apaga a chave. */
   setKv(artifactId: string, key: string, value: unknown): Promise<void>;
   /** Configurações do site (ex.: conexão com o Google). value === null apaga. */

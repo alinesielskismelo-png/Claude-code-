@@ -45,6 +45,7 @@ function toVersion(r: Row): Version {
 }
 
 const ASSET_BUCKET = "assets";
+const KV_PAGE = 1000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
@@ -146,12 +147,34 @@ export class SupabaseStore implements Store {
     return row && row.id ? toVersion(row) : null;
   }
 
+  /** O Supabase devolve no máximo 1000 linhas por pedido: busca em páginas, em ordem de chave. */
+  private async kvRows(artifactId: string, cols: string, since?: string): Promise<Row[]> {
+    const out: Row[] = [];
+    for (let from = 0; ; from += KV_PAGE) {
+      let q = this.db.from("artifact_kv").select(cols).eq("artifact_id", artifactId);
+      if (since) q = q.gt("updated_at", since);
+      const rows = check(await q.order("key").range(from, from + KV_PAGE - 1)) as unknown as Row[];
+      out.push(...rows);
+      if (rows.length < KV_PAGE) return out;
+    }
+  }
+
   async getKv(artifactId: string): Promise<KvMap> {
     if (!UUID_RE.test(artifactId)) return {};
-    const rows = check(await this.db.from("artifact_kv").select("key,value").eq("artifact_id", artifactId)) as Row[];
     const out: KvMap = {};
-    for (const r of rows) out[r.key] = r.value;
+    for (const r of await this.kvRows(artifactId, "key,value")) out[r.key] = r.value;
     return out;
+  }
+
+  async getKvChangedSince(artifactId: string, since: string) {
+    if (!UUID_RE.test(artifactId)) return { keys: [], changed: {} };
+    const [keys, rows] = await Promise.all([
+      this.kvRows(artifactId, "key"),
+      this.kvRows(artifactId, "key,value", since),
+    ]);
+    const changed: KvMap = {};
+    for (const r of rows) changed[r.key] = r.value;
+    return { keys: keys.map((r) => r.key as string), changed };
   }
 
   async setKv(artifactId: string, key: string, value: unknown) {

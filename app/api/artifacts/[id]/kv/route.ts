@@ -5,14 +5,34 @@ import { HttpError, assertSameOrigin, fail, readJson } from "@/lib/api";
 type Ctx = { params: Promise<{ id: string }> };
 const MAX_VALUE_BYTES = 1024 * 1024;
 
-/** Dados que o artefato salvou (localStorage, window.storage, db). */
-export async function GET(_req: Request, { params }: Ctx) {
+/**
+ * Dados que o artefato salvou (localStorage, window.storage, db).
+ * Com ?since=<data ISO>, devolve só o que mudou depois dela e a lista de chaves atuais
+ * ({partial: true}); o navegador junta isso à cópia que já guardou. Sem since, devolve tudo.
+ * "at" é a hora do servidor antes da leitura: o navegador usa como próximo since.
+ */
+export async function GET(req: Request, { params }: Ctx) {
   try {
     const { id } = await params;
-    return NextResponse.json({ kv: await (await getStore()).getKv(id) });
+    const store = await getStore();
+    const at = new Date().toISOString();
+    const since = new URL(req.url).searchParams.get("since");
+    let body: string;
+    if (since && validSince(since) && store.getKvChangedSince) {
+      const { keys, changed } = await store.getKvChangedSince(id, since);
+      body = JSON.stringify({ partial: true, kv: changed, keys, at });
+    } else {
+      body = JSON.stringify({ kv: await store.getKv(id), at });
+    }
+    return new Response(body, { headers: { "content-type": "application/json", "cache-control": "no-store" } });
   } catch (e) {
     return fail(e);
   }
+}
+
+function validSince(s: string): boolean {
+  const t = Date.parse(s);
+  return /^\d{4}-\d\d-\d\dT/.test(s) && !Number.isNaN(t) && t <= Date.now() + 60_000;
 }
 
 /** {key, value}; value null apaga. Aceita também {entries: [{key, value}, ...]}. */
