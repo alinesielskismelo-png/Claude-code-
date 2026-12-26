@@ -399,7 +399,7 @@ html,body{margin:0;background:#FBF7EA}
   .eg-r .eg-st{font-size:13px;gap:6px;padding:6px 8px 6px 9px}
 }
 @media (max-width:936px){
-  .eg-r{grid-template-columns:24px 72px 128px minmax(160px,1fr) 52px 70px 78px 40px 44px}
+  .eg-r{grid-template-columns:24px 76px 126px minmax(160px,1fr) 52px 70px 78px 40px 44px}
   .eg-rh{font-size:11.5px}
   .eg-r .eg-st{font-size:0;gap:4px;padding:7px 7px 7px 9px}
   .eg-r .eg-st svg.ic{margin-left:0}
