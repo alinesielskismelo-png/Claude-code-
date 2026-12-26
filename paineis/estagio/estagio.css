@@ -448,3 +448,7 @@ html,body{margin:0;background:#FBF7EA}
 .eg-day .dots{display:none}
 .eg-day .dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 
+/* celular estreito (o Painel no celular deixa um pouco menos de largura) */
+@media (max-width:436px){
+  .eg-pj .eg-paneh{flex-wrap:wrap;row-gap:10px}
+}

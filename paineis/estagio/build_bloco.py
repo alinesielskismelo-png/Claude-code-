@@ -21,7 +21,7 @@ js = (d / "estagio.js").read_text()
 
 P = "#view-estagio.page"
 # largura da página própria (viewport) -> largura do conteúdo (sem os 28 px de cada lado)
-CONT = {1180: 1124, 1056: 1000, 960: 904, 936: 880, 760: 704}
+CONT = {1180: 1124, 1056: 1000, 960: 904, 936: 880, 760: 704, 436: 380}
 
 
 def split_top(s, ch=","):
