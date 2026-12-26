@@ -569,8 +569,9 @@ html.lp-trava {
   justify-content: center;
 }
 
+/* largura limitada pela altura da tela, para o certificado caber inteiro em telas baixas */
 .lp-cert {
-  width: 660px;
+  width: min(660px, calc((100vh - 222px) * 1.4148 + 68px));
 }
 .lp-cert .lp-topo {
   padding: 20px 22px 14px;
@@ -950,7 +951,7 @@ html.lp-trava {
     display: none;
   }
   .lp-cert {
-    width: calc(100vw - 24px);
+    width: min(calc(100vw - 24px), calc((100vh - 182px) * 1.4148 + 56px));
   }
   .lp-cert .lp-topo {
     padding: 16px 16px 12px;
