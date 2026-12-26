@@ -1027,7 +1027,7 @@ html,body{margin:0;background:#FBF7EA}
       + '<span class="proc eg-procw"><input class="eg-field eg-f-proc" data-f="proc" value="' + esc(r.proc) + '" placeholder="nº do processo" aria-label="Processo">' + (r.proc ? '<button type="button" class="eg-ib" data-act="p-copy" title="Copiar nº do processo">' + ic('copy') + '</button>' : '') + '</span>'
       + '<span class="par"><input class="eg-field eg-f-aut" data-f="aut" value="' + esc(r.aut) + '" placeholder="Parte autora" aria-label="Parte autora"><input class="eg-field eg-f-reu" data-f="reu" value="' + esc(r.reu) + '" placeholder="Parte ré" aria-label="Parte ré"></span>'
       + '<span class="mag"><input class="eg-field eg-f-mag" data-f="mag" value="' + esc(r.mag) + '" placeholder="Magistrado" aria-label="Magistrado"></span>'
-      + '<span class="stc"><button type="button" class="eg-st ' + s.c + '" data-act="p-st" aria-haspopup="menu"><i></i>' + s.nome + ic('down') + '</button></span>'
+      + '<span class="stc"><button type="button" class="eg-st ' + s.c + '" data-act="p-st" aria-haspopup="menu" title="' + s.nome + '"><i></i>' + s.nome + ic('down') + '</button></span>'
       + '<span class="eg-cb k1" data-l="Checagem">' + okBtn(r, 'info', 'Checagem feita') + '</span>'
       + '<span class="eg-cb k2" data-l="Degravação">' + dgBtn(r) + '</span>'
       + '<span class="eg-cb k3" data-l="PDF">' + okBtn(r, 'pdf', 'PDF gerado') + '</span>'
@@ -1072,7 +1072,7 @@ html,body{margin:0;background:#FBF7EA}
     var el = $('egGBody').querySelector('.eg-r[data-id="' + row.id + '"]'); if (!el) return renderPautas();
     var s = ST[row.st] || ST[''];
     el.className = 'eg-r ' + s.c + (row.data && row.data === pautaData ? ' same' : '') + (vazia(row) ? ' vz' : '');
-    var b = el.querySelector('.eg-st'); b.className = 'eg-st ' + s.c; b.innerHTML = '<i></i>' + s.nome + ic('down');
+    var b = el.querySelector('.eg-st'); b.className = 'eg-st ' + s.c; b.title = s.nome; b.innerHTML = '<i></i>' + s.nome + ic('down');
     ['info', 'pdf'].forEach(function (k) { var x = el.querySelector('.eg-ok[data-k="' + k + '"]'); x.classList.toggle('on', !!row[k]); x.setAttribute('aria-pressed', !!row[k]); });
     var dg = el.querySelector('[data-act="p-degr"]'); if (dg) dg.outerHTML = dgBtn(row);
     el.classList.toggle('vz', vazia(row));
