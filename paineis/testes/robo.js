@@ -3,10 +3,15 @@
  * Uso (console da página): (0,eval)(texto); await Robo.preparar(); Robo.lote([...abas]); Robo.ver() */
 window.Robo=(function(){
 const ID="83e308e8-60d2-4734-a853-4109091b4da8", RAW="https://api.github.com/repos/alinesielskismelo-png/claude-code-/contents/";
-const espera=ms=>new Promise(r=>setTimeout(r,ms)); const R={RES:{},CUR:{},lista:[]};
+const W=new Worker(URL.createObjectURL(new Blob(["onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])"])));const wm=new Map();let wn=0;W.onmessage=e=>{const f=wm.get(e.data);wm.delete(e.data);f&&f()};
+const relogio=(f,ms)=>{wm.set(++wn,f);W.postMessage([wn,ms])};const espera=ms=>new Promise(r=>relogio(r,ms)); const R={RES:{},CUR:{},lista:[]};
 const raw=(p,ref)=>fetch(RAW+p+"?ref="+ref,{headers:{Accept:"application/vnd.github.raw"},cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(p+" "+r.status);return r.text()});
 const AGENTE=function(){
   window.__err=[]; const E=window.__err;
+  // relógio vindo da página mãe (worker): abas em segundo plano não atrasam os timers nem param o requestAnimationFrame
+  (function(){let n=1e6;const m=new Map();window.setTimeout=function(f,ms){const id=++n,a=[].slice.call(arguments,2);m.set(id,()=>typeof f==="function"?f.apply(window,a):(0,eval)(f));parent.postMessage({type:"t:tm",id,ms:Math.max(0,+ms||0)},"*");return id};window.clearTimeout=id=>{m.delete(id)};
+    window.requestAnimationFrame=f=>window.setTimeout(()=>f(performance.now()),16);window.cancelAnimationFrame=window.clearTimeout;
+    addEventListener("message",ev=>{if(ev.data&&ev.data.type==="t:tk"){const f=m.get(ev.data.id);if(f){m.delete(ev.data.id);f()}}})})();
   addEventListener("error",e=>E.push("E "+(e.message||(e.target&&e.target.tagName+" "+String(e.target.src||"").slice(0,60)))),true);
   addEventListener("unhandledrejection",e=>E.push("P "+(e.reason&&e.reason.message||e.reason)));
   const ce=console.error; console.error=function(){E.push("C "+[].map.call(arguments,x=>x&&x.message||String(x)).join(" ").slice(0,200));ce.apply(console,arguments)};
@@ -68,14 +73,15 @@ R.preparar=async ref=>{
 R.bloco=async ref=>{R.BL=await raw("paineis/correcoes-2712/bloco.html",ref||"claudinho/project-thread-v3ms7n");const i=R.C.lastIndexOf("</body>");R.C2=R.C.slice(0,i)+R.BL+R.C.slice(i);return R.BL.length};
 R.novo=(code,w,h)=>new Promise(res=>{const f=document.createElement("iframe");f.className="par";f.setAttribute("sandbox","allow-scripts allow-forms allow-modals");
   f.style.cssText="position:fixed;left:0;top:0;width:"+(w||1242)+"px;height:"+(h||(w?780:587))+"px;z-index:99999;border:0;background:#fff";const pend={};let port;
-  const I={f,writes:[],T:(c,ms)=>new Promise(r=>{const id=Math.random();pend[id]=r;f.contentWindow.postMessage({type:"t:eval",id,code:c},"*");setTimeout(()=>r("TIMEOUT"),ms||20000)}),fim:()=>{removeEventListener("message",on);f.remove()}};
+  const I={f,writes:[],T:(c,ms)=>new Promise(r=>{const id=Math.random();pend[id]=r;f.contentWindow.postMessage({type:"t:eval",id,code:c},"*");relogio(()=>r("TIMEOUT"),ms||20000)}),fim:()=>{removeEventListener("message",on);f.remove()}};
   const MC=R.MC=R.MC||{};
   const on=e=>{if(e.source!==f.contentWindow)return;const d=e.data||{};
+    if(d.type==="t:tm"){relogio(()=>{if(f.contentWindow)f.contentWindow.postMessage({type:"t:tk",id:d.id},"*")},d.ms);return}
     if(d.type==="shell:ready"&&!port){const ch=new MessageChannel();port=ch.port1;port.onmessage=async m=>{m=m.data||{};if(m.type==="kv:set")I.writes.push(m.key);if(m.type!=="rpc")return;
         if(m.method==="mcp"&&/^(list_|get_|search_|lookup$|search$)/.test(m.args[1])){const k=JSON.stringify(m.args);if(R.semGoogle){port.postMessage({type:"rpc:result",id:m.id,error:{code:"teste",message:"sem Google no teste"}});return}try{const j=await (MC[k]=MC[k]||fetch("/api/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({server:m.args[0],tool:m.args[1],args:m.args[2]||{}})}).then(r=>r.json()));port.postMessage({type:"rpc:result",id:m.id,result:j&&j.error?undefined:j,error:j&&typeof j.error==="object"?j.error:undefined})}catch(x){port.postMessage({type:"rpc:result",id:m.id,error:{code:"x",message:""+x}})}}
         else port.postMessage({type:"rpc:result",id:m.id,error:{code:"teste",message:"cópia de teste"}})};
       const S="<scr"+"ipt>",Z="</scr"+"ipt>";
-      f.contentWindow.postMessage({type:"load",html:code.replace(/<head(\s[^>]*)?>/i,x=>x+S+R.SHIM+Z+S+"("+AGENTE+")()"+Z),kv:JSON.parse(JSON.stringify(R.KV))},"*",[ch.port2]);setTimeout(()=>res(I),4000)}
+      f.contentWindow.postMessage({type:"load",html:code.replace(/<head(\s[^>]*)?>/i,x=>x+S+R.SHIM+Z+S+"("+AGENTE+")()"+Z),kv:JSON.parse(JSON.stringify(R.KV))},"*",[ch.port2]);relogio(()=>res(I),4000)}
     if(d.type==="t:cur")(R.CUR[d.h]=R.CUR[d.h]||[]).push(d.s);
     if(d.type==="t:res"&&pend[d.id]){pend[d.id](d.r);delete pend[d.id]}};
   addEventListener("message",on);f.src="https://sielskis-run.alinesielskismelo.workers.dev/run/shell?v=2&parent="+encodeURIComponent(location.origin);document.body.append(f)});

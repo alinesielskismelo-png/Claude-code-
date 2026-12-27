@@ -7,8 +7,8 @@ window.roboCampos=async function(h){
   const feito=new Set();
   const testar=async ctx=>{for(let k=0;k<25;k++){const e=campos().find(x=>!feito.has(ctx+id(x)));if(!e)break;const nome=id(e);feito.add(ctx+nome);out.n++;__err.splice(0);const ce=e.isContentEditable;
       e.focus();const y=scrollY;
-      for(const ch of 'abc'){const a=document.activeElement;if(a&&a.matches('textarea,input,[contenteditable=true]'))document.execCommand('insertText',false,ch);await zz(60)}
-      await zz(900);const at=document.activeElement,v=at?(at.isContentEditable?at.textContent:at.value||''):'';const p=[];
+      for(const ch of 'abc'){const a=document.activeElement;if(a&&a.matches('textarea,input,[contenteditable=true]'))document.execCommand('insertText',false,ch);await zz(40)}
+      await zz(700);const at=document.activeElement,v=at?(at.isContentEditable?at.textContent:at.value||''):'';const p=[];
       if(!at||id(at)!==nome)p.push('perdeu o foco');else if(!v.includes('abc'))p.push('texto virou "'+v.slice(-12)+'"');
       if(Math.abs(scrollY-y)>200)p.push('rolou '+(scrollY-y));if(__err.length)p.push(__err.splice(0).slice(0,2).join(' / '));if(p.length)out.ruim.push(ctx+' '+nome+': '+p.join('; '));if(at&&at.blur)at.blur();await zz(120)}};
   await testar('');
