@@ -1,4 +1,4 @@
-import { fold } from "../detect";
+import { fold } from "../detect.ts";
 import type { Artifact } from "../types";
 import type { ListQuery } from "./types";
 

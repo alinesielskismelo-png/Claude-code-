@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import foto from "./perfil.jpg";
 import Ceu from "./Ceu";
 import CodigoForm from "./CodigoForm";
@@ -24,18 +24,25 @@ export default function LoginForm({
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
+  const campo = useRef<HTMLInputElement>(null);
   const [ver, setVer] = useState(false);
   const [etapaCodigo, setEtapaCodigo] = useState(pendente);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!password) return;
+    // O Chrome preenche a senha salva sem avisar a página: vale o que está no campo, não só o que foi digitado.
+    const senha = campo.current?.value || password;
+    if (!senha) {
+      setError("Clique no campo e digite a senha.");
+      campo.current?.focus();
+      return;
+    }
     setBusy(true);
     setError("");
     const r = await fetch("/api/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password: senha }),
     }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
@@ -91,6 +98,7 @@ export default function LoginForm({
                     <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
                   </svg>
                   <input
+                    ref={campo}
                     id="lt-senha"
                     type={ver ? "text" : "password"}
                     autoFocus
