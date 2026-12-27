@@ -40,20 +40,20 @@ const AGENTE=function(){
         if(r0.right>W+2){let p=e,ok=false;while(p&&p!==document.body){const s=getComputedStyle(p);if(s.overflowX!=="visible"||s.position==="fixed"){ok=true;break}p=p.parentElement}if(!ok)add("wide",pth(e))}}
     }
     for(const k in o)if(!o[k].length)delete o[k]; return o};
-  window.robo=async function(h,cap){
+  window.robo=async function(h,cap,so){
     const rep=window.__rep={h,done:false,n:0,total:0,find:[],miss:[]}, visto=new Set(); let ultimo="";
     const sig=b=>{const t=[];for(const k in b.dataset){const v=b.dataset[k];t.push(k+(/^[a-z][a-zA-Z-]{0,11}$/.test(v)&&!/^(id|fid|key)$/i.test(k)?"="+v:""))}return b.tagName+"."+(typeof b.className==="string"?b.className.trim().split(/\s+/).filter(c=>!/^(on|open|sel|cf-on|active)$/.test(c)).slice(0,3).join("."):"")+(b.id?"#"+b.id:"")+"["+t.join(",")+"]"+(t.length?"":(b.textContent||b.getAttribute("aria-label")||"").trim().replace(/\s+/g," ").replace(/\d+/g,"9").slice(0,24))};
-    const btns=()=>[...document.querySelectorAll('button,[role=button],[role=tab],summary,a[href^="#"],[data-act],input[type=checkbox]')].filter(b=>!b.disabled&&!b.closest(".side,#nav")&&!b.matches("[data-oc-guardar]")&&vis(b)&&!(b.closest("nav")&&b.matches('a[href^="#"]')));
+    const btns=()=>[...document.querySelectorAll('button,[role=button],[role=tab],summary,a[href^="#"],[data-act],input[type=checkbox]')].filter(b=>!b.disabled&&!b.closest(".side,#nav")&&!b.matches("[data-oc-guardar]")&&vis(b)&&b.getBoundingClientRect().left<innerWidth&&!(b.closest("nav")&&b.matches('a[href^="#"]')));
     const acha=async s=>{for(let i=0;i<4;i++){const b=btns().find(x=>sig(x)===s);if(b)return b;await zz(120)}return null};
     const volta=async()=>{for(const x of document.querySelectorAll('button[aria-label="Fechar"],button[data-act=zvFechar],button[data-act=fechar]'))if(vis(x))x.click();document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));await zz(40);location.hash="arquivo";await zz(60);location.hash=h;await zz(300)};
     const dets=()=>[...document.querySelectorAll("details")].filter(vis).map(d=>[(d.querySelector("summary")||d).textContent.trim().replace(/\s+/g," ").slice(0,40),d.open]);
     await volta();await zz(500);E.splice(0);const base=aud();rep.base=base;
-    const passo=async(b,s,n)=>{rep.n++;rep.cur=s;parent.postMessage({type:"t:cur",h,s},"*");const d0=dets(),hh=location.hash,y0=scrollY;b.click();await zz(320);const f={},er=E.splice(0);if(er.length)f.err=er.slice(0,3);
+    const passo=async(b,s,n)=>{rep.n++;rep.cur=s;parent.postMessage({type:"t:cur",h,s},"*");const d0=dets(),hh=location.hash,y0=scrollY;b.click();await zz(320);const f={},er=E.splice(0).filter(x=>!/ResizeObserver|evid|teste/.test(x));if(er.length)f.err=er.slice(0,3);
       const a=aud();for(const k in a){const nn=a[k].filter(x=>!(base[k]||[]).includes(x));if(nn.length)f[k]=nn.slice(0,4)}
       if(b.tagName!=="SUMMARY"&&location.hash===hh){const d1=dets(),fe=d0.filter(([t,o])=>o&&d1.some(([t2,o2])=>t2===t&&!o2)&&!d1.some(([t2,o2])=>t2===t&&o2)).map(x=>x[0]);if(fe.length)f.fechou=fe.slice(0,4)}
       const chv=JSON.stringify(f);if(chv!=="{}"&&chv!==ultimo)rep.find.push([n,s,(b.textContent||"").trim().replace(/\s+/g," ").slice(0,30),f]);ultimo=chv};
-    const aba=s=>/tab|sub|pill|pasta/i.test(s), un=[...new Set(btns().map(sig))].sort((a,b)=>aba(a)-aba(b));rep.total=un.length;
-    for(const s of un){if(rep.n>=cap)break;if(visto.has(s))continue;visto.add(s);const b=await acha(s);if(!b){rep.miss.push(s);continue}const antes=new Set(btns().map(sig));await passo(b,s,1);
+    const aba=s=>/tab|sub|pill|pasta/i.test(s), un=so||[...new Set(btns().map(sig))].sort((a,b)=>aba(a)-aba(b));rep.total=un.length;
+    for(const s of un){if(rep.n>=cap){rep.miss.push(s);continue}if(visto.has(s))continue;visto.add(s);const b=await acha(s);if(!b){rep.miss.push(s);continue}const antes=new Set(btns().map(sig));await passo(b,s,1);
       const novos=[...new Set(btns().map(sig))].filter(x=>!antes.has(x)&&!visto.has(x)&&!un.includes(x)).slice(0,aba(s)?40:14);
       for(const q of novos){if(rep.n>=cap)break;visto.add(q);let nb=btns().find(x=>sig(x)===q);if(!nb){await volta();const p=btns().find(x=>sig(x)===s);if(p){p.click();await zz(300)}nb=btns().find(x=>sig(x)===q)}if(nb)await passo(nb,s+" > "+q,2)}
       if(rep.n%1===0)await volta()}
@@ -72,15 +72,19 @@ R.novo=(code,w,h)=>new Promise(res=>{const f=document.createElement("iframe");f.
   const MC=R.MC=R.MC||{};
   const on=e=>{if(e.source!==f.contentWindow)return;const d=e.data||{};
     if(d.type==="shell:ready"&&!port){const ch=new MessageChannel();port=ch.port1;port.onmessage=async m=>{m=m.data||{};if(m.type==="kv:set")I.writes.push(m.key);if(m.type!=="rpc")return;
-        if(m.method==="mcp"&&/^(list_|get_|search_|lookup$|search$)/.test(m.args[1])){const k=JSON.stringify(m.args);try{const j=await (MC[k]=MC[k]||fetch("/api/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({server:m.args[0],tool:m.args[1],args:m.args[2]||{}})}).then(r=>r.json()));port.postMessage({type:"rpc:result",id:m.id,result:j&&j.error?undefined:j,error:j&&typeof j.error==="object"?j.error:undefined})}catch(x){port.postMessage({type:"rpc:result",id:m.id,error:{code:"x",message:""+x}})}}
+        if(m.method==="mcp"&&/^(list_|get_|search_|lookup$|search$)/.test(m.args[1])){const k=JSON.stringify(m.args);if(R.semGoogle){port.postMessage({type:"rpc:result",id:m.id,error:{code:"teste",message:"sem Google no teste"}});return}try{const j=await (MC[k]=MC[k]||fetch("/api/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({server:m.args[0],tool:m.args[1],args:m.args[2]||{}})}).then(r=>r.json()));port.postMessage({type:"rpc:result",id:m.id,result:j&&j.error?undefined:j,error:j&&typeof j.error==="object"?j.error:undefined})}catch(x){port.postMessage({type:"rpc:result",id:m.id,error:{code:"x",message:""+x}})}}
         else port.postMessage({type:"rpc:result",id:m.id,error:{code:"teste",message:"cópia de teste"}})};
       const S="<scr"+"ipt>",Z="</scr"+"ipt>";
       f.contentWindow.postMessage({type:"load",html:code.replace(/<head(\s[^>]*)?>/i,x=>x+S+R.SHIM+Z+S+"("+AGENTE+")()"+Z),kv:JSON.parse(JSON.stringify(R.KV))},"*",[ch.port2]);setTimeout(()=>res(I),4000)}
     if(d.type==="t:cur")(R.CUR[d.h]=R.CUR[d.h]||[]).push(d.s);
     if(d.type==="t:res"&&pend[d.id]){pend[d.id](d.r);delete pend[d.id]}};
   addEventListener("message",on);f.src="https://sielskis-run.alinesielskismelo.workers.dev/run/shell?v=2&parent="+encodeURIComponent(location.origin);document.body.append(f)});
-R.lote=async(hs,cap,w,code)=>{const my=R.my=Math.random();R.pend=hs.length;for(const h of hs){if(my!==R.my)return;const I=await R.novo(code||R.C2,w),key=h+(w?"@"+w:"");R.atual=I;I.T(`robo('${h}',${cap||110}).catch(e=>{__rep.fail=e.message;__rep.done=true});return 1`);let nul=0;
-    for(let i=0;i<120;i++){await espera(1500);const r=await I.T("return window.__rep",6000);if(r==="TIMEOUT"||!r){if(++nul>4){R.RES[key]={...(R.RES[key]||{}),fail:"caiu em "+(R.CUR[h]||[]).slice(-1)[0]};break}continue}nul=0;R.RES[key]=r;if(r.done||my!==R.my)break}
-    I.fim();R.pend--}};
+R.lote=async(hs,cap,w,code)=>{const my=R.my=Math.random();R.pend=hs.length;for(const h of hs){const key=h+(w?"@"+w:"");let so=null,tot={n:0,total:0,find:[],miss:[],done:false};
+    for(let v=0;v<8;v++){if(my!==R.my)return;const I=await R.novo(code||R.C2,w);R.atual=I;I.T("robo("+JSON.stringify(h)+","+(cap||110)+","+JSON.stringify(so)+").catch(e=>{__rep.fail=e.message;__rep.done=true});return 1");let nul=0,ult=null;
+      for(let i=0;i<120;i++){await espera(1500);const r=await I.T("return window.__rep",6000);if(r==="TIMEOUT"||!r){if(++nul>4){tot.fail="caiu em "+(R.CUR[h]||[]).slice(-1)[0];break}continue}nul=0;ult=r;R.RES[key]={...tot,n:tot.n+r.n,total:tot.total||r.total,base:r.base,find:[...tot.find,...r.find],miss:r.miss};if(r.done||my!==R.my)break}
+      I.fim();if(!ult)break;tot.n+=ult.n;tot.total=tot.total||ult.total;tot.base=tot.base||ult.base;tot.find.push(...ult.find);const m=ult.miss||[];if(!m.length||(so&&m.length>=so.length))  {tot.miss=m;break}so=m}
+    tot.done=true;R.RES[key]=tot;R.pend--}};
+R.curto=()=>Object.entries(R.RES).map(([k,v])=>k+" "+v.n+" de "+v.total+(v.done?" ok":"")+(v.fail?" FALHA":"")+" faltou "+(v.miss||[]).length+" | "+v.find.map(f=>"«"+f[2]+"» "+Object.keys(f[3]).join(",")).join(" ; "));
+R.det=(k)=>(R.RES[k]||{find:[]}).find.map(f=>({botao:f[2],nivel:f[0],...f[3]}));
 R.ver=(f)=>Object.fromEntries(Object.entries(R.RES).filter(([k])=>!f||f.includes(k)).map(([k,v])=>[k,[v.n+"/"+v.total,v.done,v.fail||"","base "+JSON.stringify(v.base||{}).slice(0,600),...(v.find||[]).map(f=>JSON.stringify(f).slice(0,420)).slice(0,25)]]));
 return R})();
