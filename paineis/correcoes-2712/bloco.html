@@ -22,6 +22,20 @@
 .page .cc-top{padding-left:0;padding-right:0}
 /* Estudos: o nome da matéria ficava espremido e os títulos das colunas grudavam */
 @media (min-width:761px){.es-mat{grid-template-columns:14px minmax(118px,1.3fr) minmax(70px,1fr) minmax(70px,1fr) 28px!important;gap:8px!important}}
+/* ---- Celular ---- */
+@media (max-width:760px){
+/* E-mails: as pastas viravam ovais gigantes */
+#ml-box .ml-pastas{align-items:center!important;height:auto!important;max-height:none!important}
+#ml-box:has(.ml-pastas){grid-template-rows:auto minmax(0,1fr)!important}
+/* Estudos: títulos das colunas não cabem no celular; lápis no canto da matéria */
+.es-mat.hdr-only{display:none!important}
+.es-mat>:last-child:not(.nm):not(.hbw){grid-column:3;grid-row:1}
+/* Faculdade: a semana rola para o lado em vez de espremer os horários */
+.fx-grade:has(.fx-col~.fx-col~.fx-col){overflow-x:auto!important}
+.fx-grade:has(.fx-col~.fx-col~.fx-col)>*{min-width:640px}
+}
+/* Humor e término: barrinha de rolagem sobrando ao lado das abas */
+#view-termino .tm-top{overflow-y:hidden!important}
 </style><script>
 /* MANTER ABERTO (27/12/2026): responder, marcar ou salvar não fecha a seção em que ela está.
  *
