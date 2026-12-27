@@ -15,7 +15,7 @@ export interface ListQuery {
 
 /** Contrato de persistência. Há duas implementações: arquivos locais e Supabase. */
 export interface Store {
-  readonly name: "local" | "supabase";
+  readonly name: "local" | "supabase" | "d1";
   listArtifacts(query?: ListQuery): Promise<Artifact[]>;
   listTags(): Promise<{ tag: string; count: number }[]>;
   getArtifact(id: string): Promise<Artifact | null>;
