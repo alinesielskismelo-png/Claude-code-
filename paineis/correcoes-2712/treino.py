@@ -35,6 +35,8 @@ if(!real&&window.parent&&window.parent!==window) real={use:function(){ return pe
   onSnapshot:function(cb){ var id=++cont; ouve[id]=cb; parent.postMessage({treino:"db",id:id,op:"ouvir",p:p},"*"); return function(){ delete ouve[id]; }; } }; }}; }); }};''')
 dentro('.catch(function(){ window.__treinoLocal=true; return localDb(); });','.catch(function(){ window.__treinoLocal=true; try{ parent.postMessage({treino:"local"},"*"); }catch(e){} return localDb(); });')
 dentro('addEventListener("hashchange",function(){var h=location.hash.replace(/^#/,"");','addEventListener("hashchange",function(){var h=location.hash.replace(/^#/,"")||window.__tv||"";')
+# "Começar meu programa", registrar peso e guardar suplemento eram engolidos por um tratador antigo
+dentro('if(!form||!form.startsWith("sd-")) return;','if(!form||!form.startsWith("sd-")||["sd-prog","sd-sup","sd-peso"].includes(form)) return;')
 # semana do ano igual à do resto do Painel (ISO)
 dentro('sem=Math.ceil(((agora-ini)/864e5+ini.getUTCDay()+1)/7)','sem=(()=>{const t=new Date(Date.UTC(agora.getFullYear(),agora.getMonth(),agora.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7);})()')
 # os 8 quadros de Saúde numa linha só (antes sobrava um sozinho embaixo)

@@ -20,6 +20,10 @@
 "addEventListener(\\\"hashchange\\\",function(){var h=location.hash.replace(/^#/,\\\"\\\")||window.__tv||\\\"\\\";"
 ],
 [
+"if(!form||!form.startsWith(\\\"sd-\\\")) return;",
+"if(!form||!form.startsWith(\\\"sd-\\\")||[\\\"sd-prog\\\",\\\"sd-sup\\\",\\\"sd-peso\\\"].includes(form)) return;"
+],
+[
 "sem=Math.ceil(((agora-ini)/864e5+ini.getUTCDay()+1)/7)",
 "sem=(()=>{const t=new Date(Date.UTC(agora.getFullYear(),agora.getMonth(),agora.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7);})()"
 ],
