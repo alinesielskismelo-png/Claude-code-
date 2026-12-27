@@ -1,0 +1,2 @@
+/* Grades de fotos com altura máxima: no Chrome novo as linhas "auto" encolhiam até 0 e as fotos ficavam umas por cima das outras. */
+.cf-pick,.pick,.ft-pick-grid,.dr-icones,.pe-conq,.e12-caixa{grid-auto-rows:max-content}
