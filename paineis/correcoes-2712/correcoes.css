@@ -41,3 +41,6 @@
 .rd-row .rd-ic{width:18px;height:18px;border-radius:0}.rd-row .rd-ic svg{width:15px;height:15px}
 /* Tela com zoom (125%): título da Faculdade e texto da Maria Padilha passavam por cima de outros elementos */
 @media (min-width:761px) and (max-width:1180px){#view-faculdade.page .fx-id>h1{font-size:25.5px!important}#view-esp .esp-senhora>p{max-width:min(645px,calc(100% - 150px))}}
+/* Hobbies no celular: formulário do livro e linha da playlist cortados */
+@media (max-width:640px){.lv-form-top{flex-wrap:wrap!important}.lv-form-top>.lv-form-main{flex:1 1 100%!important;min-width:0}.capa-how .btn{max-width:100%;white-space:normal}
+.mu-pl{flex-wrap:wrap!important}.mu-pl>.mu-pl-t{flex:1 1 calc(100% - 50px)!important;min-width:0}}
