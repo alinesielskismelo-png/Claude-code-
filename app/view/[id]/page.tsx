@@ -42,6 +42,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
         <b>{data.artifact.title}</b>
         <span className="muted small">v{data.artifact.versionCount}</span>
         <div className="spacer" />
+        <Link className="btn sm" href="/seguranca">Segurança</Link>
         <Link className="btn sm" href={`/artifacts/${id}`}>Editar</Link>
       </div>
       <Runner
