@@ -24,7 +24,7 @@ P.append(['  if(e.data.treino==="hash") marcar(e.data.h||"");','''  if(e.data.tr
 # --- lado do Hub embutido (dentro da string SRC)
 def dentro(a,b): P.append([esc(a),esc(b)])
 dentro('var real=null; try{ real=window.parent&&window.parent!==window?window.parent.claude:null; }catch(e){}','''var real=null; try{ real=window.parent&&window.parent!==window?window.parent.claude:null; }catch(e){}
-function ir(h){ h=String(h||"").replace(/^#/,""); if(!h) return; window.__tv=h; try{ location.hash=h; }catch(e){} if(location.hash.replace(/^#/,"")!==h) window.dispatchEvent(new Event("hashchange")); }
+function ir(h){ h=String(h||"").replace(/^#/,""); if(!h) return; window.__tv=h; if(location.hash.length>1){ try{ location.hash=h; }catch(e){} } if(location.hash.replace(/^#/,"")!==h) window.dispatchEvent(new Event("hashchange")); }
 document.addEventListener("click",function(e){ var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]'); if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); var h=a.getAttribute("href").slice(1); if(/^(dev|saude)/.test(h)) ir(h); else { var alvo=h&&document.getElementById(h); if(alvo) alvo.scrollIntoView({block:"start"}); } });
 var pend={},ouve={},cont=0;
 function foto(f){ f=f||{exists:false}; return {exists:!!f.exists,data:function(){return f.data||{};},metadata:{fromCache:!!f.fc}}; }
