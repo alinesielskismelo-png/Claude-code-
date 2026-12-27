@@ -3,6 +3,7 @@
 import { useState } from "react";
 import foto from "./perfil.jpg";
 import Ceu from "./Ceu";
+import CodigoForm from "./CodigoForm";
 import { PONTOS } from "./ceu";
 import Marca from "./Marca";
 import Rodape from "./Rodape";
@@ -11,17 +12,20 @@ export default function LoginForm({
   google,
   password: hasPassword,
   next,
+  pendente,
   initialError,
 }: {
   google: boolean;
   password: boolean;
   next: string;
+  pendente: boolean;
   initialError: string;
 }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const [ver, setVer] = useState(false);
+  const [etapaCodigo, setEtapaCodigo] = useState(pendente);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,9 +37,13 @@ export default function LoginForm({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ password }),
     }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
-    if (r?.ok) window.location.href = next;
-    else setError((r && (await r.json().catch(() => ({}))).error) || "Não foi possível entrar.");
+    if (r?.ok && j.etapa === "codigo") {
+      setPassword("");
+      setEtapaCodigo(true);
+    } else if (r?.ok) window.location.href = next;
+    else setError(j.error || "Não foi possível entrar.");
   }
 
   return (
@@ -62,7 +70,17 @@ export default function LoginForm({
               <span />
             </div>
 
-            {hasPassword && (
+            {etapaCodigo && (
+              <CodigoForm
+                next={next}
+                voltar={(motivo) => {
+                  setError(motivo || "");
+                  setEtapaCodigo(false);
+                }}
+              />
+            )}
+
+            {!etapaCodigo && hasPassword && (
               <form onSubmit={submit} className="lt-form">
                 <label className="lt-rot" htmlFor="lt-senha">
                   Senha
@@ -105,13 +123,13 @@ export default function LoginForm({
               </form>
             )}
 
-            {google && !hasPassword && (
+            {!etapaCodigo && google && !hasPassword && (
               <a className="lt-btn" href={`/api/auth/google?next=${encodeURIComponent(next)}`}>
                 Entrar com Google
               </a>
             )}
             {!google && !hasPassword && <p className="lt-erro">Nenhuma forma de login configurada. Veja o guia de instalação.</p>}
-            {!hasPassword && error && (
+            {!etapaCodigo && !hasPassword && error && (
               <p className="lt-erro" role="alert">
                 {error}
               </p>
