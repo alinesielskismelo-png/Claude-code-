@@ -40,4 +40,4 @@
 /* Lembretes: o ícone herdava o tamanho do Registro do dia e cobria o texto */
 .rd-row .rd-ic{width:18px;height:18px;border-radius:0}.rd-row .rd-ic svg{width:15px;height:15px}
 /* Tela com zoom (125%): título da Faculdade e texto da Maria Padilha passavam por cima de outros elementos */
-@media (min-width:761px) and (max-width:1180px){.fx-id>h1{font-size:25.5px!important}#view-esp .esp-senhora>p{max-width:min(645px,calc(100% - 150px))}}
+@media (min-width:761px) and (max-width:1180px){#view-faculdade.page .fx-id>h1{font-size:25.5px!important}#view-esp .esp-senhora>p{max-width:min(645px,calc(100% - 150px))}}
