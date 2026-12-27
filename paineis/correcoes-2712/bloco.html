@@ -1,6 +1,22 @@
 <!--CORRECOES:INICIO--><style>
 /* Grades de fotos com altura máxima: no Chrome novo as linhas "auto" encolhiam até 0 e as fotos ficavam umas por cima das outras. */
 .cf-pick,.pick,.ft-pick-grid,.dr-icones,.pe-conq,.e12-caixa{grid-auto-rows:max-content}
+/* Cursos: a etiqueta GERAL cobria "Ver credencial" */
+.cc-im>em{top:7px!important;bottom:auto!important}
+.cc-im:has(>em) .cc-ph{padding-top:20px!important}
+/* Espiritualidade: nomes dos cartões encostavam na borda */
+@media (min-width:1181px) and (max-width:1420px){#view-esp .e7-tile b,#view-esp .e7-tile small{padding:0 8px}#view-esp .e7-tile b{font-size:13.5px;letter-spacing:-.015em}#view-esp .e7-tile small{letter-spacing:-.01em}}
+/* Textos sem contraste */
+#view-esp .esp-senhora .eyebrow{color:#F2B8C4!important}
+.pz .cd .pzcb .tag{background:#E9EDF6;color:#1F2A5C}
+.eg-st:not(.s1):not(.s2):not(.s3),.eg-r.vz .eg-st:not(.s1):not(.s2):not(.s3),.eg-empty,.eg-tasks .eg-empty,.eg-r .n{color:#666A88}
+.eg-day.out .num{color:#767A97}
+.es-vazio{color:#746C58}
+#view-saude .sn-fi [style*="A9AABB" i],#view-saude .sn-fi [style*="169, 170, 187"]{color:#6A6D88!important}
+/* Faculdade: o subtítulo do calendário encostava no botão de ampliar */
+#fcCalCard>.fc-sec-h{padding-right:46px}
+/* E-mails: botão "Criar" espremido na bolinha de cor */
+#ml-box .ml-cores .ml-btn{width:auto;height:auto;border-radius:10px;display:inline-flex;box-shadow:none;border:1px solid var(--ml-borda)}
 </style><script>
 /* MANTER ABERTO (27/12/2026): responder, marcar ou salvar não fecha a seção em que ela está.
  *
