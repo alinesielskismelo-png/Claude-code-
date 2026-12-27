@@ -1,45 +1,50 @@
-# junta o bloco da Pesquisa que está no ar com a área do TCC
-import sys,re
-S='../pesq/'
-b=open(S+'bloco-v68.html',encoding='utf8').read()
-R=[
-("us:{nome:'VIII Seminário de Pesquisa da FDRP/USP',curto:'FDRP/USP',titulo:'O direito fundamental à alimentação e as políticas de segurança alimentar no Estado de Goiás',selo:'Aceito nos Anais'}","us:{nome:'VIII Seminário de Pesquisa da FDRP/USP',curto:'FDRP/USP',titulo:'O direito fundamental à alimentação e as políticas de segurança alimentar no Estado de Goiás',selo:'Aceito nos Anais'},\n tcc:{nome:'Trabalho de Conclusão de Curso',curto:'TCC',titulo:'',selo:'Em construção'}"),
-("if(d)o.push({d:d,e:f.e[0],t:'Terminar de ler: '+f.t,a:'flid',v:f.id,ok:(S.st['f:'+f.id]||0)>=2})});\n return o.sort","if(d)o.push({d:d,e:f.e[0],t:'Terminar de ler: '+f.t,a:'flid',v:f.id,ok:(S.st['f:'+f.id]||0)>=2})});\n if(window.TCC)o=o.concat(TCC.eventos());\n return o.sort"),
-("</b><i>'+['ic','cg','us'].filter(function(k){return es.some","</b><i>'+['ic','cg','us','tcc'].filter(function(k){return es.some"),
-("'Calendário desta pesquisa':'Calendário das três pesquisas'","'Calendário desta pesquisa':'Calendário das pesquisas e do TCC'"),
-("['us','FDRP/USP']],U.cf)","['us','FDRP/USP'],['tcc','TCC']],U.cf)"),
-("<span><u data-e=\"us\"></u>FDRP/USP</span></div>')+'</div><div class=\"cll\">","<span><u data-e=\"us\"></u>FDRP/USP</span><span><u data-e=\"tcc\"></u>TCC</span></div>')+'</div><div class=\"cll\">"),
-("selE(U.cf||'ic').replace('name=\"e\"','name=\"e\" aria-label=\"Pesquisa\"')","selE(U.cf||'ic').replace('name=\"e\"','name=\"e\" aria-label=\"Pesquisa\"').replace('</select>','<option value=\"tcc\"'+(U.cf==='tcc'?' selected':'')+'>TCC</option></select>')"),
-("var pz=prazos(),p=pz[0],o='';","var pz=prazos().concat(window.TCC?TCC.prazos():[]).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}),p=pz[0],o='';"),
-("<button class=\"bt\" data-a=\"pzok\" data-v=\"'+p.id+'\">'+ic('ck')+'Já entreguei</button>","<button class=\"bt\" data-a=\"'+(p.e==='tcc'?'tcck':'pzok')+'\" data-v=\"'+p.id+'\">'+ic('ck')+'Já entreguei</button>"),
-("o+=calendario('')+rapidas();","o+=calendario('')+rapidas()+(window.TCC?TCC.cartao():'');"),
-("us:['VIII Seminário','FDRP/USP']};","us:['VIII Seminário','FDRP/USP'],tcc:['Meu','TCC']};"),
-("(e==='ic'?'IC':ESP[e].curto)+'</button>'}).join('')+'</nav></header>'+({ini:pgIni,ic:pgIC,cg:pgCG,us:pgUS}[U.tab])();","(e==='ic'?'IC':ESP[e].curto)+'</button>'}).join('')+'<button role=\"tab\" data-a=\"tab\" data-v=\"tcc\" aria-selected=\"'+(U.tab==='tcc')+'\"><span class=\"pt\" data-e=\"tcc\"></span>TCC</button></nav></header>'+(U.tab==='tcc'?'<div id=\"tc-lugar\"></div>':({ini:pgIni,ic:pgIC,cg:pgCG,us:pgUS}[U.tab])());\n if(U.tab==='tcc'&&window.TCC)TCC.montar(document.getElementById('tc-lugar'));"),
-("var A={\n","var A={\n tcck:function(v){TCC.marca(v);draw()},tccdel:function(v){TCC.apaga(v);draw()},\n"),
-(" verc:function(){"," verc:function(){if(U.tab==='tcc'){if(!root.querySelector('.calc'))TCC.ir('ver')}else "),
-("else if(f==='cal'){if(!o.t||!o.d)return;","else if(f==='cal'){if(!o.t||!o.d)return;if(o.e==='tcc'){TCC.nova({t:o.t,d:o.d,k:o.k});U.cal=o.d.slice(0,7);U.dia=o.d;U.cp=0;draw();toast('Marcado no TCC, em '+br(o.d)+'.');return}"),
-("function(){var a=document.activeElement;if(root&&a&&root.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))return;draw()}","function(){if(U.tab==='tcc'&&root&&root.querySelector('.tc'))return;var a=document.activeElement;if(root&&a&&root.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName))return;draw()}"),
-("function recebe(v){if(!v||sujo)return;Object.keys(S).forEach(function(k){if(v[k]!=null)S[k]=v[k]});","function recebe(v){if(!v||sujo)return;Object.keys(S).forEach(function(k){if(v[k]!=null)S[k]=v[k]});if(U.tab==='tcc')return;"),
-("window.PESQUISA2.montar(n);","window.PESQUISA2.montar(n);if(window.TCC){TCC.liga();addEventListener('tcc:mudou',function(){window.PESQUISA2.desenhar()})}"),
-]
-for a,c in R:
-    if b.count(a)!=1: sys.exit('remendo %d vezes: %s'%(b.count(a),a[:90]))
-    b=b.replace(a,c)
-import json;json.dump(R,open('remendos.json','w'),ensure_ascii=False)
-def esc(c):
-    a,l=c.split('/* leitor */');out=[]
-    def sel(m):
-        ps=[];d=0;cur=''
-        for ch in m[2]:
-            if ch=='(':d+=1
-            if ch==')':d-=1
-            if ch==',' and not d: ps.append(cur);cur=''
-            else: cur+=ch
-        ps.append(cur)
-        return m[1]+','.join(re.sub(r'^(\s*)((?:button)?\.tc)',r'\1.pz.pz \2',p) for p in ps)+'{'
-    a=re.sub(r'((?:^|[}{/])\s*)([^{}@/]+)\{',sel,a,flags=re.M)
-    return re.sub(r'\.pz (?=(svg)?\.tc|\.bar b)','.pz.pz ',a)+'/* leitor */'+l
+# monta o bloco do TCC: página própria no Painel (#tcc), com item no menu logo abaixo de Pesquisa. Não toca no bloco da Pesquisa.
+import re,sys
 r=lambda f:open('src/'+f,encoding='utf8').read()
-t='<!--TCC:INICIO-->\n<style>\n'+esc(r('tcc.css'))+'</style>\n<script>\n'+r('tcc-dados.js')+'</script>\n<script>\n'+r('tcc.js')+'</script>\n<script>\n'+r('leitor.js')+'</script>\n<!--TCC:FIM-->\n'
-assert t.count('</script>')==3
-open('bloco-tcc.html','w',encoding='utf8').write(t);open('bloco.html','w',encoding='utf8').write(t+b);print(len(t),len(b))
+# base visual comum (botões, campos, cartões, calendário): copiada do bloco da Pesquisa para a classe própria .tz, só com o que o TCC usa
+B=open(sys.argv[1] if len(sys.argv)>1 else '../pesq/bloco-v68.html',encoding='utf8').read()
+css=re.search(r'<style id="pz-style">(.*?)</style>',B,re.S)[1]
+js=''.join(r(f) for f in('tcc.js','leitor.js'))
+usa=set(re.findall(r'[\w-]+',js))
+def regras(s):
+    i=0;o=[]
+    while True:
+        j=s.find('{',i)
+        if j<0:break
+        d=0;k=j
+        while True:
+            d+=(s[k]=='{')-(s[k]=='}')
+            if not d:break
+            k+=1
+        o.append((re.sub(r'/\*.*?\*/','',s[i:j],flags=re.S).strip(),s[j+1:k]));i=k+1
+    return o
+def limpa(s):
+    o=''
+    for h,c in regras(s):
+        if h.startswith('@media'):
+            q=limpa(c);o+=h+'{'+q+'}\n' if q else ''
+        elif h.startswith('@'): o+=h+'{'+c+'}\n'
+        else:
+            ps=[p.strip() for p in re.split(r',(?![^()]*\))',h)]
+            ps=[p for p in ps if 'data-e="' not in p and all(x in usa or x in('pz','pz-toast') for x in re.findall(r'\.([a-zA-Z][\w-]*)',p))]
+            if ps:o+=','.join(ps)+'{'+c.strip()+'}\n'
+    return o
+base=limpa(css)
+def forte(c): # regras do TCC vencem a base
+    a,l=c.split('/* leitor */');out=''
+    def f(s):
+        o=''
+        for h,b in regras(s):
+            if h.startswith('@media'): o+=h+'{'+f(b)+'}\n'
+            else:
+                ps=[p.strip() for p in re.split(r',(?![^()]*\))',h)]
+                o+=','.join(p if p=='.pz' or p.startswith('.tl') or 'toast' in p or p[0]=='#' else re.sub(r'^(\.pz|\.tz)(?=\s)','.tz.tz',p) if re.match(r'^\.(pz|tz)\s',p) else '.tz.tz '+p for p in ps)+'{'+b.strip()+'}\n'
+        return o
+    return f(a)+l
+tudo=re.sub(r'\.pz-toast','.tz-toast',base+forte(r('tcc.css')));tudo=re.sub(r'\.pz(?![\w-])','.tz',tudo)
+tudo=tudo.replace('#D6246E66','#B3324A80').replace("stroke='%231E2B4D'","stroke='%235A1026'").replace('background:#1E2B4D;color:#FFFDF5;font:600','background:#2A0813;color:#FFFDF5;font:600')
+assert '</' not in tudo
+p=[r(f) for f in('arte.js','tcc-dados.js','tcc.js','word.js','leitor.js','pagina.js')]
+t='<!--TCC:INICIO-->\n<style id="tz-style">\n'+tudo+'</style>\n'+''.join('<script>\n'+x+'</script>\n' for x in p)+'<!--TCC:FIM-->\n'
+assert t.count('</script>')==len(p)
+open('bloco-tcc.html','w',encoding='utf8').write(t);print('css',len(tudo),'total',len(t))
