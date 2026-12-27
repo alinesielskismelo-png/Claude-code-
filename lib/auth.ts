@@ -168,6 +168,24 @@ export function randomToken(bytes = 24): string {
   return b64url(a);
 }
 
+/**
+ * Comprovante assinado de curta ou longa duração (não é sessão): "pendente" = senha certa, falta o código
+ * do aplicativo; "aparelho" = aparelho confiável. O tipo entra na assinatura, então um não vale pelo outro.
+ */
+export async function criarComprovante(tipo: "pendente" | "aparelho", dado: string, segundos: number): Promise<string> {
+  const corpo = `${tipo}.${Math.floor(Date.now() / 1000) + segundos}.${b64urlText(dado)}`;
+  return `${corpo}.${await hmac(corpo)}`;
+}
+
+/** Devolve o dado guardado no comprovante, ou null se é inválido ou venceu. */
+export async function lerComprovante(tipo: "pendente" | "aparelho", token: string | undefined): Promise<string | null> {
+  const p = (token || "").split(".");
+  if (p.length !== 4 || p[0] !== tipo) return null;
+  if (!safeEqual(p[3], await hmac(`${p[0]}.${p[1]}.${p[2]}`))) return null;
+  if (!(Number(p[1]) > Date.now() / 1000)) return null;
+  return fromB64urlText(p[2]);
+}
+
 export function sessionCookieOptions(maxAge: number) {
   return {
     httpOnly: true,

@@ -1,13 +1,15 @@
-import { NextResponse } from "next/server";
-import { SESSION_COOKIE, checkPassword, createSessionToken, sessionCookieOptions } from "@/lib/auth";
-import { assertSameOrigin, fail, readJson } from "@/lib/api";
+import { NextResponse, type NextRequest } from "next/server";
+import { assertSameOrigin, fail, ipDe, readJson } from "@/lib/api";
+import { checkPassword } from "@/lib/auth";
+import { COOKIE_APARELHO } from "@/lib/doisFatores";
+import { abrirSessao, faltaCodigo, marcarPendente } from "@/lib/entrada";
 
 const attempts = new Map<string, { n: number; at: number }>();
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
     assertSameOrigin(req);
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const ip = ipDe(req);
     const a = attempts.get(ip);
     const now = Date.now();
     if (a && now - a.at < 15 * 60_000 && a.n >= 10) {
@@ -20,9 +22,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Senha incorreta." }, { status: 401 });
     }
     attempts.delete(ip);
-    const { value, maxAge } = await createSessionToken("senha");
+    if (await faltaCodigo(req.cookies.get(COOKIE_APARELHO)?.value)) {
+      const res = NextResponse.json({ ok: true, etapa: "codigo" });
+      await marcarPendente(res, "senha");
+      return res;
+    }
     const res = NextResponse.json({ ok: true });
-    res.cookies.set(SESSION_COOKIE, value, sessionCookieOptions(maxAge));
+    await abrirSessao(res, "senha");
     return res;
   } catch (e) {
     return fail(e);

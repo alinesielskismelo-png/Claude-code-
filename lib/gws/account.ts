@@ -3,7 +3,7 @@
  * O token de atualização fica cifrado (AES-GCM, chave derivada do segredo do site) na tabela app_settings.
  * Só o servidor fala com o Google; os artefatos pedem pela página do site (window.claude.use("mcp")).
  */
-import { secret } from "@/lib/auth";
+import { cofre } from "@/lib/cofre";
 import { publicOrigin } from "@/lib/google";
 import { getStore } from "@/lib/store";
 
@@ -44,30 +44,7 @@ export function gwsAuthorizeUrl(req: Request, state: string): string {
   return u.toString();
 }
 
-/* ---------- cifra do token ---------- */
-const enc = new TextEncoder();
-async function key(): Promise<CryptoKey> {
-  const raw = await crypto.subtle.digest("SHA-256", enc.encode(`gws:${secret()}`));
-  return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
-}
-const b64 = (u: Uint8Array) => Buffer.from(u).toString("base64");
-const unb64 = (s: string) => new Uint8Array(Buffer.from(s, "base64"));
-
-async function seal(text: string): Promise<string> {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(), enc.encode(text)));
-  return `v1.${b64(iv)}.${b64(ct)}`;
-}
-async function open(sealed: string): Promise<string | null> {
-  const [v, iv, ct] = sealed.split(".");
-  if (v !== "v1" || !iv || !ct) return null;
-  try {
-    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv) }, await key(), unb64(ct));
-    return new TextDecoder().decode(pt);
-  } catch {
-    return null;
-  }
-}
+const { fechar: seal, abrir: open } = cofre("gws");
 
 interface Saved {
   refresh_token: string;

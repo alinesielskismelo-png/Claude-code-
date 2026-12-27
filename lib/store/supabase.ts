@@ -203,6 +203,16 @@ export class SupabaseStore implements Store {
     check(await this.db.from("app_settings").upsert({ key, value, updated_at: new Date().toISOString() }));
   }
 
+  async listSettingKeys(prefix: string): Promise<string[]> {
+    const like = prefix.replace(/[\\%_]/g, "\\$&") + "%";
+    const rows = (check(await this.db.from("app_settings").select("key").like("key", like).limit(1000)) || []) as Row[];
+    return rows.map((r) => String(r.key));
+  }
+
+  async deleteSettings(keys: string[]) {
+    if (keys.length) check(await this.db.from("app_settings").delete().in("key", keys));
+  }
+
   private bucketReady: Promise<void> | null = null;
 
   /** Bucket privado "assets" no Supabase Storage; criado na primeira vez. */

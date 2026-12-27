@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, createSessionToken, googleConfigured, isAllowedEmail, sessionCookieOptions } from "@/lib/auth";
+import { googleConfigured, isAllowedEmail } from "@/lib/auth";
+import { COOKIE_APARELHO } from "@/lib/doisFatores";
+import { abrirSessao, faltaCodigo, marcarPendente } from "@/lib/entrada";
 import { STATE_COOKIE, emailFromCode, publicOrigin, safeNext } from "@/lib/google";
 
 /** Volta do Google: confere o `state`, descobre o e-mail e só deixa entrar quem está na lista. */
@@ -28,9 +30,11 @@ export async function GET(req: NextRequest) {
   if (!email) return fail("google-falhou");
   if (!isAllowedEmail(email)) return fail("email-nao-autorizado");
 
-  const { value, maxAge } = await createSessionToken(email);
-  const res = NextResponse.redirect(`${origin}${safeNext(decodeURIComponent(savedNext || ""))}`);
-  res.cookies.set(SESSION_COOKIE, value, sessionCookieOptions(maxAge));
+  const destino = safeNext(decodeURIComponent(savedNext || ""));
+  const falta = await faltaCodigo(req.cookies.get(COOKIE_APARELHO)?.value);
+  const res = NextResponse.redirect(falta ? `${origin}/login?next=${encodeURIComponent(destino)}` : `${origin}${destino}`);
+  if (falta) await marcarPendente(res, email);
+  else await abrirSessao(res, email);
   res.cookies.set(STATE_COOKIE, "", { path: "/api/auth/google", maxAge: 0 });
   return res;
 }

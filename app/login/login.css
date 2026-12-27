@@ -252,6 +252,79 @@ html.lp-trava {
   height: 18px;
 }
 
+/* segunda etapa: código de 6 dígitos */
+.lt-dig {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.lt-dig span {
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1.5px solid #c9c4d6;
+  border-radius: 14px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--tit);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lt-dig span.vez {
+  border-color: var(--magenta);
+  box-shadow: 0 0 0 4px rgba(230, 0, 111, 0.08);
+}
+.lt-dig.erro span {
+  border-color: #d9488a;
+}
+.lt-dig input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  font-size: 16px;
+  cursor: text;
+}
+.lt-conf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-size: 15px;
+  color: var(--texto);
+  cursor: pointer;
+}
+.lt-conf input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--magenta);
+}
+.lt-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 4px;
+}
+.lt-links button {
+  min-height: 32px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--vinho);
+}
+.lt-links button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lg :focus-visible:not(input) {
+  outline: 2px solid var(--magenta);
+  outline-offset: 3px;
+}
+
 /* ---------- rodapé ---------- */
 .lr {
   position: relative;
@@ -890,6 +963,14 @@ html.lp-trava {
 
 /* ---------- celular ---------- */
 @media (max-width: 600px) {
+  .lt-dig {
+    gap: 7px;
+  }
+  .lt-dig span {
+    height: 52px;
+    border-radius: 12px;
+    font-size: 23px;
+  }
   .lt {
     background: radial-gradient(300px 200px at 10% 100%, rgba(250, 208, 226, 0.7), transparent 70%),
       radial-gradient(300px 200px at 92% 100%, rgba(214, 226, 250, 0.8), transparent 70%), var(--creme);

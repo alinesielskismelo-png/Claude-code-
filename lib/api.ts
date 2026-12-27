@@ -39,6 +39,11 @@ export function assertSameOrigin(req: Request) {
   throw new HttpError(403, "Origem não permitida.");
 }
 
+/** IP de quem chama. No Cloudflare, cf-connecting-ip não pode ser forjado por quem chama. */
+export function ipDe(req: Request): string {
+  return req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+}
+
 export function str(v: unknown, field: string, { max = 200, required = false } = {}): string | undefined {
   if (v === undefined || v === null) {
     if (required) throw new HttpError(400, `Campo "${field}" é obrigatório.`);
