@@ -70,7 +70,8 @@ R.preparar=async ref=>{
   R.C=await fetch("/api/artifacts/"+ID+"/versions/"+R.vid+"?raw=1").then(r=>r.text());
   R.KV=(await fetch("/api/artifacts/"+ID+"/kv",{cache:"no-store"}).then(r=>r.json())).kv;
   await R.bloco(ref); return {len:R.C.length,kv:Object.keys(R.KV).length}};
-R.bloco=async ref=>{R.BL=await raw("paineis/correcoes-2712/bloco.html",ref||"claudinho/project-thread-v3ms7n");const i=R.C.lastIndexOf("</body>");R.C2=R.C.slice(0,i)+R.BL+R.C.slice(i);return R.BL.length};
+R.bloco=async ref=>{R.BL=await raw("paineis/correcoes-2712/bloco.html",ref||"claudinho/project-thread-v3ms7n");R.RM=JSON.parse(await raw("paineis/correcoes-2712/remendos.json",ref||"claudinho/project-thread-v3ms7n"));const o=R.aplica(R.C);R.C2=o.c;return {bloco:R.BL.length,remendos:o.n}};
+R.aplica=c=>{const n=R.RM.map(([a])=>c.split(a).length-1);if(n.some(x=>x!==1))throw new Error("remendo não bate: "+n);for(const [a,b] of R.RM)c=c.split(a).join(b);const i=c.lastIndexOf("</body>");return {n:n.length,c:c.slice(0,i)+R.BL+c.slice(i)}};
 R.novo=(code,w,h)=>new Promise(res=>{const f=document.createElement("iframe");f.className="par";f.setAttribute("sandbox","allow-scripts allow-forms allow-modals");
   f.style.cssText="position:fixed;left:0;top:0;width:"+(w||1242)+"px;height:"+(h||(w?780:587))+"px;z-index:99999;border:0;background:#fff";const pend={};let port;
   const I={f,writes:[],T:(c,ms)=>new Promise(r=>{const id=Math.random();pend[id]=r;f.contentWindow.postMessage({type:"t:eval",id,code:c},"*");relogio(()=>r("TIMEOUT"),ms||20000)}),fim:()=>{removeEventListener("message",on);f.remove()}};

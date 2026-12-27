@@ -1,0 +1,30 @@
+[
+[
+"if(forcar){ try{ frame.contentWindow.location.hash=\"#\"+h; }catch(e){} }",
+"if(forcar){ try{ frame.contentWindow.postMessage({treinoP:\"ir\",h:h},\"*\"); }catch(e){} }"
+],
+[
+"  if(e.data.treino===\"hash\") marcar(e.data.h||\"\");",
+"  if(e.data.treino===\"hash\") marcar(e.data.h||\"\");\n  if(e.data.treino===\"local\"){ var av=document.getElementById(\"trAviso\"); if(av) av.hidden=false; }\n  if(e.data.treino===\"db\"){\n    var q=e.data, resp=function(o){ o.id=q.id; try{ frame.contentWindow.postMessage(o,\"*\"); }catch(x){} };\n    var falha=function(x){ resp({treinoP:\"res\",erro:String(x&&x.message||x||\"erro\"),cod:x&&x.code||\"\"}); };\n    var foto=function(s){ return {exists:!!s.exists,data:s.exists?s.data():null,fc:!!(s.metadata&&s.metadata.fromCache)}; };\n    if(!window.claude||typeof window.claude.use!==\"function\"){ falha(\"sem banco\"); return; }\n    window.claude.use(\"db\").then(function(db){\n      if(q.op===\"oi\"){ resp({treinoP:\"res\"}); return; }\n      if(!/^treino\\/[a-z0-9-]+$/i.test(q.p||\"\")) throw new Error(\"caminho\");\n      var r=db.doc(q.p);\n      if(q.op===\"ouvir\"){ r.onSnapshot(function(s){ resp({treinoP:\"foto\",foto:foto(s)}); },falha); return; }\n      return (q.op===\"get\"?r.get():q.op===\"set\"?r.set(q.b):q.op===\"del\"?r.delete():Promise.reject(new Error(\"op\"))).then(function(s){ resp({treinoP:\"res\",foto:q.op===\"get\"?foto(s):null}); });\n    }).catch(falha);\n  }"
+],
+[
+"var real=null; try{ real=window.parent&&window.parent!==window?window.parent.claude:null; }catch(e){}",
+"var real=null; try{ real=window.parent&&window.parent!==window?window.parent.claude:null; }catch(e){}\\nfunction ir(h){ h=String(h||\\\"\\\").replace(/^#/,\\\"\\\"); if(!h) return; window.__tv=h; try{ location.hash=h; }catch(e){} if(location.hash.replace(/^#/,\\\"\\\")!==h) window.dispatchEvent(new Event(\\\"hashchange\\\")); }\\ndocument.addEventListener(\\\"click\\\",function(e){ var a=e.target&&e.target.closest&&e.target.closest('a[href^=\\\"#\\\"]'); if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey) return; e.preventDefault(); var h=a.getAttribute(\\\"href\\\").slice(1); if(/^(dev|saude)/.test(h)) ir(h); else { var alvo=h&&document.getElementById(h); if(alvo) alvo.scrollIntoView({block:\\\"start\\\"}); } });\\nvar pend={},ouve={},cont=0;\\nfunction foto(f){ f=f||{exists:false}; return {exists:!!f.exists,data:function(){return f.data||{};},metadata:{fromCache:!!f.fc}}; }\\nfunction pede(op,p,b){ return new Promise(function(ok,nao){ var id=++cont, t=setTimeout(function(){ delete pend[id]; nao(new Error(\\\"sem resposta\\\")); },8000); pend[id]=function(d){ clearTimeout(t); delete pend[id]; if(d.erro){ var x=new Error(d.erro); x.code=d.cod; nao(x); } else ok(d.foto?foto(d.foto):undefined); }; parent.postMessage({treino:\\\"db\\\",id:id,op:op,p:p,b:b},\\\"*\\\"); }); }\\naddEventListener(\\\"message\\\",function(e){ var d=e.data; if(e.source!==window.parent||!d||!d.treinoP) return; if(d.treinoP===\\\"ir\\\") ir(d.h); else if(d.treinoP===\\\"res\\\"&&pend[d.id]) pend[d.id](d); else if(d.treinoP===\\\"foto\\\"&&ouve[d.id]) ouve[d.id](foto(d.foto)); });\\nif(!real&&window.parent&&window.parent!==window) real={use:function(){ return pede(\\\"oi\\\").then(function(){ return {doc:function(p){ return {\\n  get:function(){return pede(\\\"get\\\",p);}, set:function(b){return pede(\\\"set\\\",p,JSON.parse(JSON.stringify(b)));}, delete:function(){return pede(\\\"del\\\",p);},\\n  onSnapshot:function(cb){ var id=++cont; ouve[id]=cb; parent.postMessage({treino:\\\"db\\\",id:id,op:\\\"ouvir\\\",p:p},\\\"*\\\"); return function(){ delete ouve[id]; }; } }; }}; }); }};"
+],
+[
+".catch(function(){ window.__treinoLocal=true; return localDb(); });",
+".catch(function(){ window.__treinoLocal=true; try{ parent.postMessage({treino:\\\"local\\\"},\\\"*\\\"); }catch(e){} return localDb(); });"
+],
+[
+"addEventListener(\\\"hashchange\\\",function(){var h=location.hash.replace(/^#/,\\\"\\\");",
+"addEventListener(\\\"hashchange\\\",function(){var h=location.hash.replace(/^#/,\\\"\\\")||window.__tv||\\\"\\\";"
+],
+[
+"sem=Math.ceil(((agora-ini)/864e5+ini.getUTCDay()+1)/7)",
+"sem=(()=>{const t=new Date(Date.UTC(agora.getFullYear(),agora.getMonth(),agora.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7);})()"
+],
+[
+".v7-acts a{flex-direction:column;justify-content:center;min-height:92px",
+"@media (min-width:880px){.v7-acts.sd-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}\\n@media (min-width:520px) and (max-width:879px){.v7-acts.sd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}\\n.v7-acts a{flex-direction:column;justify-content:center;min-height:92px"
+]
+]
