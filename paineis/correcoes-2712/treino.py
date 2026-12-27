@@ -40,7 +40,7 @@ dentro('if(!form||!form.startsWith("sd-")) return;','if(!form||!form.startsWith(
 # semana do ano igual à do resto do Painel (ISO)
 dentro('sem=Math.ceil(((agora-ini)/864e5+ini.getUTCDay()+1)/7)','sem=(()=>{const t=new Date(Date.UTC(agora.getFullYear(),agora.getMonth(),agora.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7);})()')
 # os 8 quadros de Saúde numa linha só (antes sobrava um sozinho embaixo)
-dentro('.v7-acts a{flex-direction:column;justify-content:center;min-height:92px','@media (min-width:880px){.v7-acts.sd-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}\n@media (min-width:520px) and (max-width:879px){.v7-acts.sd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}\n.v7-acts a{flex-direction:column;justify-content:center;min-height:92px')
+dentro('.v7-acts a{flex-direction:column;justify-content:center;min-height:92px','@media (min-width:880px){.v7-acts.sd-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}\n@media (min-width:520px) and (max-width:879px){.v7-acts.sd-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}\n@media (min-width:880px){form.v5-cert-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px auto auto!important}}\n@media (min-width:520px) and (max-width:879px){form.v5-cert-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}}\n.v7-acts a{flex-direction:column;justify-content:center;min-height:92px')
 if len(sys.argv)>1:
     s=open(sys.argv[1]).read()
     for a,b in P: print(s.count(a),a[:70])
