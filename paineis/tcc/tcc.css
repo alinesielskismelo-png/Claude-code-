@@ -141,7 +141,7 @@
 .tc-ac2>li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--lin)}.tc-ac2>li:first-child{border:0}.tc-ac2 i{width:12px;height:36px;border-radius:4px}.tc-ac2 p{color:var(--tit);font-weight:550}
 /* listas que abrem */
 .tc-db{padding:0!important}.tc-db>button{display:flex;align-items:center;gap:14px;padding:18px 24px;width:100%}.tc-db>button>span:first-child{flex:1}.tc-db>button b{font-size:18px;color:var(--tit)}
-.tc-ch{padding:0 24px 8px!important}.tc-ch li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--lin)}.tc-db>.lk{margin:4px 24px 18px}
+.tc-ch{padding:0 24px 8px!important;max-height:440px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-bottom:12px!important}.tc-ch li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;padding:11px 0;border-top:1px solid var(--lin)}.tc-db>.lk{margin:4px 24px 18px}
 /* cronograma */
 .tc-in{display:block;max-width:240px;margin-bottom:10px}
 .tc-cr{margin-top:8px!important}.tc-cr li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--lin)}.tc-cr li>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.tc-cr p{font-weight:600;color:var(--tit);line-height:1.4}.tc-cr small{white-space:nowrap;padding-top:1px}
