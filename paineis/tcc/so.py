@@ -7,7 +7,7 @@ r=lambda f:open('src/'+f,encoding='utf8').read()
 L=[]
 # só o que esta página mostra: os documentos, orientações e tarefas ficam no Painel
 import subprocess
-tb=subprocess.run(['node','-e','''global.window={};require("./src/tcc-dados.js");const B=window.TC_BASE;B.externos=[];B.tarefas=[];B.conferir=[];B.links=[];B.revisao=[];B.versoes=B.versoes.filter(v=>v.id==="v11");B.docs=B.docs.filter(d=>JSON.stringify(B.versoes).includes(d.id));process.stdout.write("window.TC_BASE="+JSON.stringify(B)+";\\nwindow.TC_FONTES="+JSON.stringify(window.TC_FONTES)+";\\n")'''],capture_output=True,text=True,check=True).stdout
+tb=subprocess.run(['node','-e','''global.window={};require("./src/tcc-dados.js");const B=window.TC_BASE;B.externos=[];delete B.ev;B.tarefas=[];B.conferir=[];B.links=[];B.revisao=[];B.versoes=B.versoes.filter(v=>v.id==="v11");B.docs=B.docs.filter(d=>JSON.stringify(B.versoes).includes(d.id));process.stdout.write("window.TC_BASE="+JSON.stringify(B)+";\\nwindow.TC_FONTES="+JSON.stringify(window.TC_FONTES)+";\\n")'''],capture_output=True,text=True,check=True).stdout
 open('so/dados/tcc-dados.js','w',encoding='utf8').write(tb);L.append('dados/tcc-dados.js')
 for f in('mapa-dados.js','artefato-dados.js','uni-dados.js'):open('so/dados/'+f,'w',encoding='utf8').write(r(f));L.append('dados/'+f)
 for f in('arte.js','tcc.js','mapa.js','pagina.js'):open('so/codigo/'+f,'w',encoding='utf8').write(r(f));L.append('codigo/'+f)
