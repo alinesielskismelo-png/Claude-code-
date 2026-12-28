@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { googleConfigured, lerComprovante, passwordConfigured } from "@/lib/auth";
 import { COOKIE_PENDENTE } from "@/lib/doisFatores";
+import { safeNext } from "@/lib/google";
 import LoginForm from "./LoginForm";
 import "./login.css";
 
@@ -16,7 +17,7 @@ const ERROS: Record<string, string> = {
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const next = sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/";
+  const next = safeNext(sp.next);
   const pendente = await lerComprovante("pendente", (await cookies()).get(COOKIE_PENDENTE)?.value);
   return (
     <div className="lg">

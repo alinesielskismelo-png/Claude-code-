@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Digitos from "../login/Digitos";
 import Marca from "../login/Marca";
+import Acessos from "./Acessos";
 import { PONTOS } from "../login/ceu";
 
 type Situacao = { ativo: boolean; legivel: boolean; desde: string | null; reservas: number; senha: boolean; emergencia: boolean };
@@ -368,6 +369,8 @@ export default function Seguranca() {
             </p>
           )}
         </section>
+
+        {tela === "inicio" && <Acessos />}
       </main>
     </>
   );

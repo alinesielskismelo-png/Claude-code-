@@ -11,6 +11,14 @@ Plataforma privada para guardar, rodar e editar os artefatos que você cria no C
 - **Dados do artefato** (localStorage, `window.storage`, `window.claude.use("db")`) ficam guardados na plataforma e voltam quando você abre de novo.
 - **Sem IA dentro do site**: as mudanças são feitas nas conversas com as IAs (Claude, ChatGPT, Gemini) e entram aqui como versão nova.
 
+## Segurança
+
+- `worker.ts` + `lib/firewall.ts`: filtro antes do site (varreduras, ferramentas de ataque, pedidos de outros sites, limite por minuto) e cabeçalhos de proteção.
+- `proxy.ts`: sessão obrigatória e CSP com `nonce` por pedido. Script de terceiros não roda nas páginas do site.
+- Senha: 8 erros por endereço a cada 15 minutos, contados no banco. Aparelho que já entrou conta à parte, para ninguém trancar a dona do site.
+- `/seguranca`: Google Authenticator, últimos acessos e "Sair dos outros aparelhos".
+- Artefato criado a partir de 29/12/2026 pede permissão antes de usar o Google (`lib/permissoes.ts`).
+
 ## Rodar no seu computador
 
 Precisa do Node.js 20 ou mais novo.

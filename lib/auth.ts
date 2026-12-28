@@ -125,22 +125,26 @@ function sessionTimezone(): string {
 /** Cria o cookie de sessão. `who` é o e-mail (Google) ou "senha". */
 export async function createSessionToken(who: string, now: Date = new Date()): Promise<{ value: string; maxAge: number }> {
   const exp = nextMidnight(now, sessionTimezone());
-  const payload = `v2.${exp}.${b64urlText(who)}`;
+  const payload = `v3.${exp}.${now.getTime()}.${b64urlText(who)}`;
   const maxAge = Math.max(60, exp - Math.floor(now.getTime() / 1000));
   return { value: `${payload}.${await hmac(payload)}`, maxAge };
 }
 
-/** Devolve quem está logado, ou null se o cookie é inválido ou expirou. */
-export async function readSession(token: string | undefined): Promise<string | null> {
+/**
+ * Devolve quem está logado, ou null se o cookie é inválido, expirou ou foi criado antes de `desde`
+ * (momento em que ela usou "Sair dos outros aparelhos"; ver lib/sessoes.ts).
+ */
+export async function readSession(token: string | undefined, desde = 0): Promise<string | null> {
   if (!token) return null;
   const parts = token.split(".");
-  if (parts.length !== 4 || parts[0] !== "v2") return null;
+  if (parts.length !== 5 || parts[0] !== "v3") return null;
   const exp = Number(parts[1]);
   if (!Number.isFinite(exp) || exp < Date.now() / 1000) return null;
-  if (!safeEqual(parts[3], await hmac(`v2.${parts[1]}.${parts[2]}`))) return null;
+  if (!safeEqual(parts[4], await hmac(parts.slice(0, 4).join(".")))) return null;
+  if (!(Number(parts[2]) >= desde)) return null;
   let who: string;
   try {
-    who = fromB64urlText(parts[2]);
+    who = fromB64urlText(parts[3]);
   } catch {
     return null;
   }
@@ -150,8 +154,8 @@ export async function readSession(token: string | undefined): Promise<string | n
   return who;
 }
 
-export async function verifySessionToken(token: string | undefined): Promise<boolean> {
-  return (await readSession(token)) !== null;
+export async function verifySessionToken(token: string | undefined, desde = 0): Promise<boolean> {
+  return (await readSession(token, desde)) !== null;
 }
 
 export async function checkPassword(input: string): Promise<boolean> {
@@ -168,17 +172,20 @@ export function randomToken(bytes = 24): string {
   return b64url(a);
 }
 
+type Comprovante = "pendente" | "aparelho" | "conhecido";
+
 /**
  * Comprovante assinado de curta ou longa duração (não é sessão): "pendente" = senha certa, falta o código
- * do aplicativo; "aparelho" = aparelho confiável. O tipo entra na assinatura, então um não vale pelo outro.
+ * do aplicativo; "aparelho" = aparelho confiável (30 dias sem código); "conhecido" = aparelho que já entrou alguma vez,
+ * com contagem própria de tentativas. O tipo entra na assinatura, então um não vale pelo outro.
  */
-export async function criarComprovante(tipo: "pendente" | "aparelho", dado: string, segundos: number): Promise<string> {
+export async function criarComprovante(tipo: Comprovante, dado: string, segundos: number): Promise<string> {
   const corpo = `${tipo}.${Math.floor(Date.now() / 1000) + segundos}.${b64urlText(dado)}`;
   return `${corpo}.${await hmac(corpo)}`;
 }
 
 /** Devolve o dado guardado no comprovante, ou null se é inválido ou venceu. */
-export async function lerComprovante(tipo: "pendente" | "aparelho", token: string | undefined): Promise<string | null> {
+export async function lerComprovante(tipo: Comprovante, token: string | undefined): Promise<string | null> {
   const p = (token || "").split(".");
   if (p.length !== 4 || p[0] !== tipo) return null;
   if (!safeEqual(p[3], await hmac(`${p[0]}.${p[1]}.${p[2]}`))) return null;

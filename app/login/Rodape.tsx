@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import certificado from "./certificado.jpg";
 import Ceu from "./Ceu";
@@ -330,7 +329,8 @@ export default function Rodape() {
             <span className="lr-selo">
               <span>Site registrado</span>
               <span className="lr-placa">
-                {/* Selo oficial do Copyrighted (código fornecido pelo serviço, sem alteração). */}
+                {/* Selo oficial do Copyrighted (imagem e link do serviço, sem alteração). O script
+                    helper.js deles ficou de fora: nenhum código de terceiros roda na página onde a senha é digitada. */}
                 <a
                   className="copyrighted-badge"
                   title="Copyrighted.com Registered &amp; Protected"
@@ -350,7 +350,6 @@ export default function Rodape() {
             </span>
           </div>
         </div>
-        <Script src="https://static.copyrighted.com/badges/helper.js" strategy="afterInteractive" />
       </footer>
     </>
   );

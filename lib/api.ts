@@ -16,11 +16,31 @@ export function fail(e: unknown) {
   return NextResponse.json({ error: "Erro interno. Veja os logs do servidor." }, { status: 500 });
 }
 
-export async function readJson(req: Request): Promise<Record<string, unknown>> {
+/** Lê o corpo parando no limite, sem confiar no tamanho que o pedido declara. */
+async function textoAte(req: Request, max: number): Promise<string> {
+  const leitor = req.body?.getReader();
+  if (!leitor) return "";
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) return Buffer.concat(partes).toString("utf8");
+    total += value.length;
+    if (total > max) {
+      await leitor.cancel().catch(() => undefined);
+      throw new HttpError(413, "Pedido grande demais.");
+    }
+    partes.push(value);
+  }
+}
+
+/** `max` (bytes) é obrigatório nas rotas abertas a qualquer pessoa. */
+export async function readJson(req: Request, max?: number): Promise<Record<string, unknown>> {
   try {
-    const v = await req.json();
+    const v = max === undefined ? await req.json() : JSON.parse(await textoAte(req, max));
     if (v && typeof v === "object" && !Array.isArray(v)) return v as Record<string, unknown>;
-  } catch {
+  } catch (e) {
+    if (e instanceof HttpError) throw e;
     /* cai no erro abaixo */
   }
   throw new HttpError(400, "Corpo da requisição precisa ser um objeto JSON.");

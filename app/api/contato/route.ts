@@ -83,7 +83,7 @@ export async function POST(req: Request) {
     assertSameOrigin(req);
     const ip =
       req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "desconhecido";
-    const body = await readJson(req);
+    const body = await readJson(req, 16 * 1024);
 
     // armadilha para robôs: campo invisível preenchido ou envio rápido demais
     if (limpar(body.site, 200)) return NextResponse.json({ ok: true });

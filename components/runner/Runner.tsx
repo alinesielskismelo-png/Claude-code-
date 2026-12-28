@@ -40,6 +40,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
   const frame = useRef<HTMLIFrameElement>(null);
   const [origin, setOrigin] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "running" | "error">("loading");
+  /** Artefato novo pedindo para usar o Google: mostra a pergunta e guarda como responder. */
+  const [pedido, setPedido] = useState<((ok: boolean) => void) | null>(null);
   const logRef = useRef(onLog);
   logRef.current = onLog;
   const openRef = useRef(onOpenArtifact);
@@ -79,17 +81,35 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     const answer = (id: number, result?: unknown, error?: { code: string; message: string }) =>
       port?.postMessage({ type: "rpc:result", id, result, error });
 
+    // Uma pergunta só, mesmo que o artefato faça várias chamadas; o "não" vale até a página ser reaberta.
+    let resposta: Promise<boolean> | null = null;
+    const perguntar = () =>
+      (resposta ??= new Promise<boolean>((resolve) => {
+        setPedido(() => (ok: boolean) => {
+          setPedido(null);
+          resolve(ok);
+        });
+      }).then(async (ok) => ok && (await fetch(`/api/artifacts/${artifactId}/conectores`, { method: "POST" })).ok));
+
+    const chamarConector = async (server: unknown, tool: unknown, toolArgs: unknown) => {
+      const r = await fetch("/api/mcp", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ server, tool, args: toolArgs || {}, artefato: artifactId }),
+      });
+      return { r, j: await r.json().catch(() => ({})) };
+    };
+
     // Sem IA dentro do site (decisão da Aline): window.claude.complete responde "não disponível".
     const handleRpc = async (id: number, method: string, args: unknown) => {
       if (method === "mcp" && Array.isArray(args)) {
         const [server, tool, toolArgs] = args;
         try {
-          const r = await fetch("/api/mcp", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ server, tool, args: toolArgs || {} }),
-          });
-          const j = await r.json().catch(() => ({}));
+          let { r, j } = await chamarConector(server, tool, toolArgs);
+          if (j?.error?.code === "permission_required") {
+            if (!(await perguntar())) return answer(id, undefined, { code: "not_granted", message: "Você não permitiu que este artefato use o seu Google." });
+            ({ r, j } = await chamarConector(server, tool, toolArgs));
+          }
           if (j && j.error && typeof j.error === "object") return answer(id, undefined, j.error);
           if (!r.ok) return answer(id, undefined, { code: "server_unavailable", message: String(j?.error || r.status) });
           return answer(id, j);
@@ -179,6 +199,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     const timeout = setTimeout(() => { if (!port && !disposed) setStatus("error"); }, 15000);
     return () => {
       disposed = true;
+      setPedido(null);
       clearTimeout(timeout);
       window.removeEventListener("message", onMessage);
       window.removeEventListener("pagehide", onUnload);
@@ -194,6 +215,18 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       {status === "error" && (
         <div className="runner-error">
           O artefato não carregou. Verifique se a origem dos artefatos ({origin}) está no ar.
+        </div>
+      )}
+      {pedido && (
+        <div className="runner-pedido" role="alertdialog" aria-labelledby="rp-t" aria-describedby="rp-d">
+          <div>
+            <b id="rp-t">“{title || "Este artefato"}” quer usar o seu Google</b>
+            <p id="rp-d">Ele poderá ler seus e-mails e arquivos e alterar sua agenda e suas planilhas. Permita só se você conhece a origem dele.</p>
+          </div>
+          <div className="runner-pedido-acoes">
+            <button type="button" onClick={() => pedido(false)}>Agora não</button>
+            <button type="button" className="sim" onClick={() => pedido(true)}>Permitir</button>
+          </div>
         </div>
       )}
       <iframe
