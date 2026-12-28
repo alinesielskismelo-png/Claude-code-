@@ -6,12 +6,10 @@
  *   Só os e-mails da lista entram.
  * - Senha única: APP_PASSWORD (bom para usar no computador ou como reserva).
  *
- * A sessão vale até a próxima meia-noite no fuso SESSION_TIMEZONE (padrão America/Sao_Paulo):
- * todo dia é preciso entrar de novo. Sem nenhuma forma de login configurada, em desenvolvimento
+ * A sessão vale 1h30 e termina antes se a última aba do site for fechada (components/Guarda.tsx). Sem nenhuma forma de login configurada, em desenvolvimento
  * o acesso fica aberto; em produção a plataforma se recusa a funcionar.
  */
 export const SESSION_COOKIE = "art_session";
-export const DEFAULT_TIMEZONE = "America/Sao_Paulo";
 
 const enc = new TextEncoder();
 
@@ -92,42 +90,20 @@ function safeEqual(a: string, b: string): boolean {
   return r === 0;
 }
 
-/** Diferença (ms) entre o relógio do fuso e o UTC num instante. */
-function tzOffsetMs(at: Date, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(at);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
-  return asUtc - Math.floor(at.getTime() / 1000) * 1000;
-}
-
-/** Próxima meia-noite no fuso indicado, em segundos Unix. */
-export function nextMidnight(now: Date = new Date(), timeZone: string = DEFAULT_TIMEZONE): number {
-  const local = new Date(now.getTime() + tzOffsetMs(now, timeZone));
-  const midnightAsUtc = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1);
-  // Corrige pelo deslocamento do fuso na própria meia-noite (caso haja horário de verão).
-  const guess = midnightAsUtc - tzOffsetMs(now, timeZone);
-  return Math.floor((midnightAsUtc - tzOffsetMs(new Date(guess), timeZone)) / 1000);
-}
-
-function sessionTimezone(): string {
-  return process.env.SESSION_TIMEZONE || DEFAULT_TIMEZONE;
-}
+/** A sessão vale 1h30 a partir da senha (e o cookie some quando o navegador fecha). */
+export const SESSAO_SEG = 90 * 60;
 
 /** Cria o cookie de sessão. `who` é o e-mail (Google) ou "senha". */
-export async function createSessionToken(who: string, now: Date = new Date()): Promise<{ value: string; maxAge: number }> {
-  const exp = nextMidnight(now, sessionTimezone());
+export async function createSessionToken(who: string, now: Date = new Date()): Promise<string> {
+  const exp = Math.floor(now.getTime() / 1000) + SESSAO_SEG;
   const payload = `v3.${exp}.${now.getTime()}.${b64urlText(who)}`;
-  const maxAge = Math.max(60, exp - Math.floor(now.getTime() / 1000));
-  return { value: `${payload}.${await hmac(payload)}`, maxAge };
+  return `${payload}.${await hmac(payload)}`;
+}
+
+/** Quando a sessão vence, em ms. Só para mostrar: quem valida é readSession. */
+export function sessionExpiry(token: string | undefined): number | null {
+  const exp = Number((token || "").split(".")[1]);
+  return Number.isFinite(exp) && exp > 0 ? exp * 1000 : null;
 }
 
 /**
@@ -193,12 +169,13 @@ export async function lerComprovante(tipo: Comprovante, token: string | undefine
   return fromB64urlText(p[2]);
 }
 
-export function sessionCookieOptions(maxAge: number) {
+/** Sem maxAge, o cookie some quando o navegador fecha. */
+export function sessionCookieOptions(maxAge?: number) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
     secure: production(),
     path: "/",
-    maxAge,
+    ...(maxAge === undefined ? {} : { maxAge }),
   };
 }

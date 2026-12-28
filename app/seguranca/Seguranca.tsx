@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Digitos from "../login/Digitos";
 import Marca from "../login/Marca";
 import Acessos from "./Acessos";
+import Google from "./Google";
 import { PONTOS } from "../login/ceu";
 
 type Situacao = { ativo: boolean; legivel: boolean; desde: string | null; reservas: number; senha: boolean; emergencia: boolean };
@@ -370,7 +371,12 @@ export default function Seguranca() {
           )}
         </section>
 
-        {tela === "inicio" && <Acessos />}
+        {tela === "inicio" && (
+          <>
+            <Google />
+            <Acessos />
+          </>
+        )}
       </main>
     </>
   );

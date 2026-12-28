@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, authDisabled, authProblem, verifySessionToken } from "@/lib/auth";
-import { regrasDaPagina } from "@/lib/firewall";
+import { regrasDaBancada, regrasDaPagina } from "@/lib/firewall";
 import { runnerHost } from "@/lib/origins";
 import { sessoesDesde } from "@/lib/sessoes";
 
@@ -9,8 +9,14 @@ const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/login/codigo", "/api
 /** Segue para a página com as regras de segurança dela (cada pedido tem o seu `nonce`; o Next o põe nos scripts). */
 function seguir(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.next();
+  const runner = process.env.NEXT_PUBLIC_RUNNER_ORIGIN || null;
+  if (req.nextUrl.pathname === "/teste") {
+    const res = NextResponse.next();
+    res.headers.set("content-security-policy", regrasDaBancada(runner));
+    return res;
+  }
   const nonce = btoa(crypto.randomUUID());
-  const regras = regrasDaPagina(nonce, process.env.NEXT_PUBLIC_RUNNER_ORIGIN || null, process.env.NODE_ENV === "development");
+  const regras = regrasDaPagina(nonce, runner, process.env.NODE_ENV === "development");
   const headers = new Headers(req.headers);
   headers.set("content-security-policy", regras);
   const res = NextResponse.next({ request: { headers } });

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildDocument } from "@/lib/runner/build";
 import type { ArtifactKind, KvMap } from "@/lib/types";
+import { SESSAO_ABERTA, SESSAO_VENCIDA } from "@/components/Guarda";
 import { getRunnerOrigin } from "./runnerOrigin";
 import { loadKv } from "@/lib/client/kvCache";
 
@@ -73,7 +74,13 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
         body: JSON.stringify({ entries }),
         keepalive,
       }).then(
-        (r) => { if (!r.ok) logRef.current?.({ level: "error", message: "Não consegui salvar os dados do artefato.", at: Date.now() }); },
+        (r) => {
+          if (r.status === 401) {
+            // Site trancado (1h30): guarda para gravar quando ela digitar a senha, sem passar por cima do que mudou depois.
+            window.dispatchEvent(new Event(SESSAO_VENCIDA));
+            for (const { key, value } of entries) if (!pendingKv.has(key)) pendingKv.set(key, value);
+          } else if (!r.ok) logRef.current?.({ level: "error", message: "Não consegui salvar os dados do artefato.", at: Date.now() });
+        },
         () => logRef.current?.({ level: "error", message: "Sem conexão: dados do artefato não foram salvos.", at: Date.now() }),
       );
     };
@@ -82,14 +89,29 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       port?.postMessage({ type: "rpc:result", id, result, error });
 
     // Uma pergunta só, mesmo que o artefato faça várias chamadas; o "não" vale até a página ser reaberta.
+    // Se a permissão não chegou ao site (internet, sessão vencida), a próxima chamada pergunta de novo.
     let resposta: Promise<boolean> | null = null;
-    const perguntar = () =>
-      (resposta ??= new Promise<boolean>((resolve) => {
-        setPedido(() => (ok: boolean) => {
+    const permitir = async () => {
+      const ok = await new Promise<boolean>((resolve) => {
+        setPedido(() => (sim: boolean) => {
           setPedido(null);
-          resolve(ok);
+          resolve(sim);
         });
-      }).then(async (ok) => ok && (await fetch(`/api/artifacts/${artifactId}/conectores`, { method: "POST" })).ok));
+      });
+      if (!ok) return false;
+      const r = await fetch(`/api/artifacts/${artifactId}/conectores`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ permitir: true }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      return true;
+    };
+    const perguntar = () =>
+      (resposta ??= permitir().catch((e) => {
+        resposta = null;
+        throw e;
+      }));
 
     const chamarConector = async (server: unknown, tool: unknown, toolArgs: unknown) => {
       const r = await fetch("/api/mcp", {
@@ -194,6 +216,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     };
 
     const onUnload = () => flush(true);
+    const onVolta = () => flush();
+    window.addEventListener(SESSAO_ABERTA, onVolta);
     window.addEventListener("message", onMessage);
     window.addEventListener("pagehide", onUnload);
     const timeout = setTimeout(() => { if (!port && !disposed) setStatus("error"); }, 15000);
@@ -203,6 +227,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       clearTimeout(timeout);
       window.removeEventListener("message", onMessage);
       window.removeEventListener("pagehide", onUnload);
+      window.removeEventListener(SESSAO_ABERTA, onVolta);
       flush(true);
       port?.close();
     };

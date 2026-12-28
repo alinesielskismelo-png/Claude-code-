@@ -16,7 +16,10 @@ export async function POST(req: NextRequest) {
     const conhecido = await lerComprovante("conhecido", req.cookies.get(COOKIE_CONHECIDO)?.value);
     const tipo = conhecido ? "conhecido" : "entrada";
     const quem = conhecido ?? ip;
-    if (!(await podeTentar(db, tipo, quem))) throw new HttpError(429, "Muitas tentativas. Espere 15 minutos.");
+    if (!(await podeTentar(db, tipo, quem))) {
+      await registrar(db, req, ip, "bloqueado");
+      throw new HttpError(429, "Muitas tentativas. Espere 15 minutos.");
+    }
 
     if (typeof body.password !== "string" || !(await checkPassword(body.password))) {
       await registrar(db, req, ip, "senha-errada");

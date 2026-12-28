@@ -14,12 +14,15 @@ export default function LoginForm({
   next,
   pendente,
   initialError,
+  entrou,
 }: {
   google: boolean;
   password: boolean;
   next: string;
   pendente: boolean;
   initialError: string;
+  /** Na tela trancada: em vez de abrir `next`, devolve a página que está por trás. */
+  entrou?: () => void;
 }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
@@ -49,7 +52,10 @@ export default function LoginForm({
     if (r?.ok && j.etapa === "codigo") {
       setPassword("");
       setEtapaCodigo(true);
-    } else if (r?.ok) window.location.href = next;
+    } else if (r?.ok) {
+      if (entrou) entrou();
+      else window.location.href = next;
+    }
     else setError(j.error || "Não foi possível entrar.");
   }
 
@@ -80,12 +86,15 @@ export default function LoginForm({
             {etapaCodigo && (
               <CodigoForm
                 next={next}
+                entrou={entrou}
                 voltar={(motivo) => {
                   setError(motivo || "");
                   setEtapaCodigo(false);
                 }}
               />
             )}
+
+            {entrou && !etapaCodigo && <p className="lt-pausa">O site fechou por segurança. Sua página continua aqui, como você deixou.</p>}
 
             {!etapaCodigo && hasPassword && (
               <form onSubmit={submit} className="lt-form">
@@ -145,7 +154,7 @@ export default function LoginForm({
           </div>
         </div>
       </main>
-      <Rodape />
+      {!entrou && <Rodape />}
     </>
   );
 }
