@@ -47,7 +47,7 @@ IAs a revisão jurídica, com base na matriz de riscos do documento compartilhad
 Hoje o site não mostra avisos, porque é seu e foi projetado por você. Com mais pessoas, entram:
 - link para o **aviso de privacidade** e os **termos** na tela de login;
 - nome de quem está logado no topo, para cada um saber em que conta está;
-- aviso claro de que o acesso vence à meia-noite.
+- aviso claro de que o acesso vence em 1h30 ou ao fechar a aba.
 
 ## 5. Ordem sugerida
 

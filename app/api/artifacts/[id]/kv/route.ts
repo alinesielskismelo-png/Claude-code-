@@ -51,7 +51,8 @@ export async function PUT(req: Request, { params }: Ctx) {
       }
     }
     for (const e of entries as { key: string; value: unknown }[]) await store.setKv(id, e.key, e.value ?? null);
-    return NextResponse.json({ ok: true });
+    // Hora do servidor depois da gravação: a fila do navegador usa para saber se outro aparelho mudou o mesmo item.
+    return NextResponse.json({ ok: true, at: new Date().toISOString() });
   } catch (e) {
     return fail(e);
   }

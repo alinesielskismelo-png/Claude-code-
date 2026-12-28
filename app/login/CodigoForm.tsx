@@ -4,7 +4,7 @@ import { useState } from "react";
 import Digitos from "./Digitos";
 
 /** Segunda etapa da entrada: código do Google Authenticator ou um código de reserva. */
-export default function CodigoForm({ next, voltar }: { next: string; voltar: (motivo?: string) => void }) {
+export default function CodigoForm({ next, entrou, voltar }: { next: string; entrou?: () => void; voltar: (motivo?: string) => void }) {
   const [codigo, setCodigo] = useState("");
   const [reserva, setReserva] = useState(false);
   const [confiar, setConfiar] = useState(false);
@@ -21,7 +21,8 @@ export default function CodigoForm({ next, voltar }: { next: string; voltar: (mo
       body: JSON.stringify({ codigo: valor, confiar }),
     }).catch(() => null);
     if (r?.ok) {
-      window.location.href = next;
+      if (entrou) entrou();
+      else window.location.href = next;
       return;
     }
     const j = r ? await r.json().catch(() => ({})) : {};

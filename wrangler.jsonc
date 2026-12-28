@@ -2,11 +2,19 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Site principal (biblioteca, Painel, login).
   "name": "sielskis-workspace",
-  "main": ".open-next/worker.js",
+  // worker.ts põe o filtro de segurança na frente do site gerado pelo OpenNext.
+  "main": "worker.ts",
   "compatibility_date": "2026-12-15",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
+  // Endereços de versões antigas desligados: uma versão antiga não teria as proteções atuais.
+  "preview_urls": false,
+  // Pedidos por minuto, por endereço de internet (sem custo). O banco guarda o limite próprio da senha.
+  "ratelimits": [
+    { "name": "FREIO_GERAL", "namespace_id": "2801", "simple": { "limit": 900, "period": 60 } },
+    { "name": "FREIO_ENTRADA", "namespace_id": "2802", "simple": { "limit": 15, "period": 60 } }
+  ],
   // Banco do site (dados e fotos). Sem id: o Cloudflare cria na primeira publicação e mantém ligado.
   "d1_databases": [{ "binding": "BANCO" }],
   // As variáveis criadas no painel do Cloudflare continuam lá a cada publicação.
@@ -15,6 +23,9 @@
     // Segundo endereço, só para rodar os artefatos numa origem separada (como o *-run.vercel.app).
     "run": {
       "name": "sielskis-run",
+      "preview_urls": false,
+      // Folgado: a Fototeca abre centenas de fotos de uma vez.
+      "ratelimits": [{ "name": "FREIO_GERAL", "namespace_id": "2803", "simple": { "limit": 3000, "period": 60 } }],
       // Fotos (/_blob) vêm do site principal por ligação interna: este Worker não guarda segredos.
       "services": [{ "binding": "APP_SITE", "service": "sielskis-workspace" }],
       "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

@@ -114,12 +114,16 @@ export async function novasReservas(db: Banco): Promise<string[]> {
 }
 
 /* ---------- conferência ---------- */
-type Tipo = "codigo" | "reserva" | "senha";
+type Tipo = "codigo" | "reserva" | "senha" | "entrada" | "conhecido";
 // Janela de 15 minutos por IP e no total, e total por dia. O limite total impede testar códigos trocando de IP.
 const LIMITES: Record<Tipo, { ip: number; janela: number; dia: number }> = {
   codigo: { ip: 5, janela: 10, dia: 40 },
   reserva: { ip: 5, janela: 15, dia: 60 },
   senha: { ip: 5, janela: 15, dia: 60 },
+  // Senha na tela de entrada. Quem erra de propósito não pode trancar a dona do site: um aparelho que já
+  // entrou antes conta sozinho ("conhecido"), fora do total, e o total dos desconhecidos zera a cada 15 minutos.
+  entrada: { ip: 8, janela: 40, dia: Infinity },
+  conhecido: { ip: 10, janela: Infinity, dia: Infinity },
 };
 
 /** Registra a tentativa ANTES de conferir, para pedidos simultâneos não furarem o limite. */
@@ -133,18 +137,22 @@ export async function podeTentar(db: Banco, tipo: Tipo, ip: string, agora = Date
     janela: k.filter((x) => x.startsWith(janela)).length,
     dia: k.length,
   });
-  const antes = usadas(await db.listSettingKeys(dia));
+  const escopo = lim.dia === Infinity ? janela : dia;
+  const antes = usadas(await db.listSettingKeys(escopo));
   if (antes.ip >= lim.ip || antes.janela >= lim.janela || antes.dia >= lim.dia) return false;
   await db.setSetting(meu + aleatorio(8), "1");
-  const depois = usadas(await db.listSettingKeys(dia));
+  const depois = usadas(await db.listSettingKeys(escopo));
   return depois.ip <= lim.ip && depois.janela <= lim.janela && depois.dia <= lim.dia;
 }
 
-/** Depois de um acerto: apaga as tentativas deste IP e as de dias anteriores. */
-export async function limparTentativas(db: Banco, ip: string, agora = Date.now()) {
+/**
+ * Depois de um acerto: apaga as tentativas deste IP e as de dias anteriores. Com `tipo`, só as daquele tipo:
+ * acertar a senha não pode zerar a contagem do código do aplicativo.
+ */
+export async function limparTentativas(db: Banco, ip: string, agora = Date.now(), tipo?: Tipo) {
   const hoje = `:${new Date(agora).toISOString().slice(0, 10)}:`;
   const meu = `:${(await sha(ip)).slice(0, 16)}:`;
-  await db.deleteSettings((await db.listSettingKeys(TENT)).filter((k) => k.includes(meu) || !k.includes(hoje)));
+  await db.deleteSettings((await db.listSettingKeys(TENT)).filter((k) => (k.includes(meu) && (!tipo || k.startsWith(`${TENT}${tipo}:`))) || !k.includes(hoje)));
 }
 
 export type Resultado = "ok" | "errado" | "limite";
