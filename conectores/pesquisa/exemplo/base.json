@@ -1,0 +1,259 @@
+{
+ "PZOK": "2030-04-22",
+ "PRAZOS": [
+  {
+   "id": "us-artigo",
+   "e": "us",
+   "d": "2030-04-12",
+   "t": "Enviar o artigo completo"
+  },
+  {
+   "id": "ic-fj",
+   "e": "ic",
+   "d": "2030-04-30",
+   "t": "Entregar a ficha do mês"
+  },
+  {
+   "id": "ic-rel",
+   "e": "ic",
+   "d": "2030-06-15",
+   "t": "Entregar o relatório parcial"
+  },
+  {
+   "id": "cg-ibd",
+   "e": "cg",
+   "d": "2030-03-20",
+   "t": "Submeter à revista"
+  }
+ ],
+ "TAREFAS": [
+  {
+   "id": "s1",
+   "e": "us",
+   "t": "Combinar a leitura final com a orientadora"
+  },
+  {
+   "id": "s2",
+   "e": "cg",
+   "t": "Escolher a revista"
+  },
+  {
+   "id": "s3",
+   "e": "ic",
+   "t": "Organizar as pastas de leitura"
+  }
+ ],
+ "FONTES": [
+  {
+   "id": "lei1",
+   "e": [
+    "ic",
+    "us",
+    "cg"
+   ],
+   "k": "Lei",
+   "t": "Lei do Jardim Comunitário",
+   "a": "Brasil",
+   "n": "2011",
+   "i": "Garante hortas públicas em bairros sem feira.",
+   "l": "https://exemplo.test/lei1",
+   "r": "BRASIL. Lei do Jardim Comunitário. Brasília, DF, 2011."
+  },
+  {
+   "id": "lei2",
+   "e": [
+    "ic"
+   ],
+   "k": "Lei",
+   "t": "Decreto das Cozinhas Solidárias",
+   "a": "Brasil",
+   "n": "2024",
+   "i": "Regula o repasse às cozinhas.",
+   "l": "https://exemplo.test/lei2",
+   "r": ""
+  },
+  {
+   "id": "almeida",
+   "e": [
+    "cg"
+   ],
+   "k": "Livro",
+   "t": "A mesa e a rua",
+   "a": "Rosa Almeida",
+   "n": "2018",
+   "i": "A fome organiza o dia de quem cuida.",
+   "l": "https://exemplo.test/almeida",
+   "r": "ALMEIDA, Rosa. A mesa e a rua. Goiânia: Editora Inventada, 2018."
+  },
+  {
+   "id": "bastos",
+   "e": [
+    "us",
+    "cg"
+   ],
+   "k": "Artigo",
+   "t": "Renda própria e recomeço",
+   "a": "Lia Bastos; Caio Nunes",
+   "n": "2021",
+   "i": "Sem renda própria, a saída vira retorno.",
+   "l": "https://exemplo.test/bastos",
+   "r": "BASTOS, Lia; NUNES, Caio. Renda própria e recomeço. Revista Inventada, v. 3, n. 1, p. 10-29, 2021."
+  },
+  {
+   "id": "costa",
+   "e": [
+    "us"
+   ],
+   "k": "Artigo",
+   "t": "O caminho até o benefício",
+   "a": "Costa e outros",
+   "n": "2020",
+   "i": "O cadastro é a primeira barreira.",
+   "l": "https://exemplo.test/costa",
+   "r": "COSTA, Ana; DIAS, Bia; ELIAS, Caio; FARIA, Davi. O caminho até o benefício. Revista Inventada, v. 2, p. 1-18, 2020."
+  },
+  {
+   "id": "inst",
+   "e": [
+    "ic",
+    "us"
+   ],
+   "k": "Dados",
+   "t": "Mapa das Feiras",
+   "a": "Instituto Fictício de Pesquisa",
+   "n": "2023",
+   "i": "Mostra os bairros sem oferta de alimento fresco.",
+   "l": "https://exemplo.test/inst",
+   "r": ""
+  },
+  {
+   "id": "tese",
+   "e": [
+    "ic"
+   ],
+   "k": "Tese ou dissertação",
+   "t": "Hortas escolares no Cerrado",
+   "a": "Marina Prado",
+   "n": "2019",
+   "i": "Três escolas acompanhadas por um ano.",
+   "l": "https://exemplo.test/tese",
+   "r": "PRADO, Marina. Hortas escolares no Cerrado. 2019. Tese (Doutorado). Universidade Inventada, Goiânia, 2019."
+  },
+  {
+   "id": "velha",
+   "e": [
+    "cg"
+   ],
+   "k": "Site",
+   "t": "Página que saiu do catálogo",
+   "a": "",
+   "n": "2015",
+   "i": "Excluída pela pessoa.",
+   "l": "https://exemplo.test/velha",
+   "r": ""
+  }
+ ],
+ "FIC": {
+  "almeida": {
+   "x": "Explica por que comida e tempo andam juntos.",
+   "w": "fome; cuidado",
+   "par": [
+    "p2"
+   ],
+   "dec": {
+    "cg": 1
+   }
+  },
+  "bastos": {
+   "x": "Liga autonomia financeira e permanência.",
+   "w": "autonomia; dignidade",
+   "par": [
+    "p3",
+    "u2"
+   ],
+   "dec": {
+    "cg": 1,
+    "us": 1
+   }
+  },
+  "costa": {
+   "w": "burocracia; acesso",
+   "par": [
+    "u2"
+   ],
+   "dec": {
+    "us": 2
+   }
+  }
+ },
+ "IC": {
+  "titulo": "Hortas públicas e direito à alimentação",
+  "passosFicha": [
+   "Preencher",
+   "Assinar"
+  ],
+  "partes": [
+   {
+    "id": "r1",
+    "t": "Introdução",
+    "tem": "Tema e recorte.",
+    "falta": "O problema."
+   },
+   {
+    "id": "r2",
+    "t": "Método",
+    "tem": "",
+    "falta": "Como as fontes foram escolhidas."
+   }
+  ]
+ },
+ "CG": {
+  "titulo": "Comer, cuidar e recomeçar",
+  "partes": [
+   {
+    "id": "p1",
+    "t": "Introdução",
+    "tem": "A definição.",
+    "falta": "A hipótese."
+   },
+   {
+    "id": "p2",
+    "t": "Fome e tempo",
+    "tem": "O capítulo do livro.",
+    "falta": "A ligação com a lei."
+   },
+   {
+    "id": "p3",
+    "t": "Autonomia",
+    "tem": "Os dados de renda.",
+    "falta": "O fecho."
+   }
+  ]
+ },
+ "US": {
+  "pergunta": "Quem consegue chegar ao benefício?",
+  "partes": [
+   {
+    "id": "u1",
+    "t": "Introdução",
+    "tem": "",
+    "falta": "Tudo.",
+    "m": 2
+   },
+   {
+    "id": "u2",
+    "t": "Acesso",
+    "tem": "O relato do cadastro.",
+    "falta": "A comparação.",
+    "m": 6
+   },
+   {
+    "id": "u3",
+    "t": "Conclusão",
+    "tem": "",
+    "falta": "Responder à pergunta.",
+    "m": 2
+   }
+  ]
+ }
+}
