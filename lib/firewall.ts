@@ -98,3 +98,22 @@ export function regrasDaPagina(nonce: string, runner: string | null, dev = false
     "frame-ancestors 'none'",
   ].join("; ");
 }
+
+/** Regras de /teste, a página vazia onde se testa uma cópia do Painel: aceita código solto e busca arquivos no GitHub. */
+export function regrasDaBancada(runner: string | null): string {
+  const cdns = "https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://esm.sh";
+  return [
+    "default-src 'self' data: blob:",
+    `script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: ${cdns}`,
+    `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${cdns}`,
+    `font-src 'self' data: https://fonts.gstatic.com ${cdns}`,
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https://raw.githubusercontent.com https://api.github.com",
+    `frame-src 'self' blob: data:${runner ? ` ${new URL(runner).origin}` : ""}`,
+    "worker-src blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}

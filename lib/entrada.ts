@@ -23,8 +23,9 @@ export async function marcarPendente(res: NextResponse, quem: string) {
 }
 
 export async function abrirSessao(res: NextResponse, quem: string) {
-  const { value, maxAge } = await createSessionToken(quem);
-  res.cookies.set(SESSION_COOKIE, value, sessionCookieOptions(maxAge));
+  res.cookies.set(SESSION_COOKIE, await createSessionToken(quem), sessionCookieOptions());
+  // Conta para a página (components/Guarda.tsx) que esta aba acabou de entrar. Não dá acesso a nada.
+  res.cookies.set("art_entrou", "1", { ...sessionCookieOptions(60), httpOnly: false });
   res.cookies.set(COOKIE_PENDENTE, "", { path: "/", maxAge: 0 });
   res.cookies.set(COOKIE_CONHECIDO, await criarComprovante("conhecido", randomToken(12), CONHECIDO_SEG), sessionCookieOptions(CONHECIDO_SEG));
 }

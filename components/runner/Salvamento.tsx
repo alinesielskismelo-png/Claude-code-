@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SESSAO_VENCIDA } from "@/components/Guarda";
 import type { Estado } from "@/lib/client/fila";
 
 interface Props {
@@ -62,7 +63,7 @@ export default function Salvamento({ estado, emRisco, tentar, semDados, escolha 
             ? "Não feche esta página: a última alteração ainda não foi salva."
             : "O que você escreveu está guardado neste aparelho e ainda vai ser enviado."}
         </p>
-        <button type="button" onClick={estado === "sessao" ? () => window.dispatchEvent(new Event("sessao-vencida")) : tentar}>
+        <button type="button" onClick={estado === "sessao" ? () => window.dispatchEvent(new Event(SESSAO_VENCIDA)) : tentar}>
           {estado === "sessao" ? "Entrar" : "Tentar agora"}
         </button>
       </div>

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildDocument } from "@/lib/runner/build";
 import type { ArtifactKind, KvMap } from "@/lib/types";
+import { SESSAO_ABERTA, SESSAO_VENCIDA } from "@/components/Guarda";
 import { getRunnerOrigin } from "./runnerOrigin";
 import { ErroDeLeitura, loadKv, mudouDesde } from "@/lib/client/kvCache";
 import { filaDe, type Estado, type Item } from "@/lib/client/fila";
@@ -72,13 +73,13 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     const esperarNovaTentativa = (sessao: boolean) =>
       new Promise<void>((seguir) => {
         const ir = () => {
-          window.removeEventListener("sessao-aberta", ir);
+          window.removeEventListener(SESSAO_ABERTA, ir);
           setSemDados(null);
           seguir();
         };
-        window.addEventListener("sessao-aberta", ir);
+        window.addEventListener(SESSAO_ABERTA, ir);
         setSemDados(() => ir);
-        if (sessao) window.dispatchEvent(new Event("sessao-vencida"));
+        if (sessao) window.dispatchEvent(new Event(SESSAO_VENCIDA));
       });
 
     /** Dados do servidor, com o que ficou guardado neste aparelho sem enviar por cima. */
@@ -111,14 +112,29 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       port?.postMessage({ type: "rpc:result", id, result, error });
 
     // Uma pergunta só, mesmo que o artefato faça várias chamadas; o "não" vale até a página ser reaberta.
+    // Se a permissão não chegou ao site (internet, sessão vencida), a próxima chamada pergunta de novo.
     let resposta: Promise<boolean> | null = null;
-    const perguntar = () =>
-      (resposta ??= new Promise<boolean>((resolve) => {
-        setPedido(() => (ok: boolean) => {
+    const permitir = async () => {
+      const ok = await new Promise<boolean>((resolve) => {
+        setPedido(() => (sim: boolean) => {
           setPedido(null);
-          resolve(ok);
+          resolve(sim);
         });
-      }).then(async (ok) => ok && (await fetch(`/api/artifacts/${artifactId}/conectores`, { method: "POST" })).ok));
+      });
+      if (!ok) return false;
+      const r = await fetch(`/api/artifacts/${artifactId}/conectores`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ permitir: true }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      return true;
+    };
+    const perguntar = () =>
+      (resposta ??= permitir().catch((e) => {
+        resposta = null;
+        throw e;
+      }));
 
     const chamarConector = async (server: unknown, tool: unknown, toolArgs: unknown) => {
       const r = await fetch("/api/mcp", {
@@ -234,7 +250,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       setSalvo(e);
       if (e === antes) return;
       antes = e;
-      if (e === "sessao") window.dispatchEvent(new Event("sessao-vencida"));
+      if (e === "sessao") window.dispatchEvent(new Event(SESSAO_VENCIDA));
       if (e === "reenviando") logRef.current?.({ level: "error", message: "Sem conexão: os dados do artefato serão enviados depois.", at: Date.now() });
       if (e === "recusado") logRef.current?.({ level: "error", message: "Um dado do artefato não foi aceito (limite de 1 MB por item).", at: Date.now() });
     });
@@ -242,7 +258,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     window.addEventListener("pagehide", onUnload);
     window.addEventListener("beforeunload", antesDeFechar);
     window.addEventListener("online", voltou);
-    window.addEventListener("sessao-aberta", entrou);
+    window.addEventListener(SESSAO_ABERTA, entrou);
     const timeout = setTimeout(() => { if (!port && !iniciando && !disposed) setStatus("error"); }, 15000);
     return () => {
       disposed = true;
@@ -252,7 +268,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       window.removeEventListener("pagehide", onUnload);
       window.removeEventListener("beforeunload", antesDeFechar);
       window.removeEventListener("online", voltou);
-      window.removeEventListener("sessao-aberta", entrou);
+      window.removeEventListener(SESSAO_ABERTA, entrou);
       largar();
       setSemDados(null);
       setEscolha(null);

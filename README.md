@@ -42,7 +42,7 @@ com um segundo endereço `*-run.vercel.app` só para rodar os artefatos.
 
 - **Entrar com Google**: só os e-mails em `ALLOWED_EMAILS` entram.
 - **Senha única** (`APP_PASSWORD`): opcional, útil no computador ou como reserva.
-- A sessão vale até a **meia-noite** (fuso `SESSION_TIMEZONE`, padrão `America/Sao_Paulo`). Tirar um e-mail
+- A sessão vale **1h30** e termina antes se a última aba do site for fechada. Vencida com a página aberta, a tela tranca e a página segue por trás. Tirar um e-mail
   da lista derruba a sessão dele na hora.
 
 ## Backup
@@ -58,7 +58,7 @@ e os dados salvos por cada artefato.
 | iframe `sandbox` sem `allow-same-origin` | O artefato fica com origem opaca: não lê cookies, storage nem a página pai. |
 | CSP rígida (`/run/shell`) | `connect-src 'none'`: nada de fetch/XHR/WebSocket. Scripts e estilos só de CDNs conhecidas (cdnjs, jsdelivr, unpkg, esm.sh, Tailwind, jQuery) e Google Fonts. |
 | Ponte por `MessagePort` | Só a página da plataforma fala com o servidor. O artefato pede (salvar dado) e a plataforma decide. |
-| Login | Google (só e-mails autorizados) ou senha; cookie `httpOnly` assinado que vence à meia-noite; rotas que mudam dados recusam outras origens. |
+| Login | Google (só e-mails autorizados) ou senha; cookie `httpOnly` assinado que vence em 1h30; rotas que mudam dados recusam outras origens. |
 
 Limitações conhecidas: imagens e mídia podem vir de qualquer `https` (para não quebrar artefatos), então uma URL de imagem
 poderia levar dados do próprio artefato para fora. Links externos abrem em nova aba.
