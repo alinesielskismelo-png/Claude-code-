@@ -242,7 +242,9 @@ var assetsApi = {
       return { id: r.id, url: r.url, size: r.size, contentType: r.contentType };
     });
   },
-  url: function(id){ return "/_blob/" + id; }
+  url: function(id){ return "/_blob/" + id; },
+  // O artefato não acessa a rede: a página pai busca o arquivo e devolve os bytes (ArrayBuffer).
+  read: function(id){ return rpc("asset:read", [String(id || "")]); }
 };
 
 /* ---------- avisos do navegador (Notification): o iframe não pode pedir permissão; a página pai mostra ---------- */

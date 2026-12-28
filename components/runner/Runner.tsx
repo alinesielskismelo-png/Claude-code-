@@ -5,6 +5,7 @@ import { buildDocument } from "@/lib/runner/build";
 import type { ArtifactKind, KvMap } from "@/lib/types";
 import { getRunnerOrigin } from "./runnerOrigin";
 import { loadKv } from "@/lib/client/kvCache";
+import { ASSET_ID_RE } from "@/lib/assets";
 
 /** Mude quando a página do runner (/run/shell) mudar, para o navegador não usar a cópia antiga. */
 const SHELL_VERSION = "2";
@@ -111,6 +112,17 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
           return answer(id, j);
         } catch {
           return answer(id, undefined, { code: "upload_failed", message: "Sem conexão com o site." });
+        }
+      }
+      if (method === "asset:read" && Array.isArray(args)) {
+        const asset = String(args[0] || "");
+        if (!ASSET_ID_RE.test(asset)) return answer(id, undefined, { code: "invalid_argument", message: "Arquivo não encontrado." });
+        try {
+          const r = await fetch(`/_blob/${asset}`);
+          if (!r.ok) return answer(id, undefined, { code: "not_found", message: "Arquivo não encontrado." });
+          return answer(id, await r.arrayBuffer());
+        } catch {
+          return answer(id, undefined, { code: "server_unavailable", message: "Sem conexão com o site." });
         }
       }
       if (method === "notify:state") {

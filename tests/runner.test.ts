@@ -36,6 +36,19 @@ test("React vira página com importmap e o código escapado", () => {
   assert.ok(!doc.includes("'</script>'"));
 });
 
+test("artefato lê de volta o arquivo que guardou, pela página pai", async () => {
+  const code = injectShim("<p></p>").match(/<script>([\s\S]*?)<\/script>/)![1];
+  const at = code.indexOf("var assetsApi = {");
+  const api = code.slice(at, code.indexOf("\n};", at) + 3);
+  const calls: unknown[] = [];
+  const assets = new Function("rpc", "err", `${api} return assetsApi;`)(
+    async (method: string, args: unknown[]) => { calls.push([method, args]); return new ArrayBuffer(3); },
+    (c: string) => new Error(c),
+  );
+  assert.equal((await assets.read("abc")).byteLength, 3);
+  assert.deepEqual(calls, [["asset:read", ["abc"]]]);
+});
+
 test("CSP bloqueia conexões de rede do artefato", () => {
   const csp = runnerCsp("'self'");
   assert.match(csp, /connect-src 'none'/);
