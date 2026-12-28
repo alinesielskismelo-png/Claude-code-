@@ -1,9 +1,11 @@
 "use client";
 
+import { esvaziarFilas } from "@/lib/client/fila";
 import Link from "next/link";
 
 export default function TopBar({ children }: { children?: React.ReactNode }) {
   async function logout() {
+    await esvaziarFilas();
     await fetch("/api/logout", { method: "POST" });
     window.location.href = "/login";
   }

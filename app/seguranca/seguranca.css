@@ -295,6 +295,106 @@
   color: #17663a;
 }
 
+/* Conta Google: quais artefatos usam */
+.sg-usos {
+  max-height: 330px;
+  overflow-y: auto;
+}
+.sg-usos[tabindex] {
+  padding-right: 14px;
+}
+.sg-usos li {
+  padding: 14px 0;
+}
+.sg-chave-lig {
+  flex: none;
+  width: 56px;
+  height: 32px;
+  padding: 3px;
+  border: 0;
+  border-radius: 99px;
+  background: #b9bed3;
+  cursor: pointer;
+}
+.sg-chave-lig i {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.sg-chave-lig[aria-checked="true"] {
+  background: var(--navy);
+}
+.sg-chave-lig[aria-checked="true"] i {
+  transform: translateX(24px);
+}
+.sg-chave-lig:focus-visible {
+  outline: 2px solid var(--magenta);
+  outline-offset: 2px;
+}
+
+/* Últimos acessos */
+.sg-acessos {
+  margin-top: 24px;
+}
+.sg-chip.nao {
+  background: #fbe6e4;
+  color: #a1261b;
+}
+.sg-reg {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.sg-reg.aberto {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 12px;
+}
+.sg-reg li {
+  display: grid;
+  grid-template-columns: 132px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #efe6d3;
+}
+.sg-reg li:last-child {
+  border-bottom: 1px solid #efe6d3;
+}
+.sg-reg .sg-chip {
+  justify-self: start;
+  white-space: nowrap;
+}
+.sg-reg b {
+  display: block;
+  font-size: 16px;
+  color: var(--tit);
+}
+.sg-reg div span,
+.sg-reg time {
+  font-size: 15px;
+  color: var(--suave);
+  overflow-wrap: anywhere;
+}
+.sg-reg time {
+  white-space: nowrap;
+}
+.sg-acessos > .sg-acoes {
+  margin-top: 20px;
+}
+.sg-conf {
+  margin-top: 20px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #fdf1f6;
+}
+.sg-conf .sg-acoes {
+  margin-top: 16px;
+}
+
 @media (max-width: 720px) {
   .sg-meio {
     padding-top: 32px;
@@ -315,6 +415,22 @@
   .sg-qr-img {
     width: 220px;
     margin: 0 auto;
+  }
+  .sg-usos li {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+  .sg-reg li {
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+  }
+  .sg-acessos .sg-acoes .sg-btn,
+  .sg-acessos .sg-acoes .lt-btn {
+    width: 100%;
+  }
+  .sg-reg li div {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
   .sg-lista li {
     flex-direction: column;
