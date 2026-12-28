@@ -16,3 +16,9 @@ Cada espaço usa as cores da sua instituição ou evento (IC: PUC Goiás; Congre
 - O site só cria e apaga compromissos; editar é criar o novo e apagar o antigo (com volta, se falhar).
 - Cores na agenda do Início: IC `#0098DA`, Congresso `#F16A8D`, FDRP/USP `#A5292D` (`CORA`).
 - v74 também mudou `itensHoje()` no bloco INICIO do Painel: pula o aviso `.empty` e completa o quadro Hoje com o que está em `#mwBody`/`#foBody`, porque `#dayList` segue a aba aberta do calendário.
+
+## Arrumar (só na FDRP/USP)
+
+O botão "Arrumar", no fim das abas, deixa a pessoa mudar a ordem, o tamanho, o nome e a aba de cada bloco, esconder e trazer de volta, criar blocos (lista, anotação, links) e arrumar as próprias abas. Fica tudo em `S.org`:
+`bl` ordem por aba, `n` nomes, `l` tamanhos (i, g, m, p), `o` escondidos, `mv` blocos que mudaram de aba, `me` blocos criados, `ab`/`an`/`ao`/`ax` ordem, nomes, escondidas e novas das abas.
+Aba em que ninguém mexeu sai exatamente como `pgUS(aba)` a desenha. O identificador de cada bloco vem do rótulo pequeno do cartão: mudar esse rótulo no código solta o bloco do que foi arrumado.
