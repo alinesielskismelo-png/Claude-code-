@@ -11,7 +11,7 @@ tb=subprocess.run(['node','-e','''global.window={};require("./src/tcc-dados.js")
 def grava(d,f,x):open('so/%s/%s'%(d,f),'w',encoding='utf8').write(x);L.append(d+'/'+f)
 grava('codigo','arte.js',r('arte.js'));grava('dados','tcc-dados.js',tb)
 for f in('mapa-dados.js','artefato-dados.js','uni-dados.js','acv-dados.js'):grava('dados',f,r(f))
-for f in('cita.js','tcc.js','logos.js','artefato.js','word.js'):grava('codigo',f,r(f))
+for f in('cita.js','wx.js','tcc.js','logos.js','artefato.js','word.js'):grava('codigo',f,r(f))
 g=re.search(r'function guarda\(nome,blob\)\{.*\n',r('leitor.js'))[0]
 grava('codigo','baixar.js','/* baixar arquivo: a mesma função do leitor do Painel */\n(function(){"use strict";\n'+g+'window.TCC_LEITOR={guarda:guarda,aberto:function(){return false},fechar:function(){}};\n})();\n')
 grava('codigo','pagina.js',r('pagina.js'))
