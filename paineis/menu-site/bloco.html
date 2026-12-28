@@ -34,8 +34,10 @@ n.innerHTML='<p class="ms-tit">Site</p>'
 nav.after(n);
 /* mesma letra e mesma cor das outras linhas do menu, seja qual for a paleta escolhida */
 function igual(de,para){ if(!de) return; var c=getComputedStyle(de); para.forEach(function(x){ x.style.color=c.color; x.style.letterSpacing=c.letterSpacing; x.style.fontWeight=c.fontWeight; }); }
-igual(nav.querySelector(".eyebrow"),[n.querySelector(".ms-tit")]);
-igual(nav.querySelector("a:not([aria-current]):not(.sub)"),[].slice.call(n.querySelectorAll("button")));
+function vestir(){ igual(nav.querySelector(".eyebrow"),[n.querySelector(".ms-tit")]); igual(nav.querySelector("a:not([aria-current]):not(.sub):not(:hover)"),[].slice.call(n.querySelectorAll("button"))); }
+/* as cores do menu chegam depois do carregamento e mudam com a paleta */
+vestir(); [300,1500,5000].forEach(function(t){ setTimeout(vestir,t); });
+new MutationObserver(function(){ setTimeout(vestir,50); }).observe(document.documentElement,{attributes:true});
 n.addEventListener("click",function(e){ var b=e.target.closest("[data-ms]"); if(b) site.abrir(b.dataset.ms).catch(function(){}); });
 try{ var r=await site.menu(); if(r&&r.versao){ var v=n.querySelector(".ms-v"); v.textContent="v"+r.versao; v.title="Versão no ar"; } n.hidden=false; }
 catch(e){ n.remove(); }
