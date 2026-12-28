@@ -7,6 +7,7 @@ import type {
   Version,
   VersionWithCode,
 } from "../types";
+import { conferirBase } from "./conflito.ts";
 import { countTags, matches } from "./filter.ts";
 import type { ListQuery, Store } from "./types";
 
@@ -190,7 +191,10 @@ export class D1Store implements Store {
   }
 
   async saveVersion(artifactId: string, input: SaveVersionInput) {
-    if (!(await this.getArtifact(artifactId))) return null;
+    const antes = await this.getArtifact(artifactId);
+    if (!antes) return null;
+    const { base } = input;
+    conferirBase(base, antes.versionCount);
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     // O código entra antes; a versão só passa a existir (e a valer) quando ele já está inteiro.
@@ -199,15 +203,20 @@ export class D1Store implements Store {
       this.db
         .prepare(
           `insert into artifact_versions (id, artifact_id, number, message, source, size, created_at)
-           select ?, id, version_count + 1, ?, ?, ?, ? from artifacts where id = ?`,
+           select ?, id, version_count + 1, ?, ?, ?, ? from artifacts where id = ? and version_count = coalesce(?, version_count)`,
         )
-        .bind(id, (input.message || "").slice(0, 500), input.source || "manual", new TextEncoder().encode(input.code).length, now, artifactId),
+        .bind(id, (input.message || "").slice(0, 500), input.source || "manual", new TextEncoder().encode(input.code).length, now, artifactId, base ?? null),
       this.db
-        .prepare("update artifacts set version_count = version_count + 1, current_version_id = ?, updated_at = ? where id = ?")
-        .bind(id, now, artifactId),
+        .prepare("update artifacts set version_count = version_count + 1, current_version_id = ?, updated_at = ? where id = ? and exists (select 1 from artifact_versions where id = ?)")
+        .bind(id, now, artifactId, id),
     ]);
     const r = (await this.q("select * from artifact_versions where id = ?", id))[0];
-    return r ? toVersion(r) : null;
+    if (r) return toVersion(r);
+    // Outra versão entrou enquanto o código era gravado: a conferência acima vale dentro do próprio banco.
+    await this.run("delete from pedacos where dono = ?", `v:${id}`);
+    const agora = await this.getArtifact(artifactId);
+    if (agora) conferirBase(base, agora.versionCount);
+    return null;
   }
 
   private async kvRows(artifactId: string, since = ""): Promise<KvMap> {
@@ -281,6 +290,12 @@ export class D1Store implements Store {
       "insert or replace into assets (id, content_type, size, created_at) values (?, ?, ?, ?)",
       id, contentType, data.length, new Date().toISOString(),
     );
+  }
+
+  async listAssets() {
+    return (await this.q("select id, content_type, size from assets order by id")).map((r) => ({
+      id: r.id as string, contentType: r.content_type as string, size: r.size as number,
+    }));
   }
 
   /** Foto antiga que ainda está só no Supabase: copia para cá na primeira vez que alguém abre. */

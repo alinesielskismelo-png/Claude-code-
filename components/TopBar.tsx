@@ -14,9 +14,9 @@ export default function TopBar({ children }: { children?: React.ReactNode }) {
       </Link>
       <div className="spacer" />
       {children}
-      <a className="btn sm" href="/api/backup" download title="Baixa uma cópia de todos os artefatos, versões e dados">
-        Baixar backup
-      </a>
+      <Link className="btn sm" href="/copia" title="Baixar ou restaurar tudo: páginas, versões, dados e fotos">
+        Cópia de segurança
+      </Link>
       <Link className="btn sm" href="/seguranca">
         Segurança
       </Link>

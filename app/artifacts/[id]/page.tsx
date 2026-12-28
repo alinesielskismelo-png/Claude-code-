@@ -15,10 +15,16 @@ function fmt(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
+class ApiError extends Error {
+  constructor(message: string, readonly dados: { atual?: number }) {
+    super(message);
+  }
+}
+
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init && { ...init, headers: { "content-type": "application/json", ...(init.headers || {}) } });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Erro ${r.status}`);
+  if (!r.ok) throw new ApiError(j.error || `Erro ${r.status}`, j);
   return j as T;
 }
 
@@ -39,6 +45,8 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
   const [toast, setToast] = useState("");
   const [tagsText, setTagsText] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
+  /** Número da versão que está aberta aqui: o site só salva por cima dela. */
+  const base = useRef(0);
   const dirty = code !== saved;
 
   const flash = (t: string) => {
@@ -55,6 +63,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
     loadArtifact(id)
       .then((j) => {
         setArtifact(j.artifact);
+        base.current = j.artifact.versionCount;
         setTagsText(j.artifact.tags.join(", "));
         setCode(j.code);
         setSaved(j.code);
@@ -81,7 +90,17 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
 
   const saveVersion = useCallback(
     async (newCode: string, msg: string, source: "manual" | "ai" | "restore") => {
-      await api(`/api/artifacts/${id}/versions`, { method: "POST", body: JSON.stringify({ code: newCode, message: msg, source }) });
+      const enviar = (de: number) =>
+        api<{ version: Version }>(`/api/artifacts/${id}/versions`, { method: "POST", body: JSON.stringify({ code: newCode, message: msg, source, base: de }) });
+      const { version } = await enviar(base.current).catch((e) => {
+        const atual = e instanceof ApiError ? e.dados.atual : undefined;
+        if (atual === undefined) throw e;
+        if (!confirm(`A v${atual} foi salva depois que você abriu esta página. Salvar a sua por cima? A v${atual} continua no histórico.`)) {
+          throw new Error(`Não salvei: a versão atual é a v${atual}. Seu código continua aqui.`);
+        }
+        return enviar(atual);
+      });
+      base.current = version.number;
       setSaved(newCode);
       setCode(newCode);
       setRunCode(newCode);

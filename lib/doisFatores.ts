@@ -30,7 +30,7 @@ const TENT = "2fa-tent:";
 const QTD_RESERVAS = 10;
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sem I, L, O, 0 e 1, que se confundem
 
-const { fechar, abrir } = cofre("2fa");
+const { fechar, ler } = cofre("2fa");
 
 interface Chave {
   id: string;
@@ -47,8 +47,7 @@ const sha = async (s: string) => hex(await crypto.subtle.digest("SHA-256", new T
 const aleatorio = (n: number) => hex(crypto.getRandomValues(new Uint8Array(n)));
 
 async function lerChave(db: Banco, nome: string): Promise<Chave | null> {
-  const bruto = await db.getSetting(nome);
-  const texto = bruto && (await abrir(bruto));
+  const texto = await ler(db, nome);
   return texto ? (JSON.parse(texto) as Chave) : null;
 }
 const gravarChave = async (db: Banco, nome: string, c: Chave) => db.setSetting(nome, await fechar(JSON.stringify(c)));

@@ -10,6 +10,7 @@ import type {
   Version,
   VersionWithCode,
 } from "../types";
+import { conferirBase } from "./conflito";
 import { countTags, matches } from "./filter";
 import type { ListQuery, Store } from "./types";
 
@@ -173,6 +174,7 @@ export class LocalStore implements Store {
       const db = await this.readDb();
       const a = db.artifacts.find((x) => x.id === artifactId);
       if (!a) return null;
+      conferirBase(input.base, a.versionCount);
       const version = this.newVersion(a, input, new Date().toISOString());
       await this.writeAtomic(this.codeFile(version.id), input.code);
       db.versions.push(version);
@@ -248,6 +250,17 @@ export class LocalStore implements Store {
     await fs.mkdir(path.join(this.dir, "assets"), { recursive: true });
     await fs.writeFile(this.assetPath(id), data);
     await fs.writeFile(this.assetPath(id) + ".type", contentType);
+  }
+
+  async listAssets() {
+    const nomes = (await fs.readdir(path.join(this.dir, "assets")).catch(() => [])).filter((n) => !n.endsWith(".type"));
+    return Promise.all(
+      nomes.map(async (id) => ({
+        id,
+        contentType: await fs.readFile(this.assetPath(id) + ".type", "utf8").catch(() => "application/octet-stream"),
+        size: (await fs.stat(this.assetPath(id))).size,
+      })),
+    );
   }
 
   async getAsset(id: string) {

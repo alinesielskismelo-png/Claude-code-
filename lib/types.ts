@@ -46,6 +46,8 @@ export interface SaveVersionInput {
   code: string;
   message?: string;
   source?: VersionSource;
+  /** Número da versão de onde este código partiu. Se já houver outra mais nova, nada é salvo (VersaoMudou). */
+  base?: number;
 }
 
 /** Dados persistidos pelo próprio artefato (localStorage, window.storage, db). */

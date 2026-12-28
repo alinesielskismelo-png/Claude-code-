@@ -44,7 +44,7 @@ export function gwsAuthorizeUrl(req: Request, state: string): string {
   return u.toString();
 }
 
-const { fechar: seal, abrir: open } = cofre("gws");
+const { fechar: seal, ler } = cofre("gws");
 
 interface Saved {
   refresh_token: string;
@@ -53,9 +53,7 @@ interface Saved {
 }
 
 async function load(): Promise<Saved | null> {
-  const raw = await (await getStore()).getSetting(SETTING);
-  if (!raw) return null;
-  const text = await open(raw);
+  const text = await ler(await getStore(), SETTING);
   if (!text) return null;
   try {
     return JSON.parse(text) as Saved;

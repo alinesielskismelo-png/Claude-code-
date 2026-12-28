@@ -8,6 +8,12 @@ import type {
   VersionWithCode,
 } from "../types";
 
+export interface AssetInfo {
+  id: string;
+  contentType: string;
+  size: number;
+}
+
 export interface ListQuery {
   q?: string;
   tag?: string;
@@ -24,7 +30,7 @@ export interface Store {
   deleteArtifact(id: string): Promise<boolean>;
   listVersions(artifactId: string): Promise<Version[]>;
   getVersion(artifactId: string, versionId: string): Promise<VersionWithCode | null>;
-  /** Cria uma nova versão e a torna a atual. */
+  /** Cria uma nova versão e a torna a atual. Lança VersaoMudou se `base` não for mais a versão atual. */
   saveVersion(artifactId: string, input: SaveVersionInput): Promise<Version | null>;
   getKv(artifactId: string): Promise<KvMap>;
   /**
@@ -43,4 +49,6 @@ export interface Store {
   /** Arquivos enviados pelos artefatos (fotos, PDFs). id é aleatório e longo. */
   putAsset(id: string, data: Uint8Array, contentType: string): Promise<void>;
   getAsset(id: string): Promise<{ data: Uint8Array; contentType: string } | null>;
+  /** Quais arquivos existem, sem o conteúdo (cópia de segurança). */
+  listAssets?(): Promise<AssetInfo[]>;
 }
