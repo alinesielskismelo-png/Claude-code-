@@ -438,7 +438,7 @@ function draw(){
  root.style.minHeight='';if(root.querySelector('[data-gal^="res"]')&&root.offsetParent)carregaR(U.tab);
  if(fk){var n=root.querySelector(fk);if(n){n.focus({preventScroll:true});if(ps!=null&&n.setSelectionRange&&n.type!=='date')try{n.setSelectionRange(ps,ps)}catch(e){}}}
 }
-var tt;function toast(m,volta){var n=document.querySelector('.pz-toast');if(n)n.remove();n=document.createElement('div');n.className='pz-toast';n.setAttribute('role','status');n.textContent=m;if(volta){var b=document.createElement('button');b.type='button';b.textContent='Desfazer';b.onclick=function(){n.remove();volta()};n.appendChild(b)}document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(function(){n.remove()},volta?7000:3200)}
+var tt;function toast(m,volta){var n=document.querySelector('.pz-toast');if(n)n.remove();n=document.createElement('div');n.className='pz-toast';n.setAttribute('role','status');n.textContent=m;if(volta){var b=document.createElement('button');b.type='button';b.textContent='Desfazer';b.onclick=function(){n.remove();volta()};n.appendChild(b)}document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(function(){n.remove()},volta?7000:Math.max(3200,m.length*70))}
 function copiar(s,m){var ok=function(){toast(m)};function v(){var x=document.createElement('textarea');x.value=s;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();var r=false;try{r=document.execCommand('copy')}catch(e){}x.remove();toast(r?m:'Não consegui copiar. Tente de novo.')}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,v);else v()}
 function pqs(){try{pqSave()}catch(e){}}
@@ -446,11 +446,12 @@ function pqs(){try{pqSave()}catch(e){}}
 /* ---------- banco ---------- */
 var db=null,ts,sujo=false;
 function salvar(){sujo=true;clearTimeout(ts);ts=setTimeout(grava,500)}
-function grava(){clearTimeout(ts);if(!sujo)return;sujo=false;var o=JSON.parse(JSON.stringify(S));try{localStorage.setItem('painel:pesquisaesp',JSON.stringify(o))}catch(e){}
- if(db)Promise.resolve(db.doc('pesquisaesp/estado').set(o)).catch(function(){sujo=true;toast('Não consegui guardar agora. Tento de novo na próxima mudança.')})}
+function grava(){clearTimeout(ts);if(!sujo)return;sujo=false;var o=JSON.parse(JSON.stringify(S));if(!db){try{localStorage.setItem('painel:pesquisaesp',JSON.stringify(o))}catch(e){}return}
+ Promise.resolve(db.doc('pesquisaesp/estado').set(o)).catch(function(){sujo=true;toast('Não consegui guardar agora. Tento de novo na próxima mudança.')})}
 function recebe(v){if(!v||sujo)return;Object.keys(S).forEach(function(k){if(v[k]!=null)S[k]=v[k]});var a=document.activeElement;if(root&&a&&root.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;draw()}
-function liga(){try{recebe(JSON.parse(localStorage.getItem('painel:pesquisaesp')||'null'))}catch(e){}
- if(window.claude&&window.claude.use)Promise.resolve(window.claude.use('db')).then(function(x){db=x;db.doc('pesquisaesp/estado').onSnapshot(function(d){recebe(d&&d.exists?d.data():null)},function(){})}).catch(function(){})}
+/* o banco manda; a cópia antiga do aparelho só entra quando ele ainda não tem nada */
+function liga(){var ls=function(){try{recebe(JSON.parse(localStorage.getItem('painel:pesquisaesp')||'null'))}catch(e){}};if(!window.claude||!window.claude.use)return ls();
+ if(window.claude&&window.claude.use)Promise.resolve(window.claude.use('db')).then(function(x){db=x;db.doc('pesquisaesp/estado').onSnapshot(function(d){d&&d.exists?recebe(d.data()):ls()},ls)}).catch(ls)}
 addEventListener('pagehide',grava);document.addEventListener('visibilitychange',function(){if(document.hidden)grava()});
 
 /* ---------- agenda: a mesma do Início (Google), com a marca da pesquisa na descrição ---------- */
@@ -479,7 +480,14 @@ function gancho(api){if(api.__pz)return;api.__pz=1;var ant=api.callTool;
    else{var k=cal+'|'+args.eventId,a=AGW();if(a.ev&&a.token)delete a.ev[a.token(k)];delete G.ev[k]}
    suave();return r})}}
 function ligaG(){if(G.api)return Promise.resolve(G.api);if(!window.claude||!window.claude.use)return Promise.reject(new Error('O Google não está conectado aqui. Ligue de novo nas conexões do Painel.'));return Promise.resolve(window.claude.use('mcp')).then(function(w){G.api=AGW().mcp||w;gancho(G.api);return G.api})}
-function chama(tool,args){return ligaG().then(function(api){return api.callTool(srv(),tool,args).then(function(r){if(r&&r.error)throw r.error;return r&&r.payload||r}).catch(function(x){var er=new Error(ERG[tool]||'O Google não respondeu. Tente de novo em um minuto.');er.causa=x;throw er})})}
+function chama(tool,args){return ligaG().then(function(api){return api.callTool(srv(),tool,args).then(function(r){if(r&&r.error)throw r.error;return r&&r.payload||r}).catch(function(x){var er=new Error(ERC[x&&x.code]||ERG[tool]||'O Google não respondeu. Tente de novo em um minuto.');er.causa=x;throw er})})}
+var ERC={needs_reauth:'A conexão com o Google venceu. Ligue de novo nas conexões do Painel.',server_not_connected:'O Google não está conectado aqui. Ligue de novo nas conexões do Painel.',not_granted:'Falta uma permissão do Google. Ligue de novo nas conexões do Painel e aceite a agenda.',rate_limited:'O Google pediu uma pausa. Espere um minuto e tente de novo.'};
+/* certeza de que o Google recusou; sem isso, o pedido pode ter sido feito e só a resposta se perdeu */
+function recusou(er){var c=er&&er.causa&&er.causa.code;return !!ERC[c]||c==='invalid_request'||c==='not_found'}
+function noDia(cal,d,fim){return chama('list_events',{calendarId:cal,startTime:soma(d,-1)+'T00:00:00',endTime:soma(fim||d,2)+'T00:00:00',pageSize:250}).then(function(r){return r.events||[]})}
+/* apagar o que já saiu conta como feito; na dúvida, olha a agenda antes de dizer que falhou */
+function apaga(x){return chama('delete_event',{calendarId:x.cal,eventId:x.id}).catch(function(er){var c=er.causa||{};if(c.code==='not_found'||/\(410/.test(c.message||''))return;if(recusou(er))throw er;
+ return noDia(x.cal,x.d,soma(x.d,(x.n||1)-1)).then(function(l){if(l.some(function(v){return v.id===x.id}))throw er},function(){er.duv=1;throw er})}).then(function(){delete G.ev[x.key]})}
 var ERG={create_event:'O Google não guardou na agenda. Confira a internet e tente de novo.',delete_event:'O Google não concluiu a mudança. Confira a agenda e tente de novo.'};
 function carrega(){if(G.p)return G.p;var n0=G.n,a=hoje(),b=hoje();a.setDate(a.getDate()-120);b.setDate(b.getDate()+400);if(G.st!=='ok')G.st='car';
  G.p=chama('list_calendars',{}).then(function(r){G.cals=r.calendars||[];var novo={},ruim=0,L=calsE();
@@ -494,19 +502,23 @@ function mudaFt(f){if(!db){toast('Não consegui guardar agora. Tente de novo.');
 function regF(x){return{t:x.t,ag:nomeDe(x.cal),c:CORA[x.e],ini:x.ini,fim:x.fim,dia:x.dia,data:x.d,em:new Date().toISOString()}}
 function feitoG(k,on){var x=G.ev[k];return mudaFt(function(i){if(on&&x)i[k]=regF(x);else delete i[k]})}
 function soma(d,n){var z=dt(d);z.setDate(z.getDate()+n);return iso(z)}
+var DUV={};
 function cria(o){var cal=o.cal||calP();if(!cal)return Promise.reject(new Error('Não achei nenhuma agenda sua. Confira se o Google está conectado.'));var q={calendarId:cal,summary:o.t,description:(o.x?o.x+'\n\n':'')+marca(o.e,o.k,o.ref)};if(o.lo)q.location=o.lo;
  if(o.dia)Object.assign(q,{allDay:true,startTime:o.d,endTime:soma(o.d,o.n||1)});else Object.assign(q,{allDay:false,startTime:o.d+'T'+o.hi,endTime:o.d+'T'+o.hf});
- return chama('create_event',q).then(function(p){var c=conv(cal,p);if(!c)throw new Error('O Google não confirmou. Confira na agenda do Início antes de tentar de novo.');G.ev[c.key]=c;return c})}
+ /* se a resposta se perdeu, procura o que já entrou antes de criar de novo: assim nada aparece em dobro */
+ var jk=JSON.stringify(q),ja=function(){return noDia(cal,o.d).then(function(l){return l.find(function(v){var c=conv(cal,v);return c&&DUV[jk].indexOf(c.key)<0&&c.t===o.t&&c.e===o.e&&c.k===o.k&&c.d===o.d&&c.dia===!!o.dia&&(c.dia||c.hi===o.hi)})})},
+ cr=function(){if(!DUV[jk])DUV[jk]=Object.keys(G.ev);return chama('create_event',q).catch(function(er){if(recusou(er)){delete DUV[jk];throw er}return ja().catch(function(){}).then(function(p){if(p)return p;throw er})})};
+ return (DUV[jk]?ja().then(function(p){return p||cr()}):cr()).then(function(p){delete DUV[jk];var c=conv(cal,p);if(!c)throw new Error('O Google não confirmou. Confira na agenda do Início antes de tentar de novo.');G.ev[c.key]=c;return c})}
 /* o site não muda um compromisso do Google: cria o novo e só então apaga o antigo, como no Início */
-function troca(x,o){return cria(o).then(function(c){return chama('delete_event',{calendarId:x.cal,eventId:x.id}).catch(function(er){return chama('delete_event',{calendarId:c.cal,eventId:c.id}).catch(function(){}).then(function(){throw er})}).then(function(){if(S.fz[x.key]){delete S.fz[x.key];S.fz[c.key]=1;salvar()}return G.ft[x.key]?mudaFt(function(i){delete i[x.key];i[c.key]=regF(c)}):0}).then(function(){atualizaIn();return c})})}
+function troca(x,o){return cria(o).then(function(c){return apaga(x).catch(function(er){if(er.duv){c.duv=1;return}return apaga(c).then(function(){throw er},function(){c.duv=1})}).then(function(){if(S.fz[x.key]){delete S.fz[x.key];S.fz[c.key]=1;salvar()}return G.ft[x.key]?mudaFt(function(i){delete i[x.key];i[c.key]=regF(c)}):0}).then(function(){atualizaIn();return c})})}
 function deG(x){return{e:x.e,k:x.k,t:x.t,d:x.d,dia:x.dia,hi:x.hi,hf:x.hf,n:x.n,cal:x.cal,lo:x.lo,x:x.x,ref:x.ref}}
-function muda(x,p){return troca(x,Object.assign(deG(x),p)).then(function(){draw();toast('A data mudou na agenda também.')},function(e){toast(e.message)})}
+function muda(x,p){return troca(x,Object.assign(deG(x),p)).then(function(c){draw();toast(c.duv?ondeFoi(c):'A data mudou na agenda também.')},function(e){toast(e.message)})}
 /* tira a cópia local depois que o item foi para a agenda ou foi excluído */
 function tiraL(u,fica){var c=u.slice(0,2),v=u.slice(3),f=function(l){return l.filter(function(x){return x.id!==v})};
  if(c==='li')S.apag[u]=1;else if(c==='pl'||c==='rf')S.apag[v]=1;else if(c==='pz'){if(v[0]==='z')S.prazos=f(S.prazos);else S.apag[v]=1}else if(c==='ta')S.tarefas=f(tarefas());else if(c==='re')S.reunioes=f(S.reunioes);else if(c==='pe')S.pend=f(S.pend);
  else if(!fica&&c==='pa')delete S.dat[v];else if(!fica&&c==='lt')fm(v).fim='';salvar()}
 function paraAg(u,o){var x=achaEv(u);return cria(o).then(function(c){var ok=x&&x.a&&x.ok&&!/^(pa|lt)/.test(u);if(u.slice(0,3)==='pa:')S.dat[u.slice(3)]=o.d;if(u.slice(0,3)==='lt:')fm(u.slice(3)).fim=o.d;tiraL(u,1);atualizaIn();return ok?feitoG(c.key,1).then(function(){return c}):c})}
-function ondeFoi(c){return 'Na agenda '+nomeDe(c.cal)+', em '+br(c.d)+(c.dia?'':', às '+c.hi)+'.'}
+function ondeFoi(c){if(c.duv){delete c.duv;return 'A mudança entrou, mas não deu para confirmar se o antigo saiu. Confira a agenda e exclua o repetido.'}return 'Na agenda '+nomeDe(c.cal)+', em '+br(c.d)+(c.dia?'':', às '+c.hi)+'.'}
 var ocup=0;
 function rapido(o,ir){if(ocup)return;ocup=1;o.dia=true;toast('Adicionando à agenda…');return cria(o).then(function(c){ocup=0;if(document.activeElement&&root.contains(document.activeElement))document.activeElement.blur();if(ir){U.cal=o.d.slice(0,7);U.dia=o.d;U.cp=0}atualizaIn();draw();toast(ondeFoi(c))},function(e){ocup=0;abre(o,'',e.message)})}
 /* sugestões prontas: fica o que ela quiser */
@@ -560,7 +572,7 @@ var AJ={
  fica:function(u){var x=achaEv(u);if(!x||ocup)return;if(!x.d){A.edi(u);return}ocup=1;if(J&&J.m==='ver'){J.busy=1;pintaJ()}else toast('Adicionando à agenda…');
   paraAg(u,{e:x.e,k:x.k,t:x.t,d:x.d,dia:x.dia==null?true:x.dia,hi:x.hi,hf:x.hf,lo:x.lo,x:x.x,ref:x.ref,cal:x.cal}).then(function(c){ocup=0;draw();if(J&&J.m==='ver')fechaJ();else pintaJ();toast(ondeFoi(c))},function(er){ocup=0;erroJ(er)})},
  exc:function(u){if(u.slice(0,2)==='g:'){abreJ({m:'del',u:u});return}var v=foto();tiraL(u);draw();if(J&&J.m==='sug')pintaJ();else if(J)fechaJ();toast('Excluído.',v)},
- jdel:function(){var y=G.ev[J.u.slice(2)];J.busy=1;J.err='';pintaJ();chama('delete_event',{calendarId:y.cal,eventId:y.id}).then(function(){delete G.ev[y.key];if(S.fz[y.key]){delete S.fz[y.key];salvar()}if(G.ft[y.key])mudaFt(function(i){delete i[y.key]});atualizaIn();fechaJ();draw();toast('Excluído da agenda.')},erroJ)},
+ jdel:function(){var y=G.ev[J.u.slice(2)];J.busy=1;J.err='';pintaJ();apaga(y).then(function(){delete G.ev[y.key];if(S.fz[y.key]){delete S.fz[y.key];salvar()}if(G.ft[y.key])mudaFt(function(i){delete i[y.key]});atualizaIn();fechaJ();draw();toast('Excluído da agenda.')},erroJ)},
  stodas:function(){var v=foto();sugest(J.e).forEach(function(x){tiraL(x.u)});draw();pintaJ();toast('Sugestões excluídas.',v)},
  svolta:function(){foraS(J.e).forEach(function(id){var b=D.TAREFAS.find(function(x){return x.id===id});if(b)S.tarefas=tarefas().concat([Object.assign({},b)]);else delete S.apag[id]});salvar();draw();pintaJ()},
  led:function(v){U.ed=v;draw();var i=root.querySelector('[data-f="lte"] [name=t]');if(i){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}},
@@ -577,7 +589,7 @@ var AJ={
   if(o.d&&o.cal)S.st.agcal=o.cal;
   var fim=function(c){U.dia=null;if(c){U.cal=c.d.slice(0,7);U.dia=c.d;U.cp=0}salvar();fechaJ();draw();toast(c?ondeFoi(c):'Tarefa guardada em Para fazer.')};
   if(!o.d){var nt={id:uid(),e:o.e,t:o.t,d:''},poe=function(){S.tarefas=[nt].concat(tarefas());fim()};
-   if(x){J.busy=1;J.err='';pintaJ();chama('delete_event',{calendarId:x.cal,eventId:x.id}).then(function(){atualizaIn();poe()},erroJ)}
+   if(x){J.busy=1;J.err='';pintaJ();apaga(x).then(function(){atualizaIn();poe()},erroJ)}
    else if(u.slice(0,3)==='ta:'){S.tarefas=tarefas().map(function(z){return z.id===u.slice(3)?Object.assign({},z,{t:o.t,e:o.e,d:''}):z});fim()}
    else{if(u)tiraL(u);poe()}return}
   J.busy=1;J.err='';pintaJ();(x?troca(x,o):u?paraAg(u,o):cria(o).then(function(c){atualizaIn();return c})).then(fim,erroJ)}

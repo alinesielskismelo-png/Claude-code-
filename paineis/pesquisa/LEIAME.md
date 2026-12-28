@@ -13,7 +13,7 @@ Cada espaço usa as cores da sua instituição ou evento (IC: PUC Goiás; Congre
 
 - `pesquisa.js` e `pesquisa.css` são a fonte: editar aqui e montar com `build.py`.
 - Tudo o que tem data mora no Google Agenda. A pesquisa e o tipo ficam na descrição do compromisso: `Pesquisa: FDRP/USP · tarefa (ref)`.
-- O site só cria e apaga compromissos; editar é criar o novo e apagar o antigo (com volta, se falhar).
+- O site só cria e apaga compromissos; editar é criar o novo e apagar o antigo. Regras em "Contrato com o site".
 - Cores na agenda do Início: IC `#0098DA`, Congresso `#F16A8D`, FDRP/USP `#A5292D` (`CORA`).
 - v74 também mudou `itensHoje()` no bloco INICIO do Painel: pula o aviso `.empty` e completa o quadro Hoje com o que está em `#mwBody`/`#foBody`, porque `#dayList` segue a aba aberta do calendário.
 
@@ -30,3 +30,12 @@ Aba em que ninguém mexeu sai exatamente como `pgUS(aba)` a desenha. O identific
 - Marcas completas ficam em `pzanot/<documento>`; o resumo delas, em `S.mk`. Destaques à mão ficam em `S.fic[fonte].dst` e citações em `S.fic[fonte].cit` (g: d direta, i indireta, a citação de citação).
 - PDF do aparelho e páginas do resumo ficam no IndexedDB `painel-pesquisa`. Fotos de lembrança usam `assets.upload` e ficam em `S.fot`.
 - Sites de pesquisa: `SITES`; o que a pessoa tira ou adiciona fica em `S.sit`.
+
+## Contrato com o site (28/12/2026)
+
+- Estado: só em `pesquisaesp/estado`, um documento de até 1 MB; vale a última gravação. A cópia em `localStorage` só é usada quando não há banco.
+- Campos novos em `S` só se somam: nunca renomear nem mudar o tipo de um campo que já existe.
+- `chama(tool, args)` lança `Error` com texto para a pessoa e `er.causa = {code, message}`. `recusou(er)` diz se é certo que nada foi feito.
+- `cria`: se a resposta se perde, procura na agenda o compromisso que já entrou antes de criar de novo (`DUV`).
+- `apaga`: o que já saiu (`not_found` ou 410) conta como feito; na dúvida, olha a agenda; sem conseguir olhar, marca `er.duv`.
+- `troca`: cria o novo, depois apaga o antigo. Se não der para confirmar, ficam os dois e a pessoa é avisada (`c.duv`). O compromisso nunca some.
