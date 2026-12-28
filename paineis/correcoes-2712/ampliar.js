@@ -1,5 +1,5 @@
 /* AMPLIAR FOTO (28/12/2026): põe o quadro em cima da foto tocada, com a proporção original.
- * Fecha no X ou "Fechar", na tecla Esc, tocando na própria foto ou fora do quadro. */
+ * Fecha no X, na tecla Esc, tocando na própria foto ou fora do quadro. */
 (function () {
   "use strict";
   if (window.__ampliar) return;
@@ -33,7 +33,7 @@
     var v = aberto(); if (!v) return;
     var im = v.querySelector(".cf-zvimg,.lb-mid>img"); if (!im) return;
     var vw = D.documentElement.clientWidth, vh = window.innerHeight, o = origem;
-    var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1, barra = v.classList.contains("lb") ? 100 : 52;
+    var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1, barra = 56;
     var lado = Math.max(W0, o ? Math.min(560, Math.max(o.width, o.height) * 1.35) : 0);
     var mw = Math.min(lado, vw - 2 * FOLGA - 18), mh = Math.min(lado, vh - 2 * FOLGA - barra - 10);
     var k = Math.min(mw / nw, mh / nh), w = Math.round(nw * k), h = Math.round(nh * k);
