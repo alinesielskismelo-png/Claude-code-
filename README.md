@@ -100,3 +100,17 @@ npx tsc --noEmit         # tipos
 # ponta a ponta (com o servidor rodando e Playwright instalado):
 BASE=http://localhost:3000 PASSWORD=suasenha node scripts/e2e.mjs caminho/artefato.html
 ```
+
+## Trava de versão, segredo do site e cópia de segurança
+
+- **Salvar uma versão pela API** exige `base`, o número da versão de onde o código partiu:
+  `POST /api/artifacts/<id>/versions` com `{code, base, message}`. Sem `base`, a resposta é 428. Se outra versão já
+  foi salva depois da `base`, a resposta é 409 com `{atual}` e nada muda: baixe a atual, junte a sua parte e salve
+  de novo. Não repita com o número novo sem juntar o código.
+- **Separar o segredo da senha:** crie `SESSION_SECRET` (texto aleatório de 40 ou mais caracteres) como variável
+  secreta do Worker `sielskis-workspace`. A Aline entra de novo uma vez. A chave do Authenticator e a conexão com o
+  Google são regravadas com o segredo novo na primeira leitura; só troque `APP_PASSWORD` depois de entrar com o
+  código do aplicativo e de abrir o Gmail no Painel uma vez. Não apague nem troque `SESSION_SECRET` depois disso.
+- **Cópia de segurança completa** em `/copia`: o navegador monta um `.zip` com páginas, versões, dados e fotos, e a
+  mesma página restaura o que faltar. Ela pode salvar em uma pasta escolhida (como a do iCloud Drive) ou no Google
+  Drive, com a permissão `drive.file`, que só alcança os arquivos criados pelo site. `/api/backup` continua existindo, sem as fotos.

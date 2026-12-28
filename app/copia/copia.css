@@ -1,0 +1,45 @@
+/* Cópia de segurança: a mesma aparência da página Segurança, mais a barra de andamento. */
+.cp-aviso {
+  margin-top: 24px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: #fdf1f6;
+}
+.cp-aviso .sg-ok {
+  font-size: 16px;
+}
+.cp-barra {
+  height: 10px;
+  margin-top: 12px;
+  border-radius: 99px;
+  background: #fff;
+  overflow: hidden;
+}
+.cp-barra i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--grad);
+  transition: width 0.2s;
+}
+.cp-erro {
+  color: #a1261b;
+  font-weight: 600;
+}
+.cp .sg-btn {
+  min-width: 180px;
+}
+.cp .sg-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cp .cp-link {
+  display: grid;
+  place-items: center;
+}
+.cp .cp-link:hover {
+  text-decoration: none;
+}
+.cp .cp-salvar {
+  margin: 12px 0;
+}

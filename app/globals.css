@@ -184,5 +184,5 @@ label.field > span { font-weight: 600; }
 @media (max-width: 640px) {
   .two { grid-template-columns: 1fr; }
   .page { padding: 16px; }
-  .topbar { padding: 10px 16px; }
+  .topbar { padding: 10px 16px; flex-wrap: wrap; }
 }

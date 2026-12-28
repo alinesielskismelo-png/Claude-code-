@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
       console.error(e);
     }
   }
-  const res = NextResponse.redirect(`${publicOrigin(req)}/biblioteca?google=${result}`);
+  const res = NextResponse.redirect(`${publicOrigin(req)}/${saved?.endsWith(".copia") ? "copia" : "biblioteca"}?google=${result}`);
   res.cookies.set(GWS_STATE_COOKIE, "", { path: "/api/google", maxAge: 0 });
   return res;
 }
