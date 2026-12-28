@@ -4,7 +4,7 @@
 #msNav{order:3;display:flex;flex-direction:column;gap:2px;margin-top:-8px}
 #msNav .ms-tit{margin:0;padding:10px 10px 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#F0B9C6}
 #msNav button{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:8px 10px;border:0;border-radius:8px;background:none;color:#E6E8F2;font:inherit;font-size:15px;font-weight:500;text-align:left;cursor:pointer}
-#msNav button:hover{background:rgba(255,255,255,.08);color:#fff}
+#msNav button:hover{background:rgba(255,255,255,.08);color:#fff!important}
 #msNav button:focus-visible{outline:2px solid #F7D6DD;outline-offset:-2px}
 #msNav svg{width:17px;height:17px;flex:none}
 #msNav .ms-v{margin-left:auto;font-size:13px;color:#C7CBE0}
@@ -32,6 +32,10 @@ n.innerHTML='<p class="ms-tit">Site</p>'
   +'<button type="button" data-ms="seguranca">'+ic('<path d="M12 3l7.5 3v5.5c0 4.4-3 7.8-7.5 9.5-4.5-1.7-7.5-5.1-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.2 10"/>')+'<span>Segurança</span></button>'
   +'<button type="button" data-ms="editar">'+ic('<path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"/>')+'<span>Editar<span class="ms-longo"> o Painel</span></span><small class="ms-v"></small></button>';
 nav.after(n);
+/* mesma letra e mesma cor das outras linhas do menu, seja qual for a paleta escolhida */
+function igual(de,para){ if(!de) return; var c=getComputedStyle(de); para.forEach(function(x){ x.style.color=c.color; x.style.letterSpacing=c.letterSpacing; x.style.fontWeight=c.fontWeight; }); }
+igual(nav.querySelector(".eyebrow"),[n.querySelector(".ms-tit")]);
+igual(nav.querySelector("a:not([aria-current]):not(.sub)"),[].slice.call(n.querySelectorAll("button")));
 n.addEventListener("click",function(e){ var b=e.target.closest("[data-ms]"); if(b) site.abrir(b.dataset.ms).catch(function(){}); });
 try{ var r=await site.menu(); if(r&&r.versao){ var v=n.querySelector(".ms-v"); v.textContent="v"+r.versao; v.title="Versão no ar"; } n.hidden=false; }
 catch(e){ n.remove(); }
