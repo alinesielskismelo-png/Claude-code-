@@ -295,6 +295,46 @@
   color: #17663a;
 }
 
+/* Conta Google: quais artefatos usam */
+.sg-usos {
+  max-height: 330px;
+  overflow-y: auto;
+}
+.sg-usos[tabindex] {
+  padding-right: 14px;
+}
+.sg-usos li {
+  padding: 14px 0;
+}
+.sg-chave-lig {
+  flex: none;
+  width: 56px;
+  height: 32px;
+  padding: 3px;
+  border: 0;
+  border-radius: 99px;
+  background: #b9bed3;
+  cursor: pointer;
+}
+.sg-chave-lig i {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+.sg-chave-lig[aria-checked="true"] {
+  background: var(--navy);
+}
+.sg-chave-lig[aria-checked="true"] i {
+  transform: translateX(24px);
+}
+.sg-chave-lig:focus-visible {
+  outline: 2px solid var(--magenta);
+  outline-offset: 2px;
+}
+
 /* Últimos acessos */
 .sg-acessos {
   margin-top: 24px;
@@ -375,6 +415,10 @@
   .sg-qr-img {
     width: 220px;
     margin: 0 auto;
+  }
+  .sg-usos li {
+    flex-direction: row !important;
+    align-items: center !important;
   }
   .sg-reg li {
     grid-template-columns: 1fr auto;

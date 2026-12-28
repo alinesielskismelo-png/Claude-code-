@@ -99,11 +99,11 @@ test("acertar a senha não zera a contagem do código do aplicativo", async () =
 
 test("sair dos outros aparelhos: sessão criada antes deixa de valer, a nova vale", async () => {
   const antes = new Date(Date.now() - 1000);
-  const velha = (await createSessionToken("senha", antes)).value;
+  const velha = await createSessionToken("senha", antes);
   assert.equal(await readSession(velha), "senha");
   const corte = Date.now();
   assert.equal(await readSession(velha, corte), null);
-  assert.equal(await readSession((await createSessionToken("senha")).value, corte), "senha");
+  assert.equal(await readSession(await createSessionToken("senha"), corte), "senha");
   // mudar a hora de criação dentro do cookie quebra a assinatura
   const p = velha.split(".");
   p[2] = String(corte + 1);
@@ -137,4 +137,15 @@ test("Google: artefatos antigos continuam, os novos precisam de permissão", asy
   assert.equal(await podeUsarGoogle(db, novo), false);
   await permitirGoogle(db, "b");
   assert.ok(await podeUsarGoogle(db, novo));
+  await permitirGoogle(db, "a", false);
+  assert.equal(await podeUsarGoogle(db, { id: "a", createdAt: "2026-11-25T10:00:00Z" }), false);
+});
+
+test("bloqueio aparece uma vez nos acessos a cada 15 minutos", async () => {
+  const m = new Map<string, string>();
+  const db: Banco = { getSetting: async (k) => m.get(k) ?? null, setSetting: async (k, v) => void m.set(k, v ?? "") } as Banco;
+  const req = new Request("https://site.exemplo/api/login");
+  const t = Date.now();
+  for (const min of [0, 1, 14, 16]) await registrar(db, req, "6.6.6.6", "bloqueado", t + min * 60_000);
+  assert.equal((await listar(db)).reduce((n, a) => n + (a.vezes ?? 1), 0), 2);
 });

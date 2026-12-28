@@ -59,6 +59,9 @@ async function ler(db: Banco, chave: string): Promise<Acesso[]> {
 export async function registrar(db: Banco, req: Request, ip: string, resultado: Resultado, agora = Date.now()): Promise<void> {
   try {
     const chave = resultado === "entrou" ? ENTRADAS : RECUSAS;
+    const antes = await ler(db, chave);
+    // Um bloqueio aparece uma vez por endereço a cada 15 minutos: insistir não enche a lista nem gasta gravação.
+    if (resultado === "bloqueado" && antes.some((a) => a.resultado === "bloqueado" && a.ip === ip && agora - Date.parse(a.em) < 15 * 60_000)) return;
     const novo: Acesso = {
       em: new Date(agora).toISOString(),
       resultado,
@@ -66,7 +69,7 @@ export async function registrar(db: Banco, req: Request, ip: string, resultado: 
       lugar: lugarDe(req.headers),
       ip,
     };
-    await db.setSetting(chave, JSON.stringify([novo, ...(await ler(db, chave))].slice(0, MAX)));
+    await db.setSetting(chave, JSON.stringify([novo, ...antes].slice(0, MAX)));
   } catch (e) {
     console.error(e);
   }

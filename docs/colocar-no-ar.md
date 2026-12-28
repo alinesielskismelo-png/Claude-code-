@@ -243,7 +243,7 @@ Ainda no **SQL Editor**:
 7. Teste de segurança: numa **janela anônima**, abra o site e tente entrar com **outra** conta Google.
    **VOCÊ DEVE VER:** "Esta conta Google não tem acesso".
 
-Pronto: o site está no ar e funciona sem depender de nenhuma IA. Depois da meia-noite ele pede para
+Pronto: o site está no ar e funciona sem depender de nenhuma IA. Depois de 1h30, ou ao fechar a aba, ele pede para
 entrar de novo; isso é de propósito.
 
 ---
