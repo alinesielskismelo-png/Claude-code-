@@ -1,5 +1,5 @@
 import { runnerCsp } from "@/lib/runner/build";
-import { appOrigin } from "@/lib/origins";
+import { appOrigin, runnerHost } from "@/lib/origins";
 
 export const dynamic = "force-dynamic";
 
@@ -27,14 +27,18 @@ const SHELL = `<!doctype html><html><head><meta charset="utf-8"><title>Artefato<
 })();
 </script></body></html>`;
 
-export function GET() {
+export function GET(req: Request) {
+  // Com o endereço separado configurado, esta página não existe no endereço do site.
+  const r = runnerHost();
+  if (r && (req.headers.get("host") || new URL(req.url).host) !== r) return new Response("Not found", { status: 404 });
   const app = appOrigin();
   const ancestors = app ? app : "'self' http://localhost:* http://127.0.0.1:*";
   return new Response(SHELL, {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "content-security-policy": runnerCsp(ancestors),
-      "cache-control": "no-cache",
+      // Página pequena e igual para todos: o navegador guarda por 1 dia (o Runner muda o ?v= quando ela muda).
+      "cache-control": "private, max-age=86400",
       "x-content-type-options": "nosniff",
       "referrer-policy": "no-referrer",
     },

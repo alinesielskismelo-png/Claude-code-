@@ -227,6 +227,19 @@ export class LocalStore implements Store {
     });
   }
 
+  async listSettingKeys(prefix: string): Promise<string[]> {
+    try {
+      return Object.keys(JSON.parse(await fs.readFile(this.settingsFile(), "utf8"))).filter((k) => k.startsWith(prefix));
+    } catch (e: unknown) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw e;
+    }
+  }
+
+  async deleteSettings(keys: string[]) {
+    for (const k of keys) await this.setSetting(k, null);
+  }
+
   private assetPath(id: string) {
     return path.join(this.dir, "assets", id);
   }
