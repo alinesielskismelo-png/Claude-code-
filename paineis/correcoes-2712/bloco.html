@@ -49,6 +49,34 @@
 @media (max-width:760px){.es-cd{padding:4px 0!important}.es-cd .n,.es-cd .bars{margin-left:4px;margin-right:4px}.es-cd .h{text-align:center;letter-spacing:-.03em;white-space:nowrap}}
 /* Foto enviada que não carregou (ver sem-foto.js) */
 img.sem-foto{content:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='240'%20viewBox='0%200%20240%20240'%3E%3Crect%20width='240'%20height='240'%20fill='%23FBEAF0'/%3E%3Cg%20transform='translate(30%2030)%20scale(.75)'%20fill='none'%20stroke='%23B0567F'%20stroke-width='5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='88'%20y='92'%20width='64'%20height='56'%20rx='9'/%3E%3Ccircle%20cx='106'%20cy='111'%20r='6'/%3E%3Cpath%20d='M91%20142l19-18%2013%2012%2011-10%2016%2015'/%3E%3C/g%3E%3C/svg%3E");object-fit:cover!important;border-color:transparent}
+/* AMPLIAR FOTO (28/12/2026): um quadro meio ampliado em cima da própria foto, no lugar da tela inteira.
+ * Vale para a Fototeca (.cf-zv) e para o planejador de post (.lb). A posição e o tamanho vêm do ampliar.js. */
+.lb{z-index:9300!important}
+.cf-zv,.lb{display:grid!important;padding:0!important;gap:0!important;align-items:stretch!important;justify-content:start!important;
+  grid-template-columns:var(--ax,12px) var(--aw,420px)!important;grid-template-rows:var(--ay,12px) auto auto auto!important;
+  background:rgba(20,27,77,.3)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#1E2B4D!important}
+.cf-zv::before,.lb::before{content:"";grid-column:2;grid-row:2/5;background:#FFFDF5;border-radius:18px;border:1px solid #EFE0E6;box-shadow:0 22px 60px -14px rgba(14,19,52,.55),0 4px 14px rgba(14,19,52,.16)}
+.cf-zv>*,.lb>*{grid-column:2;position:relative!important;inset:auto!important;min-width:0}
+.cf-zv>.cf-zvfig,.lb>.lb-mid{grid-row:2;margin:0;padding:8px 8px 0!important;background:none!important;box-shadow:none!important;border-radius:0!important;display:flex!important;justify-content:center;align-items:center}
+.cf-zv .cf-zvimg,.lb .lb-mid>img{width:var(--fw,240px)!important;height:var(--fh,240px)!important;max-width:none!important;max-height:none!important;object-fit:contain;border-radius:12px;cursor:zoom-out;border:0}
+.cf-zv>.cf-zvfig:has(.sem-foto){opacity:1}
+.cf-zv>.cf-zvtop,.lb>.lb-top{grid-row:3;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 16px!important;color:#1E2B4D!important;font-size:14px}
+.cf-zv .cf-zvn,.lb>.lb-top>span{color:#5A6080!important;font-size:14px;font-weight:600;letter-spacing:0;white-space:nowrap}
+.cf-zv .cf-zvb,.lb>.lb-top>button,.lb .lb-sel{height:36px;padding:0 13px!important;border-radius:999px;border:1px solid #E6D3DC!important;background:#fff!important;color:#1E2B4D!important;font-size:14px;font-weight:600;white-space:nowrap}
+.cf-zv .cf-zvb:hover,.lb>.lb-top>button:hover,.lb .lb-sel:hover{background:#FBEAF0!important}
+.cf-zv .cf-zvb.cf-on{color:#A01A58!important;background:#FBEAF0!important}
+.cf-zv .cf-zvb.cf-esc.cf-on,.lb .lb-sel.on{background:#A01A58!important;border-color:#A01A58!important;color:#fff!important}
+.cf-zv .cf-zvb[data-act=zvFav]{width:36px;padding:0!important;justify-content:center;flex:none}.cf-zv .cf-zvb[data-act=zvFav] span{display:none}
+.cf-zv .cf-zvx{width:36px;height:36px;flex:none;margin:0;border:0!important;background:#1E2B4D!important;color:#fff!important}
+.cf-zv>.cf-zva,.lb .lb-nav{width:40px!important;height:40px!important;border:0!important;border-radius:50%;background:rgba(255,253,245,.94)!important;color:#1E2B4D!important;box-shadow:0 3px 10px rgba(14,19,52,.3);display:grid;place-items:center;padding:0;font-size:22px;line-height:1}
+.cf-zv>.cf-zva{grid-row:2;align-self:center;transform:none!important;margin:8px 16px 0}
+.cf-zv>.cf-zva.cf-l{justify-self:start}.cf-zv>.cf-zva.cf-r{justify-self:end}
+.lb .lb-nav{top:calc(50% + 4px)!important}.lb .lb-nav.p{left:16px!important;right:auto!important}.lb .lb-nav.n{right:16px!important;left:auto!important}
+.lb>.lb-top>button{margin-left:auto}
+.lb>.lb-bot{grid-row:4;display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;gap:10px!important;padding:0 10px 10px 16px;text-align:left!important;color:#5A6080}
+.lb>.lb-bot p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:1!important;font-size:14px}
+.lb .lb-sel{flex:none;margin-left:auto}
+.lb>.lb-film{display:none!important}
 </style><script>
 /* MANTER ABERTO (27/12/2026): responder, marcar ou salvar não fecha a seção em que ela está.
  *
@@ -132,5 +160,55 @@ img.sem-foto{content:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2
   document.addEventListener("error", function (e) { if (enviada(e.target)) e.target.classList.add("sem-foto"); }, true);
   document.addEventListener("load", function (e) { if (e.target && e.target.classList && e.target.tagName === "IMG") e.target.classList.remove("sem-foto"); }, true);
   Array.prototype.forEach.call(document.images, function (i) { if (enviada(i) && i.complete && !i.naturalWidth) i.classList.add("sem-foto"); });
+})();
+/* AMPLIAR FOTO (28/12/2026): põe o quadro em cima da foto tocada, com a proporção original.
+ * Fecha no X ou "Fechar", na tecla Esc, tocando na própria foto ou fora do quadro. */
+(function () {
+  "use strict";
+  if (window.__ampliar) return;
+  var D = document, origem = null, W0 = 420, FOLGA = 12;
+  function aberto() { return D.querySelector("body>.lb") || D.querySelector("#cf-zv .cf-zv"); }
+  function grande(r) { return r.width >= 40 && r.height >= 40; }
+  // a foto que ela tocou: a que está embaixo do dedo ou a mais próxima do botão de ampliar
+  function fotoDe(e) {
+    var i, l = e.clientX || e.clientY ? D.elementsFromPoint(e.clientX, e.clientY) : [];
+    for (i = 0; i < l.length; i++) if (l[i].tagName === "IMG" && grande(l[i].getBoundingClientRect())) return l[i];
+    var p = e.target;
+    for (i = 0; i < 4 && p && p !== D.body; i++, p = p.parentElement) {
+      var im = p.tagName === "IMG" ? p : p.querySelector && p.querySelector("img");
+      if (im && grande(im.getBoundingClientRect())) return im;
+    }
+    return null;
+  }
+  function fechar(v) {
+    var b = v.classList.contains("lb") ? v.querySelector(".lb-top button") : v.querySelector(".cf-zvx");
+    if (b) b.click();
+  }
+  D.addEventListener("click", function (e) {
+    if (!e.target || !e.target.closest) return;
+    var v = aberto();
+    if (!v) { var f = fotoDe(e); origem = f ? f.getBoundingClientRect() : null; return; }
+    var naFoto = e.target.matches(".cf-zvimg,.lb-mid>img");
+    if (naFoto || (v.classList.contains("lb") && e.target === v)) { e.preventDefault(); e.stopImmediatePropagation(); fechar(v); }
+  }, true);
+
+  function ajustar() {
+    var v = aberto(); if (!v) return;
+    var im = v.querySelector(".cf-zvimg,.lb-mid>img"); if (!im) return;
+    var vw = D.documentElement.clientWidth, vh = window.innerHeight, o = origem;
+    var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1, barra = v.classList.contains("lb") ? 100 : 52;
+    var lado = Math.max(W0, o ? Math.min(560, Math.max(o.width, o.height) * 1.35) : 0);
+    var mw = Math.min(lado, vw - 2 * FOLGA - 18), mh = Math.min(lado, vh - 2 * FOLGA - barra - 10);
+    var k = Math.min(mw / nw, mh / nh), w = Math.round(nw * k), h = Math.round(nh * k);
+    var cw = Math.min(Math.max(w + 18, 330), vw - 2 * FOLGA), ch = h + barra + 10;
+    var cx = o ? o.left + o.width / 2 : vw / 2, cy = o ? o.top + o.height / 2 : vh / 2;
+    var x = Math.max(FOLGA, Math.min(cx - cw / 2, vw - FOLGA - cw)), y = Math.max(FOLGA, Math.min(cy - ch / 2, vh - FOLGA - ch));
+    var s = v.style, p = { "--ax": x, "--ay": y, "--aw": cw, "--fw": w, "--fh": h };
+    Object.keys(p).forEach(function (n) { var z = Math.round(p[n]) + "px"; if (s.getPropertyValue(n) !== z) s.setProperty(n, z); });
+  }
+  new MutationObserver(ajustar).observe(D.body || D.documentElement, { childList: true, subtree: true });
+  ["load", "error"].forEach(function (t) { D.addEventListener(t, function (e) { if (e.target && e.target.matches && e.target.matches(".cf-zvimg,.lb-mid>img")) ajustar(); }, true); });
+  window.addEventListener("resize", ajustar);
+  window.__ampliar = { versao: 1 };
 })();
 </script><!--CORRECOES:FIM-->
