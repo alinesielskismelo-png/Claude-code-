@@ -8,3 +8,10 @@ Bloco que entra no Painel entre `<!--PESQUISA2:INICIO-->` e `<!--PESQUISA2:FIM--
 
 ## Versão 2
 Cada espaço usa as cores da sua instituição ou evento (IC: PUC Goiás; Congresso: banner do XII CCTI; FDRP/USP: selo). `desenhos.svg` (ladrilhos e letreiro do evento) fica fora do repositório, junto de `dados.js` e das imagens.
+
+## Agenda na Pesquisa (v6)
+
+- `pesquisa.js` e `pesquisa.css` são a fonte: editar aqui e montar com `build.py`.
+- Tudo o que tem data mora no Google Agenda. A pesquisa e o tipo ficam na descrição do compromisso: `Pesquisa: FDRP/USP · tarefa (ref)`.
+- O site só cria e apaga compromissos; editar é criar o novo e apagar o antigo (com volta, se falhar).
+- Cores na agenda do Início: IC `#0098DA`, Congresso `#F16A8D`, FDRP/USP `#A5292D` (`CORA`).
