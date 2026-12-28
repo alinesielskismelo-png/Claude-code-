@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 
 type Dados = { ligado: boolean; desde?: string; uso?: string; endereco: string };
 
@@ -81,7 +81,14 @@ export default function Claude() {
             <li>
               <span>Copie este link:</span>
               <div className="sg-link">
-                <code>{d.endereco}</code>
+                <code>
+                  {d.endereco.split(/(?<=[./]\b)/).map((parte, i) => (
+                    <Fragment key={i}>
+                      {parte}
+                      <wbr />
+                    </Fragment>
+                  ))}
+                </code>
                 <button type="button" className="sg-btn" onClick={copiar}>
                   {copiado ? "Copiado" : "Copiar link"}
                 </button>

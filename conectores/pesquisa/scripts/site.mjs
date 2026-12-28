@@ -20,8 +20,12 @@ const pc = await br.newContext({ viewport: { width: 1242, height: 820 }, deviceS
 const cel = await br.newContext({ ...devices["iPhone 15"] });
 for (const x of [pc, cel]) x.setDefaultTimeout(10_000);
 // ENDERECO: o link que aparece nas fotos, no lugar do localhost.
-const vestir = (p) => p.evaluate((e) => { const c = document.querySelector(".sg-link code"); if (c && e) c.textContent = e; }, process.env.ENDERECO);
-const foto = async (p, n, op = {}) => { if (!FOTOS) return; await vestir(p.page?.() ?? p); await p.screenshot({ path: `${FOTOS}/${n}.png`, ...op }); };
+for (const x of [pc, cel]) await x.route("**/api/claude/ligacao", async (r) => {
+  if (!process.env.ENDERECO || r.request().method() !== "GET") return r.continue();
+  const res = await r.fetch();
+  return r.fulfill({ response: res, json: { ...(await res.json()), endereco: process.env.ENDERECO } });
+});
+const foto = async (p, n, op = {}) => { if (FOTOS) await p.screenshot({ path: `${FOTOS}/${n}.png`, ...op }); };
 const entrar = async (p) => { await p.fill("#lt-senha", "teste123"); await p.click(".lt-btn"); };
 
 function cliente() {

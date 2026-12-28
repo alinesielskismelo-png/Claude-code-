@@ -382,8 +382,10 @@
 }
 .sg-link code {
   font: 600 16px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  line-height: 1.5;
   color: var(--tit);
-  overflow-wrap: anywhere;
+  /* Quebra só depois de ponto ou barra (<wbr>), nunca no meio de uma palavra. */
+  overflow-wrap: break-word;
 }
 
 /* Últimos acessos */
