@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import LoginForm from "@/app/login/LoginForm";
 import "@/app/login/login.css";
+import { esvaziarFilas } from "@/lib/client/fila";
 
 /** Avisos na janela. Vencida: um salvamento recebeu 401. Aberta: a sessão voltou e o que ficou esperando pode ser gravado. */
 export const SESSAO_VENCIDA = "sessao-vencida";
@@ -11,6 +12,8 @@ export const SESSAO_ABERTA = "sessao-aberta";
 const CADEADO = "site-aberto";
 const SAIDA = "site-saida";
 const RECARGA_MS = 30_000;
+/** Pouco antes de a sessão vencer, envia o que ainda não foi salvo. */
+const ANTES_MS = 20_000;
 
 /**
  * Esta aba continua uma visita aberta? Vale se outra aba do site está aberta, se acabou de entrar com a senha
@@ -78,7 +81,11 @@ export default function Guarda({ expira, children }: { expira: number | null; ch
   useEffect(() => {
     if (!ativa || estado === "conferindo") return;
     // Conferir a hora de tempos em tempos funciona mesmo depois de o computador dormir.
-    const t = setInterval(() => estado === "aberto" && Date.now() >= ate.current && conferir(), 5_000);
+    const t = setInterval(() => {
+      if (estado !== "aberto") return;
+      if (Date.now() >= ate.current) void conferir();
+      else if (Date.now() >= ate.current - ANTES_MS) void esvaziarFilas();
+    }, 5_000);
     const voltou = () => {
       if (document.visibilityState === "visible" && (estado === "trancado" || Date.now() >= ate.current)) conferir();
     };
