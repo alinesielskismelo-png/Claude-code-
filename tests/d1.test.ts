@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
+import { VersaoMudou } from "../lib/store/conflito.ts";
 import { D1Store, cortarTexto, type D1, type D1Stmt } from "../lib/store/d1.ts";
 
 /** D1 de mentira sobre o SQLite do Node, com o limite de 2 MB por valor do D1 de verdade. */
@@ -20,11 +21,8 @@ function banco(): D1 {
   });
   return {
     prepare: (s) => prep(s),
-    batch: async (l) => {
-      const out = [];
-      for (const s of l) out.push((await s.run()) as object);
-      return out;
-    },
+    // Tudo no mesmo instante, sem outra gravação no meio: no D1 de verdade, o batch é uma transação.
+    batch: async (l) => (await Promise.all(l.map((s) => s.run()))) as object[],
   };
 }
 
@@ -93,4 +91,33 @@ test("configurações por prefixo", async () => {
   assert.equal((await s.listSettingKeys("2fa_t:")).length, 2);
   await s.deleteSettings(["2fa_t:1", "2fa_t:2"]);
   assert.deepEqual(await s.listSettingKeys(""), ["google"]);
+});
+
+test("trava de versão: recusa código que partiu de versão antiga e não deixa sobras", async () => {
+  const db = banco();
+  const s = new D1Store(db);
+  const { artifact } = await s.createArtifact({ title: "Painel", kind: "html", code: "v1" });
+  assert.equal((await s.saveVersion(artifact.id, { code: "da thread A", base: 1 }))!.number, 2);
+  await assert.rejects(s.saveVersion(artifact.id, { code: "da thread B", base: 1 }), (e) => e instanceof VersaoMudou && e.atual === 2);
+  const a = (await s.getArtifact(artifact.id))!;
+  assert.equal(a.versionCount, 2);
+  assert.equal((await s.getVersion(a.id, a.currentVersionId!))!.code, "da thread A");
+});
+
+test("trava de versão: duas gravações ao mesmo tempo, só uma vale", async () => {
+  const db = banco();
+  const s = new D1Store(db);
+  const { artifact } = await s.createArtifact({ title: "Painel", kind: "html", code: "v1" });
+  const r = await Promise.allSettled(["A", "B", "C"].map((code) => s.saveVersion(artifact.id, { code, base: 1 })));
+  assert.equal(r.filter((x) => x.status === "fulfilled" && x.value).length, 1);
+  assert.equal(r.filter((x) => x.status === "rejected" && x.reason instanceof VersaoMudou).length, 2);
+  assert.equal((await s.listVersions(artifact.id)).length, 2);
+  const donos = (await db.prepare("select distinct dono from pedacos").all()).results;
+  assert.equal(donos.length, 2, "o código recusado não fica ocupando espaço");
+});
+
+test("lista de fotos para a cópia de segurança", async () => {
+  const s = new D1Store(banco());
+  await s.putAsset("foto1", new Uint8Array([1, 2, 3]), "image/png");
+  assert.deepEqual(await s.listAssets(), [{ id: "foto1", contentType: "image/png", size: 3 }]);
 });
