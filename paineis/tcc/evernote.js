@@ -16,7 +16,9 @@ function ani(x){var im=EV.im[x.h];return '<span class="tv-an">'+(im?'<img src="'
 /* a nota como ela é no Evernote: título, corpo e anexos na mesma ordem */
 function folhaEv(n,mini){var y=inteiro(n);if(!y)return '<h1>'+t(n.t)+'</h1>'+(n.x?'<p>'+t(n.x)+'</p>':'')+(mini?'':'<p class="tv-lk">Esta nota entrou por link. O texto completo abre no Evernote.</p>');
  var b=y.h.replace(/<x-an h="(\w+)"><\/x-an>/g,function(_,k){var x=y.a.find(function(z){return z.h===k});return x?ani(x):''});if(mini)b=b.slice(0,1800).replace(/<[^>]*$/,'').replace(/ href="[^"]*"/g,'');return '<h1>'+t(y.t)+'</h1>'+b}
-function capaN(n){var y=inteiro(n),im=y&&y.h.replace(/<[^>]+>/g,'').trim()===''&&y.a[0]&&EV.im[y.a[0].h];return im?'<span class="tv-mi k-i"><img src="'+im+'" alt=""></span>':'<span class="tv-mi" aria-hidden="true"><span class="tv-fo" inert>'+folhaEv(n,1)+'</span></span>'}
+/* na miniatura, o título sai: ele já está na legenda */
+function semT(s){var r=s.replace(/^(\s*<h[1-3][^>]*>[\s\S]*?<\/h[1-3]>\s*){1,2}/,'');return r.replace(/<[^>]+>/g,'').trim()?r:s}
+function capaN(n){var y=inteiro(n),im=y&&y.h.replace(/<[^>]+>/g,'').trim()===''&&y.a[0]&&EV.im[y.a[0].h];return im?'<span class="tv-mi k-i"><img src="'+im+'" alt=""></span>':'<span class="tv-mi" aria-hidden="true"><span class="tv-fo" inert>'+semT(folhaEv(n,1))+'</span></span>'}
 function pend(i){return T.tarefas().filter(function(x){return x.nt===i})}
 function chE(n){return (n.m.et||[]).map(function(k){return Q.chG('en',k)}).join('')}
 function selo(n){var p=pend(n.id).filter(function(x){return !x.ok}).length;return p?'<span class="tv-pe">'+ic('sino')+pl(p,'pendência','pendências')+'</span>':''}

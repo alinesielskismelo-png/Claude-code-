@@ -23,7 +23,7 @@ function autores(f){f=f||{};var r=String(f.ref||''),au=String(f.au||'').trim(),l
  return{l:l,et:et,y:y,ent:ent}}
 var EA='<i>et al.</i>';
 function nome(a,fr){var l=a.l.map(esc);if(!l.length)return fr?'Autoria':'Autoria';if(a.et||l.length>3)return l[0]+' '+EA;if(!fr)return l.join('; ');return l.length<2?l[0]:l.slice(0,-1).join(', ')+' e '+l[l.length-1]}
-function pg(p){p=String(p||'').trim();return p?/^\d+\s*[-–]\s*\d+$/.test(p)?', p. '+esc(p.replace(/\s*[-–]\s*/,'-')):/^[\divxl]+$/i.test(p)?', p. '+esc(p):', '+esc(p):''}
+function pg(p){p=String(p||'').trim();return p?/^\d+\s*[-–]\s*\d+$/.test(p)?', p.\u00a0'+esc(p.replace(/\s*[-–]\s*/,'-')):/^[\divxl]+$/i.test(p)?', p.\u00a0'+esc(p):', '+esc(p):''}
 function junta(w){var o=[];w.slice().sort(function(a,b){var x=norm(a.l[0]),y=norm(b.l[0]);return x<y?-1:x>y?1:String(a.y)<String(b.y)?-1:1}).forEach(function(a){var k=nome(a),u=o[o.length-1];if(u&&u.k===k&&!u.a.pg&&!a.pg)u.y.push(a.y);else o.push({k:k,a:a,y:[a.y]})});return o}
 function ano(a){return a.y||'ano'}
 /* ex: grifo nosso, tradução nossa. ap: autoria, ano e página do original, quando a fonte lida é outra */
