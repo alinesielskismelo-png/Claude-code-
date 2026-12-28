@@ -751,7 +751,7 @@ function tabBody(){
   if (U.ftab === "fav") l = l.filter(f => f.fav);
   const q = U.fq.trim().toLowerCase();
   if (q) l = l.filter(f => ((f.legenda||"") + " " + (f.recordacao||"")).toLowerCase().includes(q));
-  return `<div class="scrollbox">${grid(l, "", U.ftab === "fav" ? "fav" : "todas", U.ftab !== "fav", tamDe(U.ftab === "fav" ? "fav" : "todas"))}</div><div class="cfoot"><span>${l.length} foto${l.length===1?"":"s"}${q?" encontradas":""}${U.ftab !== "fav" && !q ? ` · ${l.filter(f => f.fav).length} com ${I.heart.replace("<svg",'<svg style="width:11px;height:11px;color:var(--mag);vertical-align:-1px"')}` : ""}</span><span>Toque na foto para ver detalhes · ${I.expand.replace("<svg",'<svg style="width:11px;height:11px;vertical-align:-1px"')} amplia</span></div>`;
+  return `<div class="scrollbox">${grid(l, "", U.ftab === "fav" ? "fav" : "todas", U.ftab !== "fav", tamDe(U.ftab === "fav" ? "fav" : "todas"))}</div><div class="cfoot"><span>${q ? `${l.length} foto${l.length===1?"":"s"} encontrada${l.length===1?"":"s"}` : ""}</span><span>Toque na foto para ver detalhes · ${I.expand.replace("<svg",'<svg style="width:11px;height:11px;vertical-align:-1px"')} amplia</span></div>`;
 }
 function fotoPage(){
   if (U.pasta && S.pastas[U.pasta]) return pastaPage(S.pastas[U.pasta]);
@@ -857,7 +857,7 @@ function lightbox(){
   const ds = dest(), noDest = ds.includes(f.id);
   const ligados = certs().filter(c => (c.fotos||[]).includes(f.id));
   const near = ctx.slice(Math.max(0,i-4), i+5);
-  return `<div class="lb"><div class="lbimg"><button class="lbfs" data-act="lbTela" title="Ver em tela cheia (tecla F)">${I.full}<span>Tela cheia</span></button>${i>0?`<button class="round" style="left:24px" data-act="lbp">${I.l}</button>`:""}<img src="${esc(url(f.assetId))}" alt="">${i<ctx.length-1?`<button class="round" style="right:24px" data-act="lbn">${I.r}</button>`:""}
+  return `<div class="lb"><div class="lbimg"><button class="lbfs" data-act="lbTela" title="Ver em tela cheia (tecla F)">${I.full}<span>Tela cheia</span></button><div class="lbph">${i>0?`<button class="round" style="left:24px" data-act="lbp">${I.l}</button>`:""}<img src="${esc(url(f.assetId))}" alt="">${i<ctx.length-1?`<button class="round" style="right:24px" data-act="lbn">${I.r}</button>`:""}</div>
     <div class="strip">${near.map(x => `<button data-act="foto" data-id="${x.id}"><img class="${x.id===f.id?"on":""}" src="${esc(url(x.assetId))}" alt=""></button>`).join("")}</div></div>
     <aside class="lbside"><div class="ch"><div class="eb">Detalhes da foto <span class="sp">✦</span></div><button class="round" data-act="fecharFoto">${I.x}</button></div>
       ${lbInfo(f)}
