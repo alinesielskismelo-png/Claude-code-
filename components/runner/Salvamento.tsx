@@ -36,7 +36,7 @@ export default function Salvamento({ estado, emRisco, tentar, semDados, escolha 
           <p id="sv-d">Uma ficou neste aparelho sem ser enviada. Depois, a mesma parte mudou em outro lugar. Qual você quer manter? A outra será apagada.</p>
         </div>
         <div className="runner-pedido-acoes">
-          <button type="button" onClick={() => escolha(false)}>A mais recente</button>
+          <button type="button" onClick={() => escolha(false)}>A de outro lugar</button>
           <button type="button" onClick={() => escolha(true)}>A deste aparelho</button>
         </div>
       </div>
