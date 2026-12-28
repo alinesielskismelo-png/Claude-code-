@@ -731,7 +731,6 @@ a.btn,a.round{text-decoration:none}
 .paper .img.ct{object-fit:contain;background:#FFFDF8}
 .paper .pdfwait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;font:600 3.4cqw Inter;color:var(--ink2);text-align:center;padding:0 10%}
 .paper .pdfwait i{width:7cqw;height:7cqw;border-radius:50%;border:2px solid var(--r3);border-top-color:var(--mag);animation:cfgira .9s linear infinite}
-@keyframes cfgira{to{transform:rotate(360deg)}}
 .pdfcapa{margin-top:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px dashed var(--r4);background:var(--r1);border-radius:12px;color:var(--vinho);font-weight:600;font-size:13.5px;cursor:pointer;line-height:1.3}
 .pdfcapa:hover{background:var(--r2)}
 .pdfcapa svg{width:20px;height:20px;flex:none}
@@ -1359,3 +1358,35 @@ a.btn,a.round{text-decoration:none}
 /* foto aberta: nunca passa da largura (no celular ela saía pela direita) */
 .root .lbimg img{max-width:100%;width:auto;height:auto;object-fit:contain}
 .mob .lb .lbimg img{max-height:50vh}
+/* ===== 28/12: tela cheia a partir da foto aberta ===== */
+.root .lbfs{position:absolute;top:22px;left:24px;z-index:2;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 11px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:13.5px;font-weight:600;transition:background .16s ease}
+.root .lbfs:hover{background:rgba(255,255,255,.22)}
+.lbfs svg{width:15px;height:15px}
+.root.fsw{position:fixed;inset:0;z-index:9300;display:block;contain:none;gap:0;background:#0B1030}
+.fs{position:absolute;inset:0;display:grid;place-items:center;cursor:none}
+.fsw.mov .fs{cursor:default}
+.root .fsimg{display:block;max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);width:auto;height:auto;object-fit:contain;border-radius:4px;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:cf-fsin .22s ease}
+.root .fsa{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:scale(.9);transition:opacity .16s ease,transform .16s ease,background .16s ease;pointer-events:none}
+.fsa svg{width:20px;height:20px}
+.fsa.l{left:28px}.fsa.r{right:28px}
+.fsw.mov.vl .fsa.l,.fsw.mov.vr .fsa.r,.fsa:hover{opacity:1;transform:none;pointer-events:auto}
+.root .fsa:hover{background:rgba(255,255,255,.26)}
+.root .fsx{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .16s ease,background .16s ease;pointer-events:none}
+.fsx svg{width:18px;height:18px}
+.fsw.mov .fsx,.fsx:hover{opacity:1;pointer-events:auto}
+.root .fsx:hover{background:rgba(255,255,255,.26)}
+.mob .root .lbfs{top:12px;left:12px;height:32px;font-size:13px}
+.mob .root .fsimg{max-width:100vw;max-height:100vh;border-radius:0}
+.mob .root .fsa{width:42px;height:42px;margin-top:-21px}
+.mob .fsa.l{left:10px}.mob .fsa.r{right:10px}
+/* foto aberta: miniaturas quadradas e sem tampar a foto */
+.lbimg{padding-bottom:86px}
+.root .strip button{flex:none}
+.root .strip img{width:46px;height:46px;object-fit:cover;display:block}
+.mob .root .lbimg{padding:56px 16px 16px}
+/* foto aberta: coração só para favorita (sempre magenta) e ✦ nos destaques */
+.lbr{display:inline-flex;align-items:center;gap:9px}
+.lbr svg{width:16px;height:16px;color:var(--mag);flex:none}
+.lbst{font-style:normal;color:var(--mag);font-size:14px;width:16px;text-align:center;flex:none}
+/* menu do +: o fim da lista esmaece, para ler como rolagem */
+.addl{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);padding-bottom:22px}

@@ -35,6 +35,7 @@ const I = {
   award:sv('<circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/>'),
   trash:sv('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
   edit:sv('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
+  full:sv('<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>'),
   expand:sv('<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>'),
   info:sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
   ext:sv('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
@@ -793,21 +794,77 @@ function lbInfo(f){
   mesesDaFoto(f).forEach(ym => it.push(`<span class="lbc mes"><i>✦</i>Memórias de ${nomeMes(ym).toLowerCase()} de ${ym.slice(0,4)}</span>`));
   return it.length ? `<div class="lbinfo"><small>Está em</small><div class="lbcs">${it.join("")}</div></div>` : "";
 }
+/* a ordem da foto aberta: a pasta, as favoritas ou todas, conforme de onde ela veio */
+function lbCtx(id){
+  if (U.pasta && S.pastas[U.pasta]) return fotosDaPasta(S.pastas[U.pasta]);
+  const todas = fotos().sort(byDate);
+  if (U.ftab === "fav") { const fv = todas.filter(f => f.fav); if (fv.some(f => f.id === id)) return fv; }
+  return todas;
+}
+/* ---------- tela cheia: setas do teclado e setinhas que aparecem quando o mouse chega perto ---------- */
+const FS = { on:false, l:[], i:0, t:0, cheia:false };
+function fsAbrir(){
+  const l = lbCtx(U.foto), i = l.findIndex(x => x.id === U.foto); if (i < 0) return;
+  FS.on = true; FS.l = l.map(f => f.id); FS.i = i; FS.cheia = false;
+  const w = document.createElement("div"); w.id = "cf-fs"; w.className = "cf-root cf-fsw"; document.body.appendChild(w);
+  w.addEventListener("mousemove", fsMexeu); w.addEventListener("mouseleave", () => fsQuieto(0));
+  let x0 = null; w.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; }, { passive:true });
+  w.addEventListener("touchend", ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) fsIr(dx < 0 ? 1 : -1); }, { passive:true });
+  document.addEventListener("keydown", fsTecla, true);
+  fsDraw(); fsMexeu();
+  try { if (w.requestFullscreen && !document.fullscreenElement) w.requestFullscreen().then(() => { FS.cheia = true; }).catch(() => {}); } catch (e) {}
+}
+function fsFechar(){
+  if (!FS.on) return; FS.on = false; clearTimeout(FS.t);
+  document.removeEventListener("keydown", fsTecla, true);
+  const w = document.getElementById("cf-fs");
+  if (document.fullscreenElement && document.fullscreenElement === w) document.exitFullscreen().catch(() => {});
+  if (w) w.remove();
+  const id = FS.l[FS.i]; if (id && S.fotos[id]) { U.foto = id; render(); }
+}
+document.addEventListener("fullscreenchange", () => { if (FS.on && FS.cheia && !document.fullscreenElement) fsFechar(); });
+function fsTecla(ev){
+  if (!FS.on) return;
+  if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); fsFechar(); }
+  else if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); ev.stopImmediatePropagation(); fsIr(ev.key === "ArrowRight" ? 1 : -1); }
+}
+function fsIr(d){ const n = FS.i + d; if (n < 0 || n >= FS.l.length) return; FS.i = n; fsDraw(); }
+/* as setas e o X aparecem quando o mouse se mexe e somem sozinhos; cada seta só perto do seu lado */
+function fsMexeu(ev){
+  const w = document.getElementById("cf-fs"); if (!w) return;
+  w.classList.add("cf-mov");
+  if (ev) { const perto = Math.max(140, innerWidth * .12); w.classList.toggle("cf-vl", ev.clientX < perto); w.classList.toggle("cf-vr", ev.clientX > innerWidth - perto); }
+  const sobre = ev && ev.target && ev.target.closest && ev.target.closest(".cf-fsa, .cf-fsx");
+  clearTimeout(FS.t); if (!sobre) FS.t = setTimeout(() => fsQuieto(), 2000);
+}
+function fsQuieto(){ const w = document.getElementById("cf-fs"); if (w) w.classList.remove("cf-mov", "cf-vl", "cf-vr"); }
+function fsDraw(){
+  const w = document.getElementById("cf-fs"); if (!w) return;
+  const id = FS.l[FS.i], f = S.fotos[id]; if (!f) return fsFechar();
+  const n = FS.l.length;
+  w.innerHTML = PX(`<div class="fs">
+    <img class="fsimg" src="${esc(url(f.assetId))}" alt="">
+    ${FS.i > 0 ? `<button class="fsa l" data-act="fsAnt" title="Anterior (seta para a esquerda)" aria-label="Foto anterior">${I.l}</button>` : ""}
+    ${FS.i < n - 1 ? `<button class="fsa r" data-act="fsProx" title="Próxima (seta para a direita)" aria-label="Próxima foto">${I.r}</button>` : ""}
+    <button class="fsx" data-act="fsFechar" title="Sair da tela cheia (Esc)" aria-label="Sair da tela cheia">${I.x}</button>
+  </div>`);
+  [FS.i - 1, FS.i + 1].forEach(k => { const o = S.fotos[FS.l[k]]; if (o) { const im = new Image(); im.src = url(o.assetId); } });
+}
 function lightbox(){
   const f = U.foto && S.fotos[U.foto]; if (!f) return "";
-  const ctx = U.pasta && S.pastas[U.pasta] ? fotosDaPasta(S.pastas[U.pasta]) : fotos().sort(byDate);
+  const ctx = lbCtx(f.id);
   const i = ctx.findIndex(x => x.id === f.id);
   const ds = dest(), noDest = ds.includes(f.id);
   const ligados = certs().filter(c => (c.fotos||[]).includes(f.id));
   const near = ctx.slice(Math.max(0,i-4), i+5);
-  return `<div class="lb"><div class="lbimg">${i>0?`<button class="round" style="left:24px" data-act="lbp">${I.l}</button>`:""}<img src="${esc(url(f.assetId))}" alt="">${i<ctx.length-1?`<button class="round" style="right:24px" data-act="lbn">${I.r}</button>`:""}
+  return `<div class="lb"><div class="lbimg"><button class="lbfs" data-act="lbTela" title="Ver em tela cheia (tecla F)">${I.full}<span>Tela cheia</span></button>${i>0?`<button class="round" style="left:24px" data-act="lbp">${I.l}</button>`:""}<img src="${esc(url(f.assetId))}" alt="">${i<ctx.length-1?`<button class="round" style="right:24px" data-act="lbn">${I.r}</button>`:""}
     <div class="strip">${near.map(x => `<button data-act="foto" data-id="${x.id}"><img class="${x.id===f.id?"on":""}" src="${esc(url(x.assetId))}" alt=""></button>`).join("")}</div></div>
     <aside class="lbside"><div class="ch"><div class="eb">Detalhes da foto <span class="sp">✦</span></div><button class="round" data-act="fecharFoto">${I.x}</button></div>
       ${lbInfo(f)}
       <label class="field"><span>Legenda</span><input class="inp" data-lb="legenda" value="${esc(f.legenda||"")}" placeholder="Uma legenda curta"></label>
       <label class="field"><span>Recordação (fica escondida atrás do +)</span><textarea class="inp" data-lb="recordacao" placeholder="O que você quer lembrar desta foto?">${esc(f.recordacao||"")}</textarea></label>
-      <button class="lrow" data-act="toggleDest" style="text-align:left"><span>${I.heart.replace("<svg",'<svg style="width:14px;height:14px;color:var(--mag);vertical-align:-2px"')} ${noDest?"Está nos destaques":"Colocar nos destaques"}</span><b style="color:var(--vinho)">${noDest?(ds.indexOf(f.id)+1)+" de "+DEST_MAX:ds.length+" de "+DEST_MAX}</b></button>
-      <button class="lrow" data-act="toggleFav" style="text-align:left"><span>${f.fav?"♥ Tirar das favoritas":"♡ Marcar como favorita"}</span></button>
+      <button class="lrow" data-act="toggleDest" style="text-align:left"><span class="lbr"><i class="lbst">✦</i>${noDest?"Está nos destaques":"Colocar nos destaques"}</span><b style="color:var(--vinho)">${noDest?(ds.indexOf(f.id)+1)+" de "+DEST_MAX:ds.length+" de "+DEST_MAX}</b></button>
+      <button class="lrow" data-act="toggleFav" style="text-align:left"><span class="lbr">${f.fav?I.heart:I.heartO}${f.fav?"Tirar das favoritas":"Marcar como favorita"}</span></button>
       <label class="lrow"><span>Pasta</span><select class="sel" data-lb="pasta"><option value="">Sem pasta</option>${pastas().map(p => `<option value="${p.id}" ${f.pasta===p.id?"selected":""}>${esc(p.nome)}</option>`).join("")}</select></label>
       <label class="lrow"><span>Data da foto</span><input class="inp" type="date" data-lb="data" value="${esc(dataSua(f))}" style="width:auto;padding:4px 8px"></label>
       ${ligados.map(c => `<button class="link" style="border:0;text-align:left" data-act="abrirCertDaPasta" data-id="${c.id}"><span>${I.award.replace("<svg",'<svg style="width:18px;height:18px"')}</span><div><small class="muted" style="font-weight:600">Também aparece em</small><br><b>${esc(c.titulo)}</b></div></button>`).join("")}
@@ -1269,6 +1326,10 @@ async function onAct(act, el, ev){
     case "abrirCertDaPasta": U.foto = null; U.cert = id; location.hash = "#certificados"; return;
     case "homeFoto": U.foto = id; U.pasta = null; if (pageFromHash() !== "fototeca") { location.hash = "#fototeca"; return; } break;
     case "foto": U.foto = id; break;
+    case "lbTela": fsAbrir(); return;
+    case "fsAnt": fsIr(-1); return;
+    case "fsProx": fsIr(1); return;
+    case "fsFechar": fsFechar(); return;
     /* foto pelo lado de fora: tamanho, coração e + */
     case "tam": { TAM[el.dataset.k] = el.dataset.v; try { localStorage.setItem("cf:tam", JSON.stringify(TAM)); } catch (e) {} U.mostrar = false; break; }
     case "fzFav": { ev.stopPropagation(); const f = S.fotos[id]; if (!f) return; f.fav = !f.fav; render(); if (ADD.id) addDraw(); await put("fotos", f.id, { fav:f.fav }); if (!f.fav && U.ftab === "fav" && !U.pasta) toast("Saiu das favoritas"); return; }
@@ -1286,7 +1347,7 @@ async function onAct(act, el, ev){
     case "lbIrPasta": U.foto = null; U.pasta = id; U.mostrar = false; U.openRec = null; break;
     case "fecharFoto": U.foto = null; break;
     case "lbp": case "lbn": {
-      const ctx = U.pasta && S.pastas[U.pasta] ? fotosDaPasta(S.pastas[U.pasta]) : fotos().sort(byDate);
+      const ctx = lbCtx(U.foto);
       const i = ctx.findIndex(x => x.id === U.foto); const n = ctx[i + (act==="lbn"?1:-1)]; if (n) U.foto = n.id; break;
     }
     case "toggleDest": {
@@ -1384,6 +1445,7 @@ function bind(){
     if (ev.key === "Enter" && ev.target.dataset && ev.target.dataset.hb) { ev.preventDefault(); ev.stopPropagation(); hbBuscar(); return; }
     const ak = ev.key === "Enter" && ev.target.dataset && ev.target.dataset.am;
     if (ak) { ev.preventDefault(); guardarRascunho(); amBuscar(ak); return; }
+    if ((ev.key === "f" || ev.key === "F") && U.foto && !FS.on && pageFromHash() === "fototeca" && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && !ev.target.isContentEditable && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { ev.preventDefault(); fsAbrir(); return; }
     if (ev.key !== "Escape") return;
     if (ADD.id) { addFechar(); return; }
     if (U.kxZoom) U.kxZoom = false; else if (U.modal) U.modal = null; else if (U.foto) U.foto = null; else if (U.mesAberto) { salvarMesAberto(); U.mesAberto = null; U.mesEdit = null; } else if (U.up) U.up = null; else if (U.cert) { U.cert = null; U.edit = false; } else return;
