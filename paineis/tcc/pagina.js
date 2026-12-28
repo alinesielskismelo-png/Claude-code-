@@ -4,7 +4,7 @@
 var main=document.querySelector('main');if(!main||document.getElementById('view-tcc'))return;
 var pg=document.createElement('div');pg.className='page';pg.id='view-tcc';pg.hidden=true;
 var n=document.createElement('div');n.id='tcc';n.className='tz';n.appendChild(document.createElement('div'));pg.appendChild(n);main.appendChild(pg);window.TCC.montar(n.firstChild);
-if(window.TCC_SO){pg.hidden=false;return}
+if(window.TCC_SO){pg.hidden=false;window.TCC.redesenha();return}
 var ref=document.querySelector('#nav a[data-page="pesquisa"]')||document.querySelector('nav a[href="#pesquisa"]'),it=null;
 if(ref){it=ref.cloneNode(true);it.dataset.page='tcc';it.setAttribute('href','#tcc');it.removeAttribute('id');it.removeAttribute('aria-current');it.classList.remove('active','on');it.classList.add('tcc-item');
  var tx=document.createTreeWalker(it,NodeFilter.SHOW_TEXT),k;while((k=tx.nextNode()))if(k.nodeValue.trim()==='Pesquisa')k.nodeValue=k.nodeValue.replace('Pesquisa','TCC');

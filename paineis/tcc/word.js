@@ -9,7 +9,7 @@ function zip(fs){var te=new TextEncoder(),ps=[],cd=[],of=0;fs.forEach(function(f
  var sz=cd.reduce(function(a,x){return a+x.length},0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,sz,true);e.setUint32(16,of,true);
  return new Blob(ps.concat(cd,[new Uint8Array(e.buffer)]),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
 function x(s){return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function run(s,pr){return s.split(/(\*[^*\n]+\*)/).filter(Boolean).map(function(q){var i=/^\*[^*\n]+\*$/.test(q);return '<w:r><w:rPr>'+(pr||'')+(i?'<w:i/>':'')+'</w:rPr><w:t xml:space="preserve">'+x(i?q.slice(1,-1):q)+'</w:t></w:r>'}).join('')}
+function run(s,pr){return s.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*)/).filter(Boolean).map(function(q){var b=/^\*\*[^*\n]+\*\*$/.test(q),i=!b&&/^\*[^*\n]+\*$/.test(q);return '<w:r><w:rPr>'+(pr||'')+(b?'<w:b/>':i?'<w:i/>':'')+'</w:rPr><w:t xml:space="preserve">'+x(b?q.slice(2,-2):i?q.slice(1,-1):q)+'</w:t></w:r>'}).join('')}
 function p(s,st,pr,rp){return '<w:p><w:pPr>'+(st?'<w:pStyle w:val="'+st+'"/>':'')+(pr||'')+'</w:pPr>'+run(s,rp)+'</w:p>'}
 function corpo(tx,rf){return String(tx||'').split(/\n+/).map(function(l){l=l.trim();return !l?'':/^#+\s/.test(l)?p(l.replace(/^#+\s*/,''),'Heading2'):/^>\s?/.test(l)?p(l.replace(/^>\s?/,''),'Citacao'):p(l,rf?'Ref':'Texto')}).join('')}
 var CX='<w:jc w:val="center"/>',NEG='<w:b/>';
