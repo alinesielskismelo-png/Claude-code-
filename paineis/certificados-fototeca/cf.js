@@ -820,7 +820,8 @@ function fsAbrir(){
   /* dedos e mouse: arrastar a foto ampliada, pinça no celular, deslizar para passar quando não há zoom */
   w.addEventListener("dragstart", ev => ev.preventDefault());
   w.addEventListener("pointerdown", ev => {
-    if (ev.target.closest && ev.target.closest("button")) return;
+    if (ev.pointerType !== "mouse") FS.toque = Date.now();
+    if (ev.target.closest && ev.target.closest("button")) { if (ev.pointerType !== "mouse") fsMexeu(); return; }
     w.setPointerCapture && w.setPointerCapture(ev.pointerId);
     FS.pt.set(ev.pointerId, { x:ev.clientX, y:ev.clientY });
     FS.g = { x0:ev.clientX, y0:ev.clientY, tx:FS.tx, ty:FS.ty, z:FS.z, d:fsDist(), m:fsMeio(), multi:FS.pt.size > 1 };
@@ -841,11 +842,13 @@ function fsAbrir(){
     if (!FS.pt.has(ev.pointerId)) return;
     FS.pt.delete(ev.pointerId); w.classList.remove("cf-arr");
     const g = FS.g; if (!FS.pt.size) FS.g = null;
+    /* celular: um toque mostra as setas, o X e o zoom; somem sozinhos depois de 2 segundos */
+    if (g && !g.multi && ev.pointerType !== "mouse" && Math.hypot(ev.clientX - g.x0, ev.clientY - g.y0) < 10) { fsMexeu(); w.classList.add("cf-vl", "cf-vr"); }
     if (g && !g.multi && FS.z <= 1.01 && ev.pointerType !== "mouse") { const dx = ev.clientX - g.x0; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(ev.clientY - g.y0)) fsIr(dx < 0 ? 1 : -1); }
   };
   w.addEventListener("pointerup", solta); w.addEventListener("pointercancel", solta);
   document.addEventListener("keydown", fsTecla, true);
-  fsDraw(); fsMexeu();
+  fsDraw(); fsMexeu(); if (matchMedia("(hover:none)").matches) w.classList.add("cf-vl", "cf-vr");
   try { if (w.requestFullscreen && !document.fullscreenElement) w.requestFullscreen().then(() => { FS.cheia = true; }).catch(() => {}); } catch (e) {}
 }
 function fsFechar(){
@@ -892,8 +895,9 @@ function fsAplicar(suave){
 function fsMexeu(ev){
   const w = document.getElementById("cf-fs"); if (!w) return;
   w.classList.add("cf-mov");
-  if (ev) { const perto = Math.max(140, innerWidth * .12); w.classList.toggle("cf-vl", ev.clientX < perto); w.classList.toggle("cf-vr", ev.clientX > innerWidth - perto); }
-  const sobre = ev && ev.target && ev.target.closest && ev.target.closest(".cf-fsa, .cf-fsx, .cf-fszb");
+  const toque = Date.now() - (FS.toque || 0) < 900;
+  if (ev && !toque) { const perto = Math.max(140, innerWidth * .12); w.classList.toggle("cf-vl", ev.clientX < perto); w.classList.toggle("cf-vr", ev.clientX > innerWidth - perto); }
+  const sobre = !toque && ev && ev.target && ev.target.closest && ev.target.closest(".cf-fsa, .cf-fsx, .cf-fszb");
   clearTimeout(FS.t); if (!sobre) FS.t = setTimeout(() => fsQuieto(), 2000);
 }
 function fsQuieto(){ const w = document.getElementById("cf-fs"); if (w) w.classList.remove("cf-mov", "cf-vl", "cf-vr"); }

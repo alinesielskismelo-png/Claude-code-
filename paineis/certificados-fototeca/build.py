@@ -78,8 +78,7 @@ css += "@media (min-width:1201px){.cf-mcard{width:calc((100% - 48px) / 3)}}\n"
 css += "@keyframes cf-fsin{from{opacity:.35}to{opacity:1}}@keyframes cfgira{to{transform:rotate(360deg)}}\n"
 # reduzir movimento: a foto da tela cheia troca sem animação
 css += "@media (prefers-reduced-motion:reduce){.cf-root .cf-fsimg{animation:none}.cf-root .cf-fsimg.cf-suave{transition:none}.cf-root .cf-fsa,.cf-root .cf-fsx,.cf-root .cf-fzb{transition:none}}\n"
-# toque: na tela cheia as setinhas ficam à vista (e dá para passar arrastando o dedo)
-css += "@media (hover:none){.cf-root .cf-fsa,.cf-root .cf-fsx,.cf-root .cf-fszb{opacity:.85;pointer-events:auto}.cf-root .cf-fsa{transform:none}}\n"
+# toque: na tela cheia um toque mostra as setinhas, o X e o zoom, que somem sozinhos (dá para passar arrastando o dedo)
 css += "@media (hover:none){.cf-root .cf-fzb{display:none}.cf-root .cf-fz.cf-fixo .cf-fzh{display:grid;pointer-events:none}}\n"
 css += "@media (hover:none){.cf-zx{opacity:.92;transform:none;width:26px;height:26px;top:6px;right:6px}.cf-zx svg{width:12px;height:12px}}\n"
 # planejador de posts (aba antiga, fora deste bloco): janela mais larga e fotos maiores para escolher
