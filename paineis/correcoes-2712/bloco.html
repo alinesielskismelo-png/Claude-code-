@@ -45,6 +45,10 @@
 /* Hobbies no celular: formulário do livro e linha da playlist cortados */
 @media (max-width:640px){.lv-form-top{flex-wrap:wrap!important}.lv-form-top>.lv-form-main{flex:1 1 100%!important;min-width:0}.capa-how .btn{max-width:100%;white-space:normal}
 .mu-pl{flex-wrap:wrap!important}.mu-pl>.mu-pl-t{flex:1 1 calc(100% - 50px)!important;min-width:0}}
+/* Estudos no celular: horas do dia (ex.: 10h54) saíam do quadradinho do histórico */
+@media (max-width:760px){.es-cd{padding:4px 0!important}.es-cd .n,.es-cd .bars{margin-left:4px;margin-right:4px}.es-cd .h{text-align:center;letter-spacing:-.03em;white-space:nowrap}}
+/* Foto enviada que não carregou (ver sem-foto.js) */
+img.sem-foto{content:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='240'%20height='240'%20viewBox='0%200%20240%20240'%3E%3Crect%20width='240'%20height='240'%20fill='%23FBEAF0'/%3E%3Cg%20fill='none'%20stroke='%23B0567F'%20stroke-width='5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='88'%20y='92'%20width='64'%20height='56'%20rx='9'/%3E%3Ccircle%20cx='106'%20cy='111'%20r='6'/%3E%3Cpath%20d='M91%20142l19-18%2013%2012%2011-10%2016%2015'/%3E%3C/g%3E%3C/svg%3E");object-fit:cover!important;border-color:transparent}
 </style><script>
 /* MANTER ABERTO (27/12/2026): responder, marcar ou salvar não fecha a seção em que ela está.
  *
@@ -117,5 +121,16 @@
   }).observe(D.documentElement, { childList: true, subtree: true });
 
   window.__manterAberto = { versao: 1 };
+})();
+/* SEM FOTO (28/12/2026): foto enviada que não carrega mostra um desenho discreto, e não a moldura
+ * vazia com o texto alternativo cortado. Quando a foto volta a carregar, ela aparece sozinha. */
+(function () {
+  "use strict";
+  if (window.__semFoto) return;
+  window.__semFoto = 1;
+  function enviada(i) { return i && i.tagName === "IMG" && /\/_blob\//.test(i.currentSrc || i.src || ""); }
+  document.addEventListener("error", function (e) { if (enviada(e.target)) e.target.classList.add("sem-foto"); }, true);
+  document.addEventListener("load", function (e) { if (e.target && e.target.classList && e.target.tagName === "IMG") e.target.classList.remove("sem-foto"); }, true);
+  Array.prototype.forEach.call(document.images, function (i) { if (enviada(i) && i.complete && !i.naturalWidth) i.classList.add("sem-foto"); });
 })();
 </script><!--CORRECOES:FIM-->
