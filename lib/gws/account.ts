@@ -12,11 +12,15 @@ const SETTING = "google_workspace";
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
+const DRIVE_SALVAR = "https://www.googleapis.com/auth/drive.file";
+
 export const SCOPES = [
   "openid",
   "email",
   "https://www.googleapis.com/auth/calendar",
   "https://www.googleapis.com/auth/drive.readonly",
+  // salva a cópia de segurança; só alcança arquivos criados por este site
+  DRIVE_SALVAR,
   "https://www.googleapis.com/auth/spreadsheets",
   "https://www.googleapis.com/auth/gmail.readonly",
   // entrega as mensagens do "Fale comigo" na caixa de entrada (não envia e-mails)
@@ -62,10 +66,10 @@ async function load(): Promise<Saved | null> {
   }
 }
 
-export async function gwsStatus(): Promise<{ configured: boolean; connected: boolean; email?: string }> {
+export async function gwsStatus(): Promise<{ configured: boolean; connected: boolean; email?: string; salvaNoDrive?: boolean }> {
   if (!gwsConfigured()) return { configured: false, connected: false };
   const s = await load();
-  return { configured: true, connected: Boolean(s), email: s?.email };
+  return { configured: true, connected: Boolean(s), email: s?.email, salvaNoDrive: Boolean(s?.scope?.split(" ").includes(DRIVE_SALVAR)) };
 }
 
 export async function gwsDisconnect() {

@@ -112,4 +112,5 @@ BASE=http://localhost:3000 PASSWORD=suasenha node scripts/e2e.mjs caminho/artefa
   Google são regravadas com o segredo novo na primeira leitura; só troque `APP_PASSWORD` depois de entrar com o
   código do aplicativo e de abrir o Gmail no Painel uma vez. Não apague nem troque `SESSION_SECRET` depois disso.
 - **Cópia de segurança completa** em `/copia`: o navegador monta um `.zip` com páginas, versões, dados e fotos, e a
-  mesma página restaura o que faltar. `/api/backup` continua existindo, sem as fotos.
+  mesma página restaura o que faltar. Ela pode salvar em uma pasta escolhida (como a do iCloud Drive) ou no Google
+  Drive, com a permissão `drive.file`, que só alcança os arquivos criados pelo site. `/api/backup` continua existindo, sem as fotos.

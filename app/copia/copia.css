@@ -33,3 +33,13 @@
   opacity: 0.5;
   cursor: default;
 }
+.cp .cp-link {
+  display: grid;
+  place-items: center;
+}
+.cp .cp-link:hover {
+  text-decoration: none;
+}
+.cp .cp-salvar {
+  margin: 12px 0;
+}

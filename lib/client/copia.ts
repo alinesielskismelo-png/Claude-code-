@@ -42,6 +42,40 @@ async function emParalelo<T>(lista: T[], n: number, f: (x: T) => Promise<void>) 
   }));
 }
 
+const PEDACO = 8 * 1024 * 1024; // o Drive exige múltiplo de 256 KB
+
+/** Manda a cópia pronta para o Google Drive, em pedaços. Se a internet falhar no meio, continua de onde parou. */
+export async function guardarNoDrive(arquivo: Blob, nome: string, andamento: Andamento): Promise<string | undefined> {
+  const r = await pedir("/api/copia/drive", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nome, tamanho: arquivo.size }) });
+  const { sessao } = (await r.json()) as { sessao: string };
+  const mandar = async (de: number, dado: Blob | null) => {
+    const x = await fetch("/api/copia/drive", {
+      method: "PUT",
+      headers: { "content-type": "application/octet-stream", "x-sessao": sessao, "x-de": String(de), "x-total": String(arquivo.size) },
+      body: dado,
+    });
+    const j = await x.json().catch(() => ({}));
+    if (x.status === 401) throw new Fatal("Sua entrada no site venceu. Entre de novo e repita.");
+    if (x.status === 409) throw new Fatal(j.error);
+    if (!x.ok) throw new Error(j.error);
+    return j as { recebido: number; pronto: boolean; link?: string };
+  };
+  for (let de = 0, falhas = 0; ; ) {
+    andamento(de, arquivo.size, "Google Drive");
+    try {
+      const j = await mandar(de, falhas ? null : arquivo.slice(de, de + PEDACO));
+      if (j.pronto) return j.link;
+      de = j.recebido;
+      falhas = 0;
+    } catch (e) {
+      if (e instanceof Fatal || ++falhas === 6) throw e instanceof Fatal ? e : new Error("O envio ao Google Drive foi interrompido. Tente de novo.");
+      await espera(2000 * falhas);
+    }
+  }
+}
+
+class Fatal extends Error {}
+
 const pasta = (a: Pick<Artifact, "id">) => `paginas/${a.id}`;
 const arquivoDa = (a: Artifact, v: Version) => `${pasta(a)}/v${String(v.number).padStart(3, "0")}.${a.kind === "react" ? "jsx" : "html"}`;
 
