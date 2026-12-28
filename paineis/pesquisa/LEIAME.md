@@ -22,3 +22,11 @@ Cada espaço usa as cores da sua instituição ou evento (IC: PUC Goiás; Congre
 O botão "Arrumar", no fim das abas, deixa a pessoa mudar a ordem, o tamanho, o nome e a aba de cada bloco, esconder e trazer de volta, criar blocos (lista, anotação, links) e arrumar as próprias abas. Fica tudo em `S.org`:
 `bl` ordem por aba, `n` nomes, `l` tamanhos (i, g, m, p), `o` escondidos, `mv` blocos que mudaram de aba, `me` blocos criados, `ab`/`an`/`ao`/`ax` ordem, nomes, escondidas e novas das abas.
 Aba em que ninguém mexeu sai exatamente como `pgUS(aba)` a desenha. O identificador de cada bloco vem do rótulo pequeno do cartão: mudar esse rótulo no código solta o bloco do que foi arrumado.
+
+## Leitor, trechos e galeria (28/12/2026)
+
+- Ordem no bloco: `pesquisa.css` + `leitor.css`; dados particulares (fora do repositório), `pesquisa.js`, `logos.js`, `leitor.js`.
+- `leitor.js` e `leitor.css` são a cópia do leitor do TCC com prefixo `pzl` e uma paleta por área (`data-e`). A ponte é `window.PZ_T` e `window.PZ_ACERVO`, no fim de `pesquisa.js`.
+- Marcas completas ficam em `pzanot/<documento>`; o resumo delas, em `S.mk`. Destaques à mão ficam em `S.fic[fonte].dst` e citações em `S.fic[fonte].cit` (g: d direta, i indireta, a citação de citação).
+- PDF do aparelho e páginas do resumo ficam no IndexedDB `painel-pesquisa`. Fotos de lembrança usam `assets.upload` e ficam em `S.fot`.
+- Sites de pesquisa: `SITES`; o que a pessoa tira ou adiciona fica em `S.sit`.
