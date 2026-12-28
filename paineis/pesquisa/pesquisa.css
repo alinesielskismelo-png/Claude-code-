@@ -1118,3 +1118,4 @@ main:has(#view-pesquisa:not([hidden]) #pz[data-e="cg"]){background:#FBF8F7}
  .pz .obl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.pz .obl .ob1,.pz .obl .ob2{display:contents}.pz .ob1 .in{grid-column:1/-1;grid-row:1;height:44px}.pz .obl:has(.ob2) .ob1>b{grid-column:1/-1}.pz .obl .obt{grid-column:2}.pz .ob2 label:not(.otm){grid-column:1;grid-row:2}.pz .ob2 label span{display:none}.pz .ob2 .osl{width:100%;height:44px}
  .pz .onv select.in{flex:1;width:auto}
 }
+@media (min-width:821px) and (max-width:1150px){.pz .evm{gap:7px}.pz .evs .evb .x{width:31px}}
