@@ -39,20 +39,34 @@ async function writeSaved(id: string, saved: Saved): Promise<void> {
   }
 }
 
+/** O servidor respondeu com erro: 401 = é preciso entrar de novo. */
+export class ErroDeLeitura extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`Erro ${status}`);
+    this.status = status;
+  }
+}
+
 async function fetchKv(id: string, since?: string): Promise<KvResponse> {
   const q = since ? `?since=${encodeURIComponent(since)}` : "";
   const r = await fetch(`/api/artifacts/${id}/kv${q}`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`Erro ${r.status}`);
+  if (!r.ok) throw new ErroDeLeitura(r.status);
   return (await r.json()) as KvResponse;
 }
 
-/** Dados atuais do artefato, baixando só o que mudou quando possível. */
-export async function loadKv(id: string): Promise<KvMap> {
+/** Dados atuais do artefato, baixando só o que mudou quando possível. `at` = hora do servidor. */
+export async function loadKv(id: string): Promise<{ kv: KvMap; at?: string }> {
   const saved = await readSaved(id);
   let res = await fetchKv(id, saved?.since);
   if (saved && kvIncomplete(saved.kv, res)) res = await fetchKv(id);
   const kv = mergeKv(saved?.kv ?? null, res);
   const since = nextSince(res.at);
   if (since) writeSaved(id, { since, kv });
-  return kv;
+  return { kv, at: res.at };
+}
+
+/** O que mudou no servidor depois de `base`; tudo, se ele não souber responder só as mudanças. */
+export async function mudouDesde(id: string, base: string | null): Promise<KvMap> {
+  return (await fetchKv(id, base ?? undefined)).kv || {};
 }

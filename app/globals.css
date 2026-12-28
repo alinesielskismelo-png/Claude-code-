@@ -145,6 +145,21 @@ label.field > span { font-weight: 600; }
 .runner-pedido button:hover { border-color: #16215e; }
 .runner-pedido button.sim { background: #16215e; border-color: #16215e; color: #fff; }
 
+/* Avisos do salvamento (components/runner/Salvamento.tsx) */
+.runner-aviso {
+  position: absolute; inset: auto 16px 16px; z-index: 2; width: fit-content; max-width: min(720px, calc(100% - 32px)); margin: 0 auto;
+  display: flex; align-items: center; gap: 10px 18px; padding: 12px 14px 12px 20px; border-radius: 16px;
+  background: #fffdf7; color: #2a2f4a; border: 1px solid #f1e8d6; box-shadow: 0 18px 44px -20px rgba(22, 33, 94, .5);
+}
+.runner-aviso p { margin: 0; font-size: 15px; line-height: 1.45; }
+.runner-aviso b { color: #141b4d; }
+.runner-aviso button {
+  flex: none; height: 44px; padding: 0 18px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
+  background: #16215e; color: #fff; border: 0;
+}
+.runner-aviso.ok { padding: 12px 22px; }
+.runner-aviso.ok b { color: #1a6b34; }
+
 .viewer { height: 100vh; display: grid; grid-template-rows: auto 1fr; }
 .viewer-bar { display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 14px; }
 
