@@ -88,6 +88,7 @@
 .cf-cfoot{display:flex;justify-content:space-between;align-items:center;padding:10px 20px 16px;font-size:13px;color:var(--muted)}
 .cf-dim{position:fixed;inset:0;background:rgba(22,33,94,.36);backdrop-filter:blur(1.5px)}
 .cf-db{padding:18px 22px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.cf-zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
 .cf-ftab{display:flex;gap:18px;border-bottom:1px solid var(--line)}
 .cf-ftab span{padding:8px 2px;font-weight:600;color:var(--muted);font-size:14px}
 .cf-ftab span.cf-on{color:var(--ink);box-shadow:inset 0 -2.5px 0 var(--mag)}
@@ -1391,6 +1392,19 @@
 .cf-lbst{font-style:normal;color:var(--mag);font-size:14px;width:16px;text-align:center;flex:none}
 .cf-addl{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 28px),transparent);padding-bottom:22px}
 .cf-lbph{display:contents}
+.cf-fs{touch-action:none;user-select:none;-webkit-user-select:none}
+.cf-root .cf-fsimg{-webkit-user-drag:none}
+.cf-fsw.cf-mov.cf-zoom .cf-fs{cursor:grab}
+.cf-fsw.cf-arr .cf-fs{cursor:grabbing}
+.cf-root .cf-fsimg.cf-suave{transition:transform .18s ease}
+.cf-fszb{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(20,27,77,.55);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .16s ease}
+.cf-fsw.cf-mov .cf-fszb{opacity:1;pointer-events:auto}
+.cf-fszb:hover{opacity:1;pointer-events:auto}
+.cf-root .cf-fszb button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#fff;display:grid;place-items:center;padding:0}
+.cf-root .cf-fszb button:hover{background:rgba(255,255,255,.16)}
+.cf-root .cf-fszb button:disabled{opacity:.4;cursor:default;background:transparent}
+.cf-fszb svg{width:16px;height:16px}
+.cf-root .cf-fszb .cf-fszv{width:auto;min-width:60px;padding:0 10px;border-radius:999px;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
 @media (max-width:760px){
 .cf-root h1{font-size:27px}
 .cf-head .cf-acts{width:100%}
@@ -1651,8 +1665,8 @@
 @media (max-height:520px) and (min-width:761px){.cf-alh{padding:12px 24px 8px}.cf-alcorpo{padding-top:12px}.cf-alm{padding:10px}.cf-alside .cf-alq .cf-alta{height:189px;font-size:14px;line-height:21px}.cf-alside{gap:8px}.cf-alpal{height:38px}.cf-alq{padding:9px 16px}}
 @media (min-width:1201px){.cf-mcard{width:calc((100% - 48px) / 3)}}
 @keyframes cf-fsin{from{opacity:.35}to{opacity:1}}@keyframes cfgira{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.cf-root .cf-fsimg{animation:none}.cf-root .cf-fsa,.cf-root .cf-fsx,.cf-root .cf-fzb{transition:none}}
-@media (hover:none){.cf-root .cf-fsa,.cf-root .cf-fsx{opacity:.85;transform:none;pointer-events:auto}}
+@media (prefers-reduced-motion:reduce){.cf-root .cf-fsimg{animation:none}.cf-root .cf-fsimg.cf-suave{transition:none}.cf-root .cf-fsa,.cf-root .cf-fsx,.cf-root .cf-fzb{transition:none}}
+@media (hover:none){.cf-root .cf-fsa,.cf-root .cf-fsx,.cf-root .cf-fszb{opacity:.85;pointer-events:auto}.cf-root .cf-fsa{transform:none}}
 @media (hover:none){.cf-root .cf-fzb{display:none}.cf-root .cf-fz.cf-fixo .cf-fzh{display:grid;pointer-events:none}}
 @media (hover:none){.cf-zx{opacity:.92;transform:none;width:26px;height:26px;top:6px;right:6px}.cf-zx svg{width:12px;height:12px}}
 .sheet:has(.ps-studio){width:min(1180px,calc(100vw - 40px))!important;max-width:none!important}.ps-studio{grid-template-columns:minmax(0,400px) minmax(0,1fr)!important;gap:22px!important}.pick.ps-pick{max-height:min(66vh,660px)!important;gap:10px!important}.pick.ps-pick[data-tam=p]{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important}.pick.ps-pick[data-tam=m]{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))!important}.pick.ps-pick[data-tam=g]{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}.kthumbs{flex-wrap:wrap;gap:6px!important}.kthumbs img{width:60px!important;height:60px!important;border-radius:9px!important}
@@ -2463,14 +2477,48 @@ function lbCtx(id){
   return todas;
 }
 /* ---------- tela cheia: setas do teclado e setinhas que aparecem quando o mouse chega perto ---------- */
-const FS = { on:false, l:[], i:0, t:0, cheia:false };
+const FS = { on:false, l:[], i:0, t:0, cheia:false, z:1, tx:0, ty:0, pt:new Map(), g:null };
+const FS_ZMAX = 6;
 function fsAbrir(){
   const l = lbCtx(U.foto), i = l.findIndex(x => x.id === U.foto); if (i < 0) return;
-  FS.on = true; FS.l = l.map(f => f.id); FS.i = i; FS.cheia = false;
+  FS.on = true; FS.l = l.map(f => f.id); FS.i = i; FS.cheia = false; FS.z = 1; FS.tx = 0; FS.ty = 0; FS.pt.clear(); FS.g = null;
   const w = document.createElement("div"); w.id = "cf-fs"; w.className = "cf-root cf-fsw"; document.body.appendChild(w);
   w.addEventListener("mousemove", fsMexeu); w.addEventListener("mouseleave", () => fsQuieto(0));
-  let x0 = null; w.addEventListener("touchstart", ev => { x0 = ev.touches[0].clientX; }, { passive:true });
-  w.addEventListener("touchend", ev => { if (x0 === null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) fsIr(dx < 0 ? 1 : -1); }, { passive:true });
+  /* zoom: roda do mouse ou pinça do trackpad, sempre em direção ao ponto do cursor */
+  w.addEventListener("wheel", ev => {
+    if (!ev.target.closest || ev.target.closest(".cf-fszb")) return;
+    ev.preventDefault(); fsMexeu(ev);
+    const k = Math.exp(-ev.deltaY * (ev.ctrlKey ? .012 : .0018));
+    fsZoom(FS.z * k, ev.clientX, ev.clientY, false);
+  }, { passive:false });
+  w.addEventListener("dblclick", ev => { if (ev.target.closest && ev.target.closest("button")) return; fsZoom(FS.z > 1.05 ? 1 : 2.5, ev.clientX, ev.clientY, true); });
+  /* dedos e mouse: arrastar a foto ampliada, pinça no celular, deslizar para passar quando não há zoom */
+  w.addEventListener("dragstart", ev => ev.preventDefault());
+  w.addEventListener("pointerdown", ev => {
+    if (ev.target.closest && ev.target.closest("button")) return;
+    w.setPointerCapture && w.setPointerCapture(ev.pointerId);
+    FS.pt.set(ev.pointerId, { x:ev.clientX, y:ev.clientY });
+    FS.g = { x0:ev.clientX, y0:ev.clientY, tx:FS.tx, ty:FS.ty, z:FS.z, d:fsDist(), m:fsMeio(), multi:FS.pt.size > 1 };
+    if (FS.z > 1) w.classList.add("cf-arr");
+  });
+  w.addEventListener("pointermove", ev => {
+    if (!FS.pt.has(ev.pointerId) || !FS.g) return;
+    FS.pt.set(ev.pointerId, { x:ev.clientX, y:ev.clientY });
+    if (FS.pt.size > 1) {
+      if (!FS.g.multi) FS.g = { x0:0, y0:0, tx:FS.tx, ty:FS.ty, z:FS.z, d:fsDist(), m:fsMeio(), multi:true };
+      const m = fsMeio(); FS.tx = FS.g.tx + (m.x - FS.g.m.x); FS.ty = FS.g.ty + (m.y - FS.g.m.y);
+      fsZoom(FS.g.z * fsDist() / (FS.g.d || 1), m.x, m.y, false, true);
+    } else if (FS.z > 1 && !FS.g.multi) {
+      FS.tx = FS.g.tx + ev.clientX - FS.g.x0; FS.ty = FS.g.ty + ev.clientY - FS.g.y0; fsAplicar();
+    }
+  });
+  const solta = ev => {
+    if (!FS.pt.has(ev.pointerId)) return;
+    FS.pt.delete(ev.pointerId); w.classList.remove("cf-arr");
+    const g = FS.g; if (!FS.pt.size) FS.g = null;
+    if (g && !g.multi && FS.z <= 1.01 && ev.pointerType !== "mouse") { const dx = ev.clientX - g.x0; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(ev.clientY - g.y0)) fsIr(dx < 0 ? 1 : -1); }
+  };
+  w.addEventListener("pointerup", solta); w.addEventListener("pointercancel", solta);
   document.addEventListener("keydown", fsTecla, true);
   fsDraw(); fsMexeu();
   try { if (w.requestFullscreen && !document.fullscreenElement) w.requestFullscreen().then(() => { FS.cheia = true; }).catch(() => {}); } catch (e) {}
@@ -2488,14 +2536,39 @@ function fsTecla(ev){
   if (!FS.on) return;
   if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); fsFechar(); }
   else if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { ev.preventDefault(); ev.stopImmediatePropagation(); fsIr(ev.key === "ArrowRight" ? 1 : -1); }
+  else if (ev.key === "+" || ev.key === "=") { ev.preventDefault(); ev.stopImmediatePropagation(); fsZoom(FS.z * 1.5, null, null, true); }
+  else if (ev.key === "-" || ev.key === "_") { ev.preventDefault(); ev.stopImmediatePropagation(); fsZoom(FS.z / 1.5, null, null, true); }
+  else if (ev.key === "0") { ev.preventDefault(); ev.stopImmediatePropagation(); fsZoom(1, null, null, true); }
 }
-function fsIr(d){ const n = FS.i + d; if (n < 0 || n >= FS.l.length) return; FS.i = n; fsDraw(); }
+function fsIr(d){ const n = FS.i + d; if (n < 0 || n >= FS.l.length) return; FS.i = n; FS.z = 1; FS.tx = 0; FS.ty = 0; fsDraw(); }
+const fsDist = () => { const p = [...FS.pt.values()]; return p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0; };
+const fsMeio = () => { const p = [...FS.pt.values()]; return p.length > 1 ? { x:(p[0].x + p[1].x) / 2, y:(p[0].y + p[1].y) / 2 } : { x:innerWidth / 2, y:innerHeight / 2 }; };
+/* aproxima mantendo parado o ponto (px, py) da tela */
+function fsZoom(z, px, py, suave, semAncora){
+  const z1 = FS.z, z2 = Math.max(1, Math.min(FS_ZMAX, z));
+  if (px == null) { px = innerWidth / 2; py = innerHeight / 2; }
+  if (!semAncora) { const cx = innerWidth / 2, cy = innerHeight / 2; FS.tx = (px - cx) - (px - cx - FS.tx) * (z2 / z1); FS.ty = (py - cy) - (py - cy - FS.ty) * (z2 / z1); }
+  FS.z = z2; fsAplicar(suave);
+}
+/* a foto ampliada nunca sai da tela: só anda até a borda dela encostar na borda da tela */
+function fsAplicar(suave){
+  const w = document.getElementById("cf-fs"), im = w && w.querySelector(".cf-fsimg"); if (!im) return;
+  if (FS.z <= 1) { FS.z = 1; FS.tx = 0; FS.ty = 0; }
+  const mx = Math.max(0, (im.offsetWidth * FS.z - innerWidth) / 2), my = Math.max(0, (im.offsetHeight * FS.z - innerHeight) / 2);
+  FS.tx = Math.max(-mx, Math.min(mx, FS.tx)); FS.ty = Math.max(-my, Math.min(my, FS.ty));
+  im.classList.toggle("cf-suave", !!suave);
+  im.style.transform = FS.z === 1 ? "" : `translate(${Math.round(FS.tx)}px, ${Math.round(FS.ty)}px) scale(${FS.z.toFixed(3)})`;
+  w.classList.toggle("cf-zoom", FS.z > 1);
+  const v = w.querySelector(".cf-fszv"); if (v) v.textContent = Math.round(FS.z * 100) + "%";
+  const mn = w.querySelector('[data-act="fsMenos"]'), ma = w.querySelector('[data-act="fsMais"]');
+  if (mn) mn.disabled = FS.z <= 1; if (ma) ma.disabled = FS.z >= FS_ZMAX;
+}
 /* as setas e o X aparecem quando o mouse se mexe e somem sozinhos; cada seta só perto do seu lado */
 function fsMexeu(ev){
   const w = document.getElementById("cf-fs"); if (!w) return;
   w.classList.add("cf-mov");
   if (ev) { const perto = Math.max(140, innerWidth * .12); w.classList.toggle("cf-vl", ev.clientX < perto); w.classList.toggle("cf-vr", ev.clientX > innerWidth - perto); }
-  const sobre = ev && ev.target && ev.target.closest && ev.target.closest(".cf-fsa, .cf-fsx");
+  const sobre = ev && ev.target && ev.target.closest && ev.target.closest(".cf-fsa, .cf-fsx, .cf-fszb");
   clearTimeout(FS.t); if (!sobre) FS.t = setTimeout(() => fsQuieto(), 2000);
 }
 function fsQuieto(){ const w = document.getElementById("cf-fs"); if (w) w.classList.remove("cf-mov", "cf-vl", "cf-vr"); }
@@ -2504,11 +2577,13 @@ function fsDraw(){
   const id = FS.l[FS.i], f = S.fotos[id]; if (!f) return fsFechar();
   const n = FS.l.length;
   w.innerHTML = PX(`<div class="fs">
-    <img class="fsimg" src="${esc(url(f.assetId))}" alt="">
+    <img class="fsimg" src="${esc(url(f.assetId))}" alt="" draggable="false">
     ${FS.i > 0 ? `<button class="fsa l" data-act="fsAnt" title="Anterior (seta para a esquerda)" aria-label="Foto anterior">${I.l}</button>` : ""}
     ${FS.i < n - 1 ? `<button class="fsa r" data-act="fsProx" title="Próxima (seta para a direita)" aria-label="Próxima foto">${I.r}</button>` : ""}
     <button class="fsx" data-act="fsFechar" title="Sair da tela cheia (Esc)" aria-label="Sair da tela cheia">${I.x}</button>
+    <div class="fszb" role="group" aria-label="Zoom"><button data-act="fsMenos" title="Afastar (tecla −)" aria-label="Afastar">${I.minus}</button><button class="fszv" data-act="fsZ100" title="Voltar ao tamanho da tela (tecla 0)">100%</button><button data-act="fsMais" title="Aproximar (tecla +)" aria-label="Aproximar">${I.plus}</button></div>
   </div>`);
+  const im = w.querySelector(".cf-fsimg"); if (im.complete) fsAplicar(); else im.onload = () => fsAplicar();
   [FS.i - 1, FS.i + 1].forEach(k => { const o = S.fotos[FS.l[k]]; if (o) { const im = new Image(); im.src = url(o.assetId); } });
 }
 function lightbox(){
@@ -2991,6 +3066,9 @@ async function onAct(act, el, ev){
     case "fsAnt": fsIr(-1); return;
     case "fsProx": fsIr(1); return;
     case "fsFechar": fsFechar(); return;
+    case "fsMais": fsZoom(FS.z * 1.5, null, null, true); return;
+    case "fsMenos": fsZoom(FS.z / 1.5, null, null, true); return;
+    case "fsZ100": fsZoom(1, null, null, true); return;
     /* foto pelo lado de fora: tamanho, coração e + */
     case "tam": { TAM[el.dataset.k] = el.dataset.v; try { localStorage.setItem("cf:tam", JSON.stringify(TAM)); } catch (e) {} U.mostrar = false; break; }
     case "fzFav": { ev.stopPropagation(); const f = S.fotos[id]; if (!f) return; f.fav = !f.fav; render(); if (ADD.id) addDraw(); await put("fotos", f.id, { fav:f.fav }); if (!f.fav && U.ftab === "fav" && !U.pasta) toast("Saiu das favoritas"); return; }
