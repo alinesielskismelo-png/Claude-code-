@@ -21,10 +21,13 @@ function guardaPref(){try{localStorage.setItem('painel:tcleitor',JSON.stringify(
 /* ---------- carregar ---------- */
 var sc={};function script(u){return sc[u]||(sc[u]=new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){delete sc[u];s.remove();no(new Error('Sem internet para carregar o leitor. Tente de novo.'))};document.head.appendChild(s)}))}
 function esp(ms){return new Promise(function(ok){setTimeout(ok,ms)})}
-function pdfjs(){return script(PJ+'pdf.min.js').then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js';return window.pdfjsLib})}
-/* se o ajudante do pdf.js não responder em 15 s, ele roda na própria página */
-function abrePdf(bytes,senha){return pdfjs().then(function(p){function go(){return p.getDocument({password:senha||undefined,data:bytes.slice(0),cMapUrl:PJ.replace('build/','cmaps/'),cMapPacked:true,standardFontDataUrl:PJ.replace('build/','standard_fonts/')}).promise}
- var a=go();return Promise.race([a,esp(15000).then(function(){return 'lento'})]).then(function(r){return r!=='lento'?r:script(PJ+'pdf.worker.min.js').then(go)})})}
+/* o pdf.js usa um ajudante só, que fica vivo entre um documento e outro. Se um endereço falhar, tenta o próximo; por último, roda na própria página */
+var PL=null,WK=null,abre1=null,CD=[PJ,'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/','https://unpkg.com/pdfjs-dist@3.11.174/build/'];
+function limite(p,ms){return Promise.race([p,esp(ms).then(function(){throw new Error('lento')})])}
+function motor(i,dentro){var b=CD[i];return (dentro?script(b+'pdf.worker.min.js'):Promise.resolve()).then(function(){return script(b+'pdf.min.js')}).then(function(){var p=window.pdfjsLib,w;p.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';w=new p.PDFWorker();return limite(w.promise,dentro?20000:9000).then(function(){PL=p;WK=w},function(e){try{w.destroy()}catch(x){}throw e})})}
+function pdfjs(){if(WK&&!WK.destroyed)return Promise.resolve(PL);if(abre1)return abre1;var v=[[0],[1],[2],[1,1],[0,1]],i=0;function vai(){sc={};return motor.apply(null,v[i]).catch(function(e){if(++i<v.length)return vai();throw new Error('O leitor não carregou agora. Confira a internet e tente de novo.')})}
+ abre1=vai().then(function(){abre1=null;return PL},function(e){abre1=null;throw e});return abre1}
+function abrePdf(bytes,senha){return pdfjs().then(function(p){return p.getDocument({worker:WK,password:senha||undefined,data:bytes.slice(0),cMapUrl:PJ.replace('build/','cmaps/'),cMapPacked:true,standardFontDataUrl:PJ.replace('build/','standard_fonts/')}).promise})}
 function b64(o,f){if(f==null)f=0;if(!o||f>7)return null;if(typeof o==='string'){if(o.length>400&&/^[A-Za-z0-9+/_=\s-]+$/.test(o.slice(0,2000)))return o;if(o.length>400&&/^\s*[\[{]/.test(o)){try{return b64(JSON.parse(o),f+1)}catch(e){}}return null}if(typeof o!=='object')return null;var ks=['blob','content','data','resource','payload','result','text','fileContent'],i,r;for(i=0;i<ks.length;i++)if(ks[i] in o&&(r=b64(o[ks[i]],f+1)))return r;for(var k in o)if(ks.indexOf(k)<0&&(r=b64(o[k],f+1)))return r;return null}
 function bytesDe(s){s=atob(s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/'));var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function drive(tool,args){if(!(window.claude&&window.claude.use))return Promise.reject(new Error('O Drive só abre dentro do Painel.'));
