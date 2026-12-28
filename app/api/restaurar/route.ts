@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
  * Traz dados para o banco do Cloudflare sem trocar o que já existe nele. Só com a sessão aberta (proxy.ts).
  * - {artifacts: [...]}: o formato da cópia de segurança (/api/backup).
  * - {origem: "supabase"}: lista o que há no banco antigo; com {origem, id, versao?}, copia aquele artefato.
+ * - {google: "<valor cifrado>"}: a conexão com o Google que estava no banco antigo.
  * - corpo de imagem com ?foto=<id>: guarda uma foto com o id original.
  */
 export async function POST(req: Request) {
@@ -40,6 +41,13 @@ export async function POST(req: Request) {
       const v = vid ? await antigo.getVersion(a.id, vid) : null;
       await store.restaurar(a, v ? [v] : [], await antigo.getKv(a.id));
       return NextResponse.json({ ok: true, versoes: versoes.map((x) => x.id) });
+    }
+
+    // A conexão com o Google vem cifrada com o segredo do site; só entra se aqui ainda não houver uma.
+    if (typeof body.google === "string") {
+      if (await store.getSetting("google_workspace")) return NextResponse.json({ ok: true, jaExistia: true });
+      await store.setSetting("google_workspace", body.google);
+      return NextResponse.json({ ok: true });
     }
 
     if (!Array.isArray(body.artifacts)) throw new HttpError(400, "Cópia de segurança inválida.");
