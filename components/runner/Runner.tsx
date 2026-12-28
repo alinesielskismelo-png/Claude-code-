@@ -28,6 +28,18 @@ interface Props {
   onOpenArtifact?: (ref: string) => void;
   /** O artefato mudou document.title (ex.: contagem regressiva): a página pai pode levar para a aba do navegador. */
   onTitle?: (title: string) => void;
+  /** Página do site em volta do artefato. Sem isto (ex.: no editor), o artefato não recebe os atalhos do site. */
+  site?: SitePonte;
+}
+
+/** Lugares do site que um artefato pode abrir pelo menu dele. Só estes: nada de endereço livre. */
+export const DESTINOS_DO_SITE = ["biblioteca", "seguranca", "editar"] as const;
+export type DestinoDoSite = (typeof DESTINOS_DO_SITE)[number];
+export interface SitePonte {
+  versao: number;
+  /** O artefato mostra os atalhos no próprio menu: a página pode tirar a barra de cima. */
+  onMenu: () => void;
+  onAbrir: (destino: DestinoDoSite) => void;
 }
 
 const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
@@ -36,7 +48,7 @@ const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-s
  * Roda um artefato num iframe sandbox (sem allow-same-origin) servido de outra origem.
  * A página pai é a ponte: carrega/salva os dados do artefato e responde a window.claude.complete que a IA não está disponível.
  */
-export default function Runner({ artifactId, code, kind, runKey = 0, onLog, className, title, onOpenArtifact, onTitle }: Props) {
+export default function Runner({ artifactId, code, kind, runKey = 0, onLog, className, title, onOpenArtifact, onTitle, site }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [origin, setOrigin] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "running" | "error">("loading");
@@ -46,6 +58,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
   openRef.current = onOpenArtifact;
   const titleRef = useRef(onTitle);
   titleRef.current = onTitle;
+  const siteRef = useRef(site);
+  siteRef.current = site;
   const doc = useMemo(() => buildDocument(code, kind), [code, kind]);
   const docHash = useMemo(() => hash(doc), [doc]);
 
@@ -112,6 +126,16 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
         } catch {
           return answer(id, undefined, { code: "upload_failed", message: "Sem conexão com o site." });
         }
+      }
+      if (method === "site:menu" && siteRef.current) {
+        siteRef.current.onMenu();
+        return answer(id, { versao: siteRef.current.versao });
+      }
+      if (method === "site:abrir" && siteRef.current && Array.isArray(args)) {
+        const destino = DESTINOS_DO_SITE.find((d) => d === args[0]);
+        if (!destino) return answer(id, undefined, { code: "invalid_argument", message: "Lugar desconhecido." });
+        answer(id, true);
+        return siteRef.current.onAbrir(destino);
       }
       if (method === "notify:state") {
         return answer(id, typeof Notification === "undefined" ? "unsupported" : Notification.permission);
