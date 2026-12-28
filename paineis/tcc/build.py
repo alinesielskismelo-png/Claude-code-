@@ -4,7 +4,7 @@ r=lambda f:open('src/'+f,encoding='utf8').read()
 # base visual comum (botões, campos, cartões, calendário): copiada do bloco da Pesquisa para a classe própria .tz, só com o que o TCC usa
 B=open(sys.argv[1] if len(sys.argv)>1 else '../pesq/bloco-v68.html',encoding='utf8').read()
 css=re.search(r'<style id="pz-style">(.*?)</style>',B,re.S)[1]
-js=''.join(r(f) for f in('tcc.js','mapa.js','leitor.js','acervo.js','evernote.js'))
+js=''.join(r(f) for f in('tcc.js','artefato.js','leitor.js','acervo.js','evernote.js'))
 usa=set(re.findall(r'[\w-]+',js))
 def regras(s):
     i=0;o=[]
@@ -44,7 +44,7 @@ def forte(c): # regras do TCC vencem a base
 tudo=re.sub(r'\.pz-toast','.tz-toast',base+forte(r('tcc.css')));tudo=re.sub(r'\.pz(?![\w-])','.tz',tudo)
 tudo=tudo.replace('#D6246E66','#B3324A80').replace("stroke='%231E2B4D'","stroke='%235A1026'").replace('background:#1E2B4D;color:#FFFDF5;font:600','background:#2A0813;color:#FFFDF5;font:600')
 assert '</' not in tudo
-p=[r(f) for f in('arte.js','tcc-dados.js','mapa-dados.js','artefato-dados.js','uni-dados.js','tcc.js','mapa.js','word.js','leitor.js','acervo.js','evernote.js','pagina.js')]
+p=[r(f) for f in('arte.js','tcc-dados.js','uni-dados.js','ori-dados.js','ev-dados.js','tcc.js','artefato.js','word.js','logos.js','leitor.js','acervo.js','evernote.js','agenda.js','pagina.js')]
 t='<!--TCC:INICIO-->\n<style id="tz-style">\n'+tudo+'</style>\n'+''.join('<script>\n'+x+'</script>\n' for x in p)+'<!--TCC:FIM-->\n'
 assert t.count('</script>')==len(p)
 open('bloco-tcc.html','w',encoding='utf8').write(t);print('css',len(tudo),'total',len(t))
