@@ -1,7 +1,7 @@
 /** As ferramentas do conector. Todas só leem: nada aqui muda a Pesquisa. */
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import { AREAS, DECISAO, LEITURA, NOME_AREA, TIPO_CITACAO, type FonteLida, type Pesquisa } from "./dados.js";
+import { AREAS, DECISAO, LEITURA, NOME_AREA, TIPO_CITACAO, type FonteLida, type Pesquisa } from "./dados.ts";
 
 const LIMITE = 25_000;
 const SO_LE = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const;

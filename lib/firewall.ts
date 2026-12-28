@@ -21,6 +21,10 @@ const VARREDURA = [
 /** Programas de ataque que se apresentam pelo nome. Quem disfarça o nome cai nas outras regras. */
 const ROBOS = /sqlmap|nikto|nuclei|masscan|zgrab|wpscan|acunetix|nessus|openvas|dirbuster|gobuster|feroxbuster|ffuf|wfuzz|havij|netsparker/i;
 
+/** Rotas que o Claude chama do servidor dele. Não usam o cookie do site: cada pedido traz a própria chave ou código. */
+const DO_CLAUDE = new Set(["/mcp", "/api/claude/token", "/api/claude/registro"]);
+const ORIGENS_DO_CLAUDE = new Set(["https://claude.ai", "https://claude.com"]);
+
 export function barrar(req: Request): Barrado | null {
   if (!METODOS.has(req.method)) return { status: 405, texto: "Método não permitido." };
   if (req.url.length > 8192) return { status: 414, texto: "Endereço longo demais." };
@@ -38,19 +42,20 @@ export function barrar(req: Request): Barrado | null {
 
   // Pedidos que mudam dados só valem se saíram de uma página do próprio site.
   if (req.method !== "GET" && req.method !== "HEAD") {
+    const origem = req.headers.get("origin");
+    if (origem !== null && DO_CLAUDE.has(caminho) && ORIGENS_DO_CLAUDE.has(origem)) return null;
     const de = req.headers.get("sec-fetch-site");
     if (de && de !== "same-origin" && de !== "none") return { status: 403, texto: "Origem não permitida." };
-    const origem = req.headers.get("origin");
     if (origem !== null && origem !== url.origin) return { status: 403, texto: "Origem não permitida." };
   }
   return null;
 }
 
-/** Entrada e "Fale comigo": abertos a qualquer pessoa, então têm um limite bem menor. */
+/** Entrada, "Fale comigo" e ligação do Claude: abertos a qualquer pessoa, então têm um limite bem menor. */
 export function ehEntrada(req: Request): boolean {
   if (req.method === "GET" || req.method === "HEAD") return false;
   const { pathname } = new URL(req.url);
-  return pathname === "/api/contato" || pathname === "/api/login" || pathname.startsWith("/api/login/");
+  return pathname === "/api/claude/token" || pathname === "/api/claude/registro" || pathname === "/api/contato" || pathname === "/api/login" || pathname.startsWith("/api/login/");
 }
 
 const SEMPRE: Record<string, string> = {

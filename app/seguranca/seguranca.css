@@ -335,6 +335,57 @@
   outline-offset: 2px;
 }
 
+/* Claude na Pesquisa: os passos para ligar */
+.sg-passos {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+.sg-passos > li {
+  position: relative;
+  min-height: 30px;
+  padding: 3px 0 20px 46px;
+  font-size: 16px;
+  line-height: 1.5;
+  counter-increment: passo;
+}
+.sg-passos > li:last-child {
+  padding-bottom: 0;
+}
+.sg-passos > li::before {
+  content: counter(passo);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: #fbe3ee;
+  color: var(--vinho);
+}
+.sg-passos a {
+  color: var(--vinho);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sg-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 10px;
+}
+.sg-link code {
+  font: 600 16px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color: var(--tit);
+  overflow-wrap: anywhere;
+}
+
 /* Últimos acessos */
 .sg-acessos {
   margin-top: 24px;

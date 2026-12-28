@@ -451,7 +451,10 @@ function grava(){clearTimeout(ts);if(!sujo)return;sujo=false;var o=JSON.parse(JS
 function recebe(v){if(!v||sujo)return;Object.keys(S).forEach(function(k){if(v[k]!=null)S[k]=v[k]});var a=document.activeElement;if(root&&a&&root.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;draw()}
 /* o banco manda; a cópia antiga do aparelho só entra quando ele ainda não tem nada */
 function liga(){var ls=function(){try{recebe(JSON.parse(localStorage.getItem('painel:pesquisaesp')||'null'))}catch(e){}};if(!window.claude||!window.claude.use)return ls();
- if(window.claude&&window.claude.use)Promise.resolve(window.claude.use('db')).then(function(x){db=x;db.doc('pesquisaesp/estado').onSnapshot(function(d){d&&d.exists?recebe(d.data()):ls()},ls)}).catch(ls)}
+ if(window.claude&&window.claude.use)Promise.resolve(window.claude.use('db')).then(function(x){db=x;db.doc('pesquisaesp/estado').onSnapshot(function(d){d&&d.exists?recebe(d.data()):ls()},ls);copiaBase()}).catch(ls)}
+/* o conector do Claude lê do banco, não do código: deixa lá uma cópia do conteúdo de partida, só do que ele usa */
+function copiaBase(){var o={},r=db.doc('pesquisaesp/base');['PZOK','PRAZOS','TAREFAS','FONTES','FIC','IC','CG','US'].forEach(function(k){if(D[k]!=null)o[k]=D[k]});
+ o=JSON.stringify(o);Promise.resolve(r.get()).then(function(d){if(!d.exists||JSON.stringify(d.data())!==o)return r.set(JSON.parse(o))}).catch(function(){})}
 addEventListener('pagehide',grava);document.addEventListener('visibilitychange',function(){if(document.hidden)grava()});
 
 /* ---------- agenda: a mesma do Início (Google), com a marca da pesquisa na descrição ---------- */

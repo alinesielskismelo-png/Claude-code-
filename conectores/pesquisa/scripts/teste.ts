@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { getDefaultEnvironment, StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { daPasta, montar } from "../dist/dados.js";
+import { montar } from "../dist/dados.js";
+import { daPasta } from "../dist/pasta.js";
 import { criarServidor } from "../dist/servidor.js";
 
 const HOJE = "2030-04-01";

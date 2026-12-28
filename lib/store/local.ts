@@ -190,6 +190,10 @@ export class LocalStore implements Store {
     }
   }
 
+  async getKvItem(artifactId: string, key: string) {
+    return (await this.getKv(artifactId))[key] ?? null;
+  }
+
   setKv(artifactId: string, key: string, value: unknown) {
     return this.lock(async () => {
       const kv = await this.getKv(artifactId);

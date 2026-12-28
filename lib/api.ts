@@ -17,7 +17,7 @@ export function fail(e: unknown) {
 }
 
 /** Lê o corpo parando no limite, sem confiar no tamanho que o pedido declara. */
-async function textoAte(req: Request, max: number): Promise<string> {
+export async function textoAte(req: Request, max: number): Promise<string> {
   const leitor = req.body?.getReader();
   if (!leitor) return "";
   const partes: Uint8Array[] = [];

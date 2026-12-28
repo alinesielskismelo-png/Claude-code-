@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /** Conector da Pesquisa em stdio: o Claude o abre no computador da pessoa e nada passa pela internet até ele. */
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { daPasta } from "./dados.js";
-import { criarServidor } from "./servidor.js";
+import { daPasta } from "./pasta.ts";
+import { criarServidor } from "./servidor.ts";
 
 const pasta = process.env.PESQUISA_PASTA;
 if (!pasta) {

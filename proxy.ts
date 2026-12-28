@@ -6,6 +6,16 @@ import { sessoesDesde } from "@/lib/sessoes";
 
 const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/login/codigo", "/api/contato", "/api/auth/google", "/api/auth/google/callback"]);
 
+/** Conector do Claude: sem o cookie do site. /mcp confere a própria chave (lib/ligacao.ts); as outras não têm nada particular. */
+const DO_CONECTOR = new Set([
+  "/mcp",
+  "/api/claude/token",
+  "/api/claude/registro",
+  "/.well-known/oauth-protected-resource",
+  "/.well-known/oauth-protected-resource/mcp",
+  "/.well-known/oauth-authorization-server",
+]);
+
 /** Segue para a página com as regras de segurança dela (cada pedido tem o seu `nonce`; o Next o põe nos scripts). */
 function seguir(req: NextRequest) {
   if (req.nextUrl.pathname.startsWith("/api/")) return NextResponse.next();
@@ -36,6 +46,7 @@ export async function proxy(req: NextRequest) {
   }
   if (pathname === "/run/shell" || pathname.startsWith("/_blob/")) return NextResponse.next();
 
+  if (DO_CONECTOR.has(pathname)) return NextResponse.next();
   if (PUBLIC_PATHS.has(pathname)) return seguir(req);
 
   const problem = authProblem();

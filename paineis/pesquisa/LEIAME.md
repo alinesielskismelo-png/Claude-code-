@@ -34,6 +34,7 @@ Aba em que ninguém mexeu sai exatamente como `pgUS(aba)` a desenha. O identific
 ## Contrato com o site (28/12/2026)
 
 - Estado: só em `pesquisaesp/estado`, um documento de até 1 MB; vale a última gravação. A cópia em `localStorage` só é usada quando não há banco.
+- Conector do Claude: `pesquisaesp/base` é uma cópia do conteúdo de partida que `copiaBase()` renova quando o código muda. Ninguém edita esse documento; quem lê é `lib/pesquisa.ts`.
 - Campos novos em `S` só se somam: nunca renomear nem mudar o tipo de um campo que já existe.
 - `chama(tool, args)` lança `Error` com texto para a pessoa e `er.causa = {code, message}`. `recusou(er)` diz se é certo que nada foi feito.
 - `cria`: se a resposta se perde, procura na agenda o compromisso que já entrou antes de criar de novo (`DUV`).

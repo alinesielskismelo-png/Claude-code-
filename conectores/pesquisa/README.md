@@ -2,7 +2,7 @@
 
 Deixa o Claude ler a área Pesquisa do Painel em qualquer conversa: prazos, tarefas, fontes, citações, rascunhos e referências. É um servidor MCP e **só lê**: nenhuma ferramenta muda, cria ou apaga algo.
 
-**Estado (28/12/2026):** construído e testado com dados inventados. Não está ligado ao site nem à conta de ninguém.
+**Estado (28/12/2026):** ligação com o site pronta e testada em uma cópia, com dados inventados. Só passa a valer quando o pull request for publicado e a pessoa permitir.
 
 ## Ferramentas
 
@@ -31,11 +31,27 @@ PESQUISA_PASTA=exemplo npm start
 
 As perguntas foram conferidas por um roteiro, não por um modelo. Para medir um modelo, use o `evaluation.py` da skill mcp-builder com uma chave da API.
 
-## Para ligar ao site
+## Como funciona no site
 
-1. Trocar `daPasta` por uma leitura do banco D1: `criarServidor(ler)` aceita qualquer função que devolva `Pesquisa`, e o teste por HTTP já usa o mesmo servidor.
-2. Pôr login próprio (OAuth) na frente. A sessão do site vale 1h30 e não serve para isso. A permissão deve ser só de leitura e poder ser desligada em `/seguranca`.
-3. Publicar depois do PR 23, porque o filtro da frente precisa conhecer a rota nova.
+O endereço que se cola no Claude é `<site>/mcp`. A entrada é própria (OAuth 2.1 com PKCE), separada da senha do site:
+
+1. O Claude chama `/mcp` sem chave, recebe 401 e descobre os endereços em `/.well-known/`.
+2. Ele abre `/ligar-claude`. O site pede a senha, como em qualquer página, e mostra o que vai ser lido.
+3. Com "Permitir leitura", o Claude recebe uma chave que vale 1 hora e se renova sozinha. Parada por 90 dias, vence.
+4. Em `/seguranca`, "Desligar" encerra tudo na hora.
+
+| Arquivo | O que faz |
+| --- | --- |
+| `lib/ligacao.ts` | Códigos, chaves, renovação e desligamento. O banco guarda só o resumo das chaves |
+| `lib/pesquisa.ts` | Lê do banco só `pesquisaesp/base` e `pesquisaesp/estado` |
+| `app/mcp/route.ts` | Confere a chave e entrega o pedido a `criarServidor` |
+| `app/ligar-claude/`, `app/seguranca/Claude.tsx` | A confirmação e o cartão com o botão de desligar |
+
+Só `https://claude.ai/api/mcp/auth_callback` recebe o código (claude.ai, aplicativos e Cowork). O Claude Code usa um endereço no próprio computador e **não** é aceito: qualquer programa da máquina poderia se passar por ele.
+
+O conteúdo de partida da Pesquisa vive no código do Painel. Por isso `pesquisa.js` deixa em `pesquisaesp/base` uma cópia do que o conector usa, e a renova quando o código muda. Sem ela, as ferramentas pedem para abrir a Pesquisa no Painel uma vez.
+
+`node scripts/site.mjs` repete a ligação inteira contra uma cópia do site, com o cliente MCP oficial e um navegador. O começo do arquivo diz como preparar.
 
 ## Se um dia escrever
 
