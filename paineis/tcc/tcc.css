@@ -2062,6 +2062,11 @@
 .wx .wx-pa0{position:relative;display:block;padding:0;overflow:hidden}
 .wx .wx-pz{position:absolute;left:0;top:0;width:200%;height:200%;box-sizing:border-box;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;transform:scale(.5);transform-origin:0 0;font-size:14.8px;line-height:1.35}
 .wx .wx-pz b{font-size:18px;line-height:1.25}
+
+/* com a barra de rolagem sempre visível, campo de uma linha e listas curtas não podem sobrar uns poucos px */
+.tz .m-art .tw-cp textarea.in{line-height:22px}
+.wx .wx-lk3{overflow-x:hidden}
+@media (min-width:821px){.wx .wx-acs{max-height:392px}}
 /* ---------- alinhamento, igual em todas as telas ---------- */
 .wx :is(.wx-lo2 button,.wx-vrh,.wx-au a)>svg.wx-i:last-child{justify-self:end;margin-right:-6px}.wx .wx-mais svg.wx-i{margin-right:-5px}
 .wx .wx-ab button>span,.wx .wx-ab em{line-height:24px}.wx .wx-ab em{font-variant-numeric:tabular-nums}

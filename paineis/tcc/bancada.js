@@ -31,6 +31,9 @@ T.copia=function(w){
     if(e.source!==f.contentWindow||!e.data||e.data.type!=="shell:ready")return;removeEventListener("message",g);
     var ch=new MessageChannel();
     ch.port1.onmessage=function(e){var m=e.data||{};if(m.type==="kv:set")T.gravou.push(m.key);if(m.type!=="rpc")return;T.pedidos.push(m.method);
+      /* só leitura: a cópia pode listar e baixar do Drive de verdade */
+      if(m.method==="mcp"&&/drive/i.test(m.args[0])&&/^(search_files|download_file_content)$/.test(m.args[1])){
+        js("/api/mcp",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({server:m.args[0],tool:m.args[1],args:m.args[2]})}).then(function(r){ch.port1.postMessage(r.error?{type:"rpc:result",id:m.id,error:r.error}:{type:"rpc:result",id:m.id,result:{payload:r.payload}})},function(x){ch.port1.postMessage({type:"rpc:result",id:m.id,error:x.corpo&&x.corpo.error&&typeof x.corpo.error==="object"?x.corpo.error:{code:"error",message:x.message}})});return}
       ch.port1.postMessage(m.method==="site:menu"?{type:"rpc:result",id:m.id,result:{versao:T.ver}}:{type:"rpc:result",id:m.id,error:{code:"not_granted",message:"prévia"}})};
     f.contentWindow.postMessage({type:"load",html:html,kv:Object.assign({},T.kv,T.pac)},"*",[ch.port2]);
   });
