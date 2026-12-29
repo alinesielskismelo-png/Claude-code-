@@ -2058,6 +2058,10 @@
 @media (min-width:1181px){.tz .tc-corpo.m-art .tw-ab{gap:2px;padding:4px}.tz .m-art .tw-ab button{padding:8px 1px 7px}.tz .m-art .tw-ab [aria-pressed="true"]{padding-inline:8px}.tz .m-art .tw-ab i{gap:2px}.tz .m-art .tw-ab i b{margin:0;padding:0 4px}.tz .m-art .tw-ab i svg{width:18px;height:18px}}
 @media (min-width:821px) and (max-width:1180px){.wx.wp-fon .wx-ct button{grid-template-columns:152px minmax(0,1fr) 54px!important;gap:10px}.wx.wp-fon .wx-ct{gap:4px 24px}.wx.wp-fon .wx-ct button>span{overflow:visible;text-overflow:clip;letter-spacing:-.015em}}
 @media (max-width:820px){.wx [data-sc="evli"]{max-height:294px!important}.wx.wp-evn .wx-ab:after{content:"";flex:0 0 8px}}
+/* capinha desenhada no dobro e reduzida: o Chrome dela tem letra mínima de 12 px, que estourava a letra pequena */
+.wx .wx-pa0{position:relative;display:block;padding:0;overflow:hidden}
+.wx .wx-pz{position:absolute;left:0;top:0;width:200%;height:200%;box-sizing:border-box;padding:24px 18px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;transform:scale(.5);transform-origin:0 0;font-size:14.8px;line-height:1.35}
+.wx .wx-pz b{font-size:18px;line-height:1.25}
 /* ---------- alinhamento, igual em todas as telas ---------- */
 .wx :is(.wx-lo2 button,.wx-vrh,.wx-au a)>svg.wx-i:last-child{justify-self:end;margin-right:-6px}.wx .wx-mais svg.wx-i{margin-right:-5px}
 .wx .wx-ab button>span,.wx .wx-ab em{line-height:24px}.wx .wx-ab em{font-variant-numeric:tabular-nums}
