@@ -1,0 +1,8 @@
+/* a capa da estante: uma folha de estudo com as próprias peças do leitor */
+function arteCapa() {
+  const l = (x, y, w, c = '#C9D0E4') => `<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="${c}"/>`, e = (k, x, y, t, g = 0) => `<g transform="translate(${x} ${y}) rotate(${g})"><svg x="${-t / 2}" y="${-t / 2}" width="${t}" height="${t}" viewBox="0 0 100 100" overflow="visible">${ELEMENTOS[k][1]}</svg></g>`;
+  const post = (k, c, x, y, w, h, g) => `<g transform="translate(${x} ${y}) rotate(${g})">${PECAS[k].d(w, h, PASTEL[c], 17, 'capa' + c)}</g>`;
+  return `<svg viewBox="0 0 560 300" overflow="visible"><g transform="translate(150 22)"><rect x="9" y="9" width="250" height="330" rx="4" fill="#0F1836"/><rect width="250" height="330" rx="4" fill="#FFFDF5"/>${l(28, 30, 120, '#1E2B4D')}
+  <rect x="25" y="54" width="198" height="16" rx="3" fill="#FFE45E"/>${l(28, 59, 192, '#6E7796')}${l(28, 81, 194)}${l(28, 103, 176)}<rect x="25" y="120" width="126" height="16" rx="3" fill="#FFB8D2"/>${l(28, 125, 120, '#6E7796')}${l(156, 125, 64)}${l(28, 147, 190)}${l(28, 169, 150)}<path d="M28 181H178" stroke="#E0202B" stroke-width="3"/>${l(28, 197, 188)}<rect x="25" y="214" width="172" height="16" rx="3" fill="#A9D8FF"/>${l(28, 219, 166, '#6E7796')}${l(28, 241, 192)}${l(28, 263, 120)}</g>
+  ${post('fitas', 'rosa', 352, 34, 126, 112, 4)}${post('pautado', 'amarelo', 40, 120, 118, 124, -5)}${post('t-washi', 'azul', 352, 196, 150, 24, -4)}${e('balanca', 416, 90, 66, 4)}${e('martelo', 498, 200, 84, 8)}${e('alfinete', 160, 44, 52, -8)}${e('estrela', 522, 78, 44, 12)}${e('lupa', 60, 74, 58, -8)}${e('marcador', 330, 262, 78, 6)}</svg>`;
+}

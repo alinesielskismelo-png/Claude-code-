@@ -1,0 +1,211 @@
+/* AS PDF · leitor: abrir, folhas na tela, zoom, busca, painel da esquerda e estante */
+const PADRAO = {
+  cores: ['#FFE45E', '#FFB8D2', '#A9D8FF', '#FFC59E'], nomes: ['', '', '', ''], iCor: 0,
+  sub: { cor: '#E0202B', esp: 1.6 }, risca: { cor: '#E0202B', esp: 1.6 },
+  texto: { fonte: 'arial', serifa: 'sans', tam: 14, neg: false, ita: false, sub: false, ris: false, al: 'left', cor: '#1E2B4D', fundo: '' },
+  traco: { cor: '#E0202B', esp: 2, estilo: 'sol', ini: false, fim: true, ponta: 'cheia' },
+  fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
+  post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag', filtro: ''
+};
+const A = { itens: [], abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), vez: 0 };
+const mesa = $('#mesa'), rolo = $('#rolo');
+const VAO = 18, celular = () => innerWidth < 760;
+
+/* ---------- avisos e janelas próprias (a página não pode usar alert) ---------- */
+let _av; function aviso(t, erro) { const e = $('#aviso'); e.textContent = t; e.className = 'on' + (erro ? ' erro' : ''); clearTimeout(_av); _av = setTimeout(() => e.className = '', erro ? 7000 : 3200); }
+function pergunta({ titulo, texto = '', campo, sim = 'Confirmar', nao = 'Cancelar', perigo }) {
+  return new Promise(ok => { const j = $('#janela'); j.innerHTML = `<form><h2>${esc(titulo)}</h2>${texto ? `<p>${esc(texto)}</p>` : ''}${campo ? `<input id="jcampo" type="${campo}" autocomplete="off" aria-label="${esc(titulo)}">` : ''}<div class="fim"><button type="button" class="b" data-n>${esc(nao)}</button><button class="b ${perigo ? 'perigo' : 'cheio'}">${esc(sim)}</button></div></form>`;
+    const fim = v => { j.close(); j.innerHTML = ''; ok(v); }; $('[data-n]', j).onclick = () => fim(null); j.oncancel = e => { e.preventDefault(); fim(null); };
+    $('form', j).onsubmit = e => { e.preventDefault(); fim(campo ? $('#jcampo').value : true); }; j.showModal(); });
+}
+
+/* ---------- guardar ---------- */
+let _tg, _gravando = Promise.resolve();
+function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = { ok: 'Guardado', indo: 'Guardando', erro: 'Não guardou' }[t]; }
+function agenda(o) { A.sujos.add(o); situacao('indo'); clearTimeout(_tg); _tg = setTimeout(grava, 450); }
+function grava() {
+  clearTimeout(_tg); const s = [...A.sujos]; A.sujos.clear(); if (!s.length) return _gravando; const id = A.id;
+  const pac = s.map(o => { const em = Date.now();
+    if (o === 'pref') return [o, { v: A.pref, em }];
+    if (o === 'estante') return [o, { itens: A.itens, abas: A.abas, em }];
+    const b = +o.slice(1); return [`m-${id}-${b}`, { a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), em }]; });
+  return _gravando = _gravando.then(() => Promise.all(pac.map(([k, v]) => Guarda.poe(k, v)))).then(r => { if (!A.sujos.size) situacao('ok'); }, e => { s.forEach(o => { if (o[0] !== 'b' || A.id === id) A.sujos.add(o); }); situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); _tg = setTimeout(grava, 5000); });
+}
+const gPref = () => agenda('pref');
+addEventListener('pagehide', grava); document.addEventListener('visibilitychange', () => document.hidden && (guardaPos(), grava()));
+
+/* ---------- abrir arquivo ---------- */
+const item = id => A.itens.find(x => x.id === id);
+let prontoOk; const pronto = new Promise(r => prontoOk = r);
+async function recebe(files) {
+  await pronto; let ult = null;
+  for (const f of files) {
+    const nome = f.name || 'Documento', ext = (nome.split('.').pop() || '').toLowerCase();
+    const tipo = f.type === 'application/pdf' || ext === 'pdf' ? 'pdf' : /^image\/(png|jpe?g|webp|gif)$/.test(f.type) ? 'img' : null;
+    if (!tipo) { aviso(/^(docx?|pptx?)$/.test(ext) ? 'Word e PowerPoint entram na próxima parte do leitor. Por enquanto, exporte como PDF.' : `Ainda não leio "${nome}". Abra um PDF ou uma imagem.`, 1); continue; }
+    const id = await digital(f), ja = item(id);
+    if (!ja) A.itens.unshift({ id, nome: nome.replace(/\.[^.]+$/, ''), tam: f.size, tipo, n: 0, em: Date.now(), aberto: Date.now(), pos: { p: 0, y: 0 }, blocos: [], q: 0 });
+    if (!await Guarda.poeArq(id, f) && f.size > 0) A.soMemoria = true;
+    ult = id;
+  }
+  if (ult) { agenda('estante'); await abre(ult); }
+}
+async function abre(id) {
+  const it = item(id); if (!it) return; guardaPos(); await grava();
+  const vez = ++A.vez, blob = await Guarda.leArq(id);
+  if (!blob) { aviso(`Escolha "${it.nome}" de novo no aparelho. Suas marcações continuam guardadas.`, 1); $('#arq').click(); return; }
+  fechaDoc(); document.body.dataset.tela = 'ler'; $('#abrindo').hidden = false; $('#abrindo b').textContent = it.nome;
+  try {
+    const d = it.tipo === 'img' ? await abreImagem(blob) : await abrePDF(blob, m => pergunta({ titulo: m ? 'Senha incorreta' : 'Este PDF tem senha', texto: m ? 'Confira e digite de novo.' : 'Digite a senha para abrir. Ela não fica guardada.', campo: 'password', sim: 'Abrir' }));
+    if (vez !== A.vez) return d.fecha();
+    const v0 = d.tipo === 'img' ? { width: d.w, height: d.h } : (await d.pag(0)).getViewport({ scale: 1 });
+    const bl = await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`)));
+    if (vez !== A.vez) return d.fecha();
+    A.id = id; A.doc = d; A.blob = blob; A.tam = Array.from({ length: d.n }, () => [v0.width, v0.height]); A.certo = new Uint8Array(d.n);
+    A.m = new Map(bl.flatMap(b => b && b.a || []).map(a => [a.id, a])); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
+    it.n = d.n; it.aberto = Date.now(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
+    A.modo = 'larg'; A.z = zoomDe('larg'); arruma(); irPara(it.pos ? it.pos.p : 0, it.pos ? it.pos.y : 0);
+    $('#abrindo').hidden = true; topo(); esquerda(); direita(); refazBt(); medidas(vez); capa(it);
+  } catch (e) { if (vez !== A.vez) return; $('#abrindo').hidden = true; casa(); const m = String(e && e.name) === 'InvalidPDFException' ? 'Este PDF está danificado e não abriu.' : /destroy|terminated/i.test(e && e.message) ? '' : 'Não consegui abrir: ' + (e && e.message || e); if (m) aviso(m, 1); }
+}
+function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.id = null; A.sel = null; A.m = new Map(); A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
+async function capa(it) {
+  if (it.capa) return; try { const c = await miniatura(0, 260); await Guarda.poe('capa-' + it.id, { v: c.toDataURL('image/jpeg', .72), em: Date.now() }); it.capa = 1; agenda('estante'); } catch (e) {}
+}
+function guardaPos() { const it = A.doc && item(A.id); if (!it) return; const a = ancora(); it.pos = { p: a.p, y: Math.round(a.y) }; it.pg = A.pag || 0; it.q = A.m.size; A.sujos.add('estante'); }
+
+/* tamanho real de cada folha, em segundo plano, sem mexer no que está na tela */
+async function medidas(vez) {
+  const doc = A.doc; if (doc.tipo !== 'pdf') return; let mudou = false;
+  for (let i = 0; i < doc.n; i++) {
+    if (vez !== A.vez) return; if (A.certo[i]) continue;
+    try { const g = await doc.pag(i); if (vez !== A.vez) return; mudou = mede(i, g) || mudou; } catch (e) {}
+    if (i % 40 === 39 || i === doc.n - 1) { if (mudou && vez === A.vez) { refaz(); mudou = false; } await new Promise(r => setTimeout(r, 30)); }
+  }
+}
+function mede(i, pg) { A.certo[i] = 1; const v = pg.getViewport({ scale: 1 }), t = A.tam[i]; if (Math.abs(t[0] - v.width) < .5 && Math.abs(t[1] - v.height) < .5) return false; A.tam[i] = [v.width, v.height]; return true; }
+
+/* ---------- disposição e zoom ---------- */
+function zoomDe(m) { if (typeof m === 'number') return m; const p = A.pag || 0, [w, h] = A.tam[p] || A.tam[0], lw = mesa.clientWidth - (celular() ? 16 : 48); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
+function arruma() {
+  let y = VAO; A.topo = A.tam.map(t => { const v = y; y += t[1] * A.z + VAO; return v; }); let mw = 0; for (const t of A.tam) if (t[0] > mw) mw = t[0];
+  A.larg = Math.max(mesa.clientWidth, mw * A.z + 24); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
+  A.f.forEach(poeFolha);
+}
+function poeFolha(F) { const [w, h] = A.tam[F.i], s = F.el.style; s.width = w * A.z + 'px'; s.height = h * A.z + 'px'; s.transform = `translate(${Math.round((A.larg - w * A.z) / 2)}px,${Math.round(A.topo[F.i])}px)`; s.setProperty('--z', A.z); s.setProperty('--scale-factor', A.z); }
+const emY = y => { let a = 0, b = A.topo.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (A.topo[m] <= y) a = m; else b = m - 1; } return a; };
+function ancora(oy = 0) { const y = mesa.scrollTop + oy, p = emY(y); return { p, y: (y - (A.topo[p] || 0)) / A.z, oy }; }
+function refaz() { const a = ancora(); arruma(); mesa.scrollTop = A.topo[a.p] + a.y * A.z; janela(); }
+function zoom(m, cx, cy) {
+  if (!A.doc) return; const r = mesa.getBoundingClientRect(), ox = cx === undefined ? mesa.clientWidth / 2 : cx - r.left, oy = cy === undefined ? mesa.clientHeight / 3 : cy - r.top;
+  const a = ancora(oy), fx = (mesa.scrollLeft + ox - A.larg / 2) / A.z; A.modo = m; A.z = lim(zoomDe(m), .2, 6); arruma();
+  mesa.scrollTop = A.topo[a.p] + a.y * A.z - oy; mesa.scrollLeft = A.larg / 2 + fx * A.z - ox; janela(); nums(); if (typeof poeSel === 'function') { poeSel(); mini(); reposNota(); }
+}
+const passoZoom = d => { const v = [.25, .33, .5, .67, .75, .9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6]; zoom(d > 0 ? v.find(x => x > A.z + .01) || 6 : [...v].reverse().find(x => x < A.z - .01) || .25); };
+function irPara(p, y = 0, folga = 0) { p = lim(p, 0, A.doc.n - 1); mesa.scrollTop = A.topo[p] + y * A.z - (y ? folga : Math.min(VAO, 12)); janela(); }
+
+/* ---------- folhas: só existem as que estão perto da tela ---------- */
+let _jr, _tr, _tp;
+function janela() {
+  if (!A.doc) return; const t = mesa.scrollTop, h = mesa.clientHeight, a = emY(t), b = emY(t + h), n = A.doc.n; A.pag = emY(t + h * .35);
+  for (let i = Math.max(0, a - 1); i <= Math.min(n - 1, b + 1); i++) if (!A.f.has(i)) novaFolha(i);
+  A.f.forEach((F, i) => { if ((i < a - 2 || i > b + 2) && !F.el.contains(document.activeElement) && !(A.arr && A.arr.p === i)) { tiraFolha(F); A.f.delete(i); } });
+  clearTimeout(_tr); _tr = setTimeout(() => { const o = [...A.f.values()].sort((x, y) => Math.abs(x.i - A.pag) - Math.abs(y.i - A.pag)); o.forEach(desenha); }, A.f.size && [...A.f.values()].some(F => F.i === A.pag && !F.z) ? 25 : 120);
+  nums();
+}
+mesa.addEventListener('scroll', () => { cancelAnimationFrame(_jr); _jr = requestAnimationFrame(janela); clearTimeout(_tp); _tp = setTimeout(() => { if (A.doc) { guardaPos(); agenda('estante'); } }, 900); }, { passive: true });
+function novaFolha(i) {
+  const el = document.createElement('div'); el.className = 'folha'; el.dataset.p = i;
+  el.innerHTML = `<div class="tela"></div><svg class="achados"></svg><svg class="marcas"></svg><div class="textLayer"></div><div class="obs"></div><div class="sobre"></div>`;
+  const F = { i, el, tela: el.children[0], ach: el.children[1], mar: el.children[2], tl: el.children[3], obs: el.children[4], sob: el.children[5], z: 0, sp: null };
+  A.f.set(i, F); rolo.append(el); poeFolha(F); desenhaMarcas(F); desenhaObs(F); if (A.sel && A.m.get(A.sel)?.p === i) poeSel(); if (A.nota && A.m.get(A.nota)?.p === i) abreNota(A.nota); return F;
+}
+function tiraFolha(F) { if (F.tarefa) F.tarefa.cancel(); if (F.tt) F.tt.cancel(); $$('canvas', F.el).forEach(c => c.width = c.height = 0); F.morta = 1; F.el.remove(); }
+async function desenha(F) {
+  if (F.morta || F.z === A.z || F.fazendo === A.z) return; const z = F.fazendo = A.z, doc = A.doc;
+  if (doc.tipo === 'img') { if (!F.z) { const im = doc.im.cloneNode(); F.tela.replaceChildren(im); F.sp = []; } F.z = z; F.fazendo = 0; return; }
+  if (F.tarefa) F.tarefa.cancel();
+  try {
+    const pg = await doc.pag(F.i); if (F.morta || z !== A.z) return;
+    if (mede(F.i, pg)) refaz();
+    let k = Math.min(devicePixelRatio || 1, 3); const [w, h] = A.tam[F.i], teto = celular() ? 9e6 : 18e6; if (w * h * z * z * k * k > teto) k = Math.sqrt(teto / (w * h * z * z));
+    const c = document.createElement('canvas'); c.width = Math.round(w * z * k); c.height = Math.round(h * z * k);
+    F.tarefa = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: pg.getViewport({ scale: z * k }) }); await F.tarefa.promise; F.tarefa = null;
+    if (F.morta) return; const v = $('canvas', F.tela); if (v) v.width = v.height = 0; F.tela.replaceChildren(c); F.z = z; F.el.classList.add('pronta');
+    if (!F.sp) await letras(F, pg);
+  } catch (e) { if (e && e.name !== 'RenderingCancelledException') { if (!F.morta && !F.erro) { F.erro = 1; F.el.classList.add('falhou'); console.error(e); } } }
+  finally { if (F.fazendo === z) F.fazendo = 0; }
+}
+async function letras(F, pg) {
+  const tc = await pg.getTextContent(); if (F.morta || F.sp) return; const divs = [];
+  F.tl.replaceChildren(); F.tt = pdfjsLib.renderTextLayer({ textContentSource: tc, container: F.tl, viewport: pg.getViewport({ scale: A.z }), textDivs: divs }); await F.tt.promise; if (F.morta) return;
+  const r = F.el.getBoundingClientRect(), z = A.z; let off = 0, k = 0; const sp = [];
+  for (const it of tc.items) { if (it.str === undefined) continue; const d = divs[k++]; if (d && d.firstChild && it.str) { const q = d.getBoundingClientRect(); sp.push({ el: d, no: d.firstChild, off, n: it.str.length, vazio: !it.str.trim(), x: (q.left - r.left) / z, y: (q.top - r.top) / z, w: q.width / z, h: q.height / z }); d.dataset.s = sp.length - 1; } off += it.str.length + (it.hasEOL ? 1 : 0); }
+  F.sp = sp; achadosNa(F);
+}
+
+/* ---------- barra de cima ---------- */
+function topo() {
+  $('#abas').innerHTML = A.abas.map(id => item(id)).filter(Boolean).map(i => `<div class="aba ${i.id === A.id ? 'on' : ''}"><button data-aba="${esc(i.id)}" title="${esc(i.nome)}">${esc(i.nome)}</button><button class="fx" data-fecha="${esc(i.id)}" aria-label="Fechar ${esc(i.nome)}">${ic('x', 16)}</button></div>`).join(''); nums();
+}
+function nums() { if (!A.doc) return; const c = $('#npag'); if (document.activeElement !== c) c.value = (A.pag || 0) + 1; $('#tpag').textContent = 'de ' + A.doc.n; $('#nz').textContent = Math.round(A.z * 100) + '%'; $('#nz').title = A.modo === 'larg' ? 'Na largura' : A.modo === 'pag' ? 'Folha inteira' : 'Zoom';
+  const v = $('.mini.on'); if (v && +v.dataset.p !== A.pag) { v.classList.remove('on'); } const m = $(`.mini[data-p="${A.pag}"]`); if (m && !m.classList.contains('on')) { m.classList.add('on'); const c = $('#esqc'), a = m.offsetTop, b = a + m.offsetHeight; if (a < c.scrollTop || b > c.scrollTop + c.clientHeight) c.scrollTop = a - c.clientHeight / 2 + m.offsetHeight / 2; } }
+
+/* ---------- painel da esquerda: páginas, sumário, marcações, busca ---------- */
+let _io;
+async function miniatura(i, larg) {
+  const [w, h] = A.tam[i]; const c = document.createElement('canvas'), k = larg / w; c.width = larg; c.height = Math.round(h * k); const x = c.getContext('2d', { alpha: false });
+  if (A.doc.tipo === 'img') x.drawImage(A.doc.im, 0, 0, c.width, c.height); else { const pg = await A.doc.pag(i); await pg.render({ canvasContext: x, viewport: pg.getViewport({ scale: larg / pg.getViewport({ scale: 1 }).width }) }).promise; } return c;
+}
+let _fila = Promise.resolve();
+function esquerda() {
+  document.body.classList.toggle('semEsq', !A.pref.esq); if (!A.doc) return; const aba = A.busca ? 'busca' : A.pref.abaEsq, c = $('#esqc'); $$('#esqt button').forEach(b => b.setAttribute('aria-selected', b.dataset.esq === aba)); if (_io) _io.disconnect(); if (!A.pref.esq) return; c.dataset.v = aba;
+  if (aba === 'pag') {
+    c.innerHTML = A.tam.map((t, i) => `<button class="mini ${i === A.pag ? 'on' : ''}" data-p="${i}" aria-label="Página ${i + 1}"><i style="aspect-ratio:${N(t[0])}/${N(t[1])}"></i><span>${i + 1}</span></button>`).join('');
+    _io = new IntersectionObserver(es => es.forEach(e => { const b = e.target, q = b.firstChild; if (!e.isIntersecting) { const v = q.firstChild; if (v) { v.width = 0; v.remove(); } b.vis = 0; return; } b.vis = 1; const vez = A.vez;
+      _fila = _fila.then(async () => { if (!b.vis || !b.isConnected || q.firstChild || vez !== A.vez) return; try { const k = await miniatura(+b.dataset.p, 260); if (b.vis && b.isConnected) q.replaceChildren(k); } catch (x) {} }); }), { root: c, rootMargin: '250px' });
+    $$('.mini', c).forEach(b => _io.observe(b)); nums();
+  } else if (aba === 'sum') {
+    c.innerHTML = '<p class="vazio">Lendo o sumário…</p>'; const vez = A.vez; A.doc.sumario().then(s => { if (vez !== A.vez || c.dataset.v !== 'sum') return; A.sum = []; const li = (l, n) => l.map(x => { const k = A.sum.push(x.dest) - 1; return `<button class="cap" data-sum="${k}" style="padding-left:${12 + n * 14}px">${esc(x.title)}</button>` + (x.items && x.items.length && n < 4 ? li(x.items, n + 1) : ''); }).join('');
+      c.innerHTML = s && s.length ? li(s, 0) : '<p class="vazio">Este arquivo veio sem sumário. Use a busca ou as páginas para se localizar.</p>'; });
+  } else if (aba === 'mar') listaMarcas(c); else listaBusca(c);
+}
+const ROT = { marca: 'Destaque', sub: 'Sublinhado', risca: 'Riscado', texto: 'Texto', nota: 'Comentário', post: 'Post-it', traco: 'Traço', fig: 'Figura', elem: 'Elemento' };
+const puro = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<br>/g, ' '), 'text/html'); return d.body.textContent.trim(); };
+function listaMarcas(c) {
+  const todas = [...A.m.values()], fs = A.pref.filtro, y = a => a.r ? a.r[0][1] : a.t === 'traco' ? Math.min(a.y1, a.y2) : a.y;
+  const cores = [...new Set(todas.filter(a => a.t === 'marca').map(a => a.cor))].slice(0, 8), tp = [['', 'Todas'], ['nota', 'Comentários'], ['txt', 'Textos e post-its'], ['linha', 'Sublinhados e riscados']];
+  const v = todas.filter(a => !fs || (fs[0] === '#' ? a.t === 'marca' && a.cor === fs : fs === 'nota' ? a.t === 'nota' : fs === 'txt' ? a.t === 'texto' || a.t === 'post' : a.t === 'sub' || a.t === 'risca')).sort((a, b) => a.p - b.p || y(a) - y(b));
+  let p = -1; c.innerHTML = `<div class="filtros">${tp.map(([k, n]) => `<button data-filtro="${k}" aria-pressed="${fs === k}">${n}</button>`).join('')}${cores.map(k => { const i = A.pref.cores.indexOf(k), n = i >= 0 && A.pref.nomes[i] || 'Destaques desta cor'; return `<button class="fc" data-filtro="${esc(k)}" aria-pressed="${fs === k}" title="${esc(n)}" aria-label="${esc(n)}"><i style="background:${corOk(k, '#fff')}"></i></button>`; }).join('')}</div>` +
+    (v.length ? v.slice(0, 600).map(a => { const t = a.txt || (a.t === 'nota' ? a.html || 'Comentário vazio' : puro(a.html)) || (a.t === 'elem' ? ELEMENTOS[a.k]?.[0] : a.t === 'fig' ? FIGURAS[a.k]?.nome : ''); const s = a.p !== p ? `<h3>Página ${(p = a.p) + 1}</h3>` : ''; return s + `<button class="mk" data-vai="${esc(a.id)}"><i style="background:${corOk(a.t === 'post' ? PASTEL[a.cor]?.m : a.cor, '#C9D0E4')}"></i><span><b>${ROT[a.t]}</b>${t ? esc(t.slice(0, 160)) : ''}</span></button>`; }).join('') : `<p class="vazio">${todas.length ? 'Nada com esse filtro.' : 'Tudo o que você destacar, escrever ou comentar aparece aqui, em ordem de página.'}</p>`);
+}
+
+/* ---------- busca, sem diferenciar acento nem maiúscula ---------- */
+async function textoDe(i) { if (A.texto.has(i)) return A.texto.get(i); const tc = await (await A.doc.pag(i)).getTextContent(); const s = tc.items.filter(x => x.str !== undefined).map(x => x.str + (x.hasEOL ? '\n' : '')).join(''); const v = { s, c: chao(s) }; if (A.texto.size < 1500) A.texto.set(i, v); return v; }
+async function busca(q) {
+  q = chao(q.trim()).replace(/ +/g, ' '); if (!A.doc) return; if (q.length < 2) { A.busca = null; A.f.forEach(achadosNa); esquerda(); return; }
+  const b = A.busca = { q, r: [], i: -1, lidas: 0, fim: false }, vez = A.vez; if (!A.pref.esq && !celular()) A.pref.esq = true; esquerda(); if (A.doc.tipo !== 'pdf') { b.fim = true; return listaBusca(); }
+  let com = 0; for (let i = 0; i < A.doc.n; i++) { if (A.busca !== b || vez !== A.vez) return; let t; try { t = await textoDe(i); } catch (e) { continue; } if (t.c.trim()) com++; let p = -1; while ((p = t.c.indexOf(q, p + 1)) >= 0 && b.r.length < 3000) b.r.push({ p: i, o: p, a: t.s.slice(Math.max(0, p - 34), p), m: t.s.slice(p, p + q.length), d: t.s.slice(p + q.length, p + q.length + 60) }); b.lidas = i + 1; if (i % 25 === 24) { listaBusca(); A.f.forEach(achadosNa); await new Promise(r => setTimeout(r)); } }
+  b.fim = true; b.semTexto = !com; listaBusca(); A.f.forEach(achadosNa); if (b.r.length && b.i < 0) vaiAchado(Math.max(0, b.r.findIndex(x => x.p >= A.pag)));
+}
+function listaBusca(c = $('#esqc')) {
+  const b = A.busca; if (!b || !A.pref.esq) return; const s = c.scrollTop; const n = b.r.length;
+  c.innerHTML = `<div class="achou"><b>${n ? `${n} ${n === 1 ? 'resultado' : 'resultados'}` : b.fim ? 'Nada encontrado' : 'Procurando…'}</b>${b.fim ? '' : `<span>página ${b.lidas} de ${A.doc.n}</span>`}</div>` + (b.fim && !n ? `<p class="vazio">${b.semTexto || A.doc.tipo === 'img' ? 'Este arquivo é digitalizado, só imagem, então não há texto para buscar.' : 'Tente uma palavra só, ou um pedaço dela.'}</p>` : '') +
+    b.r.slice(0, 400).map((x, i) => `<button class="res ${i === b.i ? 'on' : ''}" data-achado="${i}"><b>Página ${x.p + 1}</b><span>${esc(x.a.replace(/^\S*\s/, ''))}<mark>${esc(x.m)}</mark>${esc(x.d.length < 60 ? x.d : x.d.replace(/\s\S*$/, '') + '…')}</span></button>`).join(''); c.scrollTop = s;
+}
+function trecho(F, a, b) { const rs = []; for (const s of F.sp || []) { if (s.off >= b || s.off + s.n <= a || s.vazio) continue; const r = pedaco(F, s, Math.max(0, a - s.off), Math.min(s.n, b - s.off)); if (r) rs.push(r); } return junta(rs); }
+function achadosNa(F) { if (!F.sp) return; const b = A.busca; F.ach.innerHTML = !b ? '' : b.r.map((x, i) => x.p !== F.i ? '' : trecho(F, x.o, x.o + b.q.length).map(r => `<rect class="${i === b.i ? 'on' : ''}" x="${N(r[0] * 1)}" y="${N(r[1])}" width="${N(r[2])}" height="${N(r[3])}" rx="1.500"/>`).join('')).join(''); caixa(F, F.ach); if (b && b.vai === F.i) { b.vai = -1; const o = $('.on', F.ach); if (o) { const y = +o.getAttribute('y'); irPara(F.i, y, mesa.clientHeight * .35); } } }
+function vaiAchado(i) { const b = A.busca; if (!b || !b.r.length) return; b.i = (i + b.r.length) % b.r.length; const x = b.r[b.i], F = A.f.get(x.p); if (F && F.sp) { b.vai = F.i; A.f.forEach(achadosNa); } else { b.vai = x.p; irPara(x.p); A.f.forEach(achadosNa); } $$('.res').forEach((e, k) => e.classList.toggle('on', k === b.i)); const e = $('.res.on'); if (e) e.scrollIntoView({ block: 'nearest' }); $('#quais').textContent = `${b.i + 1} de ${b.r.length}`; }
+const caixa = (F, svg) => svg.setAttribute('viewBox', `0 0 ${A.tam[F.i][0]} ${A.tam[F.i][1]}`);
+
+/* ---------- estante ---------- */
+const quando = t => { const d = new Date(t), h = new Date(), dias = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : dias < 7 ? `há ${dias} dias` : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
+const peso = b => b > 1048576 ? (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: b > 1e7 ? 0 : 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+async function casa() {
+  guardaPos(); await grava(); ++A.vez; fechaDoc(); document.body.dataset.tela = 'casa'; topo(); const q = chao($('#bcasa')?.value || ''), l = [...A.itens].sort((a, b) => b.aberto - a.aberto), v = l.filter(i => !q || chao(i.nome).includes(q)), u = l[0];
+  const pct = i => i.n ? Math.round(100 * ((i.pg || 0) + 1) / i.n) : 0, marc = i => i.q ? `${i.q} ${i.q === 1 ? 'marcação' : 'marcações'}` : 'sem marcações';
+  $('#continua').innerHTML = u ? `<button class="cont" data-abre="${esc(u.id)}"><span class="cp" data-capa="${esc(u.id)}"></span><span class="ct"><em>Continuar lendo</em><b>${esc(u.nome)}</b><span>Página ${(u.pg || 0) + 1} de ${u.n}</span><i class="pr"><i style="width:${pct(u)}%"></i></i></span></button>` : '';
+  $('#docs').innerHTML = v.map(i => `<article><button class="doc" data-abre="${esc(i.id)}"><span class="cp" data-capa="${esc(i.id)}"></span><b>${esc(i.nome)}</b><span>${i.n} ${i.n === 1 ? 'página' : 'páginas'}, ${marc(i)}</span><span>Aberto ${quando(i.aberto)}, ${peso(i.tam)}</span></button><button class="tira" data-exclui="${esc(i.id)}" aria-label="Excluir ${esc(i.nome)}" title="Excluir">${ic('lixo', 18)}</button></article>`).join('');
+  $('#semdoc').hidden = !!l.length; $('#cabdocs').hidden = !l.length; $('#nadocs').hidden = !(l.length && !v.length);
+  $$('[data-capa]').forEach(async e => { const c = await Guarda.leMelhor('capa-' + e.dataset.capa); if (c && /^data:image\/jpeg;base64,/.test(c.v)) { const im = new Image(); im.src = c.v; im.alt = ''; e.append(im); } });
+}
