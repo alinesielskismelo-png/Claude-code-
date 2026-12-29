@@ -1,0 +1,30 @@
+<!--TCC:INICIO-->
+<script>
+/* Página do TCC. O pacote (estilos, dados e funções) fica guardado nos dados do Painel, compactado, em
+   db:tccpacote/<versao>-1..n. Aqui fica só quem abre: junta as partes, confere, descompacta e põe na página. */
+(function(){
+var V="__V__",N=__N__,SHA="__SHA__",aqui=document.currentScript;
+async function abre(){
+  var db=await window.claude.use("db"),t="",i,d;
+  for(i=1;i<=N;i++){d=await db.doc("tccpacote/"+V+"-"+i).get();if(!d.exists)throw new Error("falta a parte "+i);t+=d.data().p}
+  var b=Uint8Array.from(atob(t),function(c){return c.charCodeAt(0)});
+  if(window.crypto&&crypto.subtle){var h=new Uint8Array(await crypto.subtle.digest("SHA-256",b)),s="";h.forEach(function(x){s+=x.toString(16).padStart(2,"0")});if(s!==SHA)throw new Error("pacote diferente do esperado")}
+  var html=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  var re=/<(style|script)([^>]*)>([\s\S]*?)<\/\1>/g,m,e,id;
+  while((m=re.exec(html))){e=document.createElement(m[1]);if((id=/id="([^"]+)"/.exec(m[2])))e.id=id[1];e.textContent=m[3];aqui.parentNode.insertBefore(e,aqui)}
+  if(!document.getElementById("view-tcc"))throw new Error("a página não foi montada");
+}
+abre().catch(function(e){
+  console.error("TCC:",e);
+  var ref=document.querySelector('#nav a[data-page="pesquisa"]'),main=document.querySelector("main");if(!ref||!main||document.getElementById("view-tcc"))return;
+  var a=ref.cloneNode(true),p=document.createElement("section");
+  a.dataset.page="tcc";a.setAttribute("href","#tcc");a.removeAttribute("id");a.removeAttribute("aria-current");
+  var w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),k;while((k=w.nextNode()))if(k.nodeValue.trim()==="Pesquisa")k.nodeValue="TCC";
+  p.className="page";p.id="view-tcc";p.hidden=true;p.style.padding="40px 24px";p.textContent="A página do TCC não abriu. Recarregue o Painel. Se continuar assim, avise o Claude na conversa do TCC.";
+  main.appendChild(p);ref.insertAdjacentElement("afterend",a);
+  function ap(){if(location.hash.slice(1).split("/")[0]!=="tcc"){p.hidden=true;return}document.querySelectorAll("main > .page").forEach(function(v){v.hidden=v!==p})}
+  addEventListener("hashchange",function(){setTimeout(ap,0)});setTimeout(ap,0);
+});
+})();
+</script>
+<!--TCC:FIM-->
