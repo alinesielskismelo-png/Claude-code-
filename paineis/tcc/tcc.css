@@ -223,7 +223,7 @@
 /* ---------- cores lisas e desenho em quadro próprio ---------- */
 /* um só vinho em todas as partes; a Visão geral guarda o tom da folha de rosto */
 .tc-mast:not(.m-ver){--fu:#5A1026}
-.tc-ar.ph,.tc-ar.ph *{fill:currentColor!important;stroke:none!important}
+.tc-ar.tc-fos,.tc-ar.tc-fos *{fill:currentColor!important;stroke:none!important}
 .tc-qd{display:flex;gap:12px;flex:none}.tc-qd span{width:92px;height:92px;border-radius:20px;display:grid;place-items:center;color:#FFFDF9;background:#ffffff1f}.tz .tc-qd .tc-ar{position:static!important;width:58px!important;height:58px!important}
 .tc-qd .k-balanca{background:#1D3F82}.tc-qd .k-cerebro{background:#9E1B32}
 .tc-comp{background:#5A1026;border-radius:18px;padding:20px 0;display:grid;place-items:center}

@@ -194,7 +194,7 @@ P.lei=function(){var q=norm(U.lq),D=docs().filter(function(d){return d.m==='p'||
 P.art=function(){return window.TCC_MAPA.pagina()};
 
 /* ---------- desenhos ---------- */
-function arte(k,c){var a=(window.TC_ARTE||{})[k];return a?'<svg class="tc-ar'+(a[2]?' ph':'')+' '+(c||'')+'" viewBox="'+a[0]+'" aria-hidden="true">'+a[1]+'</svg>':''}
+function arte(k,c){var a=(window.TC_ARTE||{})[k];return a?'<svg class="tc-ar'+(a[2]?' tc-fos':'')+' '+(c||'')+'" viewBox="'+a[0]+'" aria-hidden="true">'+a[1]+'</svg>':''}
 var ART={fon:['balanca','cerebro']},FUN={ver:['cer','dna'],lei:['dna'],esc:['cer','dna'],vrs:['cer','dna'],fon:['cer','dna'],ori:['cer','dna'],cor:['cer','dna'],tar:['cer','dna'],evn:['cer','dna']};
 
 /* ---------- escrita: capítulos ---------- */
