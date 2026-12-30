@@ -78,6 +78,7 @@ css += "@media (hover:none){.cf-zx{opacity:.92;transform:none;width:26px;height:
 css += ".sheet:has(.ps-studio){width:min(1180px,calc(100vw - 40px))!important;max-width:none!important}.ps-studio{grid-template-columns:minmax(0,400px) minmax(0,1fr)!important;gap:22px!important}.pick.ps-pick{max-height:min(66vh,660px)!important;gap:10px!important}.pick.ps-pick[data-tam=p]{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))!important}.pick.ps-pick[data-tam=m]{grid-template-columns:repeat(auto-fill,minmax(152px,1fr))!important}.pick.ps-pick[data-tam=g]{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}.kthumbs{flex-wrap:wrap;gap:6px!important}.kthumbs img{width:60px!important;height:60px!important;border-radius:9px!important}\n"
 # correções de 30/12/2026: larguras do zoom de 125% e capas em proporção (vai cru, fora do parser)
 css += open(os.path.join(D, "correcoes-3012.css")).read()
+css += open(os.path.join(D, "pagina-v10.css")).read()
 # overlays: tela cheia dentro do Painel
 css = css.replace("inset:40px 0 0 0", "inset:0").replace("top:40px;right:0", "top:0;right:0")
 js = open(os.path.join(D, "cf.js")).read()
