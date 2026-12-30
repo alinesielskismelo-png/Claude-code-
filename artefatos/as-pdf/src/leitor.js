@@ -21,7 +21,7 @@ function pergunta({ titulo, texto = '', campo, rotulo, valor = '', sim = 'Confir
 
 /* ---------- guardar ---------- */
 let _tg, _gravando = Promise.resolve();
-function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = { ok: 'Guardado', indo: 'Guardando', erro: 'Não guardou' }[t]; }
+function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = t === 'erro' ? 'Não guardou' : ''; }
 function agenda(o) { A.sujos.add(o); situacao('indo'); clearTimeout(_tg); _tg = setTimeout(grava, 450); }
 function grava() {
   clearTimeout(_tg); const s = [...A.sujos]; A.sujos.clear(); if (!s.length) return _gravando; const id = A.id;

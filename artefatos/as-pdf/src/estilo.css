@@ -146,6 +146,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 /* painel da direita */
 #dir>header{display:flex;align-items:center;gap:8px;padding:12px 10px 8px 18px;flex:none}
 #dir h2{font-size:18px;line-height:1.2;color:var(--tit);flex:1;letter-spacing:-.01em}
+#dir #sit:not([data-s=erro]){display:none}#dir [data-dirfecha]{margin-left:auto}
 #sit{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub)}
 #sit i{width:8px;height:8px;border-radius:50%;background:var(--ok)}#sit[data-s=indo] i{background:var(--nv3)}#sit[data-s=erro]{color:var(--err)}#sit[data-s=erro] i{background:var(--err)}
 #dir .ci:hover{background:var(--nv2)}

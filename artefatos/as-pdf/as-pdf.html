@@ -155,6 +155,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 /* painel da direita */
 #dir>header{display:flex;align-items:center;gap:8px;padding:12px 10px 8px 18px;flex:none}
 #dir h2{font-size:18px;line-height:1.2;color:var(--tit);flex:1;letter-spacing:-.01em}
+#dir #sit:not([data-s=erro]){display:none}#dir [data-dirfecha]{margin-left:auto}
 #sit{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub)}
 #sit i{width:8px;height:8px;border-radius:50%;background:var(--ok)}#sit[data-s=indo] i{background:var(--nv3)}#sit[data-s=erro]{color:var(--err)}#sit[data-s=erro] i{background:var(--err)}
 #dir .ci:hover{background:var(--nv2)}
@@ -290,7 +291,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 <main id="ler" class="so-ler">
   <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag" data-ic="paginas"><span>Páginas</span></button><button role="tab" data-esq="sum" data-ic="sumario"><span>Sumário</span></button><button role="tab" data-esq="mar" data-ic="estrela"><span>Salvos</span></button></div><div id="esqc"></div></aside>
   <div id="mesa" tabindex="-1"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div>
-  <aside id="dir"><header><h2 id="dirt"></h2><span id="sit" data-s="ok"><i></i><span>Guardado</span></span><button class="ci" data-dirfecha data-ic="x" data-t="18" aria-label="Fechar opções"></button></header><div id="dirc"></div></aside>
+  <aside id="dir"><header><h2 id="dirt"></h2><span id="sit" data-s="ok" role="alert"><i></i><span></span></span><button class="ci" data-dirfecha data-ic="x" data-t="18" aria-label="Fechar opções"></button></header><div id="dirc"></div></aside>
 </main>
 <main id="casa">
   <section id="capa"><div class="dentro"><div class="tit"><h1>Meu leitor, <i>do meu jeito</i></h1><p>Solte um PDF ou uma imagem em qualquer lugar da tela.</p><button class="b claro" data-arq data-ic="pasta">Abrir arquivo</button></div><div id="arte" aria-hidden="true"></div></div></section>
@@ -615,7 +616,7 @@ function pergunta({ titulo, texto = '', campo, rotulo, valor = '', sim = 'Confir
 
 /* ---------- guardar ---------- */
 let _tg, _gravando = Promise.resolve();
-function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = { ok: 'Guardado', indo: 'Guardando', erro: 'Não guardou' }[t]; }
+function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = t === 'erro' ? 'Não guardou' : ''; }
 function agenda(o) { A.sujos.add(o); situacao('indo'); clearTimeout(_tg); _tg = setTimeout(grava, 450); }
 function grava() {
   clearTimeout(_tg); const s = [...A.sujos]; A.sujos.clear(); if (!s.length) return _gravando; const id = A.id;
