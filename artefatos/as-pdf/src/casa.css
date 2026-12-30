@@ -15,11 +15,11 @@ body[data-tela=casa] #cima{display:none}
 #predio{position:relative;flex:1;display:grid;grid-template-columns:216px minmax(0,1fr);min-height:0}
 
 /* lateral: o céu */
-#nav{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:26px 0 8px 28px}
-#nav .nv{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 24px;border-radius:14px;text-align:left;font-size:16px;font-weight:500;color:#E3E7F5}
+#nav{display:flex;flex-direction:column;gap:6px;padding:26px 28px 8px}
+#nav .nv{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 0 0 30px;border-radius:14px;text-align:left;font-size:16px;font-weight:500;color:#E3E7F5}
 #nav .nv .ic{color:#F7A8C8}
 #nav .nv:hover{background:var(--ceu2)}#nav .nv[aria-current=page]{background:#EEE6DB;color:var(--tit);font-weight:650}#nav .nv[aria-current=page] .ic{color:var(--mag)}
-#nav .nv:last-child{position:relative;margin-top:21px}#nav .nv:last-child::before{content:'';position:absolute;left:0;width:160px;top:-14px;height:1px;background:#4B589A}
+#nav .nv:last-child{position:relative;margin-top:21px}#nav .nv:last-child::before{content:'';position:absolute;left:0;right:0;top:-14px;height:1px;background:#4B589A}
 #casa :focus-visible{outline-color:var(--mag)}#casa :is(#nav,#faixa,.ceu1) :focus-visible{outline-color:#FFB8D2}
 
 /* palco: o papel, encaixado no céu */
@@ -171,7 +171,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
 @media(max-width:1240px) and (min-width:760px){.fer button,.etq6 button{gap:8px;padding:0 8px 0 10px;font-size:15px}.etq6 .df{margin:0 -3px 0 -5px}.etq6 span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2}}
 @media(max-width:959px) and (min-width:760px){.bento{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:20px}}
 @media(max-width:1240px) and (min-width:760px){.mural{grid-auto-columns:calc((100% - 16px)/2)}.mfila{grid-template-columns:repeat(3,1fr)}.mfila>:nth-child(4){display:none}}
-@media(max-width:1020px) and (min-width:760px){#bcasasair .lg1{display:none}#bcasasair .lg2{display:block}#predio{grid-template-columns:196px minmax(0,1fr)}#nav{padding:22px 0 8px 18px}#nav .nv{padding:0 20px}.duas{grid-template-columns:236px minmax(0,1fr);gap:20px}.alto .so2{width:40px;padding:0!important}.alto .so2 span{display:none}.bento{gap:20px}}
+@media(max-width:1020px) and (min-width:760px){#bcasasair .lg1{display:none}#bcasasair .lg2{display:block}#predio{grid-template-columns:196px minmax(0,1fr)}#nav{padding:22px 18px 8px}.duas{grid-template-columns:236px minmax(0,1fr);gap:20px}.alto .so2{width:40px;padding:0!important}.alto .so2 span{display:none}.bento{gap:20px}}
 @media(max-width:759px){
  #bcasasair{padding:8px 6px}#bcasasair .lg1{display:none}#bcasasair .lg2{display:block}
  #faixa{height:78px;padding:0 16px;gap:14px}#logocasa{height:32px}#lbusca{height:44px;flex:0 1 178px;padding:0 12px}
