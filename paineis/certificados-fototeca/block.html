@@ -1546,9 +1546,9 @@ html:has(#nav) body:has(.cf-cq-jn){overflow:hidden}
 
 .cf-root .cf-kxr .cf-kround.cf-on svg{fill:currentColor}
 /* aviso no pé da tela */
-.cf-cqav{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9200;display:flex;align-items:center;gap:18px;min-height:48px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 20px;border-radius:12px;background:#0F1743;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 18px 40px -14px rgba(14,20,58,.7);color:#FFFCF5;font-family:Inter,sans-serif;font-size:15px;line-height:20px;font-weight:500;animation:cfav .18s ease-out}
+.cf-cqav{position:fixed;left:16px;right:16px;bottom:24px;margin:0 auto;width:fit-content;z-index:9200;display:flex;align-items:center;gap:18px;min-height:48px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 20px;border-radius:12px;background:#0F1743;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 18px 40px -14px rgba(14,20,58,.7);color:#FFFCF5;font-family:Inter,sans-serif;font-size:15px;line-height:20px;font-weight:500;animation:cfav .18s ease-out}
 .cf-cqav button{appearance:none;border:0;background:none;padding:8px 0;color:#F7B4CF;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
-@keyframes cfav{from{opacity:0;transform:translate(-50%,8px)}}
+@keyframes cfav{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.cf-cq *,.cf-cqav{animation:none!important;transition:none!important}}
 @media (min-width:761px) and (max-height:560px){.cf-root .cf-cq-jn{grid-template-rows:56px minmax(0,1fr) 64px}.cf-cq-jc{padding-block:18px;gap:14px}.cf-cq-fg{gap:11px 14px}.cf-cq-fd{gap:4px}.cf-cq-pv{padding-block:20px}.cf-root .cf-cq-pvi .cf-kpic{max-height:170px}.cf-cq-pvi{margin-bottom:14px}}
 /* certificado aberto em tela baixa (zoom de 125%): respiro igual entre os blocos */
@@ -1559,6 +1559,16 @@ html:has(#nav) body:has(.cf-cq-jn){overflow:hidden}
 .cf-kx .cf-kxb .cf-emi{margin-top:4px;line-height:20px}
 .cf-kx .cf-kxf div,.cf-kx .cf-kxf div:first-child{padding-block:8px;gap:2px}
 }
+
+/* aviso com uma janela aberta: aparece em cima, sem tampar os botões dela */
+body:has(.cf-cq-jn) .cf-cqav{bottom:auto;top:16px}
+body:has(.cf-kx) .cf-cqav{bottom:76px}
+@media (min-width:761px){body:has(.cf-kx) .cf-cqav{right:50%;bottom:92px}}
+/* nome de uma palavra só, maior que o espaço: reticências no cartão e quebra na janela */
+.cf-cq-ti b,.cf-cq-bd h3,.cf-cq-in h2,.cf-cq-in p{text-overflow:ellipsis}
+.cf-kx .cf-kxb h2,.cf-kx .cf-emi,.cf-cq-pv b,.cf-cq-pv span,.cf-cq-aq b{overflow-wrap:anywhere}
+@media (max-width:480px){.cf-root .cf-cq .cf-cq-lp{font-size:14px;gap:5px;padding:0}}
+.cf-cq-fi,.cf-cq-card{grid-template-columns:minmax(0,1fr)}
 
 </style>
 <script id="cf-script">
@@ -1772,6 +1782,8 @@ function quebraFolha(t, fonte, larg, max){
     const o2 = []; let m = ""; String(t).trim().split(/\s+/).forEach(p => { const n = m ? m + " " + p : p; if (m && cx.measureText(n).width > w) { o2.push(m); m = p; } else m = n; }); o2.push(m);
     if (o2.length > out.length) break; out.splice(0, out.length, ...o2);
   }
+  /* palavra sozinha maior que a folha: termina em reticências, sem passar da moldura */
+  for (let i = 0; i < out.length; i++) if (cx.measureText(out[i]).width > larg * 1.08) { let p = out[i].replace(/…$/, ""); while (p.length > 3 && cx.measureText(p + "…").width > larg) p = p.slice(0, -1); out[i] = p + "…"; }
   if (out.length > max) { out.length = max; out[max-1] = out[max-1].replace(/[\s,.;:]+$/, "") + "…"; }
   return out;
 }
@@ -1805,6 +1817,7 @@ function pic(c){
 }
 const tagCat = c => { const k = CAT[c.cat] || CAT.ou; return `<span class="tag" style="--c:${k.c};--bgc:${k.bg}"><i class="d"></i>${k.s}</span>`; };
 const tagPuc = c => c.puc ? '<span class="tag puc">PUC-GO</span>' : "";
+const horasBr = h => String(h).replace(".", ",");
 const ftype = c => c.arquivo ? (c.arquivo.tipo === "img" ? (/png$/i.test(c.arquivo.nome||"") ? "PNG" : "JPG") : "PDF") : "—";
 function memc(c){
   const f = certFotos(c).length, n = (c.notas || []).length;
@@ -1833,7 +1846,7 @@ function cc(c, mini){
       <div class="cq-pic">${pic(c)}</div><i class="cq-fa" style="background:${PCOR[k][0]}" title="${CAT[k].s}"></i>
       ${mini ? `<div class="cq-ti"><b>${titC(c)}</b></div><small>${br(c.data) || "Sem data"}</small>`
       : `<div class="cq-bd"><h3>${titC(c)}</h3><button class="cq-pin ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button></div>
-      <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span>${c.horas ? `<i></i><span>${c.horas} ${Number(c.horas) === 1 ? "hora" : "horas"}</span>` : ""}</div>
+      <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span>${c.horas ? `<i></i><span>${horasBr(c.horas)} ${Number(c.horas) === 1 ? "hora" : "horas"}</span>` : ""}</div>
       <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? "" : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}</div>`}</article>`;
 }
 /* destaque: faixa com a data e a carga horária, cada uma em uma linha; o que não foi preenchido não aparece */
@@ -1981,7 +1994,7 @@ function drawer(){
           <div class="kxhd"><div class="kxk">${esc(c.tipoDoc || k.k)}</div>
           <h2>${titC(c)}</h2>
           <p class="emi">${emiC(c)}</p></div>
-          <dl class="kxf"><div><dt>Emitido em</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
+          <dl class="kxf"><div><dt>Emitido em</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? horasBr(c.horas) + (Number(c.horas) === 1 ? " hora" : " horas") : "—"}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
           <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Conta como atividade complementar</small></span></button>
             ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol!=="sim"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
 `}
@@ -2032,7 +2045,7 @@ function janela(u){
     : ed ? `<button class="cq-b ex" data-act="excluirCert">${I.trash}Excluir</button><span></span><button class="cq-b" data-act="jnFechar">Cancelar</button><button class="cq-b n" data-act="salvarEdit" ${u.busy || u.salvando ? "disabled" : ""}>${u.salvando ? "Salvando…" : "Salvar"}</button>`
     : `<button class="cq-b" data-act="${u.step > 1 ? "upVoltar" : "jnFechar"}">${u.step > 1 ? "Voltar" : "Cancelar"}</button><span></span>${u.step < 3 ? `<button class="cq-b n" data-act="upSeguir" ${u.step === 1 && (!d.arquivo || u.busy) ? "disabled" : ""}>${u.dup ? "Continuar mesmo assim" : "Continuar"}</button>` : `<button class="cq-b n" data-act="upSalvar" ${u.salvando ? "disabled" : ""}>${u.salvando ? "Salvando…" : "Salvar certificado"}</button>`}`;
   const vz = !d.arquivo && !d.titulo;
-  const linhaPv = [br(d.data), Number(d.horas) ? d.horas + " h" : ""].filter(Boolean).join(" · ");
+  const linhaPv = [br(d.data), Number(d.horas) ? horasBr(d.horas) + " h" : ""].filter(Boolean).join(" · ");
   return `<div class="dim" data-act="jnFechar"></div><div class="modal cq-md"><div class="cq cq-jn ${ed ? "ed" : "p" + u.step}" role="dialog" aria-modal="true" aria-label="${ed ? "Editar" : "Subir"} certificado" tabindex="-1">
     <header class="cq-jh">${cab}<button class="cq-rd" data-act="jnFechar" title="Fechar" aria-label="Fechar">${I.x}</button></header>
     <aside class="cq-pv"><div class="cq-pvi">${vz ? `<span class="cq-oco">${I.award}</span>` : pic(d)}</div><b data-pv="titulo">${titC({ titulo:d.titulo || "Seu certificado" })}</b><span data-pv="emissor">${d.emissor ? emiC(d) : ""}</span><span data-pv="linha">${linhaPv}</span></aside>
@@ -2046,7 +2059,7 @@ function digitou(t){
   if (u.erros && u.erros[t.dataset.f]) { delete u.erros[t.dataset.f]; const l = t.closest("label"); l.classList.remove("cf-ruim"); const e = l.querySelector("em"); if (e) e.remove(); }
   const pv = (k, v) => { const n = $(`[data-pv="${k}"]`, root.cert); if (n) n.textContent = v; };
   pv("titulo", (u.d.titulo || "Seu certificado").replace(/ [-–—] /g, "\u00a0– ")); pv("emissor", (u.d.emissor || "").replace(/ [-–—] /g, " – "));
-  pv("linha", [br(u.d.data), Number(u.d.horas) ? u.d.horas + " h" : ""].filter(Boolean).join(" · "));
+  pv("linha", [br(u.d.data), Number(u.d.horas) ? horasBr(u.d.horas) + " h" : ""].filter(Boolean).join(" · "));
 }
 function conferir(u){
   const e = {}, a = yearOf(u.d.data);
@@ -2074,14 +2087,17 @@ async function receberArquivo(file){
     const ehPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
     const blob = ehPdf ? file : await shrink(file, 2400);
     if (blob.size > 4*1024*1024) throw Object.assign(new Error("grande"), { code:"too_large" });
+    /* a imagem vem antes: PDF que não abre é avisado aqui, sem guardar nada pela metade */
+    const cp = ehPdf ? await capaDoPdf(file) : null;
+    if (ehPdf && !cp) throw Object.assign(new Error("capa"), { aviso:capaErro });
     const r = await AS.upload(blob);
     const a = { id:r.id, tipo:ehPdf ? "pdf" : "img", nome:file.name, tam:blob.size, capa:null, cw:null, ch:null };
-    if (ehPdf) { const cp = await capaDoPdf(file); if (cp) Object.assign(a, cp); }
+    if (cp) Object.assign(a, cp);
     else { try { const bm = await createImageBitmap(blob); a.cw = bm.width; a.ch = bm.height; bm.close && bm.close(); } catch (x) {} }
     if (!ed0 && u.step === 1) { u.step = 2; U.formZero = true; }
     u.d.arquivo = a; u.sujo = true; u.trocou = true;
     if (!u.d.titulo) u.d.titulo = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
-  } catch (e) { u.err = e && e.code === "too_large" ? "O arquivo passa de 4 MB. Escolha uma versão menor." : "Não consegui enviar o arquivo. Tente de novo."; }
+  } catch (e) { u.err = e && e.aviso ? e.aviso : e && e.code === "too_large" ? "O arquivo passa de 4 MB. Escolha uma versão menor." : "Não consegui enviar o arquivo. Tente de novo."; }
   u.busy = false; render();
 }
 
@@ -2641,6 +2657,7 @@ async function abrirPdf(lib, dados){
   try { return await Promise.race([tarefa.promise, limite]); }
   catch (e) {
     try { tarefa.destroy(); } catch (x) {}
+    if (/Password|InvalidPDF/.test(e && e.name)) throw e;
     if (lib.GlobalWorkerOptions.workerPort === null && window.pdfjsWorker) throw e;
     /* plano B: sem worker separado (o pdf.js roda na própria página) */
     lib.GlobalWorkerOptions.workerPort = null;
@@ -2648,7 +2665,9 @@ async function abrirPdf(lib, dados){
     return await lib.getDocument({ data:dados.slice(), isEvalSupported:false }).promise;
   }
 }
+let capaErro = "";
 async function capaDoPdf(file){
+  capaErro = "";
   try {
     const lib = await carregarPdfJs();
     const doc = await abrirPdf(lib, new Uint8Array(await file.arrayBuffer()));
@@ -2663,7 +2682,11 @@ async function capaDoPdf(file){
     if (!b) return null;
     const r = await AS.upload(b);
     return { capa:r.id, cw:cv.width, ch:cv.height };
-  } catch (e) { console.warn("capa do PDF", e); return null; }
+  } catch (e) {
+    console.warn("capa do PDF", e); const n = (e && e.name) || "";
+    capaErro = /Password/.test(n) ? "Este PDF tem senha. Salve uma cópia sem senha e escolha de novo." : /InvalidPDF|MissingPDF|FormatError|UnknownError/.test(n) ? "Este PDF não abriu. Baixe o certificado de novo e escolha o arquivo novo." : "Não consegui preparar a imagem do certificado. Confira a internet e tente de novo.";
+    return null;
+  }
 }
 /* data real da foto: lê o EXIF (DateTimeOriginal) do arquivo original, antes de encolher */
 async function dataDaFotoExif(file){
@@ -3006,7 +3029,7 @@ function bind(){
       const cp = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "") ? await capaDoPdf(file) : null;
       U.capaBusy = null;
       if (cp) { c.arquivo = Object.assign({}, c.arquivo, cp); await put("certificados", c.id, { arquivo:c.arquivo }); }
-      else U.capaErr = { id:c.id, msg:"Não consegui ler esse PDF. Confira se é o arquivo do certificado e tente de novo." };
+      else U.capaErr = { id:c.id, msg:capaErro || "Não consegui ler esse PDF. Confira se é o arquivo do certificado e tente de novo." };
       render(); return;
     }
     if (k === "arquivo") { const f = t.files && t.files[0]; if (f) await receberArquivo(f); return; }
