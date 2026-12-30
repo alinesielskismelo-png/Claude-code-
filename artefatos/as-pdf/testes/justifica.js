@@ -1,0 +1,13 @@
+/* texto justificado: padrão, sem buracos, e o que fica guardado sai limpo */
+const { abre } = require('./apoio'), S = process.env.FOTOS;
+(async () => {
+  const { b, p, erros, leva } = await abre({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 2 }); await leva('Direito das Sucessões.pdf'); await p.evaluate(() => zoom('pag')); await p.waitForTimeout(500);
+  const L = 'A sucessão legítima chama os herdeiros na ordem estabelecida pela lei: descendentes em concorrência com o cônjuge, depois ascendentes e, por fim, colaterais.';
+  await p.evaluate(L => { const o = x => { const a = { id: novoId(), p: 0, r0: 0, em: Date.now(), o: Date.now() + Math.random(), fonte: 'arial', serifa: 'sans', tam: 13, al: 'justify', ...x }; faz([[a.id, null, a]]); };
+    o({ t: 'post', k: 'fitas', cor: 'rosa', x: 20, y: 20, w: 160, h: 175, html: '<b>Ordem de vocação</b><br>' + L }); o({ t: 'post', k: 'pauta', cor: 'azul', x: 200, y: 20, w: 190, h: 200, html: L }); o({ t: 'post', k: 'quadros', cor: 'amarelo', x: 410, y: 20, w: 165, h: 210, html: L });
+    o({ t: 'texto', x: 20, y: 250, w: 260, h: 60, fundo: '#D8EEFC', fonte: 'georgia', html: L }); o({ t: 'post', k: 't-washi', cor: 'azul', al: 'center', x: 320, y: 260, w: 190, h: 25, html: 'revisar até sexta' }); o({ t: 'nota', k: 'balao', cor: '#FFD257', x: 60, y: 400, w: 24, h: 24, titulo: 'União estável', html: L }); }, L);
+  await p.waitForTimeout(300); await p.click('.ob-nota'); await p.waitForTimeout(400);
+  const r = await p.evaluate(() => { let pior = 0; for (const t of document.querySelectorAll('.tx')) { const w = document.createTreeWalker(t, 4), R = document.createRange(); let n; while (n = w.nextNode()) for (let i = 0; i < n.data.length; i++) if (n.data[i] === ' ') { R.setStart(n, i); R.setEnd(n, i + 1); pior = Math.max(pior, R.getBoundingClientRect().width / A.z / parseFloat(getComputedStyle(t).fontSize)); } } return { maiorEspacoEmLetras: +pior.toFixed(2), guardadoLimpo: [...A.m.values()].every(a => !/\u00AD/.test(a.html || '')), padrao: A.pref.texto.al, silabas: ['herança', 'descendentes', 'colaterais', 'cônjuge', 'sucessão', 'inventário', 'testamento', 'quinhão', 'sequência'].map(x => silabas(x).replace(/\u00AD/g, '-')) }; });
+  await p.locator('.folha').first().screenshot({ path: S + '/11-justificado.png' }); await p.click('[data-nf]');
+  await p.locator('.ob-post .tx').first().dblclick(); await p.keyboard.press('End'); await p.keyboard.type(' ok'); await p.keyboard.press('Escape'); r.depoisDeEditar = await p.evaluate(() => { const a = [...A.m.values()][0]; return !/\u00AD/.test(a.html) && a.html.includes(' ok'); });
+  console.log(r, erros); await b.close(); })();

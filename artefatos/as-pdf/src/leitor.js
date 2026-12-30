@@ -2,7 +2,7 @@
 const PADRAO = {
   cores: ['#FFE45E', '#FFB8D2', '#A9D8FF', '#FFC59E'], iCor: 0,
   sub: { cor: '#E0202B', esp: 1.6 }, risca: { cor: '#E0202B', esp: 1.6 },
-  texto: { fonte: 'arial', serifa: 'sans', tam: 14, neg: false, ita: false, sub: false, ris: false, al: 'left', cor: '#1E2B4D', fundo: '' },
+  texto: { fonte: 'arial', serifa: 'sans', tam: 14, neg: false, ita: false, sub: false, ris: false, al: 'justify', cor: '#1E2B4D', fundo: '' },
   traco: { cor: '#E0202B', esp: 2, estilo: 'sol', ini: false, fim: true, ponta: 'cheia' },
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
   post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag'

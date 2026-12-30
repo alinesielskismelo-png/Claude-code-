@@ -110,7 +110,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 .ob{position:absolute;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .ob>svg{display:block;position:absolute;left:0;top:0}
 .ob-traco{pointer-events:none}.ob-traco .pega{pointer-events:stroke}
-.tx{overflow-wrap:anywhere;outline:0}
+.tx{overflow-wrap:break-word;hyphenate-limit-chars:4 2 2;hyphens:auto;-webkit-hyphens:auto;outline:0}
 .ob-texto .tx{padding:3px 5px;border-radius:2px}
 .ob-post .tx{position:absolute;overflow:hidden}
 .ob.ed{cursor:text;user-select:text;-webkit-user-select:text;z-index:5}.ed .tx{caret-color:var(--mag)}
@@ -138,9 +138,9 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 .barrinha hr{width:1px;height:24px;border:0;background:#55659A;margin:0 4px}
 .cnota{position:absolute;z-index:9;width:270px;background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--nv3),0 10px 28px rgba(30,43,77,.24);overflow:hidden}
 .cnota header{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--c);color:#17224A;font-size:14px}
-.cnota blockquote{margin:10px 14px 0;padding:0 0 0 10px;border-left:3px solid var(--c);font-size:14px;color:var(--sub);max-height:62px;overflow:auto}
+.cnota blockquote{text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:10px 14px 0;padding:0 0 0 10px;border-left:3px solid var(--c);font-size:14px;color:var(--sub);max-height:62px;overflow:auto}
 .cnota input{display:block;width:calc(100% - 28px);margin:8px 14px 0;height:38px;border:0;border-bottom:1.500px solid var(--nv3);background:none;outline:0;padding:0;font-size:16px;font-weight:700;color:var(--tit)}.cnota input:focus{border-color:var(--sel)}.cnota ::placeholder{color:#666C8A}
-.cnota textarea{display:block;width:100%;height:104px;border:0;outline:0;background:none;resize:none;padding:10px 14px;font-size:16px;line-height:1.45}
+.cnota textarea{display:block;width:100%;min-height:104px;max-height:200px;field-sizing:content;hyphenate-limit-chars:4 2 2;border:0;outline:0;background:none;resize:none;padding:10px 14px;font-size:16px;line-height:1.45;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .cnota footer{display:flex;justify-content:space-between;padding:8px 10px 10px}
 
 /* painel da direita */
@@ -152,7 +152,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 #dirc{padding:0 18px 22px}
 #dirc h3{font-size:14px;font-weight:700;color:var(--sel);margin:16px 0 8px}
 #dirc section h3{margin-top:14px}
-.dica{font-size:14px;line-height:1.45;color:var(--sub);margin-bottom:4px}
+.dica{text-align:justify;hyphens:auto;-webkit-hyphens:auto;font-size:14px;line-height:1.45;color:var(--sub);margin-bottom:4px}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 14px;border-radius:12px;background:var(--nv2);color:var(--mar);font-size:14px;font-weight:600;white-space:nowrap}
 .b:hover{background:var(--hov)}.b.cheio{background:var(--mar);color:#FFFDF5}.b.cheio:hover{background:var(--mar2)}.b.perigo{background:var(--err);color:#FFFDF5}.b.vm{color:var(--err)}
 .cores{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}

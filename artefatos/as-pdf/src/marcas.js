@@ -31,9 +31,13 @@ function desenhaMarcas(F) {
 function desenhaObs(F) { F.obs.replaceChildren(...[...A.m.values()].filter(a => a.p === F.i && solto(a)).sort((a, b) => (a.o || 0) - (b.o || 0)).map(objeto)); }
 /* só entram negrito, itálico, sublinhado, riscado e quebra de linha */
 const MARC = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's' };
-function limpa(no) { let s = ''; for (const n of no.childNodes) { if (n.nodeType === 3) s += esc(n.data).replace(/\n/g, '<br>'); else if (n.nodeName === 'BR') s += '<br>'; else if (n.nodeType === 1) { const t = MARC[n.nodeName], d = limpa(n); if (/^(DIV|P)$/.test(n.nodeName)) s += (s && !s.endsWith('<br>') ? '<br>' : '') + (d === '<br>' ? '<br>' : d); else s += t && d ? `<${t}>${d}</${t}>` : d; } } return s; }
+function limpa(no) { let s = ''; for (const n of no.childNodes) { if (n.nodeType === 3) s += esc(n.data.replace(/\u00AD/g, '')).replace(/\n/g, '<br>'); else if (n.nodeName === 'BR') s += '<br>'; else if (n.nodeType === 1) { const t = MARC[n.nodeName], d = limpa(n); if (/^(DIV|P)$/.test(n.nodeName)) s += (s && !s.endsWith('<br>') ? '<br>' : '') + (d === '<br>' ? '<br>' : d); else s += t && d ? `<${t}>${d}</${t}>` : d; } } return s; }
 const seguro = h => limpa(new DOMParser().parseFromString(String(h || ''), 'text/html').body);
-const estTexto = a => `font-family:${fonteDe(a).replace(/"/g, "'")};font-size:${+a.tam || 14}px;font-weight:${a.neg ? 700 : 400};font-style:${a.ita ? 'italic' : 'normal'};text-decoration:${[a.sub && 'underline', a.ris && 'line-through'].filter(Boolean).join(' ') || 'none'};text-align:${/^(left|center|right|justify)$/.test(a.al) ? a.al : 'left'};color:${corOk(a.corT || (a.t === 'texto' ? a.cor : ''), '#1E2B4D')};`;
+/* texto justificado sem buracos: as palavras longas ganham pontos de divisão por sílaba, só na hora de mostrar (nunca vão para o que fica guardado) */
+const VOG = 'aeiouáâãàéêíóôõúü';
+const silabas = w => w.length < 4 ? w : w.replace(new RegExp(`([${VOG}])([^${VOG}\\u00AD]+)(?=[${VOG}])`, 'gi'), (x, v, c, i) => { const k = /([bcdfgkptv][lr]|[cln]h|[qg]u)$/i.test(c) ? c.length - 2 : c.length - 1, j = i + 1 + k; return j < 2 || w.length - j < 2 ? x : v + c.slice(0, k) + '\u00AD' + c.slice(k); });
+const mostra = h => seguro(h).replace(/<[^>]*>|&[a-z#0-9]+;|\p{L}+/giu, w => /^[<&]/.test(w) ? w : silabas(w));
+const estTexto = a => `font-family:${fonteDe(a).replace(/"/g, "'")};font-size:${+a.tam || 14}px;font-weight:${a.neg ? 700 : 400};font-style:${a.ita ? 'italic' : 'normal'};text-decoration:${[a.sub && 'underline', a.ris && 'line-through'].filter(Boolean).join(' ') || 'none'};text-align:${/^(left|center|right|justify)$/.test(a.al) ? a.al : 'justify'};color:${corOk(a.corT || (a.t === 'texto' ? a.cor : ''), '#1E2B4D')};`;
 function objeto(a) {
   const e = document.createElement('div'); e.className = 'ob ob-' + a.t; e.dataset.id = a.id; let h = ''; const s = e.style;
   if (a.t === 'traco') {
@@ -41,8 +45,8 @@ function objeto(a) {
     h = `<svg width="${w}" height="${k}"><path class="pega" d="M${a.x1 - x} ${a.y1 - y}L${a.x2 - x} ${a.y2 - y}" stroke="transparent" stroke-width="${a.esp + 14}"/>${tracoSVG({ ...a, cor: corOk(a.cor, '#E0202B') }, x, y)}</svg>`;
   } else {
     s.cssText = `left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.t === 'texto' ? 'auto' : a.h + 'px'};${a.r0 ? `transform:rotate(${a.r0}deg);` : ''}`;
-    if (a.t === 'texto') { s.minHeight = a.h + 'px'; h = `<div class="tx" style="${estTexto(a)}line-height:1.35;min-height:${a.h}px;${a.fundo ? `background:${corOk(a.fundo, 'none')};` : ''}">${seguro(a.html)}</div>`; }
-    else if (a.t === 'post') { const P = PECAS[a.k] || PECAS.fitas, i = P.t(a.w, a.h), k = passoDe(a); h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${P.d(a.w, a.h, pastel(a), k, a.id)}</svg><div class="tx" style="${estTexto(a)}line-height:${P.pauta ? k + 'px' : 1.35};left:${i[0]}px;top:${i[1]}px;right:${i[2]}px;bottom:${i[3]}px">${seguro(a.html)}</div>`; }
+    if (a.t === 'texto') { s.minHeight = a.h + 'px'; h = `<div class="tx" style="${estTexto(a)}line-height:1.35;min-height:${a.h}px;${a.fundo ? `background:${corOk(a.fundo, 'none')};` : ''}">${mostra(a.html)}</div>`; }
+    else if (a.t === 'post') { const P = PECAS[a.k] || PECAS.fitas, i = P.t(a.w, a.h), k = passoDe(a); h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${P.d(a.w, a.h, pastel(a), k, a.id)}</svg><div class="tx" style="${estTexto(a)}line-height:${P.pauta ? k + 'px' : 1.35};left:${i[0]}px;top:${i[1]}px;right:${i[2]}px;bottom:${i[3]}px">${mostra(a.html)}</div>`; }
     else if (a.t === 'fig') h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${figuraSVG({ ...a, cor: corOk(a.cor, '#E0202B'), fundo: a.fundo ? corOk(a.fundo, '') : '' })}</svg>`;
     else if (a.t === 'elem') h = ELEMENTOS[a.k] ? elementoSVG(a.k, a.w, a.h) : '';
     else if (a.t === 'nota') { h = `<svg width="${a.w}" height="${a.h}" viewBox="0 0 26 26" overflow="visible">${(NOTAS[a.k] || NOTAS.balao)[1](corOk(a.cor, '#FFD257'))}</svg>`; e.title = a.titulo || 'Comentário sem título'; }
@@ -63,7 +67,7 @@ function poeSel() {
 
 /* ---------- escrever dentro ---------- */
 function editar(id, tudo) {
-  const a = A.m.get(id); if (!a || (a.t !== 'texto' && a.t !== 'post')) return; if (A.edita === id) return; sairEdicao(); if (A.sel !== id) seleciona(id); const n = noDe(id); if (!n) return; A.edita = id; A.antes = copia(a); const t = $('.tx', n); n.classList.add('ed'); t.contentEditable = 'true'; t.spellcheck = true; t.focus({ preventScroll: true });
+  const a = A.m.get(id); if (!a || (a.t !== 'texto' && a.t !== 'post')) return; if (A.edita === id) return; sairEdicao(); if (A.sel !== id) seleciona(id); const n = noDe(id); if (!n) return; A.edita = id; A.antes = copia(a); const t = $('.tx', n); n.classList.add('ed'); t.innerHTML = seguro(a.html); t.contentEditable = 'true'; t.spellcheck = true; t.focus({ preventScroll: true });
   const s = getSelection(); s.selectAllChildren(t); if (!tudo) s.collapseToEnd(); t.oninput = () => cresce(id); t.onpaste = e => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); };
 }
 function cresce(id) { const a = A.m.get(id), n = noDe(id); if (!n) return; const t = $('.tx', n); a.html = limpa(t); if (a.t === 'post') { const f = t.scrollHeight - t.clientHeight; if (f > 1) { a.h = Math.min(A.tam[a.p][1], a.h + f); n.style.height = a.h + 'px'; const P = PECAS[a.k], v = $('svg', n); v.setAttribute('height', a.h); v.innerHTML = P.d(a.w, a.h, pastel(a), passoDe(a), a.id); } } poeSel(); agenda('b' + (a.p / 40 | 0)); }
@@ -144,7 +148,7 @@ function fechaNota() { if (!A.nota) return; if (A.gnota) A.gnota(); A.gnota = nu
 const estiloTx = () => { const { cor, fundo, ...r } = A.pref.texto; return r; };
 function peca(tipo, k) {
   const b = { id: novoId(), t: tipo, k, em: Date.now(), o: Date.now(), r0: 0 };
-  if (tipo === 'post') { const [m, cor] = partePost(k), P = PECAS[m], tr = m.startsWith('t-'); k = b.k = m; return { ...b, w: P.w, h: P.h, cor, html: '', ...estiloTx(), tam: tr && k !== 't-titulo' ? Math.min(14, A.pref.texto.tam) : A.pref.texto.tam }; }
+  if (tipo === 'post') { const [m, cor] = partePost(k), P = PECAS[m], tr = m.startsWith('t-'); k = b.k = m; return { ...b, w: P.w, h: P.h, cor, html: '', ...estiloTx(), ...(tr && !/^t-(titulo|linha|janela)$/.test(k) && { al: 'center' }), tam: tr && k !== 't-titulo' ? Math.min(14, A.pref.texto.tam) : A.pref.texto.tam }; }
   if (tipo === 'elem') return { ...b, w: 62, h: 62 };
   const f = FIGURAS[k], q = A.pref.fig; return { ...b, w: f.w, h: f.h, cor: q.cor, esp: q.esp, estilo: q.estilo, fundo: f.g === 2 ? '' : f.cheia && !q.fundo ? q.cor : q.fundo };
 }
