@@ -316,7 +316,8 @@ function porCeu(){
   box.style.cssText = `left:${m.left - q.left}px;top:${-cima}px;width:${larg}px;height:${Math.round(yb * (mob ? 1.9 : 1.9))}px`; box.innerHTML = ceuLogin(W, yb);
   const g = box.firstChild; g.style.left = (larg - W) / 2 + "px";
   const tx = $$(".cf-cq-img,.cf-cq-qd,.cf-cq-pic,.cf-cq-eb,h1,.cf-cq-et,.cf-cq-in h2,.cf-cq-in p,.cf-cq-dd,.cf-cq-k h2,.cf-cq-b,.cf-cq-rd", cq).map(e => { if (e.matches(".cf-cq-dd,button,a,div")) return e.getBoundingClientRect(); const n = document.createRange(); n.selectNodeContents(e); return n.getBoundingClientRect(); });
-  $$("[data-st]>*", g).forEach(e => { const r = e.getBoundingClientRect(); if (r.left < m.left + (mob ? 14 : 30) || r.right > m.right - (mob ? 14 : 30) || tx.some(t => r.right > t.left - 7 && r.left < t.right + 7 && r.bottom > t.top - 5 && r.top < t.bottom + 5)) e.remove(); });
+  /* mede todas de uma vez e só depois tira: medir e tirar uma a uma travava a página por segundos */
+  $$("[data-st]>*", g).map(e => [e, e.getBoundingClientRect()]).forEach(([e, r]) => { if (r.left < m.left + (mob ? 14 : 30) || r.right > m.right - (mob ? 14 : 30) || tx.some(t => r.right > t.left - 7 && r.left < t.right + 7 && r.bottom > t.top - 5 && r.top < t.bottom + 5)) e.remove(); });
 }
 const olhoCeu = typeof ResizeObserver === "function" ? new ResizeObserver(() => { setasRail(); porCeu(); }) : null;
 /* ---------- página: certificados ---------- */
