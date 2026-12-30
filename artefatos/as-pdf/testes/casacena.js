@@ -10,7 +10,7 @@ exports.povoa = async (p, dir) => {
     const i = n => A.itens.find(x => x.nome.startsWith(n)), H = 36e5, T = Date.now(), u = (n, h, o = {}) => Object.assign(i(n), { aberto: h == null ? 0 : T - h * H, mod: agora(), ...o });
     u('Direito das S', .2, { tags: [pv, le], fav: true }); u('Resumo', 2, { tags: [rs], fav: true }); u('Aula 9', 5, { tags: [s] }); u('Constituição', 27, { pasta: co, tags: [le], fav: true }); u('Manual', 50, { pasta: pr }); u('Caderno', 75, { pasta: pe, tags: [pv, rs, s] }); u('Direito das F', 98, { pasta: c, tags: [rs] }); u('Questões', 140, { pasta: c, tags: [pv] }); u('Artigo', 200, { pasta: ar }); u('Edital', null); u('Roteiro', null); u('Foto', 30);
     i('Direito das S').mk = { n: [['n1', 1, 'amarelo', 'Herdeiro necessário: descendente, ascendente e cônjuge.', 9], ['n2', 2, 'rosa', 'Rever antes da prova.', 7]] }; i('Constituição').mk = { n: [['n3', 11, 'azul', 'Garantido no art. 5º, inciso XXX.', 6]] }; i('Manual').mk = { n: [['n4', 40, 'amarelo', 'Comparar com o caderno.', 5]] };
-    i('Direito das S').pares = { [i('Resumo').id]: T }; i('Constituição').pares = { [i('Artigo').id]: T - 9e6 }; i('Manual').pares = { [i('Caderno').id]: T - 2e7 };
+    i('Constituição').lei = 1; i('Direito das S').lei = 2;
     agenda('estante'); agenda('pastas'); agenda('etiquetas'); sala();
   }); await p.waitForTimeout(500);
 };
