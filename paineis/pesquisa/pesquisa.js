@@ -675,9 +675,11 @@ function quebra(m,W,sp){var L=[],x=0,k=0;m.forEach(function(p){var n=x?x+sp+p.w:
 function iguala(R){[].forEach.call(R.querySelectorAll('.g2,.g3,.g64'),function(g){var L={};[].forEach.call(g.children,function(c){var p=c.firstElementChild;if(p&&p.matches('.pzcb')){p.style.minHeight='';var y=Math.round(c.getBoundingClientRect().top);(L[y]=L[y]||[]).push(p)}});
  Object.keys(L).forEach(function(y){if(L[y].length<2)return;var m=Math.max.apply(0,L[y].map(function(p){return p.offsetHeight}));L[y].forEach(function(p){if(p.offsetHeight<m)p.style.minHeight=m+'px'})})})}
 /* nos campos o texto é dela e não muda: quando uma palavra comprida abriria um buraco na linha, só a margem direita do campo cresce um pouco */
+/* saiu do campo: arruma o texto que acabou de escrever, sem esperar o próximo desenho */
+document.addEventListener('focusout',function(e){var n=e.target;if(n.matches&&n.matches('.pz textarea'))setTimeout(function(){if(document.contains(n)&&n!==document.activeElement)retoC(n.parentNode)},0)});
 function retoC(R){[].forEach.call(R.querySelectorAll('textarea'),function(a){if(a._pr!=null){a.style.paddingRight=a.style.hyphens=a.style.textAlign='';a._pr=null}var v=a.value.trim();if(!v||v.indexOf('\n')>=0||!a.offsetWidth||a===document.activeElement)return;
  var c=getComputedStyle(a),f=parseFloat(c.fontSize),pr=parseFloat(c.paddingRight),W0=a.clientWidth-parseFloat(c.paddingLeft)-pr,d=document.createElement('div'),sp=f*.28,m,b=null,n0;if(c.textAlign!=='justify'||W0<60)return;
- if(v.length<96&&W0<340&&a.closest('.lfs')){a._pr=pr;a.style.hyphens='manual';a.style.setProperty('text-align','start','important');return}
+ if(v.length<96&&a.closest('.lfs')){a._pr=pr;a.style.hyphens='manual';a.style.setProperty('text-align','start','important');return}
  d.style.cssText='position:absolute;visibility:hidden;left:0;top:0;padding:0;border:0;max-width:none;text-align:justify;white-space:pre-wrap;width:'+W0+'px;font:'+c.font+';letter-spacing:'+c.letterSpacing+';hyphens:'+c.hyphens+';hyphenate-limit-chars:7 3 3';d.textContent=v;R.appendChild(d);m=palavras([d.firstChild]);
  if(m.length>2&&buraco(m)>sp+f*(a.closest('.ntl')?.22:.6)){d.style.hyphens='none';d.style.textAlign='start';m=palavras([d.firstChild]);n0=quebra(m,W0,sp).length;
   for(var W=Math.floor(W0);W>W0*.76;W--){var L=quebra(m,W,sp),g=0;L.slice(0,-1).forEach(function(l){g=Math.max(g,l[1]?(W-l[0])/l[1]:W-l[0])});var k=g*4+(W0-W)*.05+(L.length-n0)*4;if(!b||k<b.k)b={k:k,W:W,g:g}}
