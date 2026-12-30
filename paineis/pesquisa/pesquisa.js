@@ -527,13 +527,28 @@ function copiar(s,m){var ok=function(){toast(m)};function v(){var x=document.cre
 function pqs(){try{pqSave()}catch(e){}}
 
 /* ---------- banco ---------- */
-var db=null,ts,sujo=false;
+var db=null,ts,sujo=false,lido=false,BS=JSON.parse(JSON.stringify(S));
+/* junta duas versões a partir do ponto em comum: b = como era, m = a minha, t = a outra. Só vale o que cada lado mudou;
+   nas listas com id a comparação é item a item, e se os dois mexeram no mesmo campo vale a minha. */
+function igual(a,b){return a===b||JSON.stringify(a)===JSON.stringify(b)}
+function objeto(v){return !!v&&typeof v==='object'&&!Array.isArray(v)}
+function comId(v){return Array.isArray(v)&&v.every(function(x){return objeto(x)&&x.id!=null})}
+function uneT(b,m,t){
+ if(igual(m,b))return t;if(igual(t,b)||igual(m,t))return m;
+ if(objeto(m)&&objeto(t)){var o={},z=objeto(b)?b:{};Object.keys(Object.assign({},t,m)).forEach(function(k){var v=uneT(z[k],m[k],t[k]);if(v!==undefined)o[k]=v});return o}
+ if(comId(m)&&comId(t)){var ix=function(l){var r={};l.forEach(function(x){r['#'+x.id]=x});return r},B=ix(comId(b)?b:[]),M=ix(m),T=ix(t),ids=function(l){return l.map(function(x){return '#'+x.id})},
+  parado=igual(ids(comId(b)?b:[]),ids(t)),A=parado?ids(m):ids(t),C=parado?ids(t):ids(m),r=A.slice();
+  C.forEach(function(k,i){if(r.indexOf(k)>=0)return;var p=i?r.indexOf(C[i-1]):-1;r.splice(p+1,0,k)});
+  return r.map(function(k){return uneT(B[k],M[k],T[k])}).filter(function(x){return x!==undefined})}
+ return m}
+function voltaS(o){Object.keys(S).forEach(function(k){if(o[k]!==undefined)S[k]=o[k]})}
 function salvar(){sujo=true;clearTimeout(ts);ts=setTimeout(grava,500)}
-function grava(){clearTimeout(ts);if(!sujo)return;sujo=false;var o=JSON.parse(JSON.stringify(S));if(!db){try{localStorage.setItem('painel:pesquisaesp',JSON.stringify(o))}catch(e){}return}
+function grava(){clearTimeout(ts);if(!sujo||!lido)return;sujo=false;var o=JSON.parse(JSON.stringify(S));BS=JSON.parse(JSON.stringify(S));if(!db){try{localStorage.setItem('painel:pesquisaesp',JSON.stringify(o))}catch(e){}return}
  Promise.resolve(db.doc('pesquisaesp/estado').set(o)).catch(function(){sujo=true;toast('Não consegui guardar agora. Tento de novo na próxima mudança.')})}
-function recebe(v){if(!v||sujo)return;Object.keys(S).forEach(function(k){if(v[k]!=null)S[k]=v[k]});var a=document.activeElement;if(root&&a&&root.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;draw()}
+function recebe(v){lido=true;if(!v){if(sujo)salvar();return}
+ var eu=JSON.parse(JSON.stringify(S)),n={};Object.keys(S).forEach(function(k){n[k]=v[k]!=null?v[k]:sujo?BS[k]:eu[k]});voltaS(sujo?uneT(BS,eu,n):n);BS=JSON.parse(JSON.stringify(n));if(sujo)salvar();var a=document.activeElement;if(root&&a&&root.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;draw()}
 /* o banco manda; a cópia antiga do aparelho só entra quando ele ainda não tem nada */
-function liga(){var ls=function(){try{recebe(JSON.parse(localStorage.getItem('painel:pesquisaesp')||'null'))}catch(e){}};if(!window.claude||!window.claude.use)return ls();
+function liga(){var ls=function(){try{recebe(JSON.parse(localStorage.getItem('painel:pesquisaesp')||'null'))}catch(e){lido=true}};if(!window.claude||!window.claude.use)return ls();setTimeout(function(){if(!lido)ls()},8000);
  if(window.claude&&window.claude.use)Promise.resolve(window.claude.use('db')).then(function(x){db=x;db.doc('pesquisaesp/estado').onSnapshot(function(d){d&&d.exists?recebe(d.data()):ls()},ls);copiaBase()}).catch(ls)}
 /* o conector do Claude lê do banco, não do código: deixa lá uma cópia do conteúdo de partida, só do que ele usa */
 function copiaBase(){var o={},r=db.doc('pesquisaesp/base');['PZOK','PRAZOS','TAREFAS','FONTES','FIC','IC','CG','US'].forEach(function(k){if(D[k]!=null)o[k]=D[k]});
@@ -645,7 +660,8 @@ function pintaJ(so){if(!J)return;var o=J.o,b='',tit='',eb1='',e=J.e||(o&&o.e)||'
   b=err+(l.length?'<ul class="li pzev jsu">'+l.map(function(x){return '<li><span class="pto" data-e="'+x.e+'"></span><p><span>'+t(x.t)+'</span><small>'+(x.d?'<b>'+br(x.d)+'</b>':'Sem data')+(J.e?'':'<i class="ond"><u data-e="'+x.e+'"></u>'+ESP[x.e].curto+'</i>')+'</small></p><div class="fx evb">'+(x.d?'<button class="x" data-a="fica" data-v="'+h(x.u)+'" title="Adicionar à agenda" aria-label="Adicionar à agenda: '+h(x.t)+'">'+ic('por')+'</button>':'')+'<button class="x" data-a="edi" data-v="'+h(x.u)+'" title="Editar" aria-label="Editar: '+h(x.t)+'">'+ic('lap')+'</button><button class="x" data-a="exc" data-v="'+h(x.u)+'" title="Excluir" aria-label="Excluir: '+h(x.t)+'">'+ic('x')+'</button></div></li>'}).join('')+'</ul>':'<p class="vz">Nenhuma sugestão pendente</p>')+
   '<div class="jpe">'+(fo.length?'<button class="bt" data-a="svolta">Trazer de volta '+(fo.length===1?'a que excluí':'as '+fo.length+' que excluí')+'</button>':'')+(l.length>1?'<button class="bt del" data-a="stodas">Excluir todas</button>':'')+'<button class="bt p" data-a="jx">Pronto</button></div>'}
  W.className='on pz';W.dataset.e=e;W.innerHTML='<div class="jcx" role="dialog" aria-modal="true" aria-label="'+h(tit)+'"><header><div>'+eb(eb1)+'<h2>'+t(tit)+'</h2></div><button type="button" class="x" data-a="jx" aria-label="Fechar">'+ic('x')+'</button></header><div class="jbd">'+b+'</div></div>';W.querySelector('.jbd').scrollTop=rol;reto(W)}
-function foto(){var s=JSON.stringify(S);return function(){var o=JSON.parse(s);Object.keys(S).forEach(function(k){S[k]=o[k]});salvar();draw();pintaJ()}}
+/* desfazer: volta só o que aquela ação mudou e deixa como está o que foi escrito depois dela */
+function foto(){var s=JSON.stringify(S),d=null;Promise.resolve().then(function(){d=JSON.stringify(S)});return function(){var a=JSON.parse(s);voltaS(d?uneT(JSON.parse(d),a,JSON.parse(JSON.stringify(S))):a);salvar();draw();pintaJ()}}
 function erroJ(er){if(J){J.busy=0;J.err=er&&er.message||'Não deu certo. Tente de novo.';pintaJ();var n=W.querySelector('.jer');if(n)n.scrollIntoView({block:'nearest'})}else toast(er&&er.message||'Não deu certo. Tente de novo.')}
 var AJ={
  rel:function(){G.st='';carrega();draw()},
@@ -881,14 +897,14 @@ function qDoc(e,solto){var q=norm(U.qq||''),T=S.arq.filter(function(x){return x.
 function pagsPdf(b,as,av){var im=[],pdf;return window.PZ_LEITOR._pdf(new Uint8Array(b)).then(function(d){pdf=d;if(d.numPages>60)throw{pz:'O PDF tem mais de 60 páginas. Suba em partes.'};var i=0;
  return (function vai(){if(i>=pdf.numPages)return;av('Guardando a página '+(++i)+' de '+pdf.numPages);return pdf.getPage(i).then(function(p){var w=p.getViewport({scale:1300/p.getViewport({scale:1}).width}),c=document.createElement('canvas'),g=c.getContext('2d');c.width=Math.round(w.width);c.height=Math.round(w.height);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return p.render({canvasContext:g,viewport:w}).promise.then(function(){return new Promise(function(ok){c.toBlob(ok,'image/jpeg',.84)})})}).then(function(x){return as.upload(x)}).then(function(a){im.push(a.url||as.url(a.id));return vai()})})()}).then(function(){try{pdf.destroy()}catch(x){}return im})}
 function menor(f){return new Promise(function(ok,no){var m=new Image(),u=URL.createObjectURL(f);m.onload=function(){var s=Math.min(1,2400/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(m.naturalWidth*s);c.height=Math.round(m.naturalHeight*s);c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(ok,'image/jpeg',.86)};m.onerror=function(){URL.revokeObjectURL(u);no({pz:'Não consegui abrir “'+f.name+'”. Suba de novo ou escolha outro.'})};m.src=u})}
-function sobeArq(fs,b,e){var l=[].slice.call(fs),as,er='';if(!l.length||(AR[b]||{}).tx)return;var av=function(s){AR[b]={tx:s};var n=root.querySelector('.dcs[role=status] b');if(n)n.textContent=s;else draw()};av('Abrindo');
+function sobeArq(fs,b,e){var l=[].slice.call(fs),as,er='',gr=[];if(!l.length||(AR[b]||{}).tx)return;var av=function(s){AR[b]={tx:s};var n=root.querySelector('.dcs[role=status] b');if(n)n.textContent=s;else draw()};av('Abrindo');
  Promise.resolve().then(function(){return window.claude.use('assets')}).then(function(a){if(!a||!a.upload)throw 0;as=a;return l.reduce(function(p,f){return p.then(function(){av('Abrindo '+f.name);
   var pdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name),img=/^image\//.test(f.type),r={id:uid(),b:b,e:e,n:f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim()||'Documento',n0:f.name,d:iso(hoje()),u:'',tp:pdf?'pdf':img?'img':'arq',im:[]},guarda=function(x){return as.upload(x).then(function(a){return a.url||as.url(a.id)})},p1;
-  if(pdf)p1=f.arrayBuffer().then(function(z){return pagsPdf(z,as,av)}).then(function(im){r.im=im;if(f.size<=DL)return guarda(f).then(function(u){r.u=u})});
+  if(pdf)p1=f.arrayBuffer().then(function(z){return pagsPdf(z,as,av)}).then(function(im){r.im=im;if(f.size<=DL)return guarda(f).then(function(u){r.u=u});gr.push(f.name)});
   else if(img)p1=(f.size<=DL?Promise.resolve(f):menor(f)).then(guarda).then(function(u){r.u=u;r.im=[u]});
   else if(f.size>DL)throw{pz:'“'+f.name+'” tem mais de 4 MB. Salve em PDF e suba de novo.'};
   else p1=guarda(f).then(function(u){r.u=u});
-  return p1.then(function(){S.arq.push(r);salvar()})}).catch(function(x){er=x&&x.pz||'Não consegui guardar “'+f.name+'”. Confira a internet e suba de novo.'})},Promise.resolve())}).catch(function(){er='Não consegui guardar agora. Confira a internet e suba de novo.'}).then(function(){AR[b]=er?{er:er}:{};draw();if(!er)toast(l.length>1?'Documentos guardados.':'Documento guardado.')})}
+  return p1.then(function(){S.arq.push(r);salvar()})}).catch(function(x){er+=(er?' ':'')+(x&&x.pz||'Não consegui guardar “'+f.name+'”. Confira a internet e suba de novo.')})},Promise.resolve())}).catch(function(){er='Não consegui guardar agora. Confira a internet e suba de novo.'}).then(function(){AR[b]=er?{er:er}:{};draw();if(!er)toast(gr.length?'Guardei as páginas de “'+gr.join('”, “')+'” para ver aqui. O arquivo original passa de 4 MB e não fica para baixar.':l.length>1?'Documentos guardados.':'Documento guardado.')})}
 
 /* cronograma: cada atividade pode ocupar vários meses, e cada mês tem a sua marca. As marcas do cronograma antigo continuam valendo */
 function cros(){return copia(S.cro||D.IC.crono||[])}
