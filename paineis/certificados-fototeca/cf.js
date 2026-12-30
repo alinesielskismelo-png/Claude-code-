@@ -46,7 +46,7 @@ const CAT = {
   ev:{n:"Eventos, congressos e workshops",s:"Eventos",c:"#C8105F",bg:"#FDE3EF",fc:"#C2457E",k:"Certificado de participação",d:"Palestras, semanas, jornadas",ic:'<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>'},
   cu:{n:"Cursos",s:"Cursos",c:"#364F91",bg:"#E7F0FB",fc:"#4A64A8",k:"Certificado de conclusão",d:"Online ou presencial",ic:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'},
   ap:{n:"Apresentação",s:"Apresentação",c:"#9E1F55",bg:"#FDE6E3",fc:"#A8455F",k:"Certificado de apresentação",d:"Pôster, banca, comunicação oral",ic:'<path d="M12 3v3M4 6h16v10H4zM9 21l3-5 3 5"/>'},
-  ou:{n:"Outros",s:"Outros",c:"#6E4C9A",bg:"#EEE6FA",fc:"#7B5DA8",k:"Declaração",d:"Monitoria, liga, voluntariado",ic:'<circle cx="12" cy="12" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>'},
+  ou:{n:"Outros",s:"Outros",c:"#6E4C9A",bg:"#EEE6FA",fc:"#7B5DA8",k:"Declaração",d:"Monitoria, liga, voluntariado",ic:'<path d="M13.5 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M13.5 3v5h5M9 13h6M9 16.5h4"/>'},
 };
 const CK = ["ev","cu","ap","ou"];
 /* cores dos gráficos: tons da identidade, bem distintos entre si */
@@ -175,10 +175,26 @@ function put(col, id, data, merge=true){ return DB.collection(col).doc(id).set(d
 function del(col, id){ return DB.collection(col).doc(id).delete(); }
 function setCfg(patch){ S.cfg = Object.assign({}, S.cfg, patch); return DB.doc("cfconfig/geral").set(patch, { merge:true }); }
 
-function toast(msg){
-  const t = document.createElement("div"); t.className = "cf-toast"; t.textContent = msg; document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2600);
+/* aviso no pé da tela, com ação opcional (Desfazer) */
+function toast(msg, ac){
+  document.querySelectorAll(".cf-cqav").forEach(x => x.remove());
+  const t = document.createElement("div"); t.className = "cf-cqav"; t.setAttribute("role", "status");
+  const m = document.createElement("span"); m.textContent = msg; t.appendChild(m);
+  if (ac) { const b = document.createElement("button"); b.type = "button"; b.textContent = ac.t; b.addEventListener("click", () => { t.remove(); ac.f(); }); t.appendChild(b); }
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), ac ? 7000 : 3200);
 }
+/* grava uma mudança no certificado; se a gravação falhar, a tela volta ao que está guardado */
+async function gravar(id, novo, msg, desfaz){
+  const c = S.certs[id]; if (!c) return false;
+  const antes = {}; Object.keys(novo).forEach(k => { antes[k] = c[k] === undefined ? null : c[k]; });
+  Object.assign(c, novo); render();
+  try { await put("certificados", id, novo); }
+  catch (e) { console.error(e); if (S.certs[id]) Object.assign(S.certs[id], antes); render(); toast("Não consegui salvar. Confira a internet e tente de novo."); return false; }
+  if (msg) toast(msg, desfaz ? { t:"Desfazer", f:() => gravar(id, antes) } : null);
+  return true;
+}
+const semAcento = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 /* ---------- certificado (papel ou imagem) ---------- */
 /* certificado sem imagem: folha A4 deitada (842 x 595) desenhada em escala, sem apertar as linhas em nenhum tamanho */
@@ -243,12 +259,12 @@ function cc(c, ano){
   const k = CAT[c.cat] || CAT.ou, nm = (c.notas||[]).length + certFotos(c).length;
   const sol = !c.complementar ? ["no", "Não conta para o SOL"] : c.sol === "sim" ? ["ok", "Enviado ao SOL"] : ["pe", "Falta enviar ao SOL"];
   return `<div class="cq-cd"><div class="cq-tl"><b>${ano || ""}</b><i></i></div>
-    <article class="cq-card" data-act="abrir" data-id="${c.id}" style="--c:${CHC[c.cat] || CHC.ou}" data-k="${CAT[c.cat] ? c.cat : "ou"}">
+    <article class="cq-card" data-act="abrir" data-id="${c.id}" tabindex="0" aria-label="Abrir ${esc(c.titulo || "certificado")}" style="--c:${k.c}" data-k="${CAT[c.cat] ? c.cat : "ou"}">
       <div class="cq-ph"><div class="cq-pic">${pic(c)}</div></div>
-      <div class="cq-bd"><div class="cq-ct"><i></i><span>${k.s}${c.puc ? " · PUC-GO" : ""}</span><button class="cq-pin ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button></div>
+      <div class="cq-bd"><div class="cq-ct">${sv(k.ic)}<span>${k.s}${c.puc ? " · PUC-GO" : ""}</span><button class="cq-pin ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button></div>
         <h3>${titC(c)}</h3><p>${emiC(c)}</p>
         <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span><span>${c.horas ? c.horas + " h" : "Sem horas"}</span></div>
-        <div class="cq-sol ${sol[0]}">${sol[0] === "ok" ? I.check : "<i></i>"}${sol[1]}${nm ? `<span class="cq-nm" title="Memórias" aria-label="${nm} memória${nm > 1 ? "s" : ""}">${I.note}${nm}</span>` : ""}</div></div></article></div>`;
+        <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? `<span class="cq-sb"><i></i>${sol[1]}</span>` : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}${nm ? `<span class="cq-nm" title="Memórias" aria-label="${nm} memória${nm > 1 ? "s" : ""}">${I.note}${nm}</span>` : ""}</div></div></article></div>`;
 }
 function railHtml(){
   const l = filtrados();
@@ -258,11 +274,13 @@ function railHtml(){
     + (l.length < 3 ? `<div class="cq-cd cq-vaga"><div class="cq-tl"><b></b><i></i></div><button class="cq-add" data-act="subir"><span>${I.plus}</span>Subir certificado</button></div>` : "");
 }
 /* ---------- página: certificados ---------- */
+const filtrando = () => U.cat !== "all" || U.puc || U.ano !== "all" || !!U.q.trim() || (U.sol && U.sol !== "all");
 function filtrados(){
   let l = certs();
-  const q = U.q.trim().toLowerCase();
-  if (q) l = l.filter(c => (c.titulo + " " + (c.emissor || "")).toLowerCase().includes(q));
-  if (U.cat !== "all") l = l.filter(c => c.cat === U.cat);
+  const q = semAcento(U.q).trim().split(/\s+/).filter(Boolean);
+  if (q.length) l = l.filter(c => { const t = semAcento([c.titulo, c.emissor, c.tipoDoc, (CAT[c.cat] || CAT.ou).n, br(c.data)].join(" ")); return q.every(p => t.includes(p)); });
+  if (U.sol && U.sol !== "all") l = l.filter(c => U.sol === "no" ? !c.complementar : c.complementar && (c.sol === "sim") === (U.sol === "ok"));
+  if (U.cat !== "all") l = l.filter(c => (CAT[c.cat] ? c.cat : "ou") === U.cat);
   if (U.puc) l = l.filter(c => c.puc);
   if (U.ano !== "all") l = l.filter(c => String(yearOf(c.data)) === String(U.ano));
   if (U.ord === "az") l.sort((a,b) => String(a.titulo).localeCompare(String(b.titulo), "pt"));
@@ -274,20 +292,22 @@ const DRIVE_PASTA = "https://drive.google.com/drive/folders/1NvoHvQfdaaGlbhQRAzO
 const DRIVE_ICO = "https://ssl.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png";
 function certPage(){
   const all = certs(), pins = all.filter(c => c.fixado).sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")));
+  if (!S.ok) return `<div class="cq cq-esp" aria-busy="true"><header class="cq-top"><div><div class="cq-eb">Pessoal › Certificados</div><h1>Meus <em>certificados</em></h1></div></header><section class="cq-hero"></section><section class="cq-pn"></section></div>`;
   if (U.vit >= pins.length) U.vit = 0;
   const f = pins[U.vit];
   const comp = all.filter(c => c.complementar), meta = metaH();
   const hsum = l => l.reduce((a,c) => a + (Number(c.horas) || 0), 0);
   const tot = hsum(comp), env = hsum(comp.filter(c => c.sol === "sim")), falta = comp.filter(c => c.sol !== "sim");
   const yrsData = [...new Set(all.map(c => yearOf(c.data)).filter(Boolean))].sort();
-  const ylast = yrsData.length ? yrsData[yrsData.length-1] : new Date().getFullYear();
+  const ytopo = yrsData.length ? yrsData[yrsData.length-1] : new Date().getFullYear(), yatras = yrsData.length ? Math.max(0, ytopo - yrsData[0] - 3) : 0;
+  U.yo = Math.max(0, Math.min(U.yo || 0, yatras)); const ylast = ytopo - U.yo;
   const yrs = [ylast-3, ylast-2, ylast-1, ylast];
   const pct = Math.min(100, Math.round(tot / meta * 100));
   const R = 52, C = 2 * Math.PI * R, fa = Math.min(1, env / meta), fb = Math.max(0, Math.min(1 - fa, (tot - env) / meta));
   const arc = (cls, f, off) => f > 0 ? `<circle class="${cls}" cx="64" cy="64" r="${R}" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off*C).toFixed(2)}"/>` : "";
   const ring = `<div class="cq-ring" role="img" aria-label="${tot} de ${meta} horas"><svg viewBox="7 7 114 114"><g transform="rotate(-90 64 64)"><circle class="tr" cx="64" cy="64" r="${R}"/>${arc("ok", fa, 0)}${arc("pe", fb, fa)}</g></svg><div><b>${pct}<small>%</small></b><span>${tot} de ${meta} h</span></div></div>`;
-  const ymxr = Math.max(1, ...yrs.map(y => all.filter(c => yearOf(c.data) === y).length));
-  const yrow = y => { const l = all.filter(c => yearOf(c.data) === y), on = String(U.ano) === String(y); return `<button class="cq-r cq-y ${on?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ano="${y}" aria-pressed="${on}" title="${on ? "Mostrar todos os anos" : "Mostrar só " + y}"><span>${y}</span><span class="cq-yt">${CK.map(k => { const n = l.filter(c => c.cat === k).length; return n ? `<i style="--c:${CHC[k]};width:${(n / ymxr * 100).toFixed(2)}%"></i>` : ""; }).join("")}</span><b>${l.length}</b></button>`; };
+  const ymxr = Math.max(1, ...yrsData.map(y => all.filter(c => yearOf(c.data) === y).length));
+  const yrow = y => { const l = all.filter(c => yearOf(c.data) === y), on = String(U.ano) === String(y); return `<button class="cq-r cq-y ${on?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ir="1" data-ano="${y}" aria-pressed="${on}" title="${on ? "Mostrar todos os anos" : "Mostrar só " + y}"><span>${y}</span><span class="cq-yt">${CK.map(k => { const n = l.filter(c => (CAT[c.cat] ? c.cat : "ou") === k).length; return n ? `<i style="--c:${CHC[k]};width:${(n / ymxr * 100).toFixed(2)}%"></i>` : ""; }).join("")}</span><b>${l.length}</b></button>`; };
   const thumb = c => { const cp = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa); return cp ? `<img src="${esc(url(cp))}" alt="" loading="lazy">` : folhaCert(c.tipoDoc || (CAT[c.cat]||CAT.ou).k, c.titulo || "Sem título", NOME, (CAT[c.cat]||CAT.ou).fc); };
   /* destaque: o fixado escolhido; sem nenhum fixado, o certificado mais recente (nunca vazio) */
   const h = f || [...all].sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")))[0];
@@ -303,20 +323,21 @@ function certPage(){
         <div class="cq-ac"><button class="cq-b cl" data-act="abrir" data-id="${h.id}">Abrir certificado</button><button class="cq-b lv ${h.fixado?"on":""}" data-act="fixar" data-id="${h.id}" title="${fixT(h)}">${PINO}${h.fixado ? "Fixado" : "Fixar"}</button></div></div></div>
     <div class="cq-fs">${fato(I.cal, "Emitido em", br(h.data) || "Sem data")}${fato(I.clock, "Carga horária", h.horas ? h.horas + " horas" : "Sem horas")}${fato(I.up, "Envio ao SOL", solT(h))}${fato(I.award, "Categoria", (CAT[h.cat]||CAT.ou).s)}</div>
     ${pins.length > 1 ? `<div class="cq-fx" role="group" aria-label="Certificados fixados">${pins.slice(ini, ini + POR).map((p, j) => `<button class="cq-fi ${ini + j === U.vit ? "on" : ""}" data-act="vit" data-i="${ini + j}" title="${esc(p.titulo)}" aria-pressed="${ini + j === U.vit}"><span class="cq-th">${thumb(p)}</span><span class="cq-ti"><b>${titC(p)}</b><small>${br(p.data) || "Sem data"}</small></span></button>`).join("")}</div>` : ""}</section>`;
-  const nf = filtrados().length, linha = (c, t, v) => `<div class="cq-r"><i class="cq-d ${c}"></i><span>${t}</span><b>${v}</b></div>`;
+  const nf = filtrados().length, linha = (c, t, v, f) => f ? `<button class="cq-r cq-rf ${U.sol===f?"on":""}" data-act="solF" data-ir="1" data-v="${f}" aria-pressed="${U.sol===f}" title="Ver estes certificados"><i class="cq-d ${c}"></i><span>${t}</span><b>${v}</b></button>` : `<div class="cq-r"><i class="cq-d ${c}"></i><span>${t}</span><b>${v}</b></div>`;
+  const opc = (v, l) => l.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${t}</option>`).join("");
   return `<div class="cq">
   <header class="cq-top"><div><div class="cq-eb">Pessoal › Certificados</div><h1>Meus <em>certificados</em></h1></div>
     <div class="cq-av"><button class="cq-b n" data-act="subir">${I.up}Subir certificado</button><button class="cq-b" data-act="curriculo" title="Copiar a lista para o currículo">${I.copy}<span class="cq-dk">Lista para o currículo</span><span class="cq-mb">Currículo</span></button><a class="cq-b cq-dr" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive" aria-label="Pasta no Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20"><span class="cq-dk">Pasta no Drive</span><span class="cq-mb">Drive</span></a></div></header>
   ${hero}
   <section class="cq-pn cq-st">
-    <div class="cq-hf"><h2>Horas complementares</h2><div class="cq-hc">${ring}<div class="cq-ls"><label class="cq-r cq-meta"><i class="cq-d me"></i><span>Meta</span><span class="cq-mi"><input data-in="meta" type="number" min="1" value="${meta}" aria-label="Meta de horas"><em>h</em></span></label>${linha("ok", "Enviadas ao SOL", env + " h")}${linha("pe", "Falta enviar", (tot - env) + " h")}${linha("re", "Para a meta", Math.max(0, meta - tot) + " h")}</div></div></div>
-    <div class="cq-hf"><h2>Por ano<small>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</small></h2><div class="cq-ls">${[...yrs].reverse().map(yrow).join("")}</div></div>
-    <div class="cq-lg">${CK.map(k => `<span style="--c:${CHC[k]}"><i></i>${CAT[k].s}<b>${all.filter(c => c.cat === k).length}</b></span>`).join("")}</div>
+    <div class="cq-hf"><h2><span class="cq-hi">${I.clock}</span>Horas complementares</h2><div class="cq-hc">${ring}<div class="cq-ls"><label class="cq-r cq-meta"><i class="cq-d me"></i><span>Meta</span><span class="cq-mi"><input data-in="meta" type="number" min="1" value="${meta}" aria-label="Meta de horas"><em>h</em></span></label>${linha("ok", "Enviadas ao SOL", env + " h", "ok")}${linha("pe", "Falta enviar", (tot - env) + " h", "pe")}${linha("re", "Para a meta", Math.max(0, meta - tot) + " h")}</div></div></div>
+    <div class="cq-hf"><h2><span class="cq-hi">${I.cal}</span>Por ano${yatras ? `<span class="cq-ya"><button class="cq-rd" data-act="yo" data-d="1" title="Anos anteriores" aria-label="Anos anteriores" ${U.yo >= yatras ? "disabled" : ""}>${I.l}</button><button class="cq-rd" data-act="yo" data-d="-1" title="Anos mais recentes" aria-label="Anos mais recentes" ${U.yo ? "" : "disabled"}>${I.r}</button></span>` : all.length ? `<small>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</small>` : ""}</h2><div class="cq-ls">${[...yrs].reverse().map(yrow).join("")}</div></div>
+    <div class="cq-lg">${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-ir="1" data-cat="${U.cat===k?"all":k}" style="--c:${CHC[k]}" title="Ver estes certificados"><i></i>${CAT[k].s}<b>${all.filter(c => (CAT[c.cat] ? c.cat : "ou") === k).length}</b></button>`).join("")}</div>
   </section>
   ${all.length ? `<section class="cq-pn cq-col" data-n="${nf}">
-    <header class="cq-ch"><h2>Todos os certificados</h2><div class="cq-ar"><button class="cq-rd" data-act="rl" title="Anteriores" aria-label="Certificados anteriores">${I.l}</button><button class="cq-rd" data-act="rr" title="Próximos" aria-label="Próximos certificados">${I.r}</button></div></header>
-    <div class="cq-se"><label class="cq-q">${I.search}<input data-in="q" placeholder="Buscar certificado ou emissor" aria-label="Buscar certificado ou emissor" value="${esc(U.q)}"></label><select class="cq-sl" data-in="ano" aria-label="Ano"><option value="all">Todos os anos</option>${[...yrsData].reverse().map(y => `<option value="${y}" ${String(U.ano)===String(y)?"selected":""}>${y}</option>`).join("")}</select><select class="cq-sl" data-in="ord" aria-label="Ordem"><option value="rec" ${U.ord==="rec"?"selected":""}>Mais recentes</option><option value="ant" ${U.ord==="ant"?"selected":""}>Mais antigos</option><option value="az" ${U.ord==="az"?"selected":""}>De A a Z</option></select></div>
-    <div class="cq-tb"><div class="cq-tabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all" aria-pressed="${U.cat==="all"}">Todos</button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" aria-pressed="${U.cat===k}" style="--c:${CHC[k]}"><i></i>${CAT[k].s}</button>`).join("")}</div><button class="cq-sw ${U.puc?"on":""}" data-act="puc" role="switch" aria-checked="${!!U.puc}">Só PUC-GO<i></i></button></div>
+    <header class="cq-ch"><h2><span class="cq-hi">${I.award}</span>Todos os certificados</h2><div class="cq-ar"><button class="cq-rd" data-act="rl" title="Anteriores" aria-label="Certificados anteriores">${I.l}</button><button class="cq-rd" data-act="rr" title="Próximos" aria-label="Próximos certificados">${I.r}</button></div></header>
+    <div class="cq-se"><label class="cq-q">${I.search}<input data-in="q" placeholder="Buscar certificado" aria-label="Buscar certificado ou emissor" value="${esc(U.q)}"></label><select class="cq-sl" data-in="fsol" aria-label="Envio ao SOL">${opc(U.sol || "all", [["all","SOL: todos"],["pe","Falta enviar"],["ok","Enviados"],["no","Não contam"]])}</select><select class="cq-sl" data-in="ano" aria-label="Ano">${opc(U.ano, [["all","Todos os anos"]].concat([...yrsData].reverse().map(y => [y, y])))}</select><select class="cq-sl" data-in="ord" aria-label="Ordem">${opc(U.ord, [["rec","Mais recentes"],["ant","Mais antigos"],["az","De A a Z"]])}</select></div>
+    <div class="cq-tb"><div class="cq-tabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all" aria-pressed="${U.cat==="all"}">Todos</button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" aria-pressed="${U.cat===k}" style="--c:${CAT[k].c}">${sv(CAT[k].ic)}${CAT[k].s}</button>`).join("")}</div><button class="cq-lp" data-act="limpar" ${filtrando() ? "" : "hidden"}>${I.x}Limpar</button><button class="cq-sw ${U.puc?"on":""}" data-act="puc" role="switch" aria-checked="${!!U.puc}">Só PUC-GO<i></i></button></div>
     <div class="cq-rail" data-rail>${railHtml()}</div>
   </section>` : ""}</div>`;
 }
@@ -325,8 +346,7 @@ function certPage(){
 function drawer(){
   const c = S.certs[U.cert]; if (!c) return "";
   const k = CAT[c.cat] || CAT.ou;
-  if (U.edit) return `<div class="dim" data-act="fecharCert"></div><aside class="kx kxed"><div class="kxh"><b>Editar certificado</b><span class="grow"></span><button class="round" data-act="cancelEdit">${I.x}</button></div>
-    <div class="db">${formCert(c)}<div class="acts"><button class="btn p" data-act="salvarEdit">Salvar</button><button class="btn g" data-act="cancelEdit">Cancelar</button><span class="grow"></span><button class="btn sm g" style="color:#B3261E" data-act="excluirCert">${I.trash}Excluir certificado</button></div></div></aside>`;
+  if (U.edit && U.ed) return janela(U.ed);
   const notas = c.notas || [], fs = certFotos(c);
   const pastaLig = pastas().find(p => p.certId === c.id);
   const nMem = fs.length + notas.length, temMem = nMem > 0;
@@ -349,65 +369,123 @@ function drawer(){
     ? `<button class="kximg" data-act="kxZoom" title="Clique para ampliar"><img src="${esc(url(capa))}" alt="Imagem do certificado"></button>`
     : `<div class="kxsem">${paper(c)}${c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy !== c.id ? `<label class="pdfcapa">${I.up}<span>Mostrar a imagem do certificado<small>escolha o mesmo PDF de novo</small></span><input type="file" accept="application/pdf" data-in="capaPdf" hidden></label>` : ""}${U.capaErr && U.capaErr.id === c.id ? `<div class="err">${esc(U.capaErr.msg)}</div>` : ""}</div>`;
   const botoes = arq ? `<a class="kt" href="${esc(url(arq))}" download="${esc(nomeArq)}">${I.dl}Baixar</a><button class="kt" data-act="driveUp" ${U.driveBusy?"disabled":""}><img class="kdi" src="${DRIVE_ICO}" alt="">${U.driveBusy ? "Enviando…" : c.driveId ? "Está no Drive" : "Salvar no Drive"}</button>` : "";
-    const rounds = `<div class="kxr"><button class="kround ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${c.fixado?"Tirar da vitrine":"Fixar na vitrine"}">${I.pin}</button><button class="kround" data-act="editar" title="Editar">${I.edit}</button><button class="kround" data-act="fecharCert" title="Fechar">${I.x}</button></div>`;
-  return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg};--ar:${c.arquivo && c.arquivo.cw && c.arquivo.ch ? (c.arquivo.cw / c.arquivo.ch).toFixed(4) : "1.4142"}" role="dialog" aria-label="${esc(c.titulo)}">
-    <div class="kxv">
-      <div class="kxvt"><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div>${rounds}</div>
+    const rounds = `<div class="kxr"><button class="kround ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button><button class="kround" data-act="editar" title="Editar">${I.edit}</button><button class="kround" data-act="fecharCert" title="Fechar" aria-label="Fechar">${I.x}</button></div>`;
+  const vz = vizinhos().length > 1, girar = `<div class="kxn">${vz ? `<button class="kround" data-act="kxIr" data-d="-1" title="Certificado anterior" aria-label="Certificado anterior">${I.l}</button><button class="kround" data-act="kxIr" data-d="1" title="Próximo certificado" aria-label="Próximo certificado">${I.r}</button>` : ""}${capa ? `<button class="kround" data-act="kxZoom" title="Ampliar" aria-label="Ampliar">${I.zoomin}</button>` : ""}</div>`;
+  return `<div class="dim" data-act="fecharCert"></div><aside class="kx" style="--fc:${k.fc};--bgc:${k.bg};--ar:${c.arquivo && c.arquivo.cw && c.arquivo.ch ? (c.arquivo.cw / c.arquivo.ch).toFixed(4) : "1.4142"}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(c.titulo)}">
+    <div class="kxv ${c.arquivo && c.arquivo.cw && c.arquivo.cw < c.arquivo.ch ? "kxpt" : ""}">
+      <div class="kxvt"><div class="eb">Pessoal › Certificados <span class="sp">✦</span></div>${girar}${rounds}</div>
       <div class="kxpic">${viewer}</div>
       ${botoes ? `<div class="kxa">${botoes}</div>` : ""}
     </div>
     <div class="kxi">
       <div class="kxit"><div class="tags">${tagCat(c)}${tagPuc(c)}</div>${rounds}</div>
         <div class="kxb">
-          ${verMem ? `<div class="kxhd"><div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${esc(c.titulo)}</h2></div>${addForm}${memorias}` : `
+          ${verMem ? `<div class="kxhd"><div class="kxk">${esc(c.tipoDoc || k.k)}</div><h2 class="kxh2s">${titC(c)}</h2></div>${addForm}${memorias}` : `
           <div class="kxhd"><div class="kxk">${esc(c.tipoDoc || k.k)}</div>
-          <h2>${esc(c.titulo)}</h2>
-          <p class="emi">${esc(c.emissor || "Emissor não informado")}</p></div>
+          <h2>${titC(c)}</h2>
+          <p class="emi">${emiC(c)}</p></div>
           <dl class="kxf"><div><dt>Emitido em</dt><dd>${br(c.data) || "—"}</dd></div><div><dt>Carga horária</dt><dd>${c.horas ? c.horas + " horas" : "—"}</dd></div><div><dt>Arquivo</dt><dd>${c.arquivo ? ftype(c) : "—"}</dd></div></dl>
           <div class="kxc ${c.complementar?"on":""}"><button class="kchk" data-act="comp" role="checkbox" aria-checked="${c.complementar?"true":"false"}"><span class="bx">${c.complementar?I.check:""}</span><span><b>Horas complementares</b><small>Conta como atividade complementar</small></span></button>
-            ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol==="nao"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
+            ${c.complementar ? `<div class="ksol"><span>Já enviou para o SOL?</span><div class="seg"><button class="${c.sol==="sim"?"on":""}" data-act="sol" data-v="sim">Sim</button><button class="${c.sol!=="sim"?"on":""}" data-act="sol" data-v="nao">Não</button></div></div>` : ""}</div>
 `}
         </div>
         <div class="kxadd">${menuMem || `${temMem ? `<button class="klink" data-act="kxMem">${verMem ? I.l + "Voltar às informações" : I.note + `Ver memórias (${nMem})`}</button><span class="grow"></span>` : ""}<button class="klink" data-act="memMenu">${I.plus}Adicionar memória</button>`}</div>
       </div>
-    </div></aside>${U.kxZoom && capa ? `<div class="kzv" data-act="kxZoomX"><img src="${esc(url(capa))}" alt=""><button class="round" data-act="kxZoomX" title="Fechar">${I.x}</button></div>` : ""}`;
+    </div></aside>${U.kxZoom && capa ? `<div class="kzv" data-act="kxZoomX"><img src="${esc(url(capa))}" alt=""><button class="round" data-act="kxZoomX" title="Fechar" aria-label="Fechar">${I.x}</button></div>` : ""}`;
 }
-function formCert(c){
-  c = c || {};
-  return `<div class="row2"><label class="field" style="grid-column:span 2"><span>Nome do certificado</span><input class="inp" data-f="titulo" value="${esc(c.titulo||"")}" placeholder="Ex.: Semana Jurídica"></label>
-    <label class="field"><span>Quem emitiu</span><input class="inp" data-f="emissor" value="${esc(c.emissor||"")}" placeholder="Ex.: PUC Goiás"></label>
-    <label class="field"><span>Data</span><input class="inp" type="date" data-f="data" value="${esc(c.data||"")}"></label>
-    <label class="field"><span>Carga horária (horas)</span><input class="inp" type="number" min="0" data-f="horas" value="${esc(c.horas||"")}" placeholder="Ex.: 10"></label>
-    <label class="field"><span>Tipo escrito no papel</span><input class="inp" data-f="tipoDoc" value="${esc(c.tipoDoc||"")}" placeholder="Ex.: Certificado de participação"></label></div>
-    <div><div class="lab">Categoria</div><div class="opts">${CK.map(k => `<button class="opt ${ (c.cat||"ev")===k?"on":""}" data-act="fcat" data-cat="${k}" style="--c:${CAT[k].c};--bgc:${CAT[k].bg}"><span class="oi">${sv(CAT[k].ic)}</span><div style="text-align:left"><b>${CAT[k].n}</b><small>${CAT[k].d}</small></div></button>`).join("")}</div></div>
-    <button class="togg" data-act="fpuc" style="text-align:left"><span class="sw ${c.puc?"on":""}"><i></i></span><div><b>Etiqueta PUC-GO</b><p>Aparece no filtro PUC-GO, seja qual for a categoria.</p></div></button>`;
+/* certificados vizinhos do que está aberto: os da lista filtrada ou, fora dela, todos */
+function vizinhos(){
+  const l = filtrados(); if (l.some(c => c.id === U.cert)) return l;
+  return certs().sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")));
 }
-function readForm(box, base){
-  const o = Object.assign({}, base);
-  $$("[data-f]", box).forEach(i => { o[i.dataset.f] = i.value.trim(); });
-  o.horas = Number(o.horas) || 0;
-  return o;
+/* ---------- janela única de subir (3 passos) e editar: o rascunho fica em u.d e sobrevive a qualquer redesenho ---------- */
+const tamArq = n => !n ? "" : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(1).replace(".", ",") + " MB";
+function campo(u, f, rot, tipo, ex, largo){
+  const er = u.erros && u.erros[f];
+  return `<label class="cq-fd ${largo ? "lg" : ""} ${er ? "ruim" : ""}"><span>${rot}</span><input data-f="${f}" type="${tipo}" ${tipo === "number" ? 'min="0" step="any" inputmode="decimal"' : ""} value="${esc(u.d[f] || "")}" ${ex ? `placeholder="${ex}"` : ""} autocomplete="off" ${er ? 'aria-invalid="true"' : ""}>${er ? `<em>${er}</em>` : ""}</label>`;
 }
-
-/* envio em 3 passos */
-function uploadModal(){
-  const u = U.up; if (!u) return "";
-  const st = (n, t) => `<span class="stp ${u.step>n?"done":u.step===n?"on":""}"><i>${u.step>n?"✓":n}</i>${t}</span>`;
-  const prev = u.d.arquivo ? `<div class="kupic">${pic(u.d)}</div>` : `<div class="frame"><div class="paper" style="--fc:#C2457E">${folhaCert("seu certificado", "aparece aqui", "", "#C2457E")}</div></div>`;
-  let body = "";
-  if (u.step === 1) body = `<div class="mright"><div class="lab">Escolha o arquivo do certificado</div>
-      <label class="drop">${I.up}<span>${u.busy ? "Enviando e preparando a imagem…" : "Toque para escolher um PDF, PNG ou JPEG"}</span><small class="muted" style="font-weight:500">até 4 MB</small><input type="file" accept="application/pdf,image/png,image/jpeg" data-in="arquivo" hidden></label>
-      ${u.d.arquivo ? `<div class="sum"><dt>Arquivo</dt><dd>${esc(u.d.arquivo.nome)}</dd></div>` : ""}${u.err ? `<div class="err">${esc(u.err)}</div>` : ""}</div>`;
-  else if (u.step === 2) body = `<div class="mright">${formCert(u.d).split('<div><div class="lab">Categoria')[0]}</div>`;
-  else body = `<div class="mright"><div><div class="lab">Que tipo de certificado é?</div><div class="opts">${CK.map(k => `<button class="opt ${u.d.cat===k?"on":""}" data-act="fcat" data-cat="${k}" style="--c:${CAT[k].c};--bgc:${CAT[k].bg}"><span class="oi">${sv(CAT[k].ic)}</span><div style="text-align:left"><b>${CAT[k].n}</b><small>${CAT[k].d}</small></div></button>`).join("")}</div></div>
-      <button class="togg" data-act="fpuc" style="text-align:left"><span class="sw ${u.d.puc?"on":""}"><i></i></span><div><b>Etiqueta PUC-GO</b>${u.autoPuc?'<span class="auto">marcada porque o emissor é a PUC</span>':""}<p>Aparece no filtro PUC-GO, seja qual for a categoria.</p></div></button>
-      <button class="togg" data-act="ffix" style="text-align:left"><span class="sw pink ${u.d.fixado?"on":""}"><i></i></span><div><b>Fixar na vitrine</b><p>Fica no topo da página, junto com os outros fixados.</p></div></button>
-      <label class="togg"><span class="lab" style="margin:0;white-space:nowrap">Ligar a uma pasta da Fototeca</span><select class="sel" data-in="upasta" style="flex:1"><option value="">Nenhuma</option>${pastas().map(p => `<option value="${p.id}" ${u.pasta===p.id?"selected":""}>${esc(p.nome)}</option>`).join("")}</select></label></div>`;
-  return `<div class="dim"></div><div class="modal"><div class="mbox">
-    <div class="steps">${st(1,"Arquivo")}<span class="stl ${u.step>1?"done":""}"></span>${st(2,"Dados")}<span class="stl ${u.step>2?"done":""}"></span>${st(3,"Categoria e etiquetas")}<span class="grow"></span><button class="round" data-act="fecharUp">${I.x}</button></div>
-    <div class="mgrid" data-upbox><div class="mleft">${prev}${u.d.titulo?`<dl class="sum"><dt>Nome</dt><dd>${esc(u.d.titulo)}</dd><dt>De onde</dt><dd>${esc(u.d.emissor||"—")}</dd><dt>Data</dt><dd>${br(u.d.data)||"—"}</dd><dt>Carga</dt><dd>${u.d.horas?u.d.horas+" horas":"—"}</dd></dl>`:""}</div>${body}</div>
-    <div class="mfoot"><span class="muted" style="font-size:13px">Passo ${u.step} de 3 · tudo pode ser mudado depois</span><div class="acts">${u.step>1?'<button class="btn g" data-act="upVoltar">Voltar</button>':""}${u.step<3?`<button class="btn p" data-act="upSeguir" ${u.step===1&&!u.d.arquivo?"disabled style=\"opacity:.5\"":""}>Continuar</button>`:'<button class="btn p" data-act="upSalvar">Salvar certificado</button>'}</div></div>
-  </div></div>`;
+const chave = (act, on, t) => `<button class="cq-lv" data-act="${act}" role="switch" aria-checked="${!!on}"><span>${t}</span><i class="${on ? "on" : ""}"></i></button>`;
+function formDados(u){
+  return `<div class="cq-fg">${campo(u, "titulo", "Nome do certificado", "text", "Ex.: Semana Jurídica", 1)}${campo(u, "emissor", "Quem emitiu", "text", "Ex.: PUC Goiás", 1)}${campo(u, "data", "Data de emissão", "date")}${campo(u, "horas", "Carga horária, em horas", "number", "Ex.: 10")}${campo(u, "tipoDoc", "Tipo escrito no papel", "text", "Ex.: Certificado de participação", 1)}</div>`;
+}
+function formClasse(u){
+  const d = u.d;
+  return `<div class="cq-fd lg"><span>Categoria</span><div class="cq-op" role="radiogroup" aria-label="Categoria">${CK.map(k => `<button class="${d.cat === k ? "on" : ""}" data-act="fcat" data-cat="${k}" role="radio" aria-checked="${d.cat === k}" style="--c:${CAT[k].c}" title="${CAT[k].d}">${sv(CAT[k].ic)}${CAT[k].s}</button>`).join("")}</div></div>
+    <div class="cq-lvs">${chave("fcomp", d.complementar, "Conta como horas complementares")}
+      ${d.complementar ? `<div class="cq-lv sub"><span>Já enviou para o SOL?</span><div class="cq-sg" role="radiogroup" aria-label="Já enviou para o SOL?">${[["sim","Sim"],["nao","Não"]].map(([v,t]) => `<button class="${(d.sol === "sim" ? "sim" : "nao") === v ? "on" : ""}" data-act="fsol" data-v="${v}" role="radio" aria-checked="${(d.sol === "sim" ? "sim" : "nao") === v}">${t}</button>`).join("")}</div></div>` : ""}
+      ${chave("fpuc", d.puc, "Emitido pela PUC-GO")}${chave("ffix", d.fixado, "Fixar nos destaques")}
+      ${!u.id && pastas().length ? `<label class="cq-lv"><span>Pasta da Fototeca</span><select class="cq-sl" data-in="upasta"><option value="">Nenhuma</option>${pastas().map(p => `<option value="${p.id}" ${u.pasta === p.id ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select></label>` : ""}</div>`;
+}
+function formArquivo(u){
+  const a = u.d.arquivo, ent = '<input type="file" accept="application/pdf,image/png,image/jpeg" data-in="arquivo" hidden>';
+  const er = u.err ? `<div class="cq-er" role="alert">${esc(u.err)}</div>` : "";
+  if (u.busy) return `<div class="cq-dz ocup" role="status"><b class="cq-gira"></b><strong>Preparando o certificado…</strong></div>`;
+  if (a) return `<div class="cq-aq"><span class="cq-aqi">${ftype(u.d)}</span><div><b>${esc(a.nome || "certificado")}</b>${a.tam ? `<small>${tamArq(a.tam)}</small>` : ""}</div><label class="cq-b" tabindex="0">Trocar${ent}</label></div>${er}`;
+  return `<label class="cq-dz" tabindex="0">${I.up}<strong>Escolher<span class="cq-so"> ou soltar</span> o arquivo<span class="cq-so"> aqui</span></strong><small>PDF, PNG ou JPEG de até 4 MB</small>${ent}</label>${er}`;
+}
+function janela(u){
+  const d = u.d, ed = !!u.id, P = ["Arquivo", "Dados", "Classificação"];
+  const cab = ed ? `<h2>Editar certificado</h2>`
+    : `<h2>Subir certificado</h2><ol class="cq-ps">${P.map((t, i) => `<li class="${u.step === i+1 ? "on" : u.step > i+1 ? "ok" : ""}" ${u.step === i+1 ? 'aria-current="step"' : ""}><i>${u.step > i+1 ? I.check : i+1}</i><span>${t}</span></li>`).join("")}</ol>`;
+  const corpo = ed ? `<section><h3>Dados</h3>${formDados(u)}</section><section><h3>Classificação</h3>${formClasse(u)}</section><section><h3>Arquivo</h3>${formArquivo(u)}</section>`
+    : u.step === 1 ? formArquivo(u) : u.step === 2 ? formDados(u) : formClasse(u);
+  const aviso = u.dup ? `<div class="cq-er dup" role="alert">Já existe um certificado com este nome e esta data.</div>` : "";
+  const pe = u.sair ? `<b>${ed ? "Descartar as mudanças?" : "Descartar este certificado?"}</b><span></span><button class="cq-b" data-act="jnFica">Continuar aqui</button><button class="cq-b pg" data-act="jnSai">Descartar</button>`
+    : u.apagar ? `<b>Excluir este certificado?</b><span></span><button class="cq-b" data-act="jnFica">Não excluir</button><button class="cq-b pg" data-act="excluirSim">Excluir</button>`
+    : ed ? `<button class="cq-b ex" data-act="excluirCert">${I.trash}Excluir</button><span></span><button class="cq-b" data-act="jnFechar">Cancelar</button><button class="cq-b n" data-act="salvarEdit" ${u.busy || u.salvando ? "disabled" : ""}>${u.salvando ? "Salvando…" : "Salvar"}</button>`
+    : `<button class="cq-b" data-act="${u.step > 1 ? "upVoltar" : "jnFechar"}">${u.step > 1 ? "Voltar" : "Cancelar"}</button><span></span>${u.step < 3 ? `<button class="cq-b n" data-act="upSeguir" ${u.step === 1 && (!d.arquivo || u.busy) ? "disabled" : ""}>${u.dup ? "Continuar mesmo assim" : "Continuar"}</button>` : `<button class="cq-b n" data-act="upSalvar" ${u.salvando ? "disabled" : ""}>${u.salvando ? "Salvando…" : "Salvar certificado"}</button>`}`;
+  const vz = !d.arquivo && !d.titulo;
+  const linhaPv = [br(d.data), Number(d.horas) ? d.horas + " h" : ""].filter(Boolean).join(" · ");
+  return `<div class="dim" data-act="jnFechar"></div><div class="modal cq-md"><div class="cq cq-jn ${ed ? "ed" : "p" + u.step}" role="dialog" aria-modal="true" aria-label="${ed ? "Editar" : "Subir"} certificado" tabindex="-1">
+    <header class="cq-jh">${cab}<button class="cq-rd" data-act="jnFechar" title="Fechar" aria-label="Fechar">${I.x}</button></header>
+    <aside class="cq-pv"><div class="cq-pvi">${vz ? `<span class="cq-oco">${I.award}</span>` : pic(d)}</div><b data-pv="titulo">${titC({ titulo:d.titulo || "Seu certificado" })}</b><span data-pv="emissor">${d.emissor ? emiC(d) : ""}</span><span data-pv="linha">${linhaPv}</span></aside>
+    <div class="cq-jc" data-form>${aviso}${corpo}</div>
+    <footer class="cq-jf">${pe}</footer></div></div>`;
+}
+/* digitação: guarda no rascunho e atualiza a prévia, sem redesenhar a janela */
+function digitou(t){
+  const u = U.up || U.ed; if (!u) return;
+  u.d[t.dataset.f] = t.value; u.sujo = true; if (u.dup) { u.dup = false; render(); }
+  if (u.erros && u.erros[t.dataset.f]) { delete u.erros[t.dataset.f]; const l = t.closest("label"); l.classList.remove("cf-ruim"); const e = l.querySelector("em"); if (e) e.remove(); }
+  const pv = (k, v) => { const n = $(`[data-pv="${k}"]`, root.cert); if (n) n.textContent = v; };
+  pv("titulo", (u.d.titulo || "Seu certificado").replace(/ [-–—] /g, "\u00a0– ")); pv("emissor", (u.d.emissor || "").replace(/ [-–—] /g, " – "));
+  pv("linha", [br(u.d.data), Number(u.d.horas) ? u.d.horas + " h" : ""].filter(Boolean).join(" · "));
+}
+function conferir(u){
+  const e = {}, a = yearOf(u.d.data);
+  if (!String(u.d.titulo || "").trim()) e.titulo = "Dê um nome ao certificado";
+  if (u.d.data && (a < 1950 || a > new Date().getFullYear() + 1)) e.data = "Confira o ano";
+  if (Number(u.d.horas) < 0 || Number(u.d.horas) > 9999) e.horas = "Confira as horas";
+  u.erros = e; return !Object.keys(e).length;
+}
+const limpo = d => ({ titulo:String(d.titulo||"").trim(), emissor:String(d.emissor||"").trim(), data:d.data||"", horas:Number(d.horas)||0, tipoDoc:String(d.tipoDoc||"").trim(), cat:CAT[d.cat] ? d.cat : "ou", puc:!!d.puc, fixado:!!d.fixado, complementar:!!d.complementar, sol:d.complementar ? (d.sol === "sim" ? "sim" : "nao") : (d.sol || "") });
+/* fechar com algo preenchido pede confirmação, para nada se perder */
+function sairJanela(){
+  const u = U.up || U.ed; if (!u) return;
+  if (u.sair || u.apagar) { u.sair = u.apagar = false; return; }
+  if (u.salvando) return;
+  if (u.sujo || u.busy) { u.sair = true; return; }
+  if (U.up) U.up = null; else { U.edit = false; U.ed = null; }
+}
+async function receberArquivo(file){
+  const u = U.up || U.ed; if (!u || u.busy) return;
+  if (!(/pdf|png|jpe?g/i.test(file.type) || /\.(pdf|png|jpe?g)$/i.test(file.name || ""))) { u.err = "Use um arquivo PDF, PNG ou JPEG."; render(); return; }
+  if (!AS) { u.err = "O envio de arquivos não abriu. Recarregue a página e tente de novo."; render(); return; }
+  const ed0 = !!u.id || !!u.d.arquivo;
+  u.busy = true; u.err = ""; render();
+  try {
+    const ehPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
+    const blob = ehPdf ? file : await shrink(file, 2400);
+    if (blob.size > 4*1024*1024) throw Object.assign(new Error("grande"), { code:"too_large" });
+    const r = await AS.upload(blob);
+    const a = { id:r.id, tipo:ehPdf ? "pdf" : "img", nome:file.name, tam:blob.size, capa:null, cw:null, ch:null };
+    if (ehPdf) { const cp = await capaDoPdf(file); if (cp) Object.assign(a, cp); }
+    else { try { const bm = await createImageBitmap(blob); a.cw = bm.width; a.ch = bm.height; bm.close && bm.close(); } catch (x) {} }
+    if (!ed0 && u.step === 1) { u.step = 2; U.formZero = true; }
+    u.d.arquivo = a; u.sujo = true; u.trocou = true;
+    if (!u.d.titulo) u.d.titulo = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+  } catch (e) { u.err = e && e.code === "too_large" ? "O arquivo passa de 4 MB. Escolha uma versão menor." : "Não consegui enviar o arquivo. Tente de novo."; }
+  u.busy = false; render();
 }
 
 /* seletor de fotos (destaques, certificado, pasta, mês): 4 por linha, por mês, com o ícone de ampliar */
@@ -840,7 +918,7 @@ let raf = 0;
 const MIUDA = /^(de|da|do|das|dos|e|em|no|na|para|a|o|-|–|—|·)$/i;
 function caber(sc){
   /* travessão/hífen de separação nunca começa linha: fica preso à palavra de antes */
-  sc.querySelectorAll(".cf-cq-ti b, .cf-cq-bd h3, .cf-cq-in h2, .cf-kx h2").forEach(el => { if (/ [-–—] /.test(el.textContent)) el.textContent = el.textContent.replace(/ ([-–—]) /g, "\u00a0$1 "); });
+  sc.querySelectorAll(".cf-cq-ti b, .cf-cq-bd h3, .cf-cq-in h2, .cf-kx h2, .cf-cq-pv b").forEach(el => { if (/ [-–—] /.test(el.textContent)) el.textContent = el.textContent.replace(/ ([-–—]) /g, "\u00a0$1 "); });
   sc.querySelectorAll(".cf-cq-ti b, .cf-cq-bd h3, .cf-cq-bd p, .cf-cq-in h2, .cf-cq-in p").forEach(el => {
     const cheio = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
     if (!el.clientHeight || !cheio()) return;
@@ -855,6 +933,17 @@ function caber(sc){
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
 function render(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+/* endereço de um controle, para o foco voltar a ele depois de redesenhar */
+function chaveFoco(el){
+  const d = el.dataset || {}; if (d.f) return `[data-f="${d.f}"]`; if (d.in) return `[data-in="${d.in}"]`; if (!d.act) return null;
+  return `[data-act="${d.act}"]` + ["id","ano","v","i","d"].filter(k => d[k]).map(k => `[data-${k}="${CSS.escape(d[k])}"]`).join("") + (d.act === "cat" || d.act === "fcat" ? `[data-cat="${d.cat}"]` : "");
+}
+/* setas da coleção: apagam quando não há mais para onde ir */
+function setasRail(){
+  const r = $("[data-rail]", root.cert); if (!r) return;
+  const a = $('[data-act="rl"]', root.cert), b = $('[data-act="rr"]', root.cert);
+  if (a) a.disabled = r.scrollLeft < 4; if (b) b.disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4;
+}
 function draw(){
   if (!root.cert) return;
   const h = pageFromHash();
@@ -862,8 +951,10 @@ function draw(){
   const act = document.activeElement, key = act && act.dataset && act.dataset.in, pos = key && act.selectionStart;
   if (h === "certificados") {
     const sc = $("[data-rail]", root.cert); const sl = sc ? sc.scrollLeft : 0;
+    const foco = act && root.cert.contains(act) ? chaveFoco(act) : null, cur = act && act.selectionStart, tinha = !!$('[role="dialog"]', root.cert);
+    const rol = [".cf-cq-jc", ".cf-kxb"].map(q => { const n = $(q, root.cert); return [q, n ? n.scrollTop : 0]; });
     const pk = $(".cf-pick", root.cert), pkt = pk ? pk.scrollTop : 0;
-    root.cert.innerHTML = PX(certPage() + (U.cert ? drawer() : "") + (U.up ? uploadModal() : "") + picker());
+    root.cert.innerHTML = PX(certPage() + (U.cert ? drawer() : "") + (U.up ? janela(U.up) : "") + picker());
     if (U.cert) { const c = S.certs[U.cert], im = root.cert.querySelector(".cf-kximg img");
       if (c && c.arquivo && !(c.arquivo.cw && c.arquivo.ch) && im) {
         const fix = () => { if (!im.naturalWidth) return; c.arquivo.cw = im.naturalWidth; c.arquivo.ch = im.naturalHeight;
@@ -872,8 +963,16 @@ function draw(){
         if (im.complete) fix(); else im.addEventListener("load", fix, { once:true }); } }
     if (U.cert && U.addMem) { const t = root.cert.querySelector(".cf-kxb textarea"); if (t && document.activeElement !== t) t.focus(); }
     const pk2 = $(".cf-pick", root.cert); if (pk2 && pkt && !U.rolarZero) pk2.scrollTop = pkt; U.rolarZero = false;
-    const sc2 = $("[data-rail]", root.cert); if (sc2) sc2.scrollLeft = sl;
-    caber(root.cert);
+    const sc2 = $("[data-rail]", root.cert); if (sc2) { sc2.scrollLeft = U.railZero ? 0 : sl; sc2.addEventListener("scroll", setasRail, { passive:true }); } U.railZero = false;
+    if (!U.formZero) rol.forEach(([q, v]) => { const n = $(q, root.cert); if (n && v) n.scrollTop = v; }); U.formZero = false;
+    caber(root.cert); setasRail();
+    const jan = $$('[role="dialog"]', root.cert).pop(), alvo = foco && (jan || root.cert).querySelector(foco);
+    if (jan && !tinha) U.volta = foco;
+    if (jan && jan.contains(document.activeElement)) { /* já está no lugar */ }
+    else if (alvo) { alvo.focus({ preventScroll:true }); if (cur != null) try { alvo.setSelectionRange(cur, cur); } catch (e) {} }
+    else if (jan) jan.focus({ preventScroll:true });
+    else if (tinha && U.volta) { const v = root.cert.querySelector(U.volta); if (v) v.focus({ preventScroll:true }); U.volta = null; }
+    if (U.irCol) { U.irCol = false; const col = $(".cf-cq-col", root.cert); if (col) col.scrollIntoView({ behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"start" }); }
   } else if (h === "fototeca") {
     const fr = $("[data-frail]", root.foto); const fl = fr ? fr.scrollLeft : 0;
     const box = sel => { const n = $(sel, root.foto); return n ? n.scrollTop : 0; }, pk = box(".cf-pick"), al = box(".cf-alcorpo"), af = box(".cf-alfotos"), sd = box(".cf-alside"), sb = box(".cf-scrollbox");
@@ -919,7 +1018,7 @@ async function salvarNoDrive(c){
     const p = r && (r.payload || r); const fid = p && (p.id || p.fileId);
     if (!fid) throw new Error("sem id");
     c.driveId = fid; await put("certificados", c.id, { driveId:fid }); toast("Guardado na pasta do Drive");
-  } catch (e) { toast("Não consegui enviar ao Drive agora"); }
+  } catch (e) { toast("Não consegui salvar no Drive", { t:"Abrir a pasta", f:() => window.open(DRIVE_PASTA, "_blank", "noopener") }); }
   U.driveBusy = false; render();
 }
 /* PDF do certificado -> imagem da 1ª página (pdf.js no navegador; o PDF original continua guardado) */
@@ -1023,70 +1122,96 @@ async function onAct(act, el, ev){
   switch (act) {
     /* certificados */
     case "abrir": U.cert = id; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; U.kxMem = false; break;
+    case "kxIr": { const v = vizinhos(), i = v.findIndex(c => c.id === U.cert); U.cert = v[(i + Number(el.dataset.d) + v.length) % v.length].id; U.edit = false; U.addMem = null; U.memMenu = false; U.kxMem = false; U.formZero = true; break; }
     case "fecharCert": U.cert = null; U.edit = false; U.addMem = null; U.memMenu = false; U.kxZoom = false; U.kxMem = false; break;
     case "kxMem": U.kxMem = !U.kxMem; U.addMem = null; U.memMenu = false; break;
     case "memMenu": U.memMenu = !U.memMenu; U.addMem = null; break;
     case "kxZoom": U.kxZoom = true; break;
     case "kxZoomX": U.kxZoom = false; break;
-    case "comp": { const c = S.certs[U.cert]; c.complementar = !c.complementar; await put("certificados", c.id, { complementar:c.complementar }); break; }
-    case "sol": { const c = S.certs[U.cert]; c.sol = el.dataset.v; await put("certificados", c.id, { sol:c.sol }); break; }
+    case "comp": await gravar(U.cert, { complementar:!S.certs[U.cert].complementar }); return;
+    case "sol": await gravar(U.cert, { sol:el.dataset.v }); return;
+    case "solCard": { ev.stopPropagation(); const c = S.certs[id]; if (!c) return; const ok = c.sol !== "sim"; await gravar(id, { sol:ok ? "sim" : "nao" }, ok ? "Marcado como enviado ao SOL" : "Voltou para Falta enviar", true); return; }
+    case "solF": U.sol = U.sol === el.dataset.v ? "all" : el.dataset.v; U.irCol = U.sol !== "all"; U.railZero = true; break;
+    case "yo": U.yo = (U.yo || 0) + Number(el.dataset.d); break;
     case "driveUp": { await salvarNoDrive(S.certs[U.cert]); break; }
-    case "fixar": { ev.stopPropagation(); const c = S.certs[id]; if (!c) return; c.fixado = !c.fixado; await put("certificados", id, { fixado:c.fixado }); toast(c.fixado ? "Fixado nos destaques" : "Saiu dos destaques"); break; }
+    case "fixar": { ev.stopPropagation(); const c = S.certs[id]; if (!c) return; await gravar(id, { fixado:!c.fixado }, c.fixado ? "Saiu dos destaques" : "Fixado nos destaques", true); return; }
     case "vit": U.vit = Number(el.dataset.i); break;
     case "vitp": case "vitn": { const n = certs().filter(c => c.fixado).length; U.vit = (U.vit + (act==="vitn"?1:-1) + n) % n; break; }
-    case "cat": U.cat = el.dataset.cat; break;
-    case "puc": U.puc = !U.puc; break;
-    case "ano": U.ano = String(U.ano) === el.dataset.ano ? "all" : el.dataset.ano; break;
+    case "cat": U.cat = el.dataset.cat; U.irCol = !!el.dataset.ir && U.cat !== "all"; U.railZero = true; break;
+    case "puc": U.puc = !U.puc; U.railZero = true; break;
+    case "ano": U.ano = String(U.ano) === el.dataset.ano ? "all" : el.dataset.ano; U.irCol = !!el.dataset.ir && U.ano !== "all"; U.railZero = true; break;
     case "rl": case "rr": { const r = $("[data-rail]", root.cert); if (r) r.scrollBy({ left:(act==="rr"?1:-1)*(r.clientWidth+20), behavior:"smooth" }); return; }
-    case "limpar": U.cat = "all"; U.puc = false; U.ano = "all"; U.q = ""; break;
+    case "limpar": U.cat = "all"; U.puc = false; U.ano = "all"; U.sol = "all"; U.q = ""; U.railZero = true; break;
     case "curriculo": {
       const l = certs().sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")));
-      const txt = CK.map(k => { const g = l.filter(c => c.cat === k); return g.length ? CAT[k].n.toUpperCase() + "\n" + g.map(c => `• ${c.titulo} · ${c.emissor||""}${c.data?" ("+br(c.data)+")":""}${c.horas?" · "+c.horas+"h":""}`).join("\n") : ""; }).filter(Boolean).join("\n\n");
+      if (!l.length) { toast("Ainda não há certificados para listar"); return; }
+      const txt = CK.map(k => { const g = l.filter(c => (CAT[c.cat] ? c.cat : "ou") === k); return g.length ? CAT[k].n.toUpperCase() + "\n" + g.map(c => `• ${c.titulo} · ${c.emissor||""}${c.data?" ("+br(c.data)+")":""}${c.horas?" · "+c.horas+"h":""}`).join("\n") : ""; }).filter(Boolean).join("\n\n");
       try { await navigator.clipboard.writeText(txt); toast("Lista copiada. É só colar no currículo."); }
       catch (e) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); toast("Lista copiada."); } catch (x) { toast("Não consegui copiar."); } t.remove(); }
       return;
     }
-    case "subir": U.up = { step:1, d:{ cat:"ev", puc:false, fixado:false } }; break;
-    case "fecharUp": U.up = null; break;
-    case "upVoltar": U.up.step--; break;
+    case "subir": U.up = { step:1, d:{ cat:"ev", puc:false, fixado:false, complementar:false, sol:"nao" } }; break;
+    case "jnFechar": sairJanela(); break;
+    case "jnFica": { const u = U.up || U.ed; if (u) u.sair = u.apagar = false; break; }
+    case "jnSai": { const u = U.up || U.ed; if (u) { u.sujo = u.busy = u.sair = false; sairJanela(); } break; }
+    case "upVoltar": U.up.step--; U.up.dup = false; U.formZero = true; break;
     case "upSeguir": {
-      if (U.up.step === 2) { const box = $("[data-upbox]", root.cert); Object.assign(U.up.d, readForm(box, {})); if (!U.up.d.titulo) { toast("Dê um nome ao certificado"); return; }
-        if (/puc|pontif[ií]cia universidade cat[oó]lica de goi/i.test(U.up.d.emissor || "") && !U.up.d.puc) { U.up.d.puc = true; U.up.autoPuc = true; } }
-      U.up.step++; break;
+      const u = U.up; if (!u || u.busy) return;
+      if (u.step === 2) {
+        if (!conferir(u)) { render(); return; }
+        if (!u.dup && certs().some(c => semAcento(c.titulo).trim() === semAcento(u.d.titulo).trim() && (c.data || "") === (u.d.data || ""))) { u.dup = true; U.formZero = true; break; }
+        if (/puc|pontif[ií]cia universidade cat[oó]lica de goi/i.test(u.d.emissor || "") && !u.pucVisto) u.d.puc = true;
+      }
+      u.dup = false; u.step++; U.formZero = true; break;
     }
-    case "fcat": { if (U.up) U.up.d.cat = el.dataset.cat; else if (U.edit) { $$('[data-act="fcat"]', root.cert).forEach(b => b.classList.toggle("cf-on", b === el)); U.editCat = el.dataset.cat; return; } break; }
-    case "fpuc": { if (U.up) { U.up.d.puc = !U.up.d.puc; U.up.autoPuc = false; } else if (U.edit) { const s = $(".cf-sw", el); s.classList.toggle("cf-on"); U.editPuc = s.classList.contains("cf-on"); return; } break; }
-    case "ffix": U.up.d.fixado = !U.up.d.fixado; break;
+    case "fcat": case "fpuc": case "ffix": case "fcomp": case "fsol": {
+      const u = U.up || U.ed; if (!u) return; u.sujo = true;
+      if (act === "fcat") u.d.cat = el.dataset.cat; else if (act === "fsol") u.d.sol = el.dataset.v;
+      else if (act === "fpuc") { u.d.puc = !u.d.puc; u.pucVisto = true; } else if (act === "ffix") u.d.fixado = !u.d.fixado; else u.d.complementar = !u.d.complementar;
+      break;
+    }
     case "upSalvar": {
-      const d = U.up.d, nid = uid();
-      const doc = { titulo:d.titulo, emissor:d.emissor||"", data:d.data||"", horas:Number(d.horas)||0, tipoDoc:d.tipoDoc||"", cat:d.cat, puc:!!d.puc, fixado:!!d.fixado, arquivo:d.arquivo||null, fotos:[], notas:[], musicas:[], criado:Date.now() };
-      if (U.up.pasta) { doc.fotos = fotos().filter(f => f.pasta === U.up.pasta).map(f => f.id); await put("ftpastas", U.up.pasta, { certId:nid }); }
-      await put("certificados", nid, doc, false); S.certs[nid] = Object.assign({ id:nid }, doc);
-      U.up = null; U.cert = nid; toast("Certificado guardado"); break;
+      const u = U.up; if (!u || u.salvando) return;
+      if (!conferir(u)) { u.step = 2; break; }
+      u.salvando = true; render();
+      const nid = u.nid || (u.nid = uid());
+      const doc = Object.assign(limpo(u.d), { arquivo:u.d.arquivo || null, fotos:[], notas:[], musicas:[], criado:Date.now() });
+      if (u.pasta) doc.fotos = fotos().filter(f => f.pasta === u.pasta).map(f => f.id);
+      try { await put("certificados", nid, doc, false); if (u.pasta) await put("ftpastas", u.pasta, { certId:nid }); }
+      catch (e) { console.error(e); u.salvando = false; render(); toast("Não consegui salvar. Nada se perdeu: tente de novo."); return; }
+      S.certs[nid] = Object.assign({ id:nid }, doc);
+      U.up = null; U.cert = nid; U.edit = false; U.kxMem = false; U.addMem = null; U.memMenu = false; break;
     }
-    case "editar": U.edit = true; U.editCat = null; U.editPuc = null; break;
-    case "cancelEdit": U.edit = false; break;
+    case "editar": { const c = S.certs[U.cert]; if (!c) return; U.edit = true; U.formZero = true; U.ed = { id:c.id, d:Object.assign({}, c, { arquivo:c.arquivo ? Object.assign({}, c.arquivo) : null }) }; break; }
     case "salvarEdit": {
-      const c = S.certs[U.cert]; const box = $(".cf-db", root.cert); const o = readForm(box, {});
-      if (U.editCat) o.cat = U.editCat; if (U.editPuc !== null && U.editPuc !== undefined) o.puc = U.editPuc;
-      Object.assign(c, o); await put("certificados", c.id, o); U.edit = false; toast("Certificado atualizado"); break;
+      const u = U.ed; if (!u || u.busy || u.salvando) return;
+      if (!conferir(u)) { U.formZero = true; render(); return; }
+      const o = limpo(u.d); if (u.trocou) { o.arquivo = u.d.arquivo; o.driveId = ""; }
+      u.salvando = true; render();
+      const ok = await gravar(u.id, o); u.salvando = false;
+      if (ok) { U.edit = false; U.ed = null; toast("Certificado atualizado"); } break;
     }
-    case "excluirCert": { if (!confirm("Excluir este certificado? As fotos continuam na Fototeca.")) return; await del("certificados", U.cert); delete S.certs[U.cert]; U.cert = null; U.edit = false; toast("Certificado excluído"); break; }
+    case "excluirCert": if (U.ed) U.ed.apagar = true; break;
+    case "excluirSim": {
+      const cid = U.cert, c = S.certs[cid]; if (!c) return; const doc = Object.assign({}, c); delete doc.id;
+      try { await del("certificados", cid); } catch (e) { console.error(e); toast("Não consegui excluir. Tente de novo."); return; }
+      delete S.certs[cid]; U.cert = null; U.edit = false; U.ed = null;
+      toast("Certificado excluído", { t:"Desfazer", f:async () => { try { await put("certificados", cid, doc, false); S.certs[cid] = Object.assign({ id:cid }, doc); render(); } catch (e) { toast("Não consegui trazer de volta"); } } }); break;
+    }
     case "addMem": U.addMem = el.dataset.t; U.memMenu = false; delete U.am.cert; break;
     case "cancelMem": U.addMem = null; break;
     case "salvarNota": {
       const t = ($('[data-in="memtxt"]', root.cert) || {}).value || ""; if (!t.trim()) return;
-      const c = S.certs[U.cert]; c.notas = (c.notas || []).concat([{ tipo:U.addMem, texto:t.trim(), data:today() }]);
-      await put("certificados", c.id, { notas:c.notas }); U.addMem = null; U.kxMem = true; break;
+      if (await gravar(U.cert, { notas:(S.certs[U.cert].notas || []).concat([{ tipo:U.addMem, texto:t.trim(), data:today() }]) })) { U.addMem = null; U.kxMem = true; } break;
     }
     case "salvarMus": {
       const m = U.am.cert && U.am.cert.m; if (!m) { toast("Cole o link do Apple Music e toque em Buscar"); return; }
       const c = S.certs[U.cert]; c.musicas = (c.musicas || []).concat([m]);
       await put("certificados", c.id, { musicas:c.musicas }); U.addMem = null; delete U.am.cert; break;
     }
-    case "tirarNota": { const c = S.certs[U.cert]; c.notas = (c.notas||[]).filter((_,i) => i !== Number(el.dataset.i)); await put("certificados", c.id, { notas:c.notas }); break; }
+    case "tirarNota": await gravar(U.cert, { notas:(S.certs[U.cert].notas||[]).filter((_,i) => i !== Number(el.dataset.i)) }, "Memória apagada", true); return;
     case "tirarMus": { const c = S.certs[U.cert]; c.musicas = (c.musicas||[]).filter((_,i) => i !== Number(el.dataset.i)); await put("certificados", c.id, { musicas:c.musicas }); break; }
-    case "tirarFoto": { const c = S.certs[U.cert]; c.fotos = (c.fotos||[]).filter(x => x !== id); await put("certificados", c.id, { fotos:c.fotos }); break; }
+    case "tirarFoto": await gravar(U.cert, { fotos:(S.certs[U.cert].fotos||[]).filter(x => x !== id) }, "Foto tirada do certificado", true); return;
     case "pickCert": { const c = S.certs[U.cert]; openPicker({ title:"Escolher fotos para este certificado", sel:certFotos(c).slice(), target:"cert", hint:"Toque nas fotos para marcar ou desmarcar" }); return; }
     /* foto ampliada */
     case "zx": { ev.stopPropagation(); const ctx = el.dataset.ctx || ""; const it = zvItens(ctx); let i = it.findIndex(x => x.id === id);
@@ -1260,8 +1385,9 @@ function bind(){
     if (ak && U.am[ak]) { U.am[ak].txt = ev.target.value; return; }
     const an = ev.target.dataset && ev.target.dataset.amn;
     if (an && U.am[an] && U.am[an].m) { U.am[an].m[ev.target.dataset.f] = ev.target.value; return; }
+    if (ev.target.dataset && ev.target.dataset.f && ev.target.closest("[data-form]")) { digitou(ev.target); return; }
     const k = ev.target.dataset && ev.target.dataset.in; if (!k || !ev.target.closest(".cf-root")) return;
-    if (k === "q") { U.q = ev.target.value; const r = $("[data-rail]", root.cert); if (r) { r.innerHTML = PX(railHtml()); r.scrollLeft = 0; r.parentNode.dataset.n = filtrados().length; caber(root.cert); } }
+    if (k === "q") { U.q = ev.target.value; const r = $("[data-rail]", root.cert); if (r) { r.innerHTML = PX(railHtml()); r.scrollLeft = 0; r.parentNode.dataset.n = filtrados().length; caber(root.cert); setasRail(); } const lp = $(".cf-cq-lp", root.cert); if (lp) lp.hidden = !filtrando(); }
     if (k === "tnome" || k === "tart" || k === "tlink") U.tdraft[k] = ev.target.value;
     if (k === "mtxt") { U.mesDraft = { ym:ev.target.dataset.ym, v:ev.target.value }; const c = $("[data-cnt]", root.foto); if (c) c.textContent = ev.target.value.length; }
     if (k === "mpal") { U.palDraft = { ym:ev.target.dataset.ym, v:ev.target.value }; const lb = ev.target.closest("label"); if (lb) lb.classList.toggle("cf-tem", !!ev.target.value); }
@@ -1271,10 +1397,11 @@ function bind(){
   document.addEventListener("focusout", ev => { const k = ev.target.dataset && ev.target.dataset.in; if ((k === "mtxt" || k === "mpal") && ev.target.closest(".cf-root")) salvarCampoMes(ev.target); });
   document.addEventListener("change", async ev => {
     const t = ev.target, k = t.dataset && t.dataset.in; if (!k || !t.closest(".cf-root")) return;
-    if (k === "ano") { U.ano = t.value; render(); }
-    if (k === "ord") { U.ord = t.value; render(); }
-    if (k === "meta") { const v = Math.max(1, Number(t.value) || 200); await setCfg({ metaHoras:v }); render(); }
-    if (k === "upasta") U.up.pasta = t.value;
+    if (k === "ano") { U.ano = t.value; U.railZero = true; render(); }
+    if (k === "fsol") { U.sol = t.value; U.railZero = true; render(); }
+    if (k === "ord") { U.ord = t.value; U.railZero = true; render(); }
+    if (k === "meta") { const era = metaH(), v = Math.min(9999, Math.round(Number(t.value))); if (!(v > 0)) { t.value = era; toast("A meta precisa ser maior que zero"); return; } try { await setCfg({ metaHoras:v }); } catch (e) { S.cfg.metaHoras = era; toast("Não consegui salvar. Confira a internet e tente de novo."); } render(); }
+    if (k === "upasta" && U.up) { U.up.pasta = t.value; U.up.sujo = true; }
     if (k === "capaPdf") {
       const file = t.files && t.files[0], c = S.certs[U.cert]; if (!file || !c) return;
       U.capaErr = null; U.capaBusy = c.id; render();
@@ -1284,35 +1411,38 @@ function bind(){
       else U.capaErr = { id:c.id, msg:"Não consegui ler esse PDF. Confira se é o arquivo do certificado e tente de novo." };
       render(); return;
     }
-    if (k === "arquivo") {
-      const file = t.files && t.files[0]; if (!file) return;
-      if (!/pdf|png|jpe?g/i.test(file.type + file.name)) { U.up.err = "Use PDF, PNG ou JPEG."; render(); return; }
-      U.up.busy = true; U.up.err = ""; render();
-      try {
-        const blob = /^image\//.test(file.type) ? await shrink(file, 2400) : file;
-        if (blob.size > 4*1024*1024) throw Object.assign(new Error("grande"), { code:"too_large" });
-        const r = await AS.upload(blob);
-        const ehPdf = /pdf/i.test(file.type) || /\.pdf$/i.test(file.name || "");
-        U.up.d.arquivo = { id:r.id, tipo:ehPdf ? "pdf" : "img", nome:file.name };
-        if (ehPdf) { const cp = await capaDoPdf(file); if (cp) Object.assign(U.up.d.arquivo, cp); }
-        else { try { const bm = await createImageBitmap(blob); Object.assign(U.up.d.arquivo, { cw:bm.width, ch:bm.height }); bm.close && bm.close(); } catch (x) {} }
-        if (!U.up.d.titulo) U.up.d.titulo = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
-      } catch (e) { U.up.err = e && e.code === "too_large" ? "O arquivo passa de 4 MB. Tente uma versão menor." : "Não consegui enviar o arquivo."; }
-      U.up.busy = false; render();
-    }
+    if (k === "arquivo") { const f = t.files && t.files[0]; if (f) await receberArquivo(f); return; }
     if (k === "fotosNovas") {
       const inPicker = !!t.closest(".cf-modal");
       const ids = await enviarFotos(t.files, U.pasta && (!U.modal || U.modal.target === "pasta") ? U.pasta : "");
       if (inPicker && U.modal) { U.modal.sel = U.modal.sel.concat(ids).slice(0, U.modal.max || 999); render(); }
     }
   });
+  /* soltar o arquivo em cima da janela de envio */
+  ["dragover","dragleave","drop"].forEach(n => document.addEventListener(n, ev => {
+    const z = ev.target.closest && ev.target.closest(".cf-cq-jn"); if (!z || !root.cert || !root.cert.contains(z)) return;
+    ev.preventDefault(); const d = $(".cf-cq-dz", z); if (d) d.classList.toggle("cf-on", n === "dragover");
+    if (n === "drop") { const f = ev.dataTransfer && ev.dataTransfer.files[0]; if (f) receberArquivo(f); }
+  }));
   document.addEventListener("keydown", ev => {
+    const jan = root.cert && $$('[role="dialog"]', root.cert).pop(), el = ev.target;
+    if (el.matches && el.matches(".cf-cq-card") && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); el.click(); return; }
+    if (jan && ev.key === "Tab") {
+      const l = $$('button:not([disabled]),a[href],input:not([hidden]),select,textarea', jan).filter(x => x.offsetParent || x.getClientRects().length); if (!l.length) return;
+      const pri = l[0], ult = l[l.length - 1], a = document.activeElement;
+      if (!jan.contains(a) || (ev.shiftKey && (a === pri || a === jan))) { ev.preventDefault(); (ev.shiftKey ? ult : pri).focus(); }
+      else if (!ev.shiftKey && a === ult) { ev.preventDefault(); pri.focus(); }
+      return;
+    }
+    if (U.cert && !U.edit && !U.up && !U.modal && !U.kxZoom && /^Arrow(Left|Right)$/.test(ev.key) && !/INPUT|TEXTAREA|SELECT/.test(el.tagName) && vizinhos().length > 1) {
+      const b = $(`[data-act="kxIr"][data-d="${ev.key === "ArrowLeft" ? -1 : 1}"]`, root.cert); if (b) { ev.preventDefault(); b.click(); } return; }
+    if (ev.key === "Enter" && el.dataset && el.dataset.f && el.closest("[data-form]")) { ev.preventDefault(); const b = $(".cf-cq-jf .cf-n", root.cert); if (b && !b.disabled) b.click(); return; }
     if (ev.key === "Enter" && ev.target.dataset && ev.target.dataset.in === "mpal") { ev.preventDefault(); ev.target.blur(); return; }
     if (ev.key === "Enter" && ev.target.dataset && ev.target.dataset.hb) { ev.preventDefault(); ev.stopPropagation(); hbBuscar(); return; }
     const ak = ev.key === "Enter" && ev.target.dataset && ev.target.dataset.am;
     if (ak) { ev.preventDefault(); guardarRascunho(); amBuscar(ak); return; }
     if (ev.key !== "Escape") return;
-    if (U.kxZoom) U.kxZoom = false; else if (U.modal) U.modal = null; else if (U.foto) U.foto = null; else if (U.mesAberto) { salvarMesAberto(); U.mesAberto = null; U.mesEdit = null; } else if (U.up) U.up = null; else if (U.cert) { U.cert = null; U.edit = false; } else return;
+    if (U.kxZoom) U.kxZoom = false; else if (U.modal) U.modal = null; else if (U.foto) U.foto = null; else if (U.mesAberto) { salvarMesAberto(); U.mesAberto = null; U.mesEdit = null; } else if (U.up || (U.edit && U.ed)) sairJanela(); else if (U.cert) { U.cert = null; U.edit = false; } else return;
     render();
   });
   window.addEventListener("hashchange", () => setTimeout(route, 0));
@@ -1391,7 +1521,7 @@ async function boot(){
   if (!window.claude || !window.claude.use) return;
   DB = await window.claude.use("db");
   try { AS = await window.claude.use("assets"); } catch (e) { AS = null; }
-  const watch = (col, key) => DB.collection(col).onSnapshot(s => { const o = {}; s.docs.forEach(d => { const v = d.data(); if (v) o[d.id] = Object.assign({ id:d.id }, v); }); S[key] = o; render(); });
+  const watch = (col, key) => DB.collection(col).onSnapshot(s => { const o = {}; s.docs.forEach(d => { const v = d.data(); if (v) o[d.id] = Object.assign({ id:d.id }, v); }); S[key] = o; if (key === "certs") S.ok = true; render(); });
   watch("certificados", "certs"); watch("fotos", "fotos"); watch("ftpastas", "pastas"); watch("ftmeses", "meses");
   DB.doc("cfconfig/geral").onSnapshot(d => { S.cfg = d.exists ? (d.data() || {}) : {}; render(); });
   mount(); bind(); zxFlutuante();
