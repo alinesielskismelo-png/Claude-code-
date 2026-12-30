@@ -103,7 +103,9 @@ function barraSel() { let b = $('#sele'); const n = A.marc ? A.marc.size : 0; if
   const bt = (k, i, t) => `<button data-lote="${k}" ${n ? '' : 'disabled'}>${ic(i, 20)}<span>${t}</span></button>`, fv = n && [...A.marc].every(x => item(x)?.fav); b.innerHTML = `<b>${n ? n === 1 ? '1 selecionado' : n + ' selecionados' : 'Toque nos arquivos'}</b>${A.pastas.length ? bt('mover', 'mover', 'Mover') : ''}${bt('tags', 'etiqueta', 'Etiquetas')}${bt('fav', 'coracao', fv ? 'Desfavoritar' : 'Favoritar')}${bt('lixo', 'lixo', 'Lixo')}`; }
 function marcaUm(id) { if (!A.marc) { A.marc = new Set([id]); sala(); return; } const on = !A.marc.has(id); on ? A.marc.add(id) : A.marc.delete(id); const a = $(`#sala .arq[data-id="${CSS.escape(id)}"]`); if (a) { a.classList.toggle('on', on); $('.cp', a).setAttribute('aria-pressed', on); } barraSel(); }
 async function lote(k) { const l = [...A.marc].map(item).filter(Boolean); if (!l.length) return; if (k === 'mover') { if (!await move(l)) return; } else if (k === 'tags') { if (!await etiqueta(l)) return; } else if (k === 'fav') { const v = !l.every(i => i.fav); l.forEach(i => mexe(i, { fav: v })); } else return praLixo(l); A.marc = null; sala(); }
-function sombra() { $('#palco').classList.toggle('desceu', $('#sala').scrollTop > 4); }
+function sombra() { const p = $('#palco'), c = $('.ceu1 .curva'), r = c && c.getBoundingClientRect(); p.classList.toggle('desceu', $('#sala').scrollTop > 4);
+  /* a curva do Início subiu inteira: a faixa ganha o mesmo canto e a mesma linha colorida das outras abas */
+  p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= p.getBoundingClientRect().top); }
 $('#sala').addEventListener('scroll', sombra, { passive: true });
 /* leis que ela consulta: digita o artigo e o arquivo abre nele */
 const temTexto = i => i.tipo !== 'img', leis = l => l.filter(i => i.lei && temTexto(i)).sort((a, b) => a.lei - b.lei), PARECE = /constitui|codigo|\blei\b|\bc(f|c|p|dc|lt|tn|pc|pp)\b|estatuto|vade|consolidacao/;
