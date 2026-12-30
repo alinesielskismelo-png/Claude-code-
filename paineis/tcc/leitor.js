@@ -271,5 +271,5 @@ function tecla(e){e.stopPropagation();var c=e.ctrlKey||e.metaKey,k=e.key.toLower
 
 var tr;addEventListener('resize',function(){if(!L||!L.pronto)return;clearTimeout(tr);tr=setTimeout(function(){tr=0;if(!L||!L.pronto||L.edt||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;var o=L.lug;firme(L.fit?ajusta:function(){},o)},200)});
 addEventListener('pagehide',function(){if(L&&L.pronto){L.y=altura();salvar(1)}});
-window.TCC_LEITOR={abrir:abrir,fechar:fechar,aberto:function(){return !!box},vaiPara:function(id,pg,mk){if(!L||!L.pronto||L.d.id!==id)return false;if(mk&&acha1(mk))A.irm(mk);else if(pg)vai(pg);if(innerWidth<821)lado(0);return true},cores:{hl:HL,ti:TI,pa:PA},arquivo:arquivo,listar:listar,drive:drive,naPasta:naPasta,achaL:function(r){return acha(r,0)},guarda:guarda,_l:function(){return L},_b64:b64};
+window.TCC_LEITOR={abrir:abrir,fechar:fechar,aberto:function(){return !!box},vaiPara:function(id,pg,mk){if(!L||!L.pronto||L.d.id!==id)return false;if(mk&&acha1(mk))A.irm(mk);else if(pg)vai(pg);if(innerWidth<821)lado(0);return true},cores:{hl:HL,ti:TI,pa:PA},arquivo:arquivo,listar:listar,drive:drive,naPasta:naPasta,achaL:function(r){return acha(r,0)},guarda:guarda,_l:function(){return L},_b64:b64,abrePdf:abrePdf};
 })();
