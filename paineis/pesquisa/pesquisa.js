@@ -324,7 +324,7 @@ function quadro(e){var l=lista(e);
 var BC=[['p','Pergunta','O que este texto quer responder?',3],['h','Hipótese','A resposta que você pretende provar',3],['o','Objetivo','Um verbo e o que você vai demonstrar',3],['m','Método','Como você vai chegar à resposta',2]];
 function vbase(e,k){var v=S.txt['b:'+e+':'+k];return v==null?D.BASE[e][k]:v}
 function base(e){return '<section class="cd">'+cab('Base do texto','A linha de raciocínio em quatro respostas','<button class="bt s" data-a="cbase" data-v="'+e+'">'+ic('cop')+'Copiar</button>')+'<div class="bas">'+BC.map(function(b){return '<label><span class="pzlb">'+b[1]+'</span><textarea class="in" rows="'+b[3]+'" data-i="b:'+e+':'+b[0]+'" placeholder="'+b[2]+'">'+h(vbase(e,b[0]))+'</textarea></label>'}).join('')+'</div></section>'}
-function organiza(e,ph,val){return quadro(e)+'<div class="g64">'+base(e)+notas(e==='ic'?'pq':e,'Anotações','Notas desta pesquisa',ph,9,val)+'</div>'}
+function organiza(e,ph,val){return quadro(e)+'<div class="g64">'+base(e)+notas(e==='ic'?'pq':e,'Anotações','Notas desta pesquisa',ph,5,val)+'</div>'}
 
 /* ---------- escrita ---------- */
 function novoDoc(e){return 'https://docs.google.com/document/create?folder='+D.FER[e].pasta}
@@ -426,6 +426,28 @@ function pgUS(B){var e0='us',d=D.US,pz=usPrazo(),pa=ag().find(function(x){return
  if(B==='edi')o+='<section class="cd">'+cab('Conferência do edital','Formato do arquivo, item por item','<div class="fx wr"><span class="tag">'+rt+' de '+rn+' conferidos</span>'+((D.DES||{}).us?btLer(D.DES.us[0][1],'drive',D.DES.us[0][0],'us','','Ler o edital'):'')+'</div>')+'<div style="margin-bottom:18px">'+seg('reg',R.map(function(g,i){return[i,g[0]+' '+rf[i]+'/'+g[1].length]}),U.reg,'w r4')+'</div><ul class="rgr">'+R[U.reg][1].map(function(x,j){var id='rg'+U.reg+'-'+j,on=S.chk[id];return '<li>'+ck('chk',id,on,x)+'<span class="'+(on?'fe':'')+'">'+t(x)+'</span></li>'}).join('')+'</ul></section>';
  return o}
 
+/* ---------- texto reto: justifica sem abrir buraco entre as palavras ----------
+   O texto já nasce justificado pelo CSS. Onde a linha é curta demais para isso, a conta abaixo acha a largura em que as linhas
+   ficam do mesmo tamanho e estreita só aquele texto. */
+function palavras(ns){var m=[],r=document.createRange();
+ ns.forEach(function(n){n.data.replace(/[^ \n\t\r]+/g,function(p,i){r.setStart(n,i);r.setEnd(n,i+p.length);var q=r.getBoundingClientRect();if(q.width)m.push({y:q.top+q.height/2,l:q.left,r:q.right,w:q.width})})});return m}
+function buraco(m){var g=0,u=m[m.length-1].y;m.forEach(function(a,i){var b=m[i+1];if(b&&Math.abs(a.y-b.y)<6&&Math.abs(a.y-u)>6)g=Math.max(g,b.l-a.r)});return g}
+function quebra(m,W,sp){var L=[],x=0,k=0;m.forEach(function(p){var n=x?x+sp+p.w:p.w;if(x&&n>W+.5){L.push([x,k]);x=p.w;k=0}else{x=n;if(x!==p.w)k++}});L.push([x,k]);return L}
+function reto(R){if(!R||!R.isConnected||!R.getClientRects().length)return;
+ [].forEach.call(R.querySelectorAll('[data-rt]'),function(e){e.style.maxWidth=e.style.textWrap=e.style.textAlign=e.style.textAlignLast='';e.removeAttribute('data-rt')});
+ var S0=new Map(),w=document.createTreeWalker(R,4),n;
+ while(n=w.nextNode()){if(!n.data.trim())continue;var e=n.parentElement;if(e.closest('svg,select,textarea,h1,h2,h3:not(:has(.tf)),.bt,.docp'))continue;while(e!==R&&getComputedStyle(e).display==='inline')e=e.parentElement;S0.has(e)?S0.get(e).push(n):S0.set(e,[n])}
+ S0.forEach(function(ns,e){var c=getComputedStyle(e),f=parseFloat(c.fontSize);if(c.textAlign!=='justify'||e.offsetHeight<f*2)return;
+  var m=palavras(ns),sp=f*.28,lim=f*.2;if(m.length<2||Math.abs(m[0].y-m[m.length-1].y)<6||buraco(m)<=sp+lim)return;
+  var pad=parseFloat(c.paddingLeft)+parseFloat(c.paddingRight),W0=e.clientWidth-pad,n0=quebra(m,W0,sp).length,best=null;
+  for(var W=Math.floor(W0);W>W0*.62;W--){var L=quebra(m,W,sp),mx=Math.max.apply(0,L.map(function(l){return l[0]}));if(mx>W+.5)break;
+   var g=0;L.slice(0,-1).forEach(function(l){g=Math.max(g,l[1]?(mx-l[0])/l[1]:mx-l[0]>3?(mx-l[0])/2:0)});
+   var k=Math.max(0,g-lim)*4+g+(W0-mx)*.03+(L.length-n0)*6+(L[L.length-1][0]<mx*.4?2:0);if(!best||k<best.k)best={k:k,W:mx,g:g,u:L[L.length-1]}}
+  if(!best)return;e.dataset.rt=1;e.style.maxWidth=Math.ceil(best.W+1+(c.boxSizing==='border-box'?pad:0))+'px';
+  if(best.u[1]&&![].some.call(e.children,function(x){return getComputedStyle(x).display!=='inline'})&&(best.W-best.u[0])/best.u[1]<=lim)e.style.textAlignLast='justify';
+  if(buraco(palavras(ns))>sp+f*.62){e.style.textAlign='start';e.style.textAlignLast=e.style.maxWidth='';e.style.textWrap='balance'}})}
+var rtW=0;function vigia(){if(root._rt||!window.ResizeObserver)return;root._rt=1;new ResizeObserver(function(x){var v=Math.round(x[0].contentRect.width);if(v&&v!==rtW){rtW=v;reto(root)}}).observe(root);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){reto(root)})}
+
 /* ---------- desenho ---------- */
 var TIT={ini:['Minhas','pesquisas'],ic:['Iniciação','científica'],cg:['Artigo do','XII CCTI'],us:['VIII Seminário','FDRP/USP']};
 function draw(){
@@ -434,9 +456,9 @@ function draw(){
  if(a&&root.contains(a)){fk=a.dataset&&(a.dataset.a?'[data-a="'+a.dataset.a+'"][data-v="'+CSS.escape(a.dataset.v||'')+'"]':a.dataset.s?'[data-s="'+a.dataset.s+'"][data-v="'+CSS.escape(a.dataset.v||'')+'"]':a.dataset.b?'[data-b="'+a.dataset.b+'"]':null);var ps=a.selectionStart}
  root.style.minHeight=root.offsetHeight+'px';
  var T=TIT[U.tab];
- root.className='pz';root.dataset.e=U.tab==='ini'?'':U.tab;
+ root.className='pz';root.lang='pt-BR';root.dataset.e=U.tab==='ini'?'':U.tab;
  root.innerHTML='<header class="topo"><div>'+eb('Faculdade › Pesquisa',1)+'<h1>'+T[0]+' <em>'+T[1]+'</em></h1></div><button class="bt irc" data-a="verc" title="Ir para o calendário" aria-label="Ir para o calendário">'+ic('cal')+'<span>Calendário</span></button><nav class="tabs" role="tablist" aria-label="Pesquisas"><button role="tab" data-a="tab" data-v="ini" aria-selected="'+(U.tab==='ini')+'">Início</button>'+['ic','cg','us'].map(function(e){return '<button role="tab" data-a="tab" data-v="'+e+'" aria-selected="'+(U.tab===e)+'"><span class="pt" data-e="'+e+'"></span>'+(e==='ic'?'IC':ESP[e].curto)+'</button>'}).join('')+'</nav></header>'+({ini:pgIni,ic:pgIC,cg:pgCG,us:function(){var k=subA();return subs()+(U.org?organizador(k):arrumada(k))}}[U.tab])();
- root.style.minHeight='';if(root.querySelector('[data-gal^="res"]')&&root.offsetParent)carregaR(U.tab);
+ root.style.minHeight='';vigia();reto(root);if(root.querySelector('[data-gal^="res"]')&&root.offsetParent)carregaR(U.tab);
  if(fk){var n=root.querySelector(fk);if(n){n.focus({preventScroll:true});if(ps!=null&&n.setSelectionRange&&n.type!=='date')try{n.setSelectionRange(ps,ps)}catch(e){}}}
 }
 var tt;function toast(m,volta){var n=document.querySelector('.pz-toast');if(n)n.remove();n=document.createElement('div');n.className='pz-toast';n.setAttribute('role','status');n.textContent=m;if(volta){var b=document.createElement('button');b.type='button';b.textContent='Desfazer';b.onclick=function(){n.remove();volta()};n.appendChild(b)}document.body.appendChild(n);clearTimeout(tt);tt=setTimeout(function(){n.remove()},volta?7000:Math.max(3200,m.length*70))}
@@ -562,7 +584,7 @@ function pintaJ(so){if(!J)return;var o=J.o,b='',tit='',eb1='',e=J.e||(o&&o.e)||'
  else{var l=sugest(J.e),fo=foraS(J.e);eb1=J.e?ESP[J.e].nome:'As três pesquisas';tit='Escolha o que fica';
   b='<p>Estas ideias já vêm prontas. Adicione à agenda as que servem, mude o que quiser e exclua o resto.</p>'+err+(l.length?'<ul class="li pzev jsu">'+l.map(function(x){return '<li><span class="pto" data-e="'+x.e+'"></span><p><span>'+t(x.t)+'</span><small>'+(x.d?'<b>'+br(x.d)+'</b>':'Sem data')+(J.e?'':'<i class="ond"><u data-e="'+x.e+'"></u>'+ESP[x.e].curto+'</i>')+'</small></p><div class="fx evb">'+(x.d?'<button class="x" data-a="fica" data-v="'+h(x.u)+'" title="Adicionar à agenda" aria-label="Adicionar à agenda: '+h(x.t)+'">'+ic('por')+'</button>':'')+'<button class="x" data-a="edi" data-v="'+h(x.u)+'" title="Editar" aria-label="Editar: '+h(x.t)+'">'+ic('lap')+'</button><button class="x" data-a="exc" data-v="'+h(x.u)+'" title="Excluir" aria-label="Excluir: '+h(x.t)+'">'+ic('x')+'</button></div></li>'}).join('')+'</ul>':'<p class="vz">Nenhuma sugestão pendente.</p>')+
   '<div class="jpe">'+(fo.length?'<button class="bt" data-a="svolta">Trazer de volta '+(fo.length===1?'a que excluí':'as '+fo.length+' que excluí')+'</button>':'')+(l.length>1?'<button class="bt del" data-a="stodas">Excluir todas</button>':'')+'<button class="bt p" data-a="jx">Pronto</button></div>'}
- W.className='on pz';W.dataset.e=e;W.innerHTML='<div class="jcx" role="dialog" aria-modal="true" aria-label="'+h(tit)+'"><header><div>'+eb(eb1)+'<h2>'+t(tit)+'</h2></div><button type="button" class="x" data-a="jx" aria-label="Fechar">'+ic('x')+'</button></header><div class="jbd">'+b+'</div></div>';W.querySelector('.jbd').scrollTop=rol}
+ W.className='on pz';W.dataset.e=e;W.innerHTML='<div class="jcx" role="dialog" aria-modal="true" aria-label="'+h(tit)+'"><header><div>'+eb(eb1)+'<h2>'+t(tit)+'</h2></div><button type="button" class="x" data-a="jx" aria-label="Fechar">'+ic('x')+'</button></header><div class="jbd">'+b+'</div></div>';W.querySelector('.jbd').scrollTop=rol;reto(W)}
 function foto(){var s=JSON.stringify(S);return function(){var o=JSON.parse(s);Object.keys(S).forEach(function(k){S[k]=o[k]});salvar();draw();pintaJ()}}
 function erroJ(er){if(J){J.busy=0;J.err=er&&er.message||'Não deu certo. Tente de novo.';pintaJ();var n=W.querySelector('.jer');if(n)n.scrollIntoView({block:'nearest'})}else toast(er&&er.message||'Não deu certo. Tente de novo.')}
 var AJ={

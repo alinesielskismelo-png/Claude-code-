@@ -103,3 +103,5 @@ html.pzl-on{overflow:hidden}
 @media (max-width:820px){.pzl,.pzl.ab{grid-template-columns:minmax(0,1fr)}.pzl .pzl-ab{display:grid;grid-template-columns:repeat(3,1fr) 34px}.pzl .pzl-ab [role=tab]{text-align:center}.pzl .pzl-ab .pzl-b{grid-column:4;grid-row:1;margin:0;width:34px}.pzl .pzl-p.ed{width:auto}.pzl .pzl-p.ed .as{flex-wrap:wrap}.pzl .pzl-p.ed .as button{flex:1 1 30%;justify-content:center}}
 .pzl form .apd{display:none}.pzl form:has(select[name=g] option[value=a]:checked) .apd{display:block}
 @media (min-width:821px){.pzl .pzl-ab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 36px;gap:4px}.pzl .pzl-ab [role=tab]{text-align:center;padding:0 4px!important}.pzl .pzl-ab .pzl-b{grid-column:4;grid-row:1;margin:0;width:36px;min-width:0;padding:0!important}}
+/* texto justificado, como no resto da Pesquisa */
+.pzl textarea,.pzl li p{text-align:justify}

@@ -40,3 +40,7 @@ Aba em que ninguém mexeu sai exatamente como `pgUS(aba)` a desenha. O identific
 - `cria`: se a resposta se perde, procura na agenda o compromisso que já entrou antes de criar de novo (`DUV`).
 - `apaga`: o que já saiu (`not_found` ou 410) conta como feito; na dúvida, olha a agenda; sem conseguir olhar, marca `er.duv`.
 - `troca`: cria o novo, depois apaga o antigo. Se não der para confirmar, ficam os dois e a pessoa é avisada (`c.duv`). O compromisso nunca some.
+
+## Texto reto
+
+Todo texto corrido é justificado, também o que é digitado nos campos. `reto()` mede cada texto depois do desenho e estreita só os que abririam buraco entre as palavras. Campo de texto usa hifenização em português (`lang="pt-BR"`). Título, botão e etiqueta ficam à esquerda; número e palavra solta em tabela podem ser centralizados.
