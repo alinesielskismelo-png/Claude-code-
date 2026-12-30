@@ -10,6 +10,8 @@ const PADRAO = {
 const A = { itens: [], pastas: [], etq: [], xp: {}, xe: {}, abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
 const VAO = 18, celular = () => innerWidth < 760;
+/* escala da interface em vigor: o que é medido na tela vira medida de estilo dividindo por ela */
+const esc1 = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--esc')) || 1;
 /* celular e tablet têm um limite de tamanho de tela desenhada, também deitados: acima dele a folha sairia em branco */
 const FONE = document.documentElement.classList.contains('fone');
 
