@@ -22,7 +22,7 @@ body[data-tela=casa] .so-ler,body[data-tela=ler] #casa{display:none!important}
 #cima :focus-visible{outline-color:#FFB8D2}
 .marca{font-weight:800;font-size:18px;letter-spacing:-.02em;padding:6px 8px;border-radius:10px;white-space:nowrap}
 .marca i{color:#FF9DC2}
-#abas{display:flex;gap:4px;align-self:flex-end;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
+#abas{display:flex;gap:4px;margin-left:8px;align-self:flex-end;overflow-x:auto;scrollbar-width:none;flex:0 1 auto}
 .aba{display:flex;align-items:center;height:40px;border-radius:10px 10px 0 0;flex:0 1 auto;max-width:250px;min-width:92px;color:#D5DAEB}
 .aba>button:first-child{flex:1;padding:0 2px 0 14px;height:100%;text-align:left;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aba .fx{width:28px;height:28px;display:grid;place-items:center;border-radius:7px;margin-right:6px;flex:none}
