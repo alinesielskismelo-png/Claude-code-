@@ -60,8 +60,8 @@ const bSel = () => `<button class="b liso so2" data-sel1 aria-pressed="${!!A.mar
 
 /* etiquetas do Início: seis, as mais usadas nos arquivos, com peso maior para as que ela abriu há pouco; as outras ficam na aba */
 const principais = (et, l) => { const p = new Map(et.map((e, k) => [e.id, (e.mod || 0) / 1e15 - k / 1e6])), h = Date.now(); for (const i of l) { const d = (h - Math.max(i.aberto || 0, i.em || 0)) / 864e5, v = 1 + (d < 3 ? 3 : d < 14 ? 2 : d < 45 ? 1 : 0); for (const t of new Set(i.tags || [])) if (p.has(t)) p.set(t, p.get(t) + v); } return [...et].sort((a, b) => p.get(b.id) - p.get(a.id)).slice(0, 6); };
-/* a etiqueta do quadro: mesma família dos desenhos das Ferramentas */
-const etqG = c => `<svg class="df" width="40" height="40" viewBox="4 4 40 40" aria-hidden="true"><path d="M13 14.500a2.500 2.500 0 0 1 2.500-2.500h8.200a3.500 3.500 0 0 1 2.500 1l9.300 9.300a3.500 3.500 0 0 1 0 5l-7.700 7.700a3.500 3.500 0 0 1-5 0L13.500 25.700a3.500 3.500 0 0 1-1-2.500z" fill="${corOk(c, '#D6246E')}"/><circle cx="18.600" cy="18.100" r="2.200" class="p"/></svg>`;
+/* a etiqueta do quadro: cor lisa, sem contorno, na mesma família das pastas */
+const etqG = c => `<svg class="df" width="40" height="40" viewBox="4 4 40 40" aria-hidden="true"><path fill-rule="evenodd" d="M12 15a3.500 3.500 0 0 1 3.500-3.500h8.100a4 4 0 0 1 2.800 1.200l9.400 9.400a4 4 0 0 1 0 5.600l-7.600 7.600a4 4 0 0 1-5.600 0l-9.400-9.400a4 4 0 0 1-1.200-2.800zM18.600 20.700a2.600 2.600 0 1 0 0-5.200 2.600 2.600 0 0 0 0 5.200z" fill="${corOk(c, '#D6246E')}"/></svg>`;
 function inicio() {
   const l = vivos(), ab = l.filter(i => i.aberto).sort((a, b) => b.aberto - a.aberto), rec = (ab.length ? ab : [...l].sort((a, b) => b.em - a.em)).slice(0, 12), ps = pastasRec().slice(0, colunas());
   const alto = `<div class="ola"><div><h2>${doDia()}</h2><p>${hojeExt()}</p></div>${l.length || ps.length ? `<div class="bts">${bNova}${bSubir}</div>` : ''}</div>`;
@@ -112,12 +112,12 @@ function sombra() { const p = $('#palco'), c = $('.ceu1 .curva'), r = c && c.get
   p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= p.getBoundingClientRect().top); }
 $('#sala').addEventListener('scroll', sombra, { passive: true });
 const QFER = [['junta', 'Juntar arquivos'], ['separa', 'Separar páginas'], ['fotos', 'Fotos em um PDF'], ['word', 'Word em PDF']];
-/* desenhos do quadro Ferramentas: 48x48, traço de 1,75 em marinho, papel claro, um detalhe em magenta */
+/* desenhos do quadro Ferramentas: cor lisa em dois tons e sem contorno, como as pastas; .a peça de trás e dobra, .b peça da frente, .v vão entre as duas, .s sinal, .m detalhe em magenta */
 const DFER = {
-  junta: '<path class="t" d="M9 6.500a3 3 0 0 0-3 3v22a3 3 0 0 0 3 3h6.500V16.500a3 3 0 0 1 3-3H29V9.500a3 3 0 0 0-3-3z"/><path class="p" d="M18.500 13.500H31l8 8V38.500a3 3 0 0 1-3 3H18.500a3 3 0 0 1-3-3V16.500a3 3 0 0 1 3-3z"/><path class="t" d="M31 13.500V19a2.500 2.500 0 0 0 2.500 2.500H39z"/><path class="m" d="M27.250 25.500v10M22.250 30.500h10"/>',
-  separa: '<path class="p" d="M10 19V9a3 3 0 0 1 3-3h14l11 11v2z"/><path class="t" d="M27 6v8a3 3 0 0 0 3 3h8z"/><path class="p" d="M10 29h28v10a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z"/><path class="n" d="M16.500 35.500h15"/><path class="m" d="M5 24h4.500M14 24h4.500M23 24h4.500M32 24h4.500M41 24h2"/>',
-  fotos: '<path class="t" d="M14 6h22a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><path class="p" d="M8.500 13.500h26a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3h-26a3 3 0 0 1-3-3v-22a3 3 0 0 1 3-3z"/><path class="n" d="m5.500 36 8.400-8.400a3 3 0 0 1 4.200 0L32 41.500M25.500 35l2.400-2.400a3 3 0 0 1 4.200 0l5.400 5.400"/><circle class="mc" cx="28" cy="22.500" r="3"/>',
-  word: '<path class="p" d="M13 6h14l11 11v22a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><path class="t" d="M27 6v8a3 3 0 0 0 3 3h8z"/><path class="m w" d="m15.750 23.500 3.500 12.500L24 25.500 28.750 36l3.500-12.500"/>',
+  junta: '<path class="a" d="M10 6h15a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path class="b v" d="M19 14h11.300a3 3 0 0 1 2.100.900l6.700 6.700a3 3 0 0 1 .900 2.100V38a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path class="s" d="M27.500 24.500v10M22.500 29.500h10"/>',
+  separa: '<path class="b" d="M10 19V10a4 4 0 0 1 4-4h12v7a5 5 0 0 0 5 5h7v1z"/><path class="a" d="M29 6.800 37.200 15H31a2 2 0 0 1-2-2z"/><path class="b" d="M10 29h28v9a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"/><path class="s" d="M17 35.500h14"/><path class="m" d="M5.500 24h5M16.200 24h5M26.900 24h5M37.500 24h5"/>',
+  fotos: '<path class="a" d="M16 6h21a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path class="b v" d="M10 14h22a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path class="n" d="M9.500 37.200 16.200 28a2 2 0 0 1 3.200 0l4 5.400 1.900-2.300a2 2 0 0 1 3.100 0l4.500 6a1.200 1.200 0 0 1-1 1.900H10.500a1.200 1.200 0 0 1-1-1.800z"/><circle class="o" cx="28.500" cy="22" r="2.900"/>',
+  word: '<path class="b" d="M14 6h11v8a5 5 0 0 0 5 5h8v19a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path class="a" d="M28 6.700 37.300 16H30a2 2 0 0 1-2-2z"/><path class="s" d="m16.500 25 3.300 10.500L24 27l4.200 8.500L31.500 25"/>',
 };
 const dfer = k => `<svg class="df" width="40" height="40" viewBox="4 4 40 40" aria-hidden="true">${DFER[k]}</svg>`;
 /* abre o arquivo já no post-it */
