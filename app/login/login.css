@@ -466,9 +466,9 @@ html.lp-trava {
   display: flex;
   align-items: center;
   gap: 14px;
-  height: 66px;
+  min-height: 66px;
   width: 100%;
-  padding: 0 2px;
+  padding: 5px 2px;
   border-bottom: 1px solid var(--pe-linha);
   color: #fff;
   text-align: left;
@@ -499,6 +499,7 @@ html.lp-trava {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  flex: 1;
   min-width: 0;
   gap: 4px;
 }
@@ -516,7 +517,8 @@ html.lp-trava {
   font-weight: 500;
   line-height: 16px;
   color: var(--pe-suave);
-  white-space: nowrap;
+  /* Sem espaço, o texto passa para a segunda linha em vez de entrar por baixo da setinha. */
+  text-wrap: balance;
 }
 .lr-tx small.lr-num {
   font-family: "IBM Plex Sans", Inter, sans-serif;
@@ -527,6 +529,7 @@ html.lp-trava {
 }
 .lr-ch {
   margin-left: auto;
+  flex: none;
   display: flex;
   color: var(--pe-suave);
 }
@@ -967,6 +970,16 @@ html.lp-trava {
   font-size: 14.5px;
   color: var(--suave);
   max-width: 420px;
+}
+
+/* Janela menor ou zoom de 125%: margens mais curtas, para o texto caber em uma linha antes da setinha. */
+@media (max-width: 1200px) {
+  .lr-in {
+    padding: 0 40px;
+  }
+  .lr-grade {
+    column-gap: 32px;
+  }
 }
 
 /* ---------- celular ---------- */
