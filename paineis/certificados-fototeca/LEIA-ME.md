@@ -36,3 +36,9 @@ e não trocando o bloco inteiro.
 - `mcpMus` lê `r.payload` (o site responde `{ payload }`); antes a vitrola e Hobbies diziam "Não achei".
 - Hobbies (código fora deste bloco, aplicado direto no Painel): o botão "Trocar música" tira o foco antes de `renderMusica()`, porque a trava "não redesenhar com foco dentro de #muMain" impedia o formulário de abrir.
 - Campo do Apple Music em Hobbies ocupa a linha inteira do formulário (`grid-column:1/-1`).
+
+## 30/12/2026: Certificados no zoom de 125%, capas em proporção e data com o ano (Painel v99 a v103)
+- `correcoes-3012.css` entra cru no build (o parser não trata `@container`). Traz também ajustes de Cursos (`#ccat`) e do Início.
+- As regras de Cursos usam `#ccat#ccat` porque o CSS original de Cursos carrega depois, com a mesma força.
+- `cf.js`: `folhaCert` desenha o certificado sem arquivo como folha em SVG 842x595, em escala.
+- Fora deste bloco (bloco do Início): o título do quadro Hoje voltou a ter o ano ("30 de dezembro de 2026").

@@ -181,6 +181,26 @@ function toast(msg){
 }
 
 /* ---------- certificado (papel ou imagem) ---------- */
+/* certificado sem imagem: folha A4 deitada (842 x 595) desenhada em escala, sem apertar as linhas em nenhum tamanho */
+function quebraFolha(t, fonte, larg, max){
+  const cx = quebraFolha.cx || (quebraFolha.cx = document.createElement("canvas").getContext("2d")); cx.font = fonte;
+  const out = []; let l = "";
+  String(t).trim().split(/\s+/).forEach(p => { const n = l ? l + " " + p : p; if (l && cx.measureText(n).width > larg) { out.push(l); l = p; } else l = n; });
+  if (l) out.push(l);
+  if (out.length > max) { out.length = max; out[max-1] = out[max-1].replace(/[\s,.;:]+$/, "") + "…"; }
+  return out;
+}
+function folhaCert(k, t, n, fc){
+  const S = 'Inter,sans-serif', tam = String(t).length > 46 ? 46 : 54, li = quebraFolha(t, `700 ${tam}px ${S}`, 600, 3), lh = tam * 1.12;
+  const alto = 22 + 46 + li.length * lh + (n ? 104 : 0); let y = Math.round((595 - alto) / 2) + 14;
+  const tx = (y, f, cor, s, ex) => `<text x="421" y="${y.toFixed(1)}" text-anchor="middle" style="font:${esc(f)};fill:${cor}${ex || ""}">${esc(s)}</text>`;
+  let o = `<svg viewBox="0 0 842 595" role="img" aria-label="${esc(t)}" style="position:absolute;inset:0;width:100%;height:100%;display:block"><g fill="none" style="stroke:${fc}"><rect x="38" y="38" width="766" height="519" stroke-width="3" opacity=".75"/><rect x="50" y="50" width="742" height="495" stroke-width="1.5" opacity=".4"/></g>`;
+  o += tx(y, "400 30px Inter,sans-serif", fc, "✦"); y += 46;
+  o += tx(y, "700 25px Inter,sans-serif", fc, quebraFolha(String(k).toUpperCase(), "700 29px Inter,sans-serif", 640, 1)[0], ";letter-spacing:.12em"); y += lh + 6;
+  li.forEach(s => { o += tx(y, `700 ${tam}px ${S}`, "#26243A", s); y += lh; });
+  if (n) { y += 6; o += tx(y, "500 22px Inter,sans-serif", "#5B5670", "conferido a"); y += 44; o += tx(y, `italic 600 40px ${S}`, "#3F3B55", n); }
+  return o + "</svg>";
+}
 function paper(c){
   const cat = CAT[c.cat] || CAT.ou;
   const capa = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa);
@@ -191,7 +211,7 @@ function paper(c){
   }
   if (c.arquivo && c.arquivo.tipo === "pdf" && U.capaBusy === c.id)
     return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="pdfwait"><i></i><span>Preparando a imagem do certificado…</span></div></div></div>`;
-  return `<div class="frame"><div class="paper" style="--fc:${cat.fc}"><div class="in"><i class="cn a"></i><i class="cn b"></i><i class="cn c"></i><i class="cn d"></i><span class="orn">✦</span><span class="k">${esc(c.tipoDoc || cat.k)}</span><span class="t">${esc(c.titulo || "Sem título")}</span><span class="cf">conferido a</span><span class="n">${NOME}</span></div><div class="ln"><i></i><span class="ros"><b>✦</b></span><i></i></div></div></div>`;
+  return `<div class="frame"><div class="paper" style="--fc:${cat.fc}">${folhaCert(c.tipoDoc || cat.k, c.titulo || "Sem título", NOME, cat.fc)}</div></div>`;
 }
 /* imagem do certificado na proporção real (foto ou 1ª página do PDF); sem imagem, o desenho */
 function pic(c){
@@ -374,7 +394,7 @@ function readForm(box, base){
 function uploadModal(){
   const u = U.up; if (!u) return "";
   const st = (n, t) => `<span class="stp ${u.step>n?"done":u.step===n?"on":""}"><i>${u.step>n?"✓":n}</i>${t}</span>`;
-  const prev = u.d.arquivo ? `<div class="kupic">${pic(u.d)}</div>` : `<div class="frame"><div class="paper" style="--fc:#C2457E"><div class="in"><span class="orn">✦</span><span class="k">seu certificado</span><span class="t">aparece aqui</span></div></div></div>`;
+  const prev = u.d.arquivo ? `<div class="kupic">${pic(u.d)}</div>` : `<div class="frame"><div class="paper" style="--fc:#C2457E">${folhaCert("seu certificado", "aparece aqui", "", "#C2457E")}</div></div>`;
   let body = "";
   if (u.step === 1) body = `<div class="mright"><div class="lab">Escolha o arquivo do certificado</div>
       <label class="drop">${I.up}<span>${u.busy ? "Enviando e preparando a imagem…" : "Toque para escolher um PDF, PNG ou JPEG"}</span><small class="muted" style="font-weight:500">até 4 MB</small><input type="file" accept="application/pdf,image/png,image/jpeg" data-in="arquivo" hidden></label>
