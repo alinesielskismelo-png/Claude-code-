@@ -531,11 +531,14 @@ function posicionar(){ try{
 if(nav){ posicionar(); new MutationObserver(posicionar).observe(nav,{childList:true}); }
 var montado=false;
 function eh(){ return location.hash.replace(/^#/,"")==="estudos"; }
+/* a aba usa a largura toda do conteúdo: desconta a margem interna que o Painel dá às páginas, medida na hora */
+function encaixa(){ var c=getComputedStyle(mainEl), z=function(l){ return "-"+(parseFloat(c["padding"+l])||0)+"px"; }; app.style.margin=z("Top")+" "+z("Right")+" "+z("Bottom")+" "+z("Left"); }
+addEventListener("resize",encaixa); encaixa();
 function aplicar(){
   if(!eh()) return;
   document.querySelectorAll("main > .page").forEach(function(v){ v.hidden=(v.id!=="view-estudos"); });
   document.querySelectorAll("#nav a").forEach(function(x){ if(x.dataset.page==="estudos") x.setAttribute("aria-current","page"); else x.removeAttribute("aria-current"); });
-  app.hidden=false;
+  encaixa(); app.hidden=false;
   if(!montado){ montado=true; window.ESTUDOS.montar(document.getElementById("es-view")); } else window.ESTUDOS.mostrou();
 }
 addEventListener("hashchange",function(){ if(eh()){ aplicar(); window.scrollTo(0,0); } else { app.hidden=true; if(montado) window.ESTUDOS.escondeu(); } });
