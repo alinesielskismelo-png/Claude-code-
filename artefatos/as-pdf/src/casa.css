@@ -63,7 +63,7 @@ body[data-tela=casa] #cima{display:none}
 #casa .qd .b.liso:hover{background:var(--ql)}
 /* títulos de seção: um só estilo na página */
 #sala .tsec{display:flex;align-items:center;gap:12px;min-width:0;font-size:24px;line-height:1.2;font-weight:750;letter-spacing:-.022em;color:#141B4D}.tsec i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mag);color:#FBF6EC}
-.sfer i{background:#4A2A8C}.setq i{background:#164A8F}.spos i{background:#FFE68A;color:#5B2F5E}.srec i{background:#F7A8C8;color:#0C1650}#sala :is(.srec,.spos){color:#FFF6EA}
+.sfav i{background:#FFF0F5;color:var(--mag);box-shadow:0 1px 4px rgba(140,20,70,.2)}.sfav svg{width:24px;height:24px}.sfer i{background:#4A2A8C}.setq i{background:#164A8F}.spos i{background:#FFE68A;color:#5B2F5E}.srec i{background:#F7A8C8;color:#0C1650}#sala :is(.srec,.spos){color:#FFF6EA}
 #sala .tsec{position:relative;z-index:1}#casa .cab:has(.tsec) .b.liso{font-size:15.5px;font-weight:600;color:#232B5C}#casa .cab:has(.tsec) .b.liso .ic{color:#232B5C;stroke-width:2.2}.cab:has(.tsec){margin-bottom:14px}.qd .cab:has(.tsec){margin-bottom:14px}
 .mfila{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.mini1{text-align:left;align-content:start;display:grid}.mini1 b{text-align:center;margin-top:9px;font-size:14px;font-weight:600;color:var(--tit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fer,.etq6{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.fer{grid-auto-rows:1fr}.etq6{grid-template-rows:repeat(3,minmax(50px,1fr))}
