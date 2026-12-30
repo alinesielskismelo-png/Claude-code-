@@ -42,3 +42,8 @@ e não trocando o bloco inteiro.
 - As regras de Cursos usam `#ccat#ccat` porque o CSS original de Cursos carrega depois, com a mesma força.
 - `cf.js`: `folhaCert` desenha o certificado sem arquivo como folha em SVG 842x595, em escala.
 - Fora deste bloco (bloco do Início): o título do quadro Hoje voltou a ter o ano ("30 de dezembro de 2026").
+
+
+## Segunda rodada de 30/12/2026
+O final de `correcoes-3012.css` corrige também Humor, Hobbies, Faculdade, Pessoal, Pesquisa, Saúde e Espiritualidade (1093 e 390 px). No código do Painel, o gráfico de 30 dias do Humor passou a usar `W = innerWidth < 600 ? 350 : 620`, `L = W < 600 ? 74 : 76`, `R = 22`, e os rótulos "remédios" e "corpo" ficam alinhados à direita, fora da área dos pontos.
+E-mails (821 a 1240 px): botões do e-mail aberto em duas linhas e comentários acima do texto. No ar no Painel v104.

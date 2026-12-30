@@ -59,3 +59,34 @@
 #ccat#ccat .cc-cov .cc-emb.cc-fio{height:76px}
 #ccat#ccat .cc-cov h3{font-size:19px}
 }
+/* 30/12, segunda rodada: texto vazando e peça torta nas outras áreas */
+.lv-meta{flex-wrap:wrap}
+.lv-meta .lv-meta-in{flex:1 1 76px;min-width:0}
+@media(min-width:1000px) and (max-width:1240px){#pe-root #pe-chips .pe-chip{padding-inline:7px;gap:5px;font-size:13px}}
+.fx-trk{height:66px;margin-inline:20px}
+.fx-trk-w{top:47px}
+.fx-trk-w::before{top:-14px}
+#view-esp .e9-reg-box{overflow-x:hidden}
+#pz ul.dep li button,#pz button.edt{text-align:left!important}
+@media(max-width:600px){
+.fx-ctl-tabs{padding:12px 48px 0 6px;gap:0}
+.fx-ctl-tabs button{padding-inline:7px;font-size:13px;gap:5px;text-align:left;line-height:1.25}
+#view-saude .sn-ch:has(>.sn-b):has(>div>p){position:relative}
+#view-saude .sn-ch:has(>div>p)>.sn-b{position:absolute;top:0;right:0}
+#view-saude .sn-ch:has(>.sn-b)>div:first-child:has(>p)>:not(p){padding-right:172px}
+#view-saude #snNov .sn-ch .sn-chip{white-space:normal;text-wrap:balance;border-radius:12px}
+#pz .hero .pr{grid-template-columns:76px minmax(0,1fr);column-gap:12px}
+#pz .hero .pr .dias{width:76px}
+#pz .hero .pr .mt{font-size:13px;overflow-wrap:anywhere}
+#pz .cmes .tem::after{top:4px;right:4px;width:7px;height:7px}
+.wk-meds{font-size:12px;border-spacing:1px}
+.wk-meds th{padding-inline:0}
+}
+/* E-mails no zoom de 125%: botões do e-mail aberto todos à vista e comentários acima do texto */
+@media(min-width:821px) and (max-width:1240px){
+#ml-box .ml-barra{flex-wrap:wrap;row-gap:4px;overflow:visible}
+#ml-box .ml-barra .ml-esp{display:none}
+#ml-box .ml-comabre .ml-carea{grid-template-columns:minmax(0,1fr)}
+#ml-box .ml-comabre .ml-carea>:not(:first-child){order:-1;margin-top:18px}
+#ml-box .ml-comabre .ml-carea .ml-corpo{margin-top:0}
+}
