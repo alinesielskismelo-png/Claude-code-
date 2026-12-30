@@ -1297,9 +1297,8 @@ color:var(--tx);font-size:15px;line-height:1.45;font-variant-numeric:tabular-num
 .cf-cq-et{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;line-height:20px;font-weight:600;color:#F7B4CF}.cf-cq-et:has(.cf-cq-rd){justify-content:space-between;min-height:38px}.cf-cq-et span{display:inline-flex;align-items:center;gap:8px}.cf-cq .cf-cq-et span svg{width:18px;height:18px}
 .cf-root .cf-cq-pg .cf-cq-in h2{font-size:25px;line-height:32px;letter-spacing:-.02em;color:var(--pap);margin-top:10px;max-height:32px;overflow:hidden;white-space:normal}
 .cf-root .cf-cq-in p{font-size:17px;line-height:24px;color:#ECEEF9;margin-top:6px;max-height:24px;overflow:hidden}
-.cf-cq-dd{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:16px 14px;margin:24px 0 28px}.cf-cq-dd:empty{margin:0 0 24px}
-.cf-cq-pc{display:flex;flex-direction:column;align-items:center;gap:9px}.cf-cq .cf-cq-pc svg{display:block;width:56px;height:56px;font-family:inherit;letter-spacing:-.03em;font-variant-numeric:proportional-nums}
-.cf-cq-pc b{font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.005em;font-variant-numeric:proportional-nums;color:var(--pap);white-space:nowrap}
+.cf-cq-dd{display:flex;margin:22px 0 24px;padding:14px 0;border-block:1px solid rgba(255,255,255,.26)}.cf-cq-dd:empty{padding:0;border:0;margin:0 0 24px}
+.cf-cq-dd span{flex:1 1 auto;padding:0 10px;font-size:15px;line-height:24px;font-weight:500;letter-spacing:-.005em;font-variant-numeric:proportional-nums;color:#ECEEF9;white-space:nowrap}.cf-cq-dd span+span{border-left:1px solid rgba(255,255,255,.26)}.cf-cq-dd b{font-weight:700;color:var(--pap)}
 .cf-cq-ac{display:flex;align-items:center;gap:10px}.cf-cq-in .cf-cq-ac .cf-cl{flex:1}
 .cf-cq-he>.cf-cq-in>p+.cf-cq-ac{margin-top:24px}
 /* folhas */
@@ -1442,7 +1441,7 @@ color:var(--tx);font-size:15px;line-height:1.45;font-variant-numeric:tabular-num
 .cf-root .cf-cq-top h1{font-size:38px;line-height:46px}.cf-root .cf-cq .cf-cq-av .cf-cq-b{padding:0 14px;gap:8px}.cf-cq-av{gap:8px}
 .cf-cq-he{gap:30px;margin-top:28px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .cf-root .cf-cq-pg .cf-cq-in h2{font-size:23px;line-height:30px;max-height:30px}
-.cf-cq-dd{margin:18px 0 22px}.cf-cq .cf-cq-pc svg{width:52px;height:52px}
+.cf-cq-dd{margin:18px 0 20px;padding:12px 0}.cf-cq-dd span{padding:0 6px}
 .cf-root .cf-cq-in p{font-size:16px}
 .cf-cq-qd{padding:18px 20px 22px}.cf-cq-hc{grid-template-columns:124px minmax(0,1fr);gap:16px}.cf-cq-ring b{font-size:30px;line-height:32px}
 .cf-root .cf-cq .cf-cq-li{padding:0 11px;gap:8px}.cf-cq-li>b{font-size:16px}
@@ -1457,7 +1456,7 @@ color:var(--tx);font-size:15px;line-height:1.45;font-variant-numeric:tabular-num
 .cf-cq-av{display:grid;grid-template-columns:1fr 1fr}.cf-cq-av .cf-cl{grid-row:1;grid-column:1/-1}.cf-root .cf-cq .cf-cq-av .cf-gh{background:#18225C}
 .cf-cq-he{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:24px}
 .cf-root .cf-cq-pg .cf-cq-in h2{font-size:22px;line-height:30px;max-height:30px;margin-top:8px}
-.cf-cq-dd{margin:20px 0 24px}
+.cf-cq-dd{margin:18px 0 20px}.cf-cq-dd span{padding:0 4px;font-size:14px}
 .cf-cq-k{margin-top:30px}.cf-cq-rw.cf-cq-rw[data-q]{--c:2;--g:14px}.cf-cq-ti b{font-size:15px;line-height:20px;max-height:20px}
 .cf-cq-du{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}.cf-cq-qd{padding:16px 18px 20px}
 .cf-cq-hc{grid-template-columns:118px minmax(0,1fr);gap:14px}.cf-cq-ring b{font-size:28px;line-height:30px}
@@ -1837,13 +1836,10 @@ function cc(c, mini){
       <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span>${c.horas ? `<i></i><span>${c.horas} ${Number(c.horas) === 1 ? "hora" : "horas"}</span>` : ""}</div>
       <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? "" : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}</div>`}</article>`;
 }
-/* destaque: data e carga horária em duas peças desenhadas, cada uma com a informação completa em uma linha; o que não foi preenchido não aparece */
-function selos(c){
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(c.data || ""), h = Number(c.horas) || 0;
-  const pc = (svg, t) => `<div class="cq-pc"><svg viewBox="0 0 64 64" stroke="none" aria-hidden="true">${svg}</svg><b>${t}</b></div>`;
-  return m || h ? `<div class="cq-dd">${
-    m ? pc(`<rect fill="#FFF6E4" x="5" y="5" width="54" height="54" rx="10"/><path fill="#FF6FB0" d="M5 22v-7A10 10 0 0 1 15 5h34a10 10 0 0 1 10 10v7z"/><rect fill="#FFF6E4" x="18" y="10" width="5" height="7.500" rx="2.500"/><rect fill="#FFF6E4" x="41" y="10" width="5" height="7.500" rx="2.500"/><text x="32" y="50" text-anchor="middle" font-size="26" font-weight="700" fill="#141B4D">${+m[3]}</text>`, "Emitido em " + br(c.data)) : ""}${
-    h ? pc(`<circle cx="32" cy="32" r="27.500" fill="#A78AE2"/><circle cx="32" cy="32" r="20.500" fill="#FFF6E4"/><path d="M32 20.500V32l8 5" fill="none" stroke="#141B4D" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/>`, "Carga horária: " + String(h).replace(".", ",") + (h === 1 ? " hora" : " horas")) : ""}</div>` : `<div class="cq-dd"></div>`;
+/* destaque: faixa com a data e a carga horária, cada uma em uma linha; o que não foi preenchido não aparece */
+function faixa(c){
+  const d = br(c.data), h = Number(c.horas) || 0;
+  return `<div class="cq-dd">${d ? `<span>Emitido em <b>${d}</b></span>` : ""}${h ? `<span>Carga horária: <b>${String(h).replace(".", ",")} hora${h === 1 ? "" : "s"}</b></span>` : ""}</div>`;
 }
 /* quantos aparecem antes de "Ver todos" */
 const porVez = () => innerWidth < 761 ? 4 : root.cert && root.cert.clientWidth >= 1240 ? 8 : 6;
@@ -1925,7 +1921,7 @@ function certPage(){
   : `<section class="cq-he"><button class="cq-img" data-act="abrir" data-id="${h.id}" title="Abrir certificado">${pic(h)}</button>
       <div class="cq-in"><div class="cq-et">${pins.length > 1 ? seta("vitp", "Fixado anterior", I.l) : ""}<span>${f ? PINO + "Destaque" : "Mais recente"}</span>${pins.length > 1 ? seta("vitn", "Próximo fixado", I.r) : ""}</div>
         <h2>${titC(h)}</h2>${h.emissor ? `<p>${emiC(h)}</p>` : ""}
-        ${selos(h)}
+        ${faixa(h)}
         <div class="cq-ac"><button class="cq-b cl" data-act="abrir" data-id="${h.id}">Abrir certificado</button><button class="cq-b gh ${h.fixado?"on":""}" data-act="fixar" data-id="${h.id}" title="${fixT(h)}" aria-pressed="${!!h.fixado}">${PINO}${h.fixado ? "Fixado" : "Fixar"}</button></div></div></section>`;
   const nf = filtrados().length, opc = (v, l) => l.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${t}</option>`).join("");
   /* o nome e a setinha ficam juntos no centro; a lista de verdade cobre a peça inteira, invisível */

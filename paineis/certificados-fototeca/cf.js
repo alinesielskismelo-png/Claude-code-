@@ -272,13 +272,10 @@ function cc(c, mini){
       <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span>${c.horas ? `<i></i><span>${c.horas} ${Number(c.horas) === 1 ? "hora" : "horas"}</span>` : ""}</div>
       <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? "" : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}</div>`}</article>`;
 }
-/* destaque: data e carga horária em duas peças desenhadas, cada uma com a informação completa em uma linha; o que não foi preenchido não aparece */
-function selos(c){
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(c.data || ""), h = Number(c.horas) || 0;
-  const pc = (svg, t) => `<div class="cq-pc"><svg viewBox="0 0 64 64" stroke="none" aria-hidden="true">${svg}</svg><b>${t}</b></div>`;
-  return m || h ? `<div class="cq-dd">${
-    m ? pc(`<rect fill="#FFF6E4" x="5" y="5" width="54" height="54" rx="10"/><path fill="#FF6FB0" d="M5 22v-7A10 10 0 0 1 15 5h34a10 10 0 0 1 10 10v7z"/><rect fill="#FFF6E4" x="18" y="10" width="5" height="7.500" rx="2.500"/><rect fill="#FFF6E4" x="41" y="10" width="5" height="7.500" rx="2.500"/><text x="32" y="50" text-anchor="middle" font-size="26" font-weight="700" fill="#141B4D">${+m[3]}</text>`, "Emitido em " + br(c.data)) : ""}${
-    h ? pc(`<circle cx="32" cy="32" r="27.500" fill="#A78AE2"/><circle cx="32" cy="32" r="20.500" fill="#FFF6E4"/><path d="M32 20.500V32l8 5" fill="none" stroke="#141B4D" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/>`, "Carga horária: " + String(h).replace(".", ",") + (h === 1 ? " hora" : " horas")) : ""}</div>` : `<div class="cq-dd"></div>`;
+/* destaque: faixa com a data e a carga horária, cada uma em uma linha; o que não foi preenchido não aparece */
+function faixa(c){
+  const d = br(c.data), h = Number(c.horas) || 0;
+  return `<div class="cq-dd">${d ? `<span>Emitido em <b>${d}</b></span>` : ""}${h ? `<span>Carga horária: <b>${String(h).replace(".", ",")} hora${h === 1 ? "" : "s"}</b></span>` : ""}</div>`;
 }
 /* quantos aparecem antes de "Ver todos" */
 const porVez = () => innerWidth < 761 ? 4 : root.cert && root.cert.clientWidth >= 1240 ? 8 : 6;
@@ -360,7 +357,7 @@ function certPage(){
   : `<section class="cq-he"><button class="cq-img" data-act="abrir" data-id="${h.id}" title="Abrir certificado">${pic(h)}</button>
       <div class="cq-in"><div class="cq-et">${pins.length > 1 ? seta("vitp", "Fixado anterior", I.l) : ""}<span>${f ? PINO + "Destaque" : "Mais recente"}</span>${pins.length > 1 ? seta("vitn", "Próximo fixado", I.r) : ""}</div>
         <h2>${titC(h)}</h2>${h.emissor ? `<p>${emiC(h)}</p>` : ""}
-        ${selos(h)}
+        ${faixa(h)}
         <div class="cq-ac"><button class="cq-b cl" data-act="abrir" data-id="${h.id}">Abrir certificado</button><button class="cq-b gh ${h.fixado?"on":""}" data-act="fixar" data-id="${h.id}" title="${fixT(h)}" aria-pressed="${!!h.fixado}">${PINO}${h.fixado ? "Fixado" : "Fixar"}</button></div></div></section>`;
   const nf = filtrados().length, opc = (v, l) => l.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${t}</option>`).join("");
   /* o nome e a setinha ficam juntos no centro; a lista de verdade cobre a peça inteira, invisível */
