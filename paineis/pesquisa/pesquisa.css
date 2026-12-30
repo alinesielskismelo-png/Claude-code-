@@ -1837,7 +1837,7 @@ main:has(#view-pesquisa:not([hidden]) #pz[data-e="cg"]){background:#F7F0E9}
 .pz .qd1 header h3,.pz .qd1 h3{text-wrap:balance}
 @media (max-width:820px){.pz .cd.sol>.pzcb,.pz[data-e]:not([data-e=""]) .cd.sol>.pzcb{margin:0 -18px 16px;padding:14px 18px}}
 .pz .calc .evs>li:has(>span:last-child:empty){grid-template-columns:minmax(0,1fr)}.pz .calc .evs>li>span:last-child:empty{display:none}
-@media (max-width:820px){.pz .bi .usd{margin-left:0}.pz .ste i:has(img){height:28px;max-width:100%}.pz .ste img{max-width:100%;height:auto;max-height:26px;object-fit:contain}
+@media (max-width:820px){.pz .bi .usd{margin-left:0}.pz .ste i:has(img){height:28px;max-width:100%}.pz .ste img{max-width:100%;height:26px;object-fit:contain}
 .pz .qad[data-f="sem"],.pz .fqa{grid-template-columns:minmax(0,1fr)!important}.pz .qad[data-f="sem"]>*{grid-column:1/-1}
 .pz .env+.fx.wr{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.pz .env+.fx.wr .bt{justify-content:center;width:100%}}
 .pz .nq{font-style:normal;white-space:nowrap}
@@ -1887,3 +1887,23 @@ main:has(#view-pesquisa:not([hidden]) #pz[data-e="cg"]){background:#F7F0E9}
 .pz .cd.ntq.em>.pzcb:first-child{margin-bottom:16px}.pz .ntl{border-radius:var(--pz-r3)}
 .pz .ntb>small:first-child,.pz .ntb>.tag:first-child,.pz .ntb>.ncs:first-child{margin-left:3px}
 @media (max-width:820px){.pz .ntn textarea.in{min-height:92px}.pz .cd.ntq.em>.pzcb:first-child{margin-bottom:16px}}
+
+/* tela do computador com o zoom em 125% (perto de 1093 px): nada cortado nem espremido */
+@media (min-width:821px) and (max-width:1150px){
+ .pz .rb:has(.sugb){gap:12px 6px}.pz .rap .rb>button:not(.sugb){padding:0 6px;gap:5px;min-width:0}.pz .rap .rb>button:not(.sugb) svg{width:16px;height:16px;flex:none}
+ .pz .qg:has(.fqg){grid-template-columns:minmax(0,336px) minmax(0,1fr)}.pz .fqg{gap:8px}
+ .pz .fqs{gap:6px}.pz .fqs button{gap:5px;padding:0 4px;font-size:var(--pz-f1);white-space:nowrap}.pz .fqs svg{width:16px;height:16px;flex:none}
+ .pz .qg:has(.fqg) .dcg.um{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pz .mef .pzseg{display:grid!important;grid-template-columns:1fr 1fr}
+ .pz .g64 .ntp{grid-template-columns:minmax(0,1fr)}.pz .g64 .ntp .bt{grid-column:1/-1;justify-self:stretch}
+ .pz .pnb button{font-size:12.5px;gap:5px;padding-left:4px;padding-right:4px}
+ .pz .g2>.gal>.pzcb h2{font-size:18px;line-height:24px}.pz[data-e="us"] .g2>.gal>.pzcb{min-height:134px!important}
+ .pz .fqa{gap:6px}.pz .fqa .in{padding-left:10px!important;padding-right:24px!important;background-position:right 6px center!important}.pz .fqa .bt{padding:0 9px!important;gap:5px}
+ .pz .tfz .add:not(:has(select)){grid-template-columns:minmax(0,1fr) 146px}
+ .pz .opa{gap:6px}.pz .opa .bt{padding:0 10px!important;gap:6px}.pz .opx{gap:0}.pz .opa .opx .x{width:32px}
+ .pz .ste img{max-width:74px}
+}
+@media (min-width:1151px) and (max-width:1240px){
+ .pz .rb:has(.sugb){gap:12px 6px}.pz .rap .rb>button:not(.sugb){padding:0 7px;min-width:0}
+ .pz .mef .pzseg{display:grid!important;grid-template-columns:1fr 1fr}
+}
