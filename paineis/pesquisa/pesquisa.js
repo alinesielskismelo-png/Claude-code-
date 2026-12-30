@@ -535,7 +535,7 @@ function reto(R){if(!R||!R.isConnected||!R.getClientRects().length)return;
    var k=Math.max(0,g-lim)*4+g+(W0-mx)*.03+(L.length-n0)*6+(L[L.length-1][0]<mx*.4?2:0);if(!best||k<best.k)best={k:k,W:mx,g:g,n:L.length,u:L[L.length-1]}}
   if(!best)return;e.dataset.rt=1;e.style.maxWidth=Math.ceil(best.W+1+(c.boxSizing==='border-box'?pad:0))+'px';
   if(best.u[1]&&![].some.call(e.children,function(x){return getComputedStyle(x).display!=='inline'})&&(best.W-best.u[0])/best.u[1]<=lim)e.style.textAlignLast='justify';
-  if(best.n>n0&&best.W<W0*.8||buraco(palavras(ns))>sp+f*(best.n>n0?.3:n0>3?.62:.4)){e.style.textAlign='start';e.style.textAlignLast=e.style.maxWidth='';e.style.textWrap='balance'}})}
+  if(best.n>n0&&best.W<W0*.8||buraco(palavras(ns))>sp+f*(best.n>n0||n0<3?.3:n0>3?.62:.4)){e.style.textAlign='start';e.style.textAlignLast=e.style.maxWidth='';e.style.textWrap='balance'}})}
 var rtW=0;function vigia(){if(root._rt||!window.ResizeObserver)return;root._rt=1;new ResizeObserver(function(x){var v=Math.round(x[0].contentRect.width);if(v&&v!==rtW){rtW=v;reto(root)}}).observe(root);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){reto(root)})}
 
 /* ---------- desenho ---------- */
