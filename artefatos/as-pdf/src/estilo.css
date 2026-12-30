@@ -1,4 +1,4 @@
-:root{color-scheme:light;--mar:#1E2B4D;--ceu:#16215E;--ceu2:#2A3779;--mar2:#2B3C6B;--mag:#D6246E;--vin:#9E1F55;--tit:#17224A;--txt:#2A3052;--sub:#4D5475;--fundo:#FBF7EA;--card:#F7F2EB;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#C3CAE0;--bor:#EFE6D2;--rosa:#FCE3EC;--err:#B3261E;--ok:#1E7F62;--mesa:#16215E;--hov:#DDE1F0;--sel:#5B2F5E;--sel2:#F0E4F0;--barra:#F7F2EB;--campo:#8B8799}
+:root{color-scheme:light;--mar:#1E2B4D;--ceu:#0C1650;--ceu2:#1D2968;--mar2:#2B3C6B;--mag:#D6246E;--vin:#9E1F55;--tit:#17224A;--txt:#2A3052;--sub:#4D5475;--fundo:#FBF7EA;--card:#F7F2EB;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#C3CAE0;--bor:#EFE6D2;--rosa:#FCE3EC;--err:#B3261E;--ok:#1E7F62;--mesa:#0C1650;--hov:#DDE1F0;--sel:#5B2F5E;--sel2:#F0E4F0;--barra:#F7F2EB;--campo:#8B8799}
 /* leitor: topo e fundo marinho, barra e painéis em bege claro, um só tom fechado para o que está selecionado */
 body[data-tela=ler]{--linha:#CFC4B4;--card:#F7F2EB;--barra:#EEE6DB;--bor:#DED5C8;--nv1:#F1EBE2;--nv2:#EAE2D6;--nv3:#C9C1B5;--hov:#DED7CC}
 

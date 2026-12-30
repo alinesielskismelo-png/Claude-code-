@@ -69,6 +69,6 @@
 }
 
 /* ---------- celular e tablet: a tela é mais clara que a do computador, então o tom parte mais fundo para chegar ao mesmo que ela aprovou lá ---------- */
-:root.fone{--ceu:#0C1650;--mesa:#0C1650;--ceu2:#1D2968}
+/* o marinho (--ceu) é o mesmo nas duas telas, pedido dela */
 .fone body[data-tela=ler]{--barra:#F1E9D8;--card:#F9F4E8}
 .fone .lg path[fill="#D6246E"]{fill:#DB2F66}.fone .lg path[fill="#EEE6DB"]{fill:#F3ECDC}
