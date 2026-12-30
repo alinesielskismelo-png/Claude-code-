@@ -293,6 +293,7 @@ body[data-tela=casa] #cima{display:none}
 #palco{position:relative;min-height:0;overflow:hidden;border-radius:24px 0 0 0;background:var(--chao)}
 #palco::before{content:'';position:absolute;z-index:8;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#D6246E,#A98BE0 50%,#7F9BE6)}
 #palco[data-v=inicio]:not(.passou){background:none;border-radius:0}#palco[data-v=inicio]:not(.passou)::before{display:none}
+#palco{isolation:isolate}#palco[data-v=inicio]:not(.passou)::after{content:'';position:absolute;z-index:-1;right:0;top:var(--cu,100%);width:var(--gut,0);height:300%;background:var(--chao);border-top:3px solid #7F9BE6;transform:skewY(var(--inc,0rad));transform-origin:0 0}
 #sala{height:100%;overflow-y:auto;padding:0 32px 56px;outline:0;scrollbar-width:thin;scrollbar-color:var(--nv3) transparent;container-type:inline-size;--vao:26px}
 #palco[data-v=inicio] #sala{display:flex;flex-direction:column;padding-bottom:0;scrollbar-color:#8E99CC transparent}
 
@@ -1851,8 +1852,10 @@ function marcaUm(id) { if (!A.marc) { A.marc = new Set([id]); sala(); return; } 
 async function lote(k) { const l = [...A.marc].map(item).filter(Boolean); if (!l.length) return; if (k === 'mover') { if (!await move(l)) return; } else if (k === 'tags') { if (!await etiqueta(l)) return; } else if (k === 'fav') { const v = !l.every(i => i.fav); l.forEach(i => mexe(i, { fav: v })); } else return praLixo(l); A.marc = null; sala(); }
 function sombra() { const p = $('#palco'), c = $('.ceu1 .curva'), r = c && c.getBoundingClientRect(); p.classList.toggle('desceu', $('#sala').scrollTop > 4);
   /* a curva do Início subiu inteira: a faixa ganha o mesmo canto e a mesma linha colorida das outras abas */
-  p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= p.getBoundingClientRect().top); }
-$('#sala').addEventListener('scroll', sombra, { passive: true });
+  p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= p.getBoundingClientRect().top);
+  /* Mac com barra de rolagem sempre à vista: a curva continua por baixo dela, sem deixar uma tira de céu */
+  const s = $('#sala'), g = r && r.height ? s.offsetWidth - s.clientWidth : 0; p.style.setProperty('--gut', g + 'px'); if (g) { p.style.setProperty('--cu', r.top - p.getBoundingClientRect().top + 'px'); p.style.setProperty('--inc', -Math.atan(2 * r.height / r.width) + 'rad'); } }
+$('#sala').addEventListener('scroll', sombra, { passive: true }); new ResizeObserver(sombra).observe($('#sala'));
 const QFER = [['junta', 'Juntar arquivos'], ['separa', 'Separar páginas'], ['fotos', 'Fotos em um PDF'], ['word', 'Word em PDF']];
 /* desenhos do quadro Ferramentas: cor lisa em dois tons e sem contorno, como as pastas; .a peça de trás e dobra, .b peça da frente, .v vão entre as duas, .s sinal, .m detalhe em magenta */
 const DFER = {

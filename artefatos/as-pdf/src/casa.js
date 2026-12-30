@@ -118,8 +118,10 @@ function marcaUm(id) { if (!A.marc) { A.marc = new Set([id]); sala(); return; } 
 async function lote(k) { const l = [...A.marc].map(item).filter(Boolean); if (!l.length) return; if (k === 'mover') { if (!await move(l)) return; } else if (k === 'tags') { if (!await etiqueta(l)) return; } else if (k === 'fav') { const v = !l.every(i => i.fav); l.forEach(i => mexe(i, { fav: v })); } else return praLixo(l); A.marc = null; sala(); }
 function sombra() { const p = $('#palco'), c = $('.ceu1 .curva'), r = c && c.getBoundingClientRect(); p.classList.toggle('desceu', $('#sala').scrollTop > 4);
   /* a curva do Início subiu inteira: a faixa ganha o mesmo canto e a mesma linha colorida das outras abas */
-  p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= p.getBoundingClientRect().top); }
-$('#sala').addEventListener('scroll', sombra, { passive: true });
+  p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= p.getBoundingClientRect().top);
+  /* Mac com barra de rolagem sempre à vista: a curva continua por baixo dela, sem deixar uma tira de céu */
+  const s = $('#sala'), g = r && r.height ? s.offsetWidth - s.clientWidth : 0; p.style.setProperty('--gut', g + 'px'); if (g) { p.style.setProperty('--cu', r.top - p.getBoundingClientRect().top + 'px'); p.style.setProperty('--inc', -Math.atan(2 * r.height / r.width) + 'rad'); } }
+$('#sala').addEventListener('scroll', sombra, { passive: true }); new ResizeObserver(sombra).observe($('#sala'));
 const QFER = [['junta', 'Juntar arquivos'], ['separa', 'Separar páginas'], ['fotos', 'Fotos em um PDF'], ['word', 'Word em PDF']];
 /* desenhos do quadro Ferramentas: cor lisa em dois tons e sem contorno, como as pastas; .a peça de trás e dobra, .b peça da frente, .v vão entre as duas, .s sinal, .m detalhe em magenta */
 const DFER = {

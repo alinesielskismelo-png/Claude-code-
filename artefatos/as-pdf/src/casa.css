@@ -26,6 +26,7 @@ body[data-tela=casa] #cima{display:none}
 #palco{position:relative;min-height:0;overflow:hidden;border-radius:24px 0 0 0;background:var(--chao)}
 #palco::before{content:'';position:absolute;z-index:8;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#D6246E,#A98BE0 50%,#7F9BE6)}
 #palco[data-v=inicio]:not(.passou){background:none;border-radius:0}#palco[data-v=inicio]:not(.passou)::before{display:none}
+#palco{isolation:isolate}#palco[data-v=inicio]:not(.passou)::after{content:'';position:absolute;z-index:-1;right:0;top:var(--cu,100%);width:var(--gut,0);height:300%;background:var(--chao);border-top:3px solid #7F9BE6;transform:skewY(var(--inc,0rad));transform-origin:0 0}
 #sala{height:100%;overflow-y:auto;padding:0 32px 56px;outline:0;scrollbar-width:thin;scrollbar-color:var(--nv3) transparent;container-type:inline-size;--vao:26px}
 #palco[data-v=inicio] #sala{display:flex;flex-direction:column;padding-bottom:0;scrollbar-color:#8E99CC transparent}
 
