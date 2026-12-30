@@ -1,7 +1,7 @@
-:root{color-scheme:light;--mar:#1E2B4D;--mar2:#2B3C6B;--mag:#D6246E;--vin:#9E1F55;--tit:#17224A;--txt:#2A3052;--sub:#4D5475;--fundo:#FBF7EA;--card:#FFFDF5;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#C3CAE0;--bor:#EFE6D2;--rosa:#FCE3EC;--err:#B3261E;--ok:#1E7F62;--mesa:#1E2B4D;--hov:#DDE1F0;--sel:#7D1842;--sel2:#FBE6ED;--barra:#FFFDF5;--campo:#8B8799}
+:root{color-scheme:light;--mar:#1E2B4D;--mar2:#2B3C6B;--mag:#D6246E;--vin:#9E1F55;--tit:#17224A;--txt:#2A3052;--sub:#4D5475;--fundo:#FBF7EA;--card:#FFFDF5;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#C3CAE0;--bor:#EFE6D2;--rosa:#FCE3EC;--err:#B3261E;--ok:#1E7F62;--mesa:#1E2B4D;--hov:#DDE1F0;--sel:#5B2F5E;--sel2:#F0E4F0;--barra:#FFFDF5;--campo:#8B8799}
 /* leitor: topo e fundo marinho, barra e painéis em bege claro, um só tom fechado para o que está selecionado */
-body[data-tela=ler]{--card:#FCF8EE;--barra:#F5EEDF;--bor:#E8DEC9;--nv1:#F7F1E4;--nv2:#F1E8D7;--nv3:#D6CBB5;--hov:#E9DEC9}
-body[data-cor=rosa]{--sel:#9C3D63;--sel2:#FBE6ED}body[data-cor=petroleo]{--sel:#1B5068;--sel2:#DFEDF2}
+body[data-tela=ler]{--card:#F7F2EB;--barra:#EEE6DB;--bor:#DED5C8;--nv1:#F1EBE2;--nv2:#EAE2D6;--nv3:#C9C1B5;--hov:#DED7CC}
+body[data-cor=malva]{--sel:#7A4A70;--sel2:#F1E5EE}body[data-cor=grafite]{--sel:#45434D;--sel2:#E3E0E3}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -87,7 +87,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 #bsalva{margin-left:4px}#bsalva[aria-pressed=true]{color:#FFB8D2}#bsalva[aria-pressed=true] path{fill:currentColor}
 
 /* mesa e folhas */
-#mesa{flex:1;position:relative;overflow:auto;background:var(--brilhoE) left top repeat-y,var(--brilhoD) right top repeat-y,var(--estrelas),var(--orbitas) center/cover no-repeat,var(--mesa);scrollbar-color:#6675A8 transparent;outline:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#mesa{flex:1;position:relative;overflow:auto;background:var(--mesa);scrollbar-color:#6675A8 transparent;outline:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
 #rolo{position:relative;min-width:100%}
 .folha{position:absolute;left:0;top:0;background:#fff;box-shadow:0 4px 22px rgba(6,11,30,.42);isolation:isolate}
 .folha:not(.pronta) .tela:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(#EEF0F7,#EEF0F7) 10% 8%/46% 14px no-repeat,repeating-linear-gradient(transparent 0 22px,#F3F4FA 22px 32px) 50% 90px/80% 72% no-repeat}
