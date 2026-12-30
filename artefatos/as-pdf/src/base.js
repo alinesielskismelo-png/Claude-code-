@@ -68,14 +68,18 @@ const Guarda = (() => {
   async function tira(k) { await abre; mem.delete(k); if (idb) try { await tx('kv', 'readwrite', s => s.delete(k)); } catch (e) {} if (nuvem) { fila.add(k); anota(); envia(); } }
   async function poeArq(id, blob) { arqs.set(id, blob); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.put(blob, id)); return true; } catch (e) {} return false; }
   async function leArq(id) { if (arqs.has(id)) return arqs.get(id); await abre; if (idb) try { return await tx('arq', 'readonly', s => s.get(id)); } catch (e) {} }
-  /* cópia do arquivo junto da página, para abrir em outro aparelho. Word e PowerPoint vão dentro de um JSON, que é um dos tipos aceitos lá */
+  /* cópia do arquivo junto da página, para abrir em outro aparelho. No site cada envio vai até 4 MB: o arquivo maior segue em partes, e `nuv` guarda os códigos na ordem, separados por ponto. Word e PowerPoint vão dentro de um JSON, que é um dos tipos aceitos lá */
   let _as; const caixaArq = () => _as ||= (async () => { try { return window.claude && claude.use ? await claude.use('assets') : null; } catch (e) { return null; } })();
   const TETO = 32 * 1048576, b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });
-  async function sobeArq(tipo, f) { const c = await caixaArq(); if (!c || !c.upload) return null; let b = f, t = f.type; if (tipo === 'pdf') t = 'application/pdf'; else if (tipo !== 'img') { if (f.size > TETO * .74) return null; b = new Blob([JSON.stringify({ aspdf: 1, tipo, dados: await b64(f) })], { type: t = 'application/json' }); }
-    if (b.size > TETO) return null; const r = await c.upload(b, { type: t }); return r && r.id || null; }
-  async function desceArq(id, tipo, nuv) { if (!/^[\w-]{8,80}$/.test(nuv || '')) return; const c = await caixaArq(); let b; if (c && c.read) { const r = await c.read(nuv); b = r instanceof Blob ? r : r && new Blob([r.data || r.bytes || r]); } else { const r = await fetch('/_blob/' + nuv); if (!r.ok) return; b = await r.blob(); }
-    if (!b) return; if (tipo !== 'pdf' && tipo !== 'img') { const j = JSON.parse(await b.text()), s = atob(j.dados), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); b = new Blob([u]); } await poeArq(id, b); return b; }
-  async function tiraNuv(nuv) { try { const c = await caixaArq(); if (c && c.delete && nuv) await c.delete(nuv); } catch (e) {} }
+  const TOTAL = 200 * 1048576, NUV = /^[\w-]{8,80}(\.[\w-]{8,80}){0,99}$/;
+  async function sobeUm(c, b, t) { for (let n = 0; ; n++) try { const r = await c.upload(b, { type: t }); return r && r.id || null; } catch (e) { if (n > 1 || e && /too_large|invalid|not_granted/.test(e.code)) throw e; await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); } }
+  async function leUm(c, id) { if (c && c.read) { const r = await c.read(id); return r instanceof Blob ? r : r && new Blob([r.data || r.bytes || r]); } const r = await fetch('/_blob/' + id); return r.ok ? r.blob() : null; }
+  async function sobeArq(tipo, f) { const c = await caixaArq(); if (!c || !c.upload) return null; const P = c.maxBytes || 0; let b = f, t = f.type; if (tipo === 'pdf') t = 'application/pdf'; else if (tipo !== 'img') { if (f.size > (P ? TOTAL : TETO) * .74) return null; b = new Blob([JSON.stringify({ aspdf: 1, tipo, dados: await b64(f) })], { type: t = 'application/json' }); }
+    if (b.size > (P ? TOTAL : TETO)) return null; if (!P || b.size <= P) return sobeUm(c, b, t);
+    const l = []; for (let i = 0; i < b.size; i += P) { const id = await sobeUm(c, b.slice(i, i + P), 'application/octet-stream'); if (!id) return null; l.push(id); } return l.join('.'); }
+  async function desceArq(id, tipo, nuv) { if (!NUV.test(nuv || '')) return; const c = await caixaArq(), l = []; for (const n of nuv.split('.')) { const x = await leUm(c, n); if (!x) return; l.push(x); } let b = l.length > 1 || tipo === 'pdf' ? new Blob(l, { type: tipo === 'pdf' ? 'application/pdf' : '' }) : l[0];
+    if (tipo !== 'pdf' && tipo !== 'img') { const j = JSON.parse(await b.text()), s = atob(j.dados), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); b = new Blob([u]); } await poeArq(id, b); return b; }
+  async function tiraNuv(nuv) { try { const c = await caixaArq(); if (c && c.delete && nuv) for (const n of nuv.split('.')) await c.delete(n); } catch (e) {} }
   async function tiraArq(id) { arqs.delete(id); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.delete(id)); } catch (e) {} }
   return { liga, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, desceArq, tiraNuv };
 })();

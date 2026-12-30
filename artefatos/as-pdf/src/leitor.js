@@ -56,6 +56,7 @@ async function abre(id) {
   const vez = ++A.vez; let blob = await Guarda.leArq(id);
   if (!blob && it.nuv) { fechaDoc(); espera(it); try { blob = await Guarda.desceArq(id, it.tipo, it.nuv); } catch (e) {} if (vez !== A.vez) return; }
   if (!blob) { casa(); aviso(`Escolha "${it.nome}" de novo no aparelho. As marcações continuam lá.`, 1); return; }
+  if (!it.nuv) mandaNuvem(it, blob);
   fechaDoc(); espera(it);
   try {
     const d = await motorDe(it.tipo, blob, m => pergunta({ titulo: m ? 'Senha incorreta' : 'Este PDF tem senha', texto: m ? 'Confira e digite de novo.' : 'Digite a senha para abrir. Ela não fica guardada.', campo: 'password', sim: 'Abrir' }));

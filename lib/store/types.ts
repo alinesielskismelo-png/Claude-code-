@@ -38,6 +38,8 @@ export interface Store {
    * Opcional: quem não tiver devolve tudo por getKv.
    */
   getKvChangedSince?(artifactId: string, since: string): Promise<{ keys: string[]; changed: KvMap }>;
+  /** Só as chaves que começam com `prefix`. Opcional: quem não tiver filtra o getKv. */
+  getKvPrefix?(artifactId: string, prefix: string): Promise<KvMap>;
   /** value === null apaga a chave. */
   setKv(artifactId: string, key: string, value: unknown): Promise<void>;
   /** Configurações do site (ex.: conexão com o Google). value === null apaga. */

@@ -242,7 +242,21 @@ var assetsApi = {
       return { id: r.id, url: r.url, size: r.size, contentType: r.contentType };
     });
   },
-  url: function(id){ return "/_blob/" + id; }
+  /* Traz de volta um arquivo enviado (um PDF aberto em outro aparelho, por exemplo). */
+  read: function(id){
+    return rpc("asset:read", [String(id)]).then(function(r){ return new Blob([r.dados], { type: r.tipo || "application/octet-stream" }); });
+  },
+  url: function(id){ return "/_blob/" + id; },
+  /* Maior envio aceito de uma vez; arquivo maior vai em partes. */
+  maxBytes: 4 * 1024 * 1024
+};
+
+/* ---------- fototeca: fotos do Painel, só para ler e só para o leitor de PDF ---------- */
+var fototecaApi = {
+  listar: function(){ return rpc("fototeca:listar", []); },
+  ler: function(id){
+    return rpc("fototeca:ler", [String(id)]).then(function(r){ return new Blob([r.dados], { type: r.tipo || "application/octet-stream" }); });
+  }
 };
 
 /* ---------- avisos do navegador (Notification): o iframe não pode pedir permissão; a página pai mostra ---------- */
@@ -271,6 +285,7 @@ window.claude = {
     if (name === "assets") return Promise.resolve(assetsApi);
     if (name === "notify") return Promise.resolve(notifyApi);
     if (name === "site") return Promise.resolve(siteApi);
+    if (name === "fototeca") return Promise.resolve(fototecaApi);
     return Promise.reject(err("not_granted", "Recurso \"" + name + "\" ainda não existe nesta plataforma"));
   }
 };

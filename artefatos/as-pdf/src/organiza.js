@@ -68,8 +68,8 @@ async function geraO(l, novo) { const anda = (i, n) => n > 2 && aviso(`Preparand
   const blob = new Blob([await D.save()], { type: 'application/pdf' }), ms = l.flatMap((p, k) => p.s < 0 ? [] : [...Org.src[p.s].m.values()].filter(a => a.p === p.i).flatMap(a => levaMarca(a, k, p.tam, p.g))), v = new Map(); for (const a of ms) { if (v.has(a.id)) a.id = novoId() + v.size; v.set(a.id, a); } return { blob, ms: [...v.values()] };
 }
 async function nasceO({ blob, ms }, dados, n) {
-  const id = await digital(blob), bl = [...new Set(ms.map(a => a.p / 40 | 0))], em = agora(); if (!await Guarda.poeArq(id, blob)) aviso('O navegador não deixou guardar o arquivo neste aparelho. Ele fica aberto só até você fechar a página.', 1);
-  for (const b of bl) await Guarda.poe(`m-${id}-${b}`, { a: ms.filter(a => (a.p / 40 | 0) === b).map(a => ({ ...a, em })), x: {}, em }); A.itens = A.itens.filter(i => i.id !== id); delete A.xi[id]; const i = { id, nome: '', tam: blob.size, tipo: 'pdf', n, em: Date.now(), aberto: 0, pos: { p: 0, y: 0 }, blocos: bl, q: ms.length }; A.itens.unshift(i); mexe(i, dados); await capaDe(i, blob); mandaNuvem(i, blob); return i;
+  const id = await digital(blob), bl = [...new Set(ms.map(a => a.p / 40 | 0))], em = agora(); const la = await Guarda.poeArq(id, blob);
+  for (const b of bl) await Guarda.poe(`m-${id}-${b}`, { a: ms.filter(a => (a.p / 40 | 0) === b).map(a => ({ ...a, em })), x: {}, em }); A.itens = A.itens.filter(i => i.id !== id); delete A.xi[id]; const i = { id, nome: '', tam: blob.size, tipo: 'pdf', n, em: Date.now(), aberto: 0, pos: { p: 0, y: 0 }, blocos: bl, q: ms.length }; A.itens.unshift(i); mexe(i, dados); await capaDe(i, blob); const su = mandaNuvem(i, blob); if (!la) semCopia(id, su, naoSubiu(i)); return i;
 }
 const ocupaO = v => { org.classList.toggle('ocupa', v); $$('button', org).forEach(b => b.disabled = v); if (!v) botO(); };
 async function salvaO() {

@@ -219,13 +219,15 @@ export class D1Store implements Store {
     return null;
   }
 
-  private async kvRows(artifactId: string, since = ""): Promise<KvMap> {
+  private async kvRows(artifactId: string, since = "", prefix = ""): Promise<KvMap> {
     const out: KvMap = {};
     const PAGINA = 200;
+    // key >= prefix usa o índice; a última condição para no fim do prefixo.
     for (let depois = ""; ; ) {
       const rows = await this.q(
-        "select key, value from artifact_kv where artifact_id = ? and updated_at > ? and key > ? order by key limit ?",
-        artifactId, since, depois, PAGINA,
+        `select key, value from artifact_kv where artifact_id = ? and updated_at > ? and key > ? and key >= ?
+         and substr(key, 1, ?) = ? order by key limit ?`,
+        artifactId, since, depois, prefix, prefix.length, prefix, PAGINA,
       );
       for (const r of rows) out[r.key] = JSON.parse(r.value);
       if (rows.length < PAGINA) return out;
@@ -235,6 +237,10 @@ export class D1Store implements Store {
 
   getKv(artifactId: string) {
     return this.kvRows(artifactId);
+  }
+
+  getKvPrefix(artifactId: string, prefix: string) {
+    return this.kvRows(artifactId, "", prefix);
   }
 
   async getKvChangedSince(artifactId: string, since: string) {
