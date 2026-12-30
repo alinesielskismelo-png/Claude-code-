@@ -3,7 +3,7 @@ const PAPEIS = { branca: ['Branca', '#FFFFFF'], bege: ['Bege', '#F3E7D3'], escur
 const segL = (campo, rot, at, l) => `<section><h3>${rot}</h3><div class="seg">${l.map(([k, n]) => `<button data-ler="${campo}" data-v="${k}" aria-pressed="${at === k}">${n}</button>`).join('')}</div></section>`;
 function pLeitura() {
   const P = A.pref, b = (k, i, n, on) => `<button class="lb" data-ler="${k}" ${on === undefined ? '' : `aria-pressed="${!!on}"`}>${ic(i, 21)}<span>${n}</span></button>`;
-  return `<div class="lbs">${b('ouvir', 'som', 'Ouvir', V.on)}${b('lado', 'lado', 'Abrir outro ao lado', !!B.id)}${A.doc.tipo === 'pdf' ? b('organiza', 'malha', 'Organizar páginas') : ''}${b('tela', 'tela', 'Tela cheia')}</div>`
+  return `<div class="lbs">${A.doc.tipo === 'pdf' ? b('organiza', 'malha', 'Organizar páginas') : ''}${b('tela', 'tela', 'Tela cheia')}</div>`
     + (celular() || A.doc.n < 2 ? '' : segL('ver', 'Páginas', P.ver, [['uma', 'Uma'], ['duas', 'Duas']]))
     + segL('modo', 'Tamanho', A.modo, [['larg', 'Na largura'], ['pag', 'Folha inteira']])
     + `<section><h3>Cor da folha</h3><div class="papeis">${Object.entries(PAPEIS).map(([k, [n, c]]) => `<button data-ler="papel" data-v="${k}" aria-pressed="${P.papel === k}"><i style="--c:${c}"></i>${n}</button>`).join('')}</div></section>`;

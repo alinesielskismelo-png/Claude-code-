@@ -81,7 +81,7 @@ async function capa(it, d = A.doc) {
 function guardaPos() { const it = A.doc && item(A.id); if (!it) return; const a = ancora(); it.pos = { p: a.p, y: Math.round(a.y) }; it.pg = A.pag || 0; it.q = A.m.size; it.mk = resumoMk(); A.sujos.add('estante'); }
 /* o que o Início mostra deste arquivo: páginas salvas e post-its escritos */
 const soTexto = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<\/?(br|div|p|li|ul|ol)\b[^>]*>/gi, ' $&'), 'text/html'); return (d.body.textContent || '').replace(/[\u00ad\u200b]/g, '').replace(/\s+/g, ' ').trim(); };
-function resumoMk() { const s = [], n = []; for (const a of A.m.values()) if (a.t === 'salvo') s.push([a.id, a.p, (a.titulo || '').slice(0, 120), a.em || 0]); else if (a.t === 'post') { const t = soTexto(a.html).slice(0, 160); if (t) n.push([a.id, a.p, a.cor, t, a.em || 0]); } const f = (l, k) => l.sort((x, y) => y[k] - x[k]).slice(0, 24); return s.length + n.length ? { s: f(s, 3), n: f(n, 4) } : undefined; }
+function resumoMk() { const n = []; for (const a of A.m.values()) if (a.t === 'post') { const t = soTexto(a.html).slice(0, 160); if (t) n.push([a.id, a.p, a.cor, t, a.em || 0]); } return n.length ? { n: n.sort((x, y) => y[4] - x[4]).slice(0, 24) } : undefined; }
 
 /* tamanho real de cada folha, em segundo plano, sem mexer no que está na tela */
 async function medidas(vez) {
@@ -182,7 +182,7 @@ async function miniatura(i, larg, d = A.doc) {
 }
 let _fila = Promise.resolve();
 function esquerda() {
-  document.body.classList.toggle('semEsq', !A.pref.esq); if (!A.doc) return; const aba = A.busca ? 'busca' : A.pref.abaEsq, c = $('#esqc'); $$('#esqt button').forEach(b => b.setAttribute('aria-selected', b.dataset.esq === aba)); if (_io) _io.disconnect(); if (!A.pref.esq) return; c.dataset.v = aba;
+  document.body.classList.toggle('semEsq', !A.pref.esq); $('#besq').setAttribute('aria-pressed', !!A.pref.esq); if (!A.doc) return; const aba = A.busca ? 'busca' : A.pref.abaEsq, c = $('#esqc'); $$('#esqt button').forEach(b => b.setAttribute('aria-selected', b.dataset.esq === aba)); if (_io) _io.disconnect(); if (!A.pref.esq) return; c.dataset.v = aba;
   if (aba === 'pag') {
     c.innerHTML = A.tam.map((t, i) => `<button class="mini ${i === A.pag ? 'on' : ''}" data-p="${i}" aria-label="Página ${i + 1}"><i style="aspect-ratio:${N(t[0])}/${N(t[1])}"></i><span>${i + 1}</span></button>`).join('');
     _io = new IntersectionObserver(es => es.forEach(e => { const b = e.target, q = b.firstChild; if (!e.isIntersecting) { const v = q.firstChild; if (v) { v.width = 0; v.remove(); } b.vis = 0; return; } b.vis = 1; const vez = A.vez;

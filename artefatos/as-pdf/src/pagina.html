@@ -11,18 +11,19 @@
 </head>
 <body data-tela="casa">
 <header id="cima"><svg id="ceu" aria-hidden="true"></svg>
-  <button id="besq" class="ci so-ler" data-ic="painel" aria-label="Mostrar ou esconder páginas" title="Páginas, sumário e salvos"></button>
   <button id="bcasasair" class="marca" title="Início" aria-label="AS PDF, voltar ao início"></button>
   <nav id="abas" aria-label="Arquivos abertos"></nav>
   <button class="ci" data-arq data-ic="mais" aria-label="Subir arquivo" title="Subir arquivo"></button>
   <div class="vao"></div>
   <label class="bus so-ler"><span data-ic="busca" data-t="18"></span><input id="busca" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar no arquivo"><output id="quais"></output></label>
-  <div class="num so-ler"><button id="pant" class="ci" data-ic="esq" data-t="18" aria-label="Página anterior"></button><input id="npag" inputmode="numeric" aria-label="Página"><span id="tpag"></span><button id="pprox" class="ci" data-ic="dir" data-t="18" aria-label="Próxima página"></button><button id="bsalva" class="ci" data-ic="estrela" data-t="20" aria-label="Salvar esta página" title="Salvar esta página"></button></div>
+  <div class="num so-ler"><button id="pant" class="ci" data-ic="esq" data-t="18" aria-label="Página anterior"></button><input id="npag" inputmode="numeric" aria-label="Página"><span id="tpag"></span><button id="pprox" class="ci" data-ic="dir" data-t="18" aria-label="Próxima página"></button></div>
+  <button id="bsalva" class="ci so-ler" data-ic="estrela" data-t="20" aria-label="Salvar esta página" title="Salvar esta página"></button>
   <div class="num zz so-ler"><button id="zmenos" class="ci" data-ic="menos" data-t="18" aria-label="Diminuir o zoom"></button><button id="nz"></button><button id="zmais" class="ci" data-ic="mais" data-t="18" aria-label="Aumentar o zoom"></button></div>
 </header>
 <div id="barra" class="so-ler">
+  <div class="lado le"><button id="besq" class="fb" data-ic="painel" data-t="22" aria-label="Painel: páginas, sumário e salvos" title="Páginas, sumário e salvos"><span>Painel</span></button><button id="bvolta" class="fb" aria-label="Desfazer" title="Desfazer" data-ic="volta" data-t="22" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" aria-label="Refazer" title="Refazer" data-ic="refaz" data-t="22" disabled><span>Refazer</span></button></div>
   <div id="ferr" role="toolbar" aria-label="Ferramentas"></div>
-  <div class="lado"><button id="bouve" class="fb" data-ic="som" data-t="23" aria-pressed="false" aria-label="Ouvir"><span>Ouvir</span></button><button id="blado" class="fb" data-ic="lado" data-t="23" aria-pressed="false" aria-label="Ao lado: abrir outro arquivo ao lado"><span>Ao lado</span></button><button id="bvolta" class="fb" aria-label="Desfazer" data-ic="volta" data-t="23" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" aria-label="Refazer" data-ic="refaz" data-t="23" disabled><span>Refazer</span></button><button id="bbaixa" class="fb" aria-label="Baixar o PDF com as marcações" title="Baixar o PDF com as marcações" data-ic="baixa" data-t="23"><span>Baixar</span></button><button id="bdir" class="fb" aria-label="Opções" data-ic="painelD" data-t="23"><span>Opções</span></button></div>
+  <div class="lado ld"><button id="bouve" class="fb" data-ic="som" data-t="22" aria-pressed="false" aria-label="Ouvir" title="Ouvir"><span>Ouvir</span></button><button id="blado" class="fb" data-ic="lado" data-t="22" aria-pressed="false" aria-label="Ao lado: abrir outro arquivo ao lado" title="Abrir outro arquivo ao lado"><span>Ao lado</span></button><button id="bbaixa" class="fb" aria-label="Baixar o PDF com as marcações" title="Baixar o PDF com as marcações" data-ic="baixa" data-t="22"><span>Baixar</span></button><button id="bdir" class="fb" aria-label="Opções" title="Opções" data-ic="painelD" data-t="22"><span>Opções</span></button></div>
 </div>
 <main id="ler" class="so-ler">
   <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag" data-ic="paginas"><span>Páginas</span></button><button role="tab" data-esq="sum" data-ic="sumario"><span>Sumário</span></button><button role="tab" data-esq="mar" data-ic="estrela"><span>Salvos</span></button></div><div id="esqc"></div></aside>

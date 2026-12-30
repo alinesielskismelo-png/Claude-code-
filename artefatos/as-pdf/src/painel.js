@@ -1,7 +1,8 @@
 /* AS PDF · barra de ferramentas, painel da direita, atalhos e partida */
 const FERR = [['mao', 'Selecionar'], ['marca', 'Destacar'], ['sub', 'Sublinhar'], ['risca', 'Riscar'], ['texto', 'Texto'], ['traco', 'Traço'], ['fig', 'Figuras'], ['adesivo', 'Adesivos'], ['nota', 'Comentar']];
 function barra() {
-  $('#ferr').innerHTML = FERR.map(([k, n]) => `<button class="fb" data-f="${k}" aria-label="${n}" aria-pressed="${A.ferr === k}">${ic(k, 23)}<span>${n}</span></button>` + (k === 'marca' ? `<div class="quatro" role="group" aria-label="Suas 4 cores de destaque">${A.pref.cores.map((c, i) => `<button data-cor4="${i}" class="${A.ferr === 'marca' && A.pref.iCor === i ? 'on' : ''}" style="--c:${corOk(c, '#fff')}" title="Cor ${i + 1}" aria-label="Destacar com a cor ${i + 1}"></button>`).join('')}</div>` : '')).join('');
+  const bot = ([k, n]) => `<button class="fb" data-f="${k}" aria-label="${n}" aria-pressed="${A.ferr === k}">${ic(k, 22)}<span>${n}</span></button>` + (k === 'marca' ? `<div class="quatro" role="group" aria-label="Suas 4 cores de destaque">${A.pref.cores.map((c, i) => `<button data-cor4="${i}" class="${A.ferr === 'marca' && A.pref.iCor === i ? 'on' : ''}" style="--c:${corOk(c, '#fff')}" title="Cor ${i + 1}" aria-label="Destacar com a cor ${i + 1}"></button>`).join('')}</div>` : '');
+  $('#ferr').innerHTML = [FERR.slice(0, 1), FERR.slice(1, 4), FERR.slice(4)].map(g => `<div class="gf">${g.map(bot).join('')}</div>`).join('');
 }
 function ferramenta(f, calma) { A.ferr = f; document.body.dataset.f = f; if (!calma) { sairEdicao(); fechaNota(); if (A.sel) { A.sel = null; poeSel(); } } mini(null); if (f !== 'mao') getSelection().removeAllRanges(); aberto = null; barra(); direita(); if (celular() && !calma) document.body.classList.toggle('gaveta', f === 'fig' || f === 'adesivo'); }
 
@@ -47,13 +48,13 @@ const camadas = `<section class="acoes"><button class="b" data-ac="dup">${ic('co
 
 const tipoPeca = s => { const i = s.indexOf(':'); return [s.slice(0, i), s.slice(i + 1)]; };
 function direita() {
-  document.body.classList.toggle('semDir', !A.pref.dir); if (!A.doc) return; const P = A.pref, a = alvo(), f = A.ferr, c = $('#dirc'), s = c.scrollTop, era = c.dataset.v; let t, h;
+  document.body.classList.toggle('semDir', !A.pref.dir); $('#bdir').setAttribute('aria-pressed', !!A.pref.dir); if (!A.doc) return; const P = A.pref, a = alvo(), f = A.ferr, c = $('#dirc'), s = c.scrollTop, era = c.dataset.v; let t, h;
   if (a) {
     t = a.t === 'elem' ? ELEMENTOS[a.k]?.[0] : a.t === 'fig' ? FIGURAS[a.k]?.nome : a.t === 'post' ? PECAS[a.k]?.nome : ROT[a.t]; t = t || 'Adesivo';
     h = a.t === 'texto' ? painelTexto(a) : a.t === 'post' ? tresCores(a.cor) + painelTexto(a, 1) : a.t === 'traco' ? pTraco(a) : a.t === 'fig' ? pFig(a, FIGURAS[a.k]?.g) : a.t === 'nota' ? pNota({ icone: a.k, cor: a.cor }) : '';
     h += camadas;
   } else if (f === 'marca') { t = 'Destacar'; h = `<div class="q4">${P.cores.map((c4, i) => `<button data-cor4="${i}" aria-pressed="${P.iCor === i}" style="--c:${corOk(c4, '#fff')}" aria-label="Usar a cor ${i + 1}"></button>`).join('')}</div><h3>Trocar o tom</h3>` + grade('c' + P.iCor, P.cores[P.iCor], 1); }
-  else if (f === 'sub' || f === 'risca') { t = f === 'sub' ? 'Sublinhar' : 'Riscar'; h = `` + cores('cor', 'Cor da linha', P[f].cor) + faixa('esp', 'Espessura', P[f].esp, .6, 4, .2); }
+  else if (f === 'sub' || f === 'risca') { t = f === 'sub' ? 'Sublinhar' : 'Riscar'; h = `<div class="amos" aria-hidden="true"><span class="${f}" style="--c:${corOk(P[f].cor, '#E0202B')};--e:${P[f].esp * 1.4}px">Direito das Sucessões</span></div>` + cores('cor', 'Cor da linha', P[f].cor) + faixa('esp', 'Espessura', P[f].esp, .6, 4, .2); }
   else if (f === 'texto') { t = 'Caixa de texto'; h = `` + painelTexto(P.texto); }
   else if (f === 'traco') { t = 'Traço e seta'; h = `` + pTraco(P.traco); }
   else if (f === 'fig') { t = 'Figuras'; const g = n => `<div class="pcs f">${Object.keys(FIGURAS).filter(k => FIGURAS[k].g === n).map(k => botPeca('fig', k)).join('')}</div>`; h = `` + g(0) + g(1) + g(2) + pFig(P.fig, 0); }

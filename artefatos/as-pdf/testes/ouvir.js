@@ -15,7 +15,7 @@ const { abre } = require('./apoio.js'); let ruim = 0; const ok = (n, v, x = '') 
   await clica('[data-ler=ver][data-v=uma]'); await clica('[data-ler=modo][data-v=larg]');
   await p.waitForTimeout(500); for (const k of ['bege', 'escura']) { await clica(`[data-ler=papel][data-v=${k}]`); await p.waitForTimeout(500); ok('papel ' + k, await e(() => document.body.dataset.papel) === k); await p.screenshot({ path: process.env.SAIDA + `/papel-${k}.png` }); }
   await clica('[data-ler=papel][data-v=branca]');
-  await e(() => { __para = 1; mesa.scrollTop = 0; }); await clica('[data-ler=ouvir]'); await p.waitForTimeout(500);
+  await e(() => { __para = 1; mesa.scrollTop = 0; }); await clica('#bouve'); await p.waitForTimeout(500);
   ok('barra de ouvir aparece', await p.isVisible('#voz')); const f0 = await e(() => __f.slice()); ok('começa pelo texto', f0.length === 1, f0); await e(() => { __para = 0; __passo = 60; }); await p.waitForTimeout(250);
   ok('frase e palavra marcadas', await e(() => document.querySelectorAll('.lendo .fr').length > 0 && document.querySelectorAll('.lendo .pl').length > 0)); await p.screenshot({ path: process.env.SAIDA + '/ouvir.png' });
   await clica('#voz [data-z=p]'); const n = await e(() => __f.length); await p.waitForTimeout(500); ok('pausa', await e(() => __f.length) === n); await clica('#voz [data-z=p]'); await p.waitForTimeout(200); ok('continua na mesma frase', await e(() => __f.at(-1) === V.l[V.i].f));
