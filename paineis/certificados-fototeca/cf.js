@@ -147,7 +147,7 @@ function zxFlutuante(){
   let alvo = null, t = 0;
   const pode = im => {
     if (!im || im.tagName !== "IMG" || !im.currentSrc && !im.src) return false;
-    if (im.closest("#cf-zv, #nav, nav, .cf-kx, .cf-kzv, .cf-cc, .cf-kvimg, .cf-zxh, .cf-lb, .cf-record, .cf-amf, .cf-amres, .pk, .lb, .lb-film, .ps-phone, [data-nozx]")) return false;
+    if (im.closest("#cf-zv, #nav, nav, .cf-cq, .cf-kx, .cf-kzv, .cf-cc, .cf-kvimg, .cf-zxh, .cf-lb, .cf-record, .cf-amf, .cf-amres, .pk, .lb, .lb-film, .ps-phone, [data-nozx]")) return false;
     const r = im.getBoundingClientRect(); return r.width >= 64 && r.height >= 64;
   };
   const esconder = () => { clearTimeout(t); t = setTimeout(() => { b.hidden = true; alvo = null; }, 140); };
@@ -286,12 +286,14 @@ function gradeHtml(){
     + (l.length < 3 && !filtrando() ? `<button class="cq-add" data-act="subir"><span>${I.up}</span>Subir certificado</button>` : "");
 }
 const maisHtml = () => filtrados().length > porVez() ? `<button class="cq-b" data-act="verTudo" aria-expanded="${!!U.tudo}">${U.tudo ? "Mostrar menos" : "Ver todos"}<span class="cq-sx ${U.tudo ? "on" : ""}">${I.down}</span></button>` : "";
-/* céu da página de senha (app/login/ceu.ts), sem mudança no desenho; a curva passa na altura yb */
+/* céu da página de senha (app/login/ceu.ts), mesmo desenho, com um pouco mais de estrelas (pedido de 30/12/2026); a curva passa na altura yb */
 function ceuLogin(W, yb){
   const mob = W < 600, H = yb / (mob ? .44 : .5), dip = mob ? 26 : 56; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const star = (x, y, z, c) => `<path transform="translate(${x-z/2} ${y-z/2}) scale(${z/24})" d="M12 2c.6 4.8 2.2 6.9 7 7.6v.8c-4.8.7-6.4 2.8-7 7.6h-.8c-.6-4.8-2.2-6.9-7-7.6v-.8c4.8-.7 6.4-2.8 7-7.6Z" fill="${c}"/>`;
   const a = yb - dip / 2, b = yb + dip * 1.5, band = `M0 0H${W}V${a}Q${W/2} ${b} 0 ${a}Z`; let st = "", ar = "";
   for (let i = 0; i < (mob ? 50 : 120); i++) { const x = rnd()*W, y = rnd()*yb*.95, r = rnd() < .85 ? .9+rnd()*.6 : 1.6+rnd()*.6, o = (.18+rnd()*.5).toFixed(2); st += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${o}"/>`; }
+  /* um pouco mais de estrelas, no mesmo desenho, sem mexer nas de antes */
+  seed = 911; for (let i = 0; i < (mob ? 34 : 85); i++) { const x = rnd()*W, y = rnd()*yb*.95, r = rnd() < .8 ? 1+rnd()*.6 : 1.6+rnd()*.6, o = (.32+rnd()*.45).toFixed(2); st += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${o}"/>`; }
   for (let k = 0; k < (mob ? 6 : 8); k++) ar += `<circle cx="${W*(mob?.9:.84)}" cy="${mob?-30:-60}" r="${(mob?80:130)+k*(mob?44:64)}" fill="none" stroke="rgba(255,255,255,${k%2?.07:.13})" stroke-width="1.2"${k===3?' stroke-dasharray="2 8"':""}/>`;
   for (let k = 0; k < 5; k++) ar += `<circle cx="${W*(mob?.05:.09)}" cy="${yb}" r="${(mob?60:90)+k*(mob?38:58)}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1.1"/>`;
   const ox = W/2, oy = yb*(mob?.62:.55), rx = W*(mob?.62:.4), ry = yb*(mob?.5:.62), pt = (g, r, c) => `<circle cx="${ox+rx*Math.cos(g)}" cy="${oy+ry*Math.sin(g)}" r="${r}" fill="${c}"/>`;
