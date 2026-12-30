@@ -271,9 +271,9 @@ body[data-tela=casa] #cima{display:none}
 .cabe .ci,.et .ci{width:30px;height:30px;border-radius:8px;color:var(--sub)}.cabe .ci:hover,.et .ci:hover{background:var(--nv2);color:var(--sel)}
 .arv{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--nv3) transparent}
 .et{position:relative;display:flex;align-items:center;padding-left:calc(var(--n)*18px);border-radius:9px}
-.et .ab{width:24px;height:34px;display:grid;place-items:center;flex:none;border-radius:7px;color:var(--sub)}.et .ab .ic{transition:transform .14s}.et .ab[aria-expanded=true] .ic{transform:rotate(90deg)}
-.et .nv{flex:1;min-height:34px;padding:0 34px 0 6px;gap:9px}.et .nv span{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:5px 0}
-.et>.ci{position:absolute;right:2px;top:2px}.et .nv[aria-current=page]+.ci{color:#F7F2EB}.et .nv[aria-current=page]+.ci:hover{background:#74457A}
+.et .ab{position:absolute;right:2px;top:2px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--sub)}.et .ab .ic{transition:transform .14s}.et .ab[aria-expanded=true] .ic{transform:rotate(90deg)}.et .ab:hover{background:var(--nv2);color:var(--sel)}
+.et .nv{flex:1;min-height:34px;padding:0 64px 0 10px}.et .nv .bola{margin:0 4.5px}.et .nv span{white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:5px 0}
+.et>.ci{position:absolute;right:32px;top:2px}.et .nv[aria-current=page]~:is(.ci,.ab){color:#F7F2EB}.et .nv[aria-current=page]~:is(.ci,.ab):hover{background:#74457A}
 .bola{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c)}.nv[aria-current=page] .bola{box-shadow:0 0 0 2px #F7F2EB}
 
 /* área principal */
@@ -282,7 +282,7 @@ body[data-tela=casa] #cima{display:none}
 .alto{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;margin:0 -28px 20px;padding:10px 28px;background:var(--chao);border-bottom:1px solid var(--bor)}
 .alto h2{display:flex;align-items:center;gap:6px;font-size:21px;line-height:1.25;letter-spacing:-.015em;font-weight:700;color:var(--tit)}.alto h2>.ic{color:var(--sub)}
 .alto .tt{display:flex;align-items:center;gap:10px}.alto .tt>span{overflow-wrap:anywhere}.alto .tt .pst{flex:none}.alto .tt .bola{width:13px;height:13px}
-.mig{font-weight:500;color:var(--sub);padding:3px 7px;margin-left:-7px;border-radius:8px;white-space:nowrap}.mig:hover{background:var(--nv2);color:var(--sel)}
+.so-f{display:none}.mig>.ic{display:none}.mig{font-weight:500;color:var(--sub);padding:3px 7px;margin-left:-7px;border-radius:8px;white-space:nowrap}.mig:hover{background:var(--nv2);color:var(--sel)}
 .bts{display:flex;align-items:center;gap:8px;flex:none}
 #casa .b,#janela .b{min-height:38px;padding:0 14px;border-radius:9px;font-size:15px;font-weight:600;background:var(--card);box-shadow:inset 0 0 0 1px var(--campo)}
 #casa .b:hover,#janela .b:hover{background:var(--nv2)}#casa .b:active,#janela .b:active{transform:translateY(1px)}
@@ -291,35 +291,39 @@ body[data-tela=casa] #cima{display:none}
 #casa .b.liso{background:none;box-shadow:none;padding:0 10px;font-weight:500;color:var(--txt)}#casa .b.liso:hover,#casa .b.liso[aria-expanded]{background:var(--nv2)}#casa .b.so1{width:38px;padding:0}
 #casa section{margin-bottom:28px}
 .cab{display:flex;justify-content:space-between;align-items:center;min-height:38px;margin-bottom:10px}#sala h3{font-size:17px;line-height:1.3;letter-spacing:-.01em;font-weight:650;color:var(--tit)}section>h3{margin-bottom:14px}
-.setas{display:flex;gap:4px}.setas .ci{width:32px;height:32px;border-radius:8px;color:var(--sel)}.setas .ci:hover:not(:disabled){background:var(--nv2)}.setas .ci:disabled{color:var(--nv3);cursor:default}
+.cab>.liso,.bts>.liso:last-child{margin-right:-10px}.setas{display:flex;gap:4px;margin-right:-7px}.setas .ci{width:32px;height:32px;border-radius:8px;color:var(--sel)}.setas .ci:hover:not(:disabled){background:var(--nv2)}.setas .ci:disabled{color:var(--nv3);cursor:default}
 
 /* arquivos e pastas dividem a mesma malha: --col colunas iguais */
 #sala{container-type:inline-size;--vao:26px}
 .arqs,.pastas,.fila{--col:6;--lar:calc((100% - (var(--col) - 1)*var(--vao))/var(--col));gap:28px var(--vao)}
 @container (max-width:1000px){.arqs,.pastas,.fila{--col:5}}@container (max-width:840px){.arqs,.pastas,.fila{--col:4}}@container (max-width:620px){.arqs,.pastas,.fila{--col:3}}@container (min-width:1240px){.arqs,.pastas,.fila{--col:7}}@container (min-width:1420px){.arqs,.pastas,.fila{--col:8}}@container (min-width:1620px){.arqs,.pastas,.fila{--col:9}}@container (min-width:1840px){.arqs,.pastas,.fila{--col:10}}
 .arqs,.pastas{display:grid;grid-template-columns:repeat(var(--col),minmax(0,1fr))}
-.fila{display:grid;grid-auto-flow:column;grid-auto-columns:var(--lar);grid-template-rows:auto auto auto auto;row-gap:0;overflow-x:auto;padding:4px 4px 6px;margin:-4px -4px -6px;scroll-snap-type:x mandatory;scroll-padding:4px;scrollbar-width:none}.fila::-webkit-scrollbar{display:none}.fila .arq{scroll-snap-align:start}
-.arq{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start;color:var(--sub)}
+.fila{display:grid;grid-auto-flow:column;grid-auto-columns:var(--lar);grid-template-rows:auto auto auto;row-gap:0;overflow-x:auto;padding:4px 4px 6px;margin:-4px -4px -6px;scroll-snap-type:x mandatory;scroll-padding:4px;scrollbar-width:none}.fila::-webkit-scrollbar{display:none}.fila .arq{scroll-snap-align:start}
+.arq{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start;color:var(--sub)}
 .arq.indo{opacity:.45}
 .arq .cp{display:block;width:100%;aspect-ratio:1/1.36;border-radius:6px;overflow:hidden;background:#F5ECCB;box-shadow:0 0 0 1px rgba(23,34,74,.2),0 1px 2px rgba(23,34,74,.1),0 6px 16px -4px rgba(23,34,74,.2);transition:box-shadow .14s}
 .arq:hover .cp{box-shadow:0 0 0 2px var(--sel),0 8px 20px -4px rgba(23,34,74,.3)}
 .arq .cp span{display:block;width:100%;height:100%}.arq .cp img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .arq .cp .dei{display:grid;place-items:center;padding:10px}.arq .cp .dei img{height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(23,34,74,.18),0 3px 8px rgba(23,34,74,.18)}
 .arq>b{margin-top:12px;font-size:15px;line-height:1.35;font-weight:600;color:var(--tit);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.arq .pe{display:flex;align-items:center;gap:0;min-height:32px;margin-right:-6px}.arq small{flex:1;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arq .pe{container-type:inline-size;display:flex;align-items:center;gap:0;min-height:32px;margin-right:-6px}.arq small{flex:none;max-width:100%;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .arq .ci{width:30px;height:30px;border-radius:8px;color:var(--sub)}.arq .ci:hover,.arq .ci[aria-expanded]{background:var(--nv2);color:var(--sel)}
 .arq .cor[aria-pressed=true]{color:var(--mag)}.arq .cor[aria-pressed=true] path{fill:currentColor}
-.tgs{display:flex;gap:10px;font-size:14px;line-height:1.4;color:var(--txt);white-space:nowrap}.tgs>span:not(.tm){flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.tgs .bola{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:1px}
-.tm{flex:none;color:var(--sub);font-weight:600}
-[data-v=lixo] .arqs .pe{flex-wrap:wrap}[data-v=lixo] .arqs small{flex-basis:100%;margin-top:2px}[data-v=lixo] .arqs .ci:first-of-type{margin-left:-6px}[data-v=lixo] .cp img{filter:saturate(.3)}
-
+/* etiquetas nas telas gerais: só a cor, ao lado da data; as que não cabem inteiras não aparecem cortadas */
+.tgs{flex:0 1 auto;display:flex;flex-wrap:wrap;gap:4px;height:10px;margin-left:8px;overflow:hidden;min-width:10px}
+.arq .pe .ci:nth-last-child(2){margin-left:auto}
+[data-v=lixo] .cp img{filter:saturate(.3)}@container (max-width:166px){.smi{display:none}}
 
 /* pastas */
 .pastas{row-gap:22px}
 .pas{display:grid;align-content:start;justify-items:start;border-radius:12px}
 .pst{display:block}.pb{display:block;width:100%;border-radius:12px;transition:transform .14s;filter:drop-shadow(0 1px 1px rgba(23,34,74,.16)) drop-shadow(0 5px 8px rgba(23,34,74,.1))}.pb .pst{width:100%;height:auto}.pas:hover .pb{transform:translateY(-2px)}
-.pn{display:flex;align-items:center;max-width:calc(100% + 6px);min-height:30px;margin:6px 0 0 -6px;padding:3px 6px;border-radius:8px;color:var(--sub);text-align:left}.pn:hover,.pn[aria-expanded]{background:var(--nv2);color:var(--sel)}
-.pn b{font-size:15px;line-height:1.35;font-weight:600;color:var(--tit);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.fl{white-space:nowrap}.fl .ic{display:inline-block;vertical-align:-3px;color:var(--sub)}
+/* nome escrito na frente da pasta */
+.pas{position:relative}.pb{position:relative;text-align:left}
+.pb b{position:absolute;left:8%;right:8%;top:35%;font-size:15px;line-height:1.3;font-weight:650;color:var(--tit);display:block;height:3.9em;overflow:hidden;overflow-wrap:break-word}
+/* a terceira linha desvia do botão de opções */
+.pb b::before{content:'';float:right;width:0;height:2.6em}.pb b i{float:right;clear:right;width:30px;height:1.3em}
+.pn{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:var(--tit)}.pn:hover,.pn[aria-expanded]{background:rgba(255,251,239,.7)}.pas:hover .pn{transform:translateY(-2px)}.pn{transition:transform .14s}
 .cai{background:var(--sel2)!important;box-shadow:0 0 0 2px var(--sel)!important;color:var(--sel)!important}.cai .ic{color:inherit!important}
 .etl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}.chip{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border-radius:9px;background:var(--card);box-shadow:inset 0 0 0 1px var(--nv3);font-size:15px;font-weight:500}.chip:hover{background:var(--nv2)}
 .nada{display:grid;justify-items:center;align-content:center;gap:12px;min-height:44vh;color:var(--sel);text-align:center}#sala .nada h3{margin:0 0 6px}
@@ -372,7 +376,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
 .escura .marcas,.escura .previa{mix-blend-mode:normal}.escura .previa{opacity:.38}.escura .marcas rect{mix-blend-mode:multiply}.marcas .cinza{fill:#808080;mix-blend-mode:saturation}.marcas .vira{fill:#fff;mix-blend-mode:difference}.marcas .abre{fill:#262626;mix-blend-mode:color-dodge}.folha.escura{box-shadow:0 0 0 1px #7F8BC0,0 4px 22px rgba(6,11,30,.42)}
 #bbaixa[aria-busy=true]{opacity:.5;pointer-events:none}
 
-@media(hover:hover) and (min-width:760px){.et>.ci{opacity:0}.et:hover>.ci,.et>.ci:focus-visible,.et>.ci[aria-expanded]{opacity:1}}
+@media(hover:hover) and (min-width:760px){.et>.ci{opacity:0}.et:not(:hover)>.nv:not(:focus-visible){padding-right:36px}.et:hover>.ci,.et>.ci:focus-visible,.et>.ci[aria-expanded]{opacity:1}}
 @media(max-width:1020px) and (min-width:760px){#bcasasair .lg1{display:none}#bcasasair .lg2{display:block}#predio{grid-template-columns:232px minmax(0,1fr)}}
 @media(max-width:759px){
  #bcasasair{padding:8px 6px}#bcasasair .lg1{display:none}#bcasasair .lg2{display:block}
@@ -380,11 +384,13 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
  #predio{display:flex;flex-direction:column-reverse}
  #nav{flex:none;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--bor)}.cabe,#nav .arv{display:none}.so-cel{display:flex}
  .fixos{grid-template-columns:repeat(4,1fr);gap:4px}.fixos .nv{flex-direction:column;justify-content:center;gap:4px;min-height:52px;padding:4px 2px;font-size:14px;line-height:1.1}
- #sala{flex:1;min-height:0;padding:0 16px 32px;--vao:16px}.alto{margin:0 -16px 16px;padding:8px 16px;min-height:60px;gap:8px 12px;flex-wrap:wrap}.alto h2{font-size:20px;flex-wrap:wrap}
+ #sala{flex:1;min-height:0;padding:0 16px 32px;--vao:16px}.alto{margin:0 -16px 16px;padding:8px 16px;min-height:60px;gap:12px}.alto h2{font-size:20px;min-width:0}.alto h2>.ic{display:none}.alto .tt{min-width:0}.alto .tt>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .so-f{display:block}.mig{flex:none;display:grid;place-items:center;width:36px;height:42px;margin-left:-10px;padding:0;color:var(--sel)}.mig>.ic{display:block}.mig>span{display:none}
  #casa .b,#janela .b{min-height:42px}#casa .b.so1,#casa .alto [data-novapasta]{width:42px;padding:0}.alto [data-novapasta] span,.alto [data-menu^=ordem] span{display:none}#casa .alto [data-menu^=ordem]{width:42px;padding:0}
- :is([data-v^=pasta],[data-v^="tag:"]) .alto .bts{width:100%}:is([data-v^=pasta],[data-v^="tag:"]) .alto [data-arq2]{margin-left:auto}
- .arqs,.pastas,.fila{--col:2}.fila{grid-auto-columns:42%;margin-right:-16px;padding-right:16px}.setas{display:none}.arq .ci{width:36px;height:36px}.arq .pe{min-height:36px;margin-right:-8px}
- .arv.grande .et .nv{min-height:46px;padding-right:46px;font-size:16px}.arv.grande .et .ci{width:42px;height:42px}.arv.grande .et .ab{width:30px;height:46px}.arv.grande .et{border-bottom:1px solid var(--bor);border-radius:0}
+ :is([data-v^=pasta],[data-v^="tag:"]) .alto [data-arq2]{width:42px;padding:0!important}:is([data-v^=pasta],[data-v^="tag:"]) .alto [data-arq2] span{display:none}
+ .arqs,.pastas,.fila{--col:2}.fila{grid-auto-columns:42%;margin-right:-16px;padding-right:16px}.setas{display:none}.arq .ci{width:33px;height:38px}.arq .pe{min-height:38px;margin-right:-7px}.pn{width:38px;height:38px;right:4px;bottom:4px}.pb b{font-size:16px}
+ .arv.grande{overflow:hidden;padding:0 14px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--bor)}.arv.grande .et{border-radius:0;padding-left:calc(var(--n)*22px)}.arv.grande .et+.et::before{content:'';position:absolute;top:0;right:0;left:calc(var(--n)*22px);height:1px;background:var(--bor)}
+ .arv.grande .et .nv{min-height:52px;padding:0 90px 0 0;gap:12px;font-size:16px;border-radius:0}.arv.grande .et .bola{width:14px;height:14px;margin:0}.arv.grande .et .nv:hover{background:none}.arv.grande .et :is(.ci,.ab){top:5px;width:42px;height:42px;right:-10px}.arv.grande .et .ci{right:-10px}.arv.grande .et .ab{right:32px}
  .ups.um .up{grid-template-columns:88px 1fr;gap:14px}.um .mc{height:116px}#janela{padding:20px 18px}#janela.jup .fim{display:grid;grid-template-columns:1fr 1fr}#janela.jup .fim .cheio:last-child{grid-column:1/-1;order:-1}#janela.jup .fim:not(:has([value=abrir])) .cheio{grid-column:auto;order:0}
 }
 @media(max-width:360px){#lbusca{flex-basis:130px}}
@@ -1562,25 +1568,26 @@ const mexeL = (l, o, m) => { Object.assign(o, m, { mod: agora() }); agenda(l); }
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(CORP).map(([k, c]) => `<linearGradient id="pg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[4]}"/></linearGradient>`).join('')}</defs></svg>`);
 const pastaSVG = (cor, w = 132) => { const k = CORP[cor] ? cor : 'azul'; return `<svg class="pst" width="${w}" height="${N(w * .7375)}" viewBox="0 0 160 118" aria-hidden="true"><path d="M0 13A13 13 0 0 1 13 0h33c5 0 9.200 1.600 12.600 5l4.400 4.400c2.800 2.800 6 4.100 10 4.100H147a13 13 0 0 1 13 13V60H0z" fill="${CORP[k][2]}"/><path d="M0 40a13 13 0 0 1 13-13h134a13 13 0 0 1 13 13v65a13 13 0 0 1-13 13H13a13 13 0 0 1-13-13z" fill="url(#pg-${k})"/>${w > 60 ? '<path d="M1 40.500A12.500 12.500 0 0 1 13 28h134a12.500 12.500 0 0 1 12 12.500A13 13 0 0 0 147 29.800H13A13 13 0 0 0 1 40.500z" fill="#fff" fill-opacity=".65"/>' : ''}</svg>`; };
 const bola = c => `<i class="bola" style="--c:${corOk(c, '#D6246E')}"></i>`;
-const quando = t => { const d = new Date(t), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n <= 0 ? 'Hoje' : n === 1 ? 'Ontem' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(d.getFullYear() !== h.getFullYear() && { year: 'numeric' }) }).replace('.', ''); };
+const quando = t => { const d = new Date(t), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n <= 0 ? 'Hoje' : n === 1 ? 'Ontem' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(d.getFullYear() !== h.getFullYear() && { year: 'numeric' }) }).replace('.', '').replace(/ de /g, ' '); };
 /* 30 dias inteiros no lixo; no 31º o arquivo some */
 const diasLixo = t => { const d = new Date(t), h = new Date(), z = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()); return 31 - Math.round((z(h) - z(d)) / 864e5); };
-const etqs = i => { const l = (i.tags || []).map(etq).filter(Boolean).sort(nomeia); return l.length ? `<span class="tgs" title="${esc(l.map(e => e.nome).join(', '))}">${l.slice(0, 2).map(e => `<span>${bola(e.cor)}${esc(e.nome)}</span>`).join('')}${l.length > 2 ? `<span class="tm">+${l.length - 2}</span>` : ''}</span>` : ''; };
+const etqs = i => { const l = (i.tags || []).map(etq).filter(Boolean).sort(nomeia), n = esc(l.map(e => e.nome).join(', ')); return l.length ? `<span class="tgs" role="img" aria-label="Etiquetas: ${n}" title="${n}">${l.map(e => bola(e.cor)).join('')}</span>` : ''; };
 function cartao(i, lixo) {
   const d = lixo ? diasLixo(i.lixo) : 0, id = esc(i.id);
   return `<article class="arq" data-id="${id}" ${lixo ? '' : 'draggable="true"'}><button class="cp" ${lixo ? `data-menu="lixo:${id}"` : `data-abre="${id}"`} aria-label="${lixo ? 'Opções de' : 'Abrir'} ${esc(i.nome)}"><span data-capa="${id}"></span></button>
   <b title="${esc(i.nome)}">${esc(i.nome)}</b>
-  <div class="pe"><small>${lixo ? d <= 1 ? 'Último dia' : d === 2 ? 'Some em 1 dia' : `Some em ${d - 1} dias` : quando(i.aberto || i.em)}</small>${lixo ? `<button class="ci" data-volta="${id}" aria-label="Restaurar ${esc(i.nome)}" title="Restaurar">${ic('restaura', 18)}</button>` : `<button class="ci cor" data-fav="${id}" aria-pressed="${!!i.fav}" aria-label="${i.fav ? 'Tirar dos favoritos' : 'Favoritar'}" title="${i.fav ? 'Tirar dos favoritos' : 'Favoritar'}">${ic('coracao', 18)}</button>`}<button class="ci" data-menu="${lixo ? 'lixo' : 'arq'}:${id}" aria-haspopup="menu" aria-label="Mais opções de ${esc(i.nome)}" title="Mais opções">${ic('pontos', 18)}</button></div>
-  <div class="tgl">${lixo ? '' : etqs(i)}</div></article>`;
+  <div class="pe"><small>${lixo ? d <= 1 ? 'Último dia' : d === 2 ? '<span class="smi">Some em </span>1 dia' : `<span class="smi">Some em </span>${d - 1} dias` : quando(i.aberto || i.em)}</small>${lixo ? '' : etqs(i)}${lixo ? `<button class="ci" data-volta="${id}" aria-label="Restaurar ${esc(i.nome)}" title="Restaurar">${ic('restaura', 18)}</button>` : `<button class="ci cor" data-fav="${id}" aria-pressed="${!!i.fav}" aria-label="${i.fav ? 'Tirar dos favoritos' : 'Favoritar'}" title="${i.fav ? 'Tirar dos favoritos' : 'Favoritar'}">${ic('coracao', 18)}</button>`}<button class="ci" data-menu="${lixo ? 'lixo' : 'arq'}:${id}" aria-haspopup="menu" aria-label="Mais opções de ${esc(i.nome)}" title="Mais opções">${ic('pontos', 18)}</button></div></article>`;
 }
-const cartaoP = p => `<div class="pas" data-pasta="${esc(p.id)}"><button class="pb" data-ir="pasta:${esc(p.id)}" aria-label="Abrir a pasta ${esc(p.nome)}">${pastaSVG(p.cor, 160)}</button><button class="pn" data-menu="pasta:${esc(p.id)}" aria-haspopup="menu" title="${esc(p.nome)}"><b>${esc(p.nome)}<span class="fl">\u00a0${ic('baixo', 16)}</span></b></button></div>`;
+const cartaoP = p => `<div class="pas" data-pasta="${esc(p.id)}"><button class="pb" data-ir="pasta:${esc(p.id)}" aria-label="Abrir a pasta ${esc(p.nome)}" title="${esc(p.nome)}">${pastaSVG(p.cor, 160)}<b><i></i>${esc(p.nome)}</b></button><button class="pn" data-menu="pasta:${esc(p.id)}" aria-haspopup="menu" aria-label="Opções da pasta ${esc(p.nome)}" title="Opções">${ic('pontos', 18)}</button></div>`;
+/* volta um nível: caminho escrito no computador, seta no celular */
+const sobe = (v, n, so) => `<button class="mig${so ? ' so-f' : ''}" data-ir="${v}" aria-label="Voltar para ${n}">${ic('esq', 22)}<span>${n}</span></button>${so ? '' : ic('dir', 18)}`;
 const grade1 = (l, x) => `<div class="arqs">${l.map(i => cartao(i, x)).join('')}</div>`;
 const vazio = (icone, t, bot = '') => `<div class="nada">${ic(icone, 44)}<h3>${t}</h3>${bot}</div>`;
-const bSubir = `<button class="b cheio" data-arq2>${ic('sobe', 18)}<span>Subir arquivo</span></button>`;
+const bSubir = `<button class="b cheio" data-arq2 aria-label="Subir arquivo">${ic('sobe', 18)}<span>Subir arquivo</span></button>`;
 const ORDENS = { aberto: ['Abertos por último', (a, b) => (b.aberto || 0) - (a.aberto || 0) || (b.em || 0) - (a.em || 0)], nome: ['Nome', nomeia], em: ['Enviados por último', (a, b) => (b.em || 0) - (a.em || 0)] };
 const ordena = l => [...l].sort(ORDENS[A.ordem][1]);
 const bOrdem = () => `<button class="b liso" data-menu="ordem:x" aria-haspopup="menu" aria-label="Ordem: ${ORDENS[A.ordem][0]}">${ic('ordem', 17)}<span>${ORDENS[A.ordem][0]}</span></button>`;
-function arvore(pai, f, n = 0) { return filhas(pai).map(e => { const k = filhas(e.id), ab = !A.fechadas.has(e.id); return `<div class="et" style="--n:${n}">${k.length ? `<button class="ab" data-dobra="${esc(e.id)}" aria-expanded="${ab}" aria-label="${ab ? 'Recolher' : 'Mostrar'} subetiquetas de ${esc(e.nome)}">${ic('dir', 16)}</button>` : '<i class="ab"></i>'}${f(e)}</div>` + (k.length && ab ? arvore(e.id, f, n + 1) : ''); }).join(''); }
+function arvore(pai, f, n = 0) { return filhas(pai).map(e => { const k = filhas(e.id), ab = !A.fechadas.has(e.id); return `<div class="et" style="--n:${n}">${f(e)}${k.length ? `<button class="ab" data-dobra="${esc(e.id)}" aria-expanded="${ab}" aria-label="${ab ? 'Recolher' : 'Mostrar'} subetiquetas de ${esc(e.nome)}">${ic('dir', 16)}</button>` : ''}</div>` + (k.length && ab ? arvore(e.id, f, n + 1) : ''); }).join(''); }
 const arvNav = () => A.etq.length ? arvore('', e => `<button class="nv" data-ir="tag:${esc(e.id)}" aria-current="${A.v === 'tag:' + e.id ? 'page' : 'false'}">${bola(e.cor)}<span>${esc(e.nome)}</span></button><button class="ci" data-menu="tag:${esc(e.id)}" aria-haspopup="menu" aria-label="Opções da etiqueta ${esc(e.nome)}">${ic('pontos', 18)}</button>`) : '';
 
 function navega() {
@@ -1595,8 +1602,8 @@ function sala() {
   else if (v === 'fav') { const l = vivos().filter(i => i.fav).sort((a, b) => (b.aberto || 0) - (a.aberto || 0) || nomeia(a, b)); h = topo1('Favoritos', '') + (l.length ? grade1(l) : vazio('coracao', 'Nenhum favorito')); }
   else if (v === 'lixo') { const l = A.itens.filter(i => i.lixo).sort((a, b) => b.lixo - a.lixo); h = topo1('Lixo', l.length ? `<button class="b vm" data-esvazia>${ic('lixo', 18)}<span>Esvaziar</span></button>` : '') + (l.length ? grade1(l, true) : vazio('lixo', 'O lixo está vazio')); }
   else if (v === 'tags') h = topo1('Etiquetas', `<button class="b cheio" data-novatag="">${ic('mais', 18)}<span>Nova etiqueta</span></button>`) + (A.etq.length ? `<div class="arv grande">${arvNav()}</div>` : vazio('etiqueta', 'Nenhuma etiqueta'));
-  else if (v === 'tag' && etq(id)) { const e = etq(id), r = ramo(id), l = ordena(vivos().filter(i => (i.tags || []).some(t => r.has(t)))), sub = filhas(id), pai = etq(e.pai); h = topo1(`${pai ? `<button class="mig" data-ir="tag:${esc(pai.id)}">${esc(pai.nome)}</button>${ic('dir', 18)}` : ''}<span class="tt">${bola(e.cor)}<span>${esc(e.nome)}</span></span>`, (l.length ? bOrdem() : '') + opc('tag:' + esc(id))) + (sub.length ? `<div class="etl">${sub.map(e => `<button class="chip" data-ir="tag:${esc(e.id)}">${bola(e.cor)}${esc(e.nome)}</button>`).join('')}</div>` : '') + (l.length ? grade1(l) : vazio('etiqueta', 'Nenhum arquivo com esta etiqueta')); }
-  else if (v === 'pasta' && pasta(id)) { const p = pasta(id), l = ordena(vivos().filter(i => i.pasta === id)); h = topo1(`<button class="mig" data-ir="inicio">Início</button>${ic('dir', 18)}<span class="tt">${pastaSVG(p.cor, 30)}<span>${esc(p.nome)}</span></span>`, (l.length ? bOrdem() : '') + opc('pasta:' + esc(id)) + bSubir) + (l.length ? grade1(l) : vazio('pasta', 'Pasta vazia')); }
+  else if (v === 'tag' && etq(id)) { const e = etq(id), r = ramo(id), l = ordena(vivos().filter(i => (i.tags || []).some(t => r.has(t)))), sub = filhas(id), pai = etq(e.pai); h = topo1(`${pai ? sobe('tag:' + esc(pai.id), esc(pai.nome)) : sobe('tags', 'Etiquetas', 1)}<span class="tt">${bola(e.cor)}<span>${esc(e.nome)}</span></span>`, (l.length ? bOrdem() : '') + opc('tag:' + esc(id))) + (sub.length ? `<div class="etl">${sub.map(e => `<button class="chip" data-ir="tag:${esc(e.id)}">${bola(e.cor)}${esc(e.nome)}</button>`).join('')}</div>` : '') + (l.length ? grade1(l) : vazio('etiqueta', 'Nenhum arquivo com esta etiqueta')); }
+  else if (v === 'pasta' && pasta(id)) { const p = pasta(id), l = ordena(vivos().filter(i => i.pasta === id)); h = topo1(`${sobe('inicio', 'Início')}<span class="tt">${pastaSVG(p.cor, 30)}<span>${esc(p.nome)}</span></span>`, (l.length ? bOrdem() : '') + opc('pasta:' + esc(id)) + bSubir) + (l.length ? grade1(l) : vazio('pasta', 'Pasta vazia')); }
   else { A.v = 'inicio'; const l = vivos(), rec = l.filter(i => i.aberto).sort((a, b) => b.aberto - a.aberto).slice(0, 12), so = ordena(l.filter(i => !naPasta(i))), pt = [...A.pastas].sort(nomeia), cabe = innerWidth < 760 ? 6 : 12, muitas = pt.length > cabe + 2, ps = muitas && !A.tudoP ? pt.slice(0, cabe) : pt;
     h = topo1('Início', bNova + (l.length ? bSubir : '')) + (rec.length ? `<section class="rec"><div class="cab"><h3>Recentes</h3><div class="setas"><button class="ci" data-anda="-1" aria-label="Recentes anteriores">${ic('esq', 18)}</button><button class="ci" data-anda="1" aria-label="Mais recentes">${ic('dir', 18)}</button></div></div><div class="fila">${rec.map(i => cartao(i)).join('')}</div></section>` : '') + (ps.length ? `<section><div class="cab"><h3>Pastas</h3>${muitas ? `<button class="b liso" data-tudop aria-expanded="${!!A.tudoP}">${A.tudoP ? 'Ver menos' : 'Ver todas'}${ic(A.tudoP ? 'cima' : 'baixo', 17)}</button>` : ''}</div><div class="pastas">${ps.map(cartaoP).join('')}</div></section>` : '') + (so.length ? `<section><div class="cab"><h3>${ps.length ? 'Sem pasta' : 'Arquivos'}</h3>${bOrdem()}</div>${grade1(so)}</section>` : l.length ? '' : vazio('sobe', 'Nenhum arquivo ainda', bSubir)); }
   s.innerHTML = h; s.dataset.v = q ? 'busca' : v; capas(s); fila1();
