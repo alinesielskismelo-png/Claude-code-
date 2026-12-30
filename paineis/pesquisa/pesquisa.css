@@ -1907,3 +1907,7 @@ main:has(#view-pesquisa:not([hidden]) #pz[data-e="cg"]){background:#F7F0E9}
  .pz .rb:has(.sugb){gap:12px 6px}.pz .rap .rb>button:not(.sugb){padding:0 7px;min-width:0}
  .pz .mef .pzseg{display:grid!important;grid-template-columns:1fr 1fr}
 }
+
+/* título da pendência aberta: linha própria, para a palavra não quebrar no meio; rótulos dos cartões do Início numa linha só */
+@media (max-width:1240px){.pz .pnl>li.op .pnh{grid-template-columns:minmax(0,1fr) 32px}.pz .pnl>li.op .pnh .pnx{grid-column:2;grid-row:1}.pz .pnl>li.op .pnh select.in{grid-column:1/-1;grid-row:2;width:100%}}
+.pz .fa2 dt{white-space:nowrap}.pz .fa2 dd{text-wrap:balance}
