@@ -66,7 +66,7 @@ function inicio() {
   const l = vivos(), ab = l.filter(i => i.aberto).sort((a, b) => b.aberto - a.aberto), rec = (ab.length ? ab : [...l].sort((a, b) => b.em - a.em)).slice(0, 12), ps = pastasRec().slice(0, colunas());
   const alto = `<div class="ola"><div><h2>${doDia()}</h2><p>${hojeExt()}</p></div>${l.length || ps.length ? `<div class="bts">${bNova}${bSubir}</div>` : ''}</div>`;
   if (!l.length) return `<div class="ceu1 zero">${alto}${CURVA}</div><div class="cartaz">${ic('sobe', 34)}<h3>Suba seu primeiro arquivo</h3><p>PDF, Word, PowerPoint ou imagem</p>${bSubir}</div>${ps.length ? quadroP(ps) : ''}`;
-  const fv = l.filter(i => i.fav).sort((a, b) => (b.aberto || 0) - (a.aberto || 0) || nomeia(a, b)).slice(0, 4), q = [];
+  const fv = l.filter(i => i.fav).sort((a, b) => (b.aberto || 0) - (a.aberto || 0) || nomeia(a, b)).slice(0, 6), q = [];
   const pi = l.flatMap(i => (i.mk?.n || []).map(x => ({ i, x }))).sort((a, b) => b.x[4] - a.x[4]).slice(0, 12), et = []; { const anda = p => filhas(p).forEach(e => { et.push(e); anda(e.id); }); anda(''); }
   const cab = (t, v, n) => `<div class="cab"><h3>${t}</h3>${v ? `<button class="b liso" data-ir="${v}">${n}${ic('dir', 17)}</button>` : ''}</div>`;
   if (fv.length) q.push(`<section class="qd qrosa">${cab(`${ic('coracao', 18)}Favoritos`, 'fav', 'Ver todos')}<div class="mfila">${fv.map(i => `<button class="mini1" data-abre="${esc(i.id)}" aria-label="Abrir ${esc(i.nome)}" title="${esc(i.nome)}"><span class="cp"><span data-capa="${esc(i.id)}"></span></span><b>${esc(i.nome)}</b></button>`).join('')}</div></section>`);
