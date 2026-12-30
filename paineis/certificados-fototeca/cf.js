@@ -255,24 +255,59 @@ const solChip = c => !c.complementar ? "" : c.sol === "sim"
 const PINO = sv('<path d="M12 16.5V22M8.5 3h7M9.5 3v6.2a2 2 0 0 1-.9 1.7L6.7 12.2A2 2 0 0 0 5.8 13.9v1.6a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1v-1.6a2 2 0 0 0-.9-1.7l-1.9-1.3a2 2 0 0 1-.9-1.7V3z"/>');
 const titC = c => esc(String(c.titulo || "Sem título").replace(/ [-–—] /g, " – ")), emiC = c => esc(String(c.emissor || "Emissor não informado").replace(/ [-–—] /g, " – "));
 const fixT = c => c.fixado ? "Tirar dos destaques" : "Fixar nos destaques";
-function cc(c, ano){
-  const k = CAT[c.cat] || CAT.ou, nm = (c.notas||[]).length + certFotos(c).length;
-  const sol = !c.complementar ? ["no", "Não conta para o SOL"] : c.sol === "sim" ? ["ok", "Enviado ao SOL"] : ["pe", "Falta enviar ao SOL"];
-  return `<div class="cq-cd"><div class="cq-tl"><b>${ano || ""}</b><i></i></div>
-    <article class="cq-card" data-act="abrir" data-id="${c.id}" tabindex="0" aria-label="Abrir ${esc(c.titulo || "certificado")}" style="--c:${k.c}" data-k="${CAT[c.cat] ? c.cat : "ou"}">
-      <div class="cq-ph"><div class="cq-pic">${pic(c)}</div></div>
-      <div class="cq-bd"><div class="cq-ct">${sv(k.ic)}<span>${k.s}${c.puc ? " · PUC-GO" : ""}</span><button class="cq-pin ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button></div>
-        <h3>${titC(c)}</h3><p>${emiC(c)}</p>
-        <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span><span>${c.horas ? c.horas + " h" : "Sem horas"}</span></div>
-        <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? `<span class="cq-sb"><i></i>${sol[1]}</span>` : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}${nm ? `<span class="cq-nm" title="Memórias" aria-label="${nm} memória${nm > 1 ? "s" : ""}">${I.note}${nm}</span>` : ""}</div></div></article></div>`;
+/* cor de cada categoria: c = aba da pasta, faixa e coluna do ano; f = frente da pasta */
+const PCOR = { ev:["#EC6FA4","#FFB0CF"], cu:["#69ABE6","#A8D2F6"], ap:["#EDB52E","#FFD873"], ou:["#A78AE2","#CFBCF5"] };
+const catK = c => CAT[c.cat] ? c.cat : "ou";
+/* pasta lisa em duas peças; a folha só aparece quando ela está aberta (escolhida) */
+const pastaSvg = k => `<svg class="cq-pt" viewBox="0 0 216 166" aria-hidden="true"><path fill="${PCOR[k][0]}" d="M0 16A16 16 0 0 1 16 0h53c6.500 0 11 2.500 14.500 7.500l5.500 7.500c3 4 6.500 5.500 11.500 5.500H200a16 16 0 0 1 16 16V74l-1 3v19H1V77l-1-3z"/><rect class="cq-fl" x="16" y="30" width="184" height="90" rx="7" fill="#FFFCF5"/><path fill="${PCOR[k][1]}" d="M0 56a16 16 0 0 1 16-16h184a16 16 0 0 1 16 16v94a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16z"/></svg>`;
+const solE = c => !c.complementar ? ["no", "Não conta para o SOL"] : c.sol === "sim" ? ["ok", "Enviado ao SOL"] : ["pe", "Falta enviar ao SOL"];
+const quando = c => [br(c.data) || "Sem data", c.horas ? c.horas + " h" : ""].filter(Boolean).join(" · ");
+function cc(c, mini){
+  const k = catK(c), nm = (c.notas||[]).length + certFotos(c).length, sol = solE(c);
+  return `<article class="${mini ? "cq-fi" : "cq-card"}" data-act="abrir" data-id="${c.id}" tabindex="0" aria-label="Abrir ${esc(c.titulo || "certificado")}">
+      <div class="cq-pic">${pic(c)}</div><i class="cq-fa" style="background:${PCOR[k][0]}" title="${CAT[k].s}"></i>
+      ${mini ? `<div class="cq-ti"><b>${titC(c)}</b></div><small>${br(c.data) || "Sem data"}</small>`
+      : `<div class="cq-bd"><h3>${titC(c)}</h3><button class="cq-pin ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button></div>
+      <div class="cq-mt">${quando(c)}${nm ? `<span class="cq-nm" title="Memórias" aria-label="${nm} memória${nm > 1 ? "s" : ""}">${I.note}${nm}</span>` : ""}</div>
+      <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? `<span class="cq-sb"><i></i>${sol[1]}</span>` : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}</div>`}</article>`;
 }
-function railHtml(){
-  const l = filtrados();
+/* quantos aparecem antes de "Ver todos" */
+const porVez = () => innerWidth < 761 ? 4 : root.cert && root.cert.clientWidth >= 1240 ? 8 : 6;
+function gradeHtml(){
+  const l = filtrados(), n = porVez();
   if (!l.length) return `<div class="cq-nada"><b>Nenhum certificado com esses filtros</b><button class="cq-b" data-act="limpar">Limpar filtros</button></div>`;
-  let last = null;
-  return l.map(c => { const y = yearOf(c.data) || "Sem data", m = U.ord === "az" || y !== last; last = y; return cc(c, m ? y : ""); }).join("")
-    + (l.length < 3 ? `<div class="cq-cd cq-vaga"><div class="cq-tl"><b></b><i></i></div><button class="cq-add" data-act="subir"><span>${I.plus}</span>Subir certificado</button></div>` : "");
+  return (U.tudo ? l : l.slice(0, n)).map(c => cc(c)).join("")
+    + (l.length < 3 && !filtrando() ? `<button class="cq-add" data-act="subir"><span>${I.up}</span>Subir certificado</button>` : "");
 }
+const maisHtml = () => filtrados().length > porVez() ? `<button class="cq-b" data-act="verTudo" aria-expanded="${!!U.tudo}">${U.tudo ? "Mostrar menos" : "Ver todos"}<span class="cq-sx ${U.tudo ? "on" : ""}">${I.down}</span></button>` : "";
+/* céu da página de senha (app/login/ceu.ts), sem mudança no desenho; a curva passa na altura yb */
+function ceuLogin(W, yb){
+  const mob = W < 600, H = yb / (mob ? .44 : .5), dip = mob ? 26 : 56; let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const star = (x, y, z, c) => `<path transform="translate(${x-z/2} ${y-z/2}) scale(${z/24})" d="M12 2c.6 4.8 2.2 6.9 7 7.6v.8c-4.8.7-6.4 2.8-7 7.6h-.8c-.6-4.8-2.2-6.9-7-7.6v-.8c4.8-.7 6.4-2.8 7-7.6Z" fill="${c}"/>`;
+  const a = yb - dip / 2, b = yb + dip * 1.5, band = `M0 0H${W}V${a}Q${W/2} ${b} 0 ${a}Z`; let st = "", ar = "";
+  for (let i = 0; i < (mob ? 50 : 120); i++) { const x = rnd()*W, y = rnd()*yb*.95, r = rnd() < .85 ? .9+rnd()*.6 : 1.6+rnd()*.6, o = (.18+rnd()*.5).toFixed(2); st += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${o}"/>`; }
+  for (let k = 0; k < (mob ? 6 : 8); k++) ar += `<circle cx="${W*(mob?.9:.84)}" cy="${mob?-30:-60}" r="${(mob?80:130)+k*(mob?44:64)}" fill="none" stroke="rgba(255,255,255,${k%2?.07:.13})" stroke-width="1.2"${k===3?' stroke-dasharray="2 8"':""}/>`;
+  for (let k = 0; k < 5; k++) ar += `<circle cx="${W*(mob?.05:.09)}" cy="${yb}" r="${(mob?60:90)+k*(mob?38:58)}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1.1"/>`;
+  const ox = W/2, oy = yb*(mob?.62:.55), rx = W*(mob?.62:.4), ry = yb*(mob?.5:.62), pt = (g, r, c) => `<circle cx="${ox+rx*Math.cos(g)}" cy="${oy+ry*Math.sin(g)}" r="${r}" fill="${c}"/>`;
+  const br4 = (mob ? [[.2,.3,18,"#F7A8C8"],[.8,.78,13,"#C9CFEA"],[.55,.14,10,"#fff"]] : [[.17,.3,24,"#F7A8C8"],[.87,.74,17,"#C9CFEA"],[.63,.16,12,"#fff"],[.3,.78,11,"#BFA8F0"],[.74,.36,9,"#F7A8C8"]]).map(q => star(W*q[0], yb*q[1], q[2], q[3])).join("");
+  const gr = (id, v, st) => `<linearGradient id="cqs-${id}" ${v ? 'x1="0" y1="0" x2="0" y2="1"' : 'x1="0" x2="1"'}>${st}</linearGradient>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${gr("b",1,'<stop offset="0" stop-color="#121A4C"/><stop offset="1" stop-color="#1B2869"/>')}${gr("l",0,'<stop offset="0" stop-color="#E6006F"/><stop offset=".5" stop-color="#C86BD0"/><stop offset="1" stop-color="#7E9BE6"/>')}${gr("o",0,'<stop offset="0" stop-color="#F7A8C8" stop-opacity=".1"/><stop offset=".35" stop-color="#F7A8C8"/><stop offset=".7" stop-color="#C9B6F0"/><stop offset="1" stop-color="#9DB8EE" stop-opacity=".15"/>')}${gr("m",1,'<stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>')}
+    <radialGradient id="cqs-w" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2A3A8C" stop-opacity=".55"/><stop offset="1" stop-color="#2A3A8C" stop-opacity="0"/></radialGradient><pattern id="cqs-d" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1.15" fill="#EDB3CB"/></pattern><mask id="cqs-p"><rect width="${W}" height="${H}" fill="url(#cqs-m)"/></mask><clipPath id="cqs-c"><path d="${band}"/></clipPath></defs>
+    <rect y="${a}" width="${W}" height="${H-a}" fill="url(#cqs-d)" mask="url(#cqs-p)"/><path d="${band}" fill="url(#cqs-b)"/><g clip-path="url(#cqs-c)"><ellipse cx="${W/2}" cy="${yb*.62}" rx="${W*.36}" ry="${yb*.55}" fill="url(#cqs-w)"/>${ar}<g data-st>${st}</g><ellipse cx="${ox}" cy="${oy}" rx="${rx}" ry="${ry}" fill="none" stroke="url(#cqs-o)" stroke-width="1.3" opacity=".75"/><g data-st>${pt(mob?-2.05:-2.5, mob?4:5, "#F29BC0")}${pt(-.55, mob?3:4, "#BFA8F0")}${br4}</g></g><path d="M0 ${a}Q${W/2} ${b} ${W} ${a}" fill="none" stroke="url(#cqs-l)" stroke-width="3"/></svg>`;
+}
+/* estende o céu até a borda da área de conteúdo e deixa livre o que está escrito */
+function porCeu(){
+  const cq = $(".cf-cq", root.cert), box = cq && $(".cf-cq-ceu", cq), alvo = cq && $("[data-curva]", cq); if (!box || !cq.clientWidth) return;
+  const m = ($("main") || cq).getBoundingClientRect(), q = cq.getBoundingClientRect(), t = alvo ? alvo.getBoundingClientRect() : null;
+  const cima = Math.max(0, q.top - m.top), larg = m.width, yb = Math.round(t ? t.top - q.top + cima + Math.min(t.height, 400) * Number(alvo.dataset.curva) : 360 + cima);
+  const chave = [Math.round(q.left - m.left), Math.round(cima), Math.round(larg), yb].join(); if (box.dataset.k === chave) return; box.dataset.k = chave;
+  const mob = larg < 600, W = mob ? larg : Math.max(larg, 1500);
+  box.style.cssText = `left:${m.left - q.left}px;top:${-cima}px;width:${larg}px;height:${Math.round(yb * (mob ? 1.9 : 1.9))}px`; box.innerHTML = ceuLogin(W, yb);
+  const g = box.firstChild; g.style.left = (larg - W) / 2 + "px";
+  const tx = $$(".cf-cq-img,.cf-cq-qd,.cf-cq-pic,.cf-cq-eb,h1,.cf-cq-et,.cf-cq-in h2,.cf-cq-in p,.cf-cq-dd small,.cf-cq-dd b,.cf-cq-k h2,.cf-cq-b,.cf-cq-rd", cq).map(e => { if (e.matches("button,a,div")) return e.getBoundingClientRect(); const n = document.createRange(); n.selectNodeContents(e); return n.getBoundingClientRect(); });
+  $$("[data-st]>*", g).forEach(e => { const r = e.getBoundingClientRect(); if (r.left < m.left + (mob ? 14 : 30) || r.right > m.right - (mob ? 14 : 30) || tx.some(t => r.right > t.left - 7 && r.left < t.right + 7 && r.bottom > t.top - 5 && r.top < t.bottom + 5)) e.remove(); });
+}
+const olhoCeu = typeof ResizeObserver === "function" ? new ResizeObserver(() => porCeu()) : null;
 /* ---------- página: certificados ---------- */
 const filtrando = () => U.cat !== "all" || U.puc || U.ano !== "all" || !!U.q.trim() || (U.sol && U.sol !== "all");
 function filtrados(){
@@ -292,56 +327,47 @@ const DRIVE_PASTA = "https://drive.google.com/drive/folders/1NvoHvQfdaaGlbhQRAzO
 const DRIVE_ICO = "https://ssl.gstatic.com/images/branding/product/2x/drive_2020q4_48dp.png";
 function certPage(){
   const all = certs(), pins = all.filter(c => c.fixado).sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")));
-  if (!S.ok) return `<div class="cq cq-esp" aria-busy="true"><header class="cq-top"><div><div class="cq-eb">Pessoal › Certificados</div><h1>Meus <em>certificados</em></h1></div></header><section class="cq-hero"></section><section class="cq-pn"></section></div>`;
+  const topo = `<header class="cq-top"><div><div class="cq-eb">Pessoal › Certificados</div><h1>Meus <em>certificados</em></h1></div>${S.ok ? `
+    <div class="cq-av"><button class="cq-b gh" data-act="curriculo" title="Copiar a lista para o currículo">${I.copy}Currículo</button><a class="cq-b gh cq-dr" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20">Drive</a><button class="cq-b cl" data-act="subir">${I.up}Subir certificado</button></div>` : ""}</header>`;
+  if (!S.ok) return `<div class="cq cq-pg cq-esp" aria-busy="true"><div class="cq-ceu"></div>${topo}<div class="cq-e1"></div><div class="cq-du" data-curva=".3"><i></i><i></i></div></div>`;
   if (U.vit >= pins.length) U.vit = 0;
-  const f = pins[U.vit];
-  const comp = all.filter(c => c.complementar), meta = metaH();
+  const f = pins[U.vit], comp = all.filter(c => c.complementar), meta = metaH();
   const hsum = l => l.reduce((a,c) => a + (Number(c.horas) || 0), 0);
-  const tot = hsum(comp), env = hsum(comp.filter(c => c.sol === "sim")), falta = comp.filter(c => c.sol !== "sim");
+  const tot = hsum(comp), env = hsum(comp.filter(c => c.sol === "sim"));
   const yrsData = [...new Set(all.map(c => yearOf(c.data)).filter(Boolean))].sort();
   const ytopo = yrsData.length ? yrsData[yrsData.length-1] : new Date().getFullYear(), yatras = yrsData.length ? Math.max(0, ytopo - yrsData[0] - 3) : 0;
   U.yo = Math.max(0, Math.min(U.yo || 0, yatras)); const ylast = ytopo - U.yo;
-  const yrs = [ylast-3, ylast-2, ylast-1, ylast];
-  const pct = Math.min(100, Math.round(tot / meta * 100));
-  const R = 52, C = 2 * Math.PI * R, fa = Math.min(1, env / meta), fb = Math.max(0, Math.min(1 - fa, (tot - env) / meta));
-  const arc = (cls, f, off) => f > 0 ? `<circle class="${cls}" cx="64" cy="64" r="${R}" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off*C).toFixed(2)}"/>` : "";
-  const ring = `<div class="cq-ring" role="img" aria-label="${tot} de ${meta} horas"><svg viewBox="7 7 114 114"><g transform="rotate(-90 64 64)"><circle class="tr" cx="64" cy="64" r="${R}"/>${arc("ok", fa, 0)}${arc("pe", fb, fa)}</g></svg><div><b>${pct}<small>%</small></b><span>${tot} de ${meta} h</span></div></div>`;
-  const ymxr = Math.max(1, ...yrsData.map(y => all.filter(c => yearOf(c.data) === y).length));
-  const yrow = y => { const l = all.filter(c => yearOf(c.data) === y), on = String(U.ano) === String(y); return `<button class="cq-r cq-y ${on?"on":""} ${l.length?"":"zero"}" data-act="ano" data-ir="1" data-ano="${y}" aria-pressed="${on}" title="${on ? "Mostrar todos os anos" : "Mostrar só " + y}"><span>${y}</span><span class="cq-yt">${CK.map(k => { const n = l.filter(c => (CAT[c.cat] ? c.cat : "ou") === k).length; return n ? `<i style="--c:${CHC[k]};width:${(n / ymxr * 100).toFixed(2)}%"></i>` : ""; }).join("")}</span><b>${l.length}</b></button>`; };
-  const thumb = c => { const cp = c.arquivo && (c.arquivo.tipo === "img" ? c.arquivo.id : c.arquivo.capa); return cp ? `<img src="${esc(url(cp))}" alt="" loading="lazy">` : folhaCert(c.tipoDoc || (CAT[c.cat]||CAT.ou).k, c.titulo || "Sem título", NOME, (CAT[c.cat]||CAT.ou).fc); };
+  /* anel das horas */
+  const pct = Math.min(100, Math.round(tot / meta * 100)), R = 68, C = 2 * Math.PI * R, fa = Math.min(1, env / meta), ft = Math.min(1, tot / meta);
+  const arc = (cor, f) => f > 0 ? `<circle cx="75.5" cy="75.5" r="${R}" stroke="${cor}" stroke-linecap="${f >= 1 ? "butt" : "round"}" stroke-dasharray="${(f*C).toFixed(2)} ${C.toFixed(2)}"/>` : "";
+  const ring = `<div class="cq-ring" role="img" aria-label="${tot} de ${meta} horas"><svg viewBox="0 0 151 151" fill="none"><g transform="rotate(-90 75.5 75.5)" stroke-width="15"><circle cx="75.5" cy="75.5" r="${R}" stroke="#FFF1F6"/>${arc("#EDB52E", ft)}${arc("#D9307C", fa)}</g></svg><div><b>${pct}%</b><span>${tot} hora${tot === 1 ? "" : "s"}</span></div></div>`;
+  const linha = (cor, t, v, f) => `<button class="cq-li ${U.sol===f?"on":""}" data-act="solF" data-ir="1" data-v="${f}" aria-pressed="${U.sol===f}" title="Ver estes certificados"><i style="background:${cor}"></i><span>${t}</span><b>${v} h</b></button>`;
+  /* colunas por ano: uma peça lisa por certificado, na cor da pasta */
+  const ymax = Math.max(3, ...yrsData.map(y => all.filter(c => yearOf(c.data) === y).length)), un = Math.min(43, (129 - (ymax - 3) * 1) / ymax);
+  const col = y => { const l = all.filter(c => yearOf(c.data) === y), on = String(U.ano) === String(y);
+    return `<button class="cq-y ${on?"on":""}" data-act="ano" data-ir="1" data-ano="${y}" aria-pressed="${on}" ${l.length ? "" : "disabled"} aria-label="${y}: ${l.length} certificado${l.length === 1 ? "" : "s"}" title="${!l.length ? "" : on ? "Mostrar todos os anos" : "Mostrar só " + y}"><span class="cq-co" style="gap:${un > 14 ? 3 : un > 6 ? 1.5 : 0}px">${["cu","ev","ap","ou"].map(k => l.filter(c => catK(c) === k).map(() => `<i style="background:${PCOR[k][0]};height:${un.toFixed(1)}px"></i>`).join("")).join("")}</span><b>${y}</b></button>`; };
   /* destaque: o fixado escolhido; sem nenhum fixado, o certificado mais recente (nunca vazio) */
-  const h = f || [...all].sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")))[0];
-  const POR = 3, ini = Math.floor(U.vit / POR) * POR;
-  const fato = (ic, r, v) => `<div class="cq-fa"><span class="cq-ci">${ic}</span><div><small>${r}</small><b>${v}</b></div></div>`;
-  const ceu = `<svg class="cq-ceu" viewBox="0 0 1000 460" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><defs><linearGradient id="cqo" x1="0" x2="1"><stop offset="0" stop-color="#F7A8C8"/><stop offset="1" stop-color="#9DB8EE" stop-opacity=".2"/></linearGradient></defs><g fill="none" stroke="#fff" stroke-width="1.1">${[110,210,260].map(r => `<circle cx="1010" cy="-60" r="${r}" opacity=".09"/>`).join("")}</g><circle cx="1010" cy="-60" r="160" fill="none" stroke="url(#cqo)" stroke-width="1.2" opacity=".5"/></svg>`;
-  const solT = c => !c.complementar ? "Não conta" : c.sol === "sim" ? "Enviado" : "Falta enviar";
-  const hero = !h ? `<section class="cq-hero cq-h0">${ceu}<div class="cq-hg"><div class="cq-img"><span class="cq-oco">${I.award}</span></div><div class="cq-in"><h2>Seu primeiro certificado</h2><div class="cq-ac"><button class="cq-b cl" data-act="subir">${I.up}Subir certificado</button></div></div></div></section>`
-  : `<section class="cq-hero">${ceu}
-    <div class="cq-hg"><button class="cq-img" data-act="abrir" data-id="${h.id}" title="Abrir certificado">${pic(h)}</button>
-      <div class="cq-in"><div class="cq-et">${f ? "Destaque" : "Mais recente"}${pins.length > POR ? `<span class="cq-fn"><button class="cq-rd" data-act="vitp" title="Fixado anterior" aria-label="Fixado anterior">${I.l}</button><button class="cq-rd" data-act="vitn" title="Próximo fixado" aria-label="Próximo fixado">${I.r}</button></span>` : ""}</div>
+  const h = f || [...all].sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")))[0], outros = pins.filter(p => p !== h);
+  const solT = c => !c.complementar ? "Não conta" : c.sol === "sim" ? "Enviado" : "Falta enviar", setas = (a, b, ta, tb) => `<span class="cq-ar"><button class="cq-rd" data-act="${a}" title="${ta}" aria-label="${ta}">${I.l}</button><button class="cq-rd" data-act="${b}" title="${tb}" aria-label="${tb}">${I.r}</button></span>`;
+  const hero = !h ? `<section class="cq-he"><div class="cq-img"><span class="cq-oco">${I.up}</span></div><div class="cq-in"><h2>Seu primeiro certificado</h2><p>PDF, PNG ou JPEG de até 4 MB</p><div class="cq-ac"><button class="cq-b cl" data-act="subir">Escolher arquivo</button></div></div></section>`
+  : `<section class="cq-he"><button class="cq-img" data-act="abrir" data-id="${h.id}" title="Abrir certificado">${pic(h)}</button>
+      <div class="cq-in"><div class="cq-et">${f ? PINO + "Destaque" : "Mais recente"}${pins.length > 1 ? setas("vitp", "vitn", "Fixado anterior", "Próximo fixado") : ""}</div>
         <h2>${titC(h)}</h2><p>${emiC(h)}</p>
-        <div class="cq-ac"><button class="cq-b cl" data-act="abrir" data-id="${h.id}">Abrir certificado</button><button class="cq-b lv ${h.fixado?"on":""}" data-act="fixar" data-id="${h.id}" title="${fixT(h)}">${PINO}${h.fixado ? "Fixado" : "Fixar"}</button></div></div></div>
-    <div class="cq-fs">${fato(I.cal, "Emitido em", br(h.data) || "Sem data")}${fato(I.clock, "Carga horária", h.horas ? h.horas + " horas" : "Sem horas")}${fato(I.up, "Envio ao SOL", solT(h))}${fato(I.award, "Categoria", (CAT[h.cat]||CAT.ou).s)}</div>
-    ${pins.length > 1 ? `<div class="cq-fx" role="group" aria-label="Certificados fixados">${pins.slice(ini, ini + POR).map((p, j) => `<button class="cq-fi ${ini + j === U.vit ? "on" : ""}" data-act="vit" data-i="${ini + j}" title="${esc(p.titulo)}" aria-pressed="${ini + j === U.vit}"><span class="cq-th">${thumb(p)}</span><span class="cq-ti"><b>${titC(p)}</b><small>${br(p.data) || "Sem data"}</small></span></button>`).join("")}</div>` : ""}</section>`;
-  const nf = filtrados().length, linha = (c, t, v, f) => f ? `<button class="cq-r cq-rf ${U.sol===f?"on":""}" data-act="solF" data-ir="1" data-v="${f}" aria-pressed="${U.sol===f}" title="Ver estes certificados"><i class="cq-d ${c}"></i><span>${t}</span><b>${v}</b></button>` : `<div class="cq-r"><i class="cq-d ${c}"></i><span>${t}</span><b>${v}</b></div>`;
-  const opc = (v, l) => l.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${t}</option>`).join("");
-  return `<div class="cq">
-  <header class="cq-top"><div><div class="cq-eb">Pessoal › Certificados</div><h1>Meus <em>certificados</em></h1></div>
-    <div class="cq-av"><button class="cq-b n" data-act="subir">${I.up}Subir certificado</button><button class="cq-b" data-act="curriculo" title="Copiar a lista para o currículo">${I.copy}<span class="cq-dk">Lista para o currículo</span><span class="cq-mb">Currículo</span></button><a class="cq-b cq-dr" href="${DRIVE_PASTA}" target="_blank" rel="noopener" title="Abrir a pasta de certificados no Google Drive" aria-label="Pasta no Drive"><img src="${DRIVE_ICO}" alt="" width="20" height="20"><span class="cq-dk">Pasta no Drive</span><span class="cq-mb">Drive</span></a></div></header>
-  ${hero}
-  <section class="cq-pn cq-st">
-    <div class="cq-hf"><h2><span class="cq-hi">${I.clock}</span>Horas complementares</h2><div class="cq-hc">${ring}<div class="cq-ls"><label class="cq-r cq-meta"><i class="cq-d me"></i><span>Meta</span><span class="cq-mi"><input data-in="meta" type="number" min="1" value="${meta}" aria-label="Meta de horas"><em>h</em></span></label>${linha("ok", "Enviadas ao SOL", env + " h", "ok")}${linha("pe", "Falta enviar", (tot - env) + " h", "pe")}${linha("re", "Para a meta", Math.max(0, meta - tot) + " h")}</div></div></div>
-    <div class="cq-hf"><h2><span class="cq-hi">${I.cal}</span>Por ano${yatras ? `<span class="cq-ya"><button class="cq-rd" data-act="yo" data-d="1" title="Anos anteriores" aria-label="Anos anteriores" ${U.yo >= yatras ? "disabled" : ""}>${I.l}</button><button class="cq-rd" data-act="yo" data-d="-1" title="Anos mais recentes" aria-label="Anos mais recentes" ${U.yo ? "" : "disabled"}>${I.r}</button></span>` : all.length ? `<small>${all.filter(c => c.puc).length} de ${all.length} da PUC-GO</small>` : ""}</h2><div class="cq-ls">${[...yrs].reverse().map(yrow).join("")}</div></div>
-    <div class="cq-lg">${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-ir="1" data-cat="${U.cat===k?"all":k}" style="--c:${CHC[k]}" title="Ver estes certificados"><i></i>${CAT[k].s}<b>${all.filter(c => (CAT[c.cat] ? c.cat : "ou") === k).length}</b></button>`).join("")}</div>
-  </section>
-  ${all.length ? `<section class="cq-pn cq-col" data-n="${nf}">
-    <header class="cq-ch"><h2><span class="cq-hi">${I.award}</span>Todos os certificados</h2><div class="cq-ar"><button class="cq-rd" data-act="rl" title="Anteriores" aria-label="Certificados anteriores">${I.l}</button><button class="cq-rd" data-act="rr" title="Próximos" aria-label="Próximos certificados">${I.r}</button></div></header>
-    <div class="cq-se"><label class="cq-q">${I.search}<input data-in="q" placeholder="Buscar certificado" aria-label="Buscar certificado ou emissor" value="${esc(U.q)}"></label><select class="cq-sl" data-in="fsol" aria-label="Envio ao SOL">${opc(U.sol || "all", [["all","SOL: todos"],["pe","Falta enviar"],["ok","Enviados"],["no","Não contam"]])}</select><select class="cq-sl" data-in="ano" aria-label="Ano">${opc(U.ano, [["all","Todos os anos"]].concat([...yrsData].reverse().map(y => [y, y])))}</select><select class="cq-sl" data-in="ord" aria-label="Ordem">${opc(U.ord, [["rec","Mais recentes"],["ant","Mais antigos"],["az","De A a Z"]])}</select></div>
-    <div class="cq-tb"><div class="cq-tabs"><button class="${U.cat==="all"?"on":""}" data-act="cat" data-cat="all" aria-pressed="${U.cat==="all"}">Todos</button>${CK.map(k => `<button class="${U.cat===k?"on":""}" data-act="cat" data-cat="${k}" aria-pressed="${U.cat===k}" style="--c:${CAT[k].c}">${sv(CAT[k].ic)}${CAT[k].s}</button>`).join("")}</div><button class="cq-lp" data-act="limpar" ${filtrando() ? "" : "hidden"}>${I.x}Limpar</button><button class="cq-sw ${U.puc?"on":""}" data-act="puc" role="switch" aria-checked="${!!U.puc}">Só PUC-GO<i></i></button></div>
-    <div class="cq-rail" data-rail>${railHtml()}</div>
+        <div class="cq-dd"><div><small>Emitido em</small><b>${br(h.data) || "Sem data"}</b></div><div><small>Carga</small><b>${h.horas ? h.horas + (Number(h.horas) === 1 ? " hora" : " horas") : "Sem horas"}</b></div><div><small>SOL</small><b>${solT(h)}</b></div></div>
+        <div class="cq-ac"><button class="cq-b cl" data-act="abrir" data-id="${h.id}">Abrir certificado</button><button class="cq-b gh ${h.fixado?"on":""}" data-act="fixar" data-id="${h.id}" title="${fixT(h)}" aria-pressed="${!!h.fixado}">${PINO}${h.fixado ? "Fixado" : "Fixar"}</button></div></div></section>`;
+  const nf = filtrados().length, opc = (v, l) => l.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${t}</option>`).join("");
+  const sel = (k, v, rot, l) => `<select class="cq-sl ${String(v) === l[0][0] || k === "ord" ? "" : "on"}" data-in="${k}" aria-label="${rot}">${opc(v, l)}</select>`;
+  return `<div class="cq cq-pg"><div class="cq-ceu" aria-hidden="true"></div>${topo}${hero}
+  ${outros.length ? `<section class="cq-k cq-fxs"><header class="cq-sc"><h2>Fixados</h2>${outros.length > 2 ? setas("rl", "rr", "Anteriores", "Próximos") : ""}</header><div class="cq-rail" data-rail data-curva=".31">${outros.map(p => cc(p, true)).join("")}</div></section>` : ""}
+  <div class="cq-du" ${outros.length ? "" : 'data-curva=".34"'}>
+    <section class="cq-qd r"><h2>Horas complementares</h2><div class="cq-hc">${ring}<div class="cq-ls"><label class="cq-li cq-meta"><i style="background:#141B4D"></i><span>Meta</span><span class="cq-mi"><input data-in="meta" type="number" min="1" value="${meta}" aria-label="Meta de horas"><em>h</em></span></label>${linha("#D9307C", "Enviadas", env, "ok")}${linha("#EDB52E", "A enviar", tot - env, "pe")}</div></div></section>
+    <section class="cq-qd l"><header class="cq-sc"><h2>Certificados por ano</h2>${yatras ? `<span class="cq-ar"><button class="cq-rd" data-act="yo" data-d="1" title="Anos anteriores" aria-label="Anos anteriores" ${U.yo >= yatras ? "disabled" : ""}>${I.l}</button><button class="cq-rd" data-act="yo" data-d="-1" title="Anos mais recentes" aria-label="Anos mais recentes" ${U.yo ? "" : "disabled"}>${I.r}</button></span>` : ""}</header><div class="cq-an">${[3,2,1,0].map(n => col(ylast - n)).join("")}</div></section></div>
+  ${all.length ? `<section><h2>Categorias</h2><div class="cq-ps4">${CK.map(k => { const n = all.filter(c => catK(c) === k).length, on = U.cat === k; return `<button class="cq-pa ${on?"on":""}" data-act="cat" data-ir="1" data-cat="${on?"all":k}" aria-pressed="${on}" title="${on ? "Mostrar todas as categorias" : `${CAT[k].n}: ${n}`}">${pastaSvg(k)}<span class="cq-pn"><b>${CAT[k].s}</b></span></button>`; }).join("")}</div></section>
+  <section class="cq-col" data-n="${nf}"><header class="cq-sc"><h2>${U.cat === "all" ? "Todos os certificados" : CAT[U.cat].s}</h2><button class="cq-lp" data-act="limpar" ${filtrando() ? "" : "hidden"}>${I.x}Limpar filtros</button></header>
+    <div class="cq-se"><label class="cq-q">${I.search}<input data-in="q" placeholder="Buscar" aria-label="Buscar certificado ou emissor" value="${esc(U.q)}"></label>${sel("fsol", U.sol || "all", "Envio ao SOL", [["all","SOL: todos"],["pe","Falta enviar"],["ok","Enviados"],["no","Não contam"]])}${sel("ano", U.ano, "Ano", [["all","Todos os anos"]].concat([...yrsData].reverse().map(y => [String(y), y])))}${sel("ord", U.ord, "Ordem", [["rec","Mais recentes"],["ant","Mais antigos"],["az","De A a Z"]])}<button class="cq-sw ${U.puc?"on":""}" data-act="puc" role="switch" aria-checked="${!!U.puc}">Só PUC-GO<i></i></button></div>
+    <div class="cq-gr" data-grade>${gradeHtml()}</div><div class="cq-mais" data-mais>${maisHtml()}</div>
   </section>` : ""}</div>`;
 }
-
 /* expansor do certificado (abre no centro da tela) */
 function drawer(){
   const c = S.certs[U.cert]; if (!c) return "";
@@ -410,7 +436,7 @@ function formDados(u){
 }
 function formClasse(u){
   const d = u.d;
-  return `<div class="cq-fd lg"><span>Categoria</span><div class="cq-op" role="radiogroup" aria-label="Categoria">${CK.map(k => `<button class="${d.cat === k ? "on" : ""}" data-act="fcat" data-cat="${k}" role="radio" aria-checked="${d.cat === k}" style="--c:${CAT[k].c}" title="${CAT[k].d}">${sv(CAT[k].ic)}${CAT[k].s}</button>`).join("")}</div></div>
+  return `<div class="cq-fd lg"><span>Categoria</span><div class="cq-op" role="radiogroup" aria-label="Categoria">${CK.map(k => `<button class="${d.cat === k ? "on" : ""}" data-act="fcat" data-cat="${k}" role="radio" aria-checked="${d.cat === k}" style="--c:${CAT[k].c}" title="${CAT[k].d}">${pastaSvg(k)}${CAT[k].s}</button>`).join("")}</div></div>
     <div class="cq-lvs">${chave("fcomp", d.complementar, "Conta como horas complementares")}
       ${d.complementar ? `<div class="cq-lv sub"><span>Já enviou para o SOL?</span><div class="cq-sg" role="radiogroup" aria-label="Já enviou para o SOL?">${[["sim","Sim"],["nao","Não"]].map(([v,t]) => `<button class="${(d.sol === "sim" ? "sim" : "nao") === v ? "on" : ""}" data-act="fsol" data-v="${v}" role="radio" aria-checked="${(d.sol === "sim" ? "sim" : "nao") === v}">${t}</button>`).join("")}</div></div>` : ""}
       ${chave("fpuc", d.puc, "Emitido pela PUC-GO")}${chave("ffix", d.fixado, "Fixar nos destaques")}
@@ -919,7 +945,7 @@ const MIUDA = /^(de|da|do|das|dos|e|em|no|na|para|a|o|-|–|—|·)$/i;
 function caber(sc){
   /* travessão/hífen de separação nunca começa linha: fica preso à palavra de antes */
   sc.querySelectorAll(".cf-cq-ti b, .cf-cq-bd h3, .cf-cq-in h2, .cf-kx h2, .cf-cq-pv b").forEach(el => { if (/ [-–—] /.test(el.textContent)) el.textContent = el.textContent.replace(/ ([-–—]) /g, "\u00a0$1 "); });
-  sc.querySelectorAll(".cf-cq-ti b, .cf-cq-bd h3, .cf-cq-bd p, .cf-cq-in h2, .cf-cq-in p").forEach(el => {
+  sc.querySelectorAll(".cf-cq-ti b, .cf-cq-bd h3, .cf-cq-in h2, .cf-cq-in p").forEach(el => {
     const cheio = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
     if (!el.clientHeight || !cheio()) return;
     const todo = el.textContent.trim(); let w = todo.split(/\s+/);
@@ -942,6 +968,7 @@ function chaveFoco(el){
 function setasRail(){
   const r = $("[data-rail]", root.cert); if (!r) return;
   const a = $('[data-act="rl"]', root.cert), b = $('[data-act="rr"]', root.cert);
+  if (a) a.parentNode.hidden = r.scrollWidth <= r.clientWidth + 4;
   if (a) a.disabled = r.scrollLeft < 4; if (b) b.disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 4;
 }
 function draw(){
@@ -965,7 +992,7 @@ function draw(){
     const pk2 = $(".cf-pick", root.cert); if (pk2 && pkt && !U.rolarZero) pk2.scrollTop = pkt; U.rolarZero = false;
     const sc2 = $("[data-rail]", root.cert); if (sc2) { sc2.scrollLeft = U.railZero ? 0 : sl; sc2.addEventListener("scroll", setasRail, { passive:true }); } U.railZero = false;
     if (!U.formZero) rol.forEach(([q, v]) => { const n = $(q, root.cert); if (n && v) n.scrollTop = v; }); U.formZero = false;
-    caber(root.cert); setasRail();
+    caber(root.cert); setasRail(); porCeu(); if (olhoCeu) { olhoCeu.disconnect(); const cq = $(".cf-cq", root.cert); if (cq) olhoCeu.observe(cq); }
     const jan = $$('[role="dialog"]', root.cert).pop(), alvo = foco && (jan || root.cert).querySelector(foco);
     if (jan && !tinha) U.volta = foco;
     if (jan && jan.contains(document.activeElement)) { /* já está no lugar */ }
@@ -1137,11 +1164,12 @@ async function onAct(act, el, ev){
     case "fixar": { ev.stopPropagation(); const c = S.certs[id]; if (!c) return; await gravar(id, { fixado:!c.fixado }, c.fixado ? "Saiu dos destaques" : "Fixado nos destaques", true); return; }
     case "vit": U.vit = Number(el.dataset.i); break;
     case "vitp": case "vitn": { const n = certs().filter(c => c.fixado).length; U.vit = (U.vit + (act==="vitn"?1:-1) + n) % n; break; }
+    case "verTudo": U.tudo = !U.tudo; if (!U.tudo) U.irCol = true; break;
     case "cat": U.cat = el.dataset.cat; U.irCol = !!el.dataset.ir && U.cat !== "all"; U.railZero = true; break;
     case "puc": U.puc = !U.puc; U.railZero = true; break;
     case "ano": U.ano = String(U.ano) === el.dataset.ano ? "all" : el.dataset.ano; U.irCol = !!el.dataset.ir && U.ano !== "all"; U.railZero = true; break;
     case "rl": case "rr": { const r = $("[data-rail]", root.cert); if (r) r.scrollBy({ left:(act==="rr"?1:-1)*(r.clientWidth+20), behavior:"smooth" }); return; }
-    case "limpar": U.cat = "all"; U.puc = false; U.ano = "all"; U.sol = "all"; U.q = ""; U.railZero = true; break;
+    case "limpar": U.cat = "all"; U.puc = false; U.ano = "all"; U.sol = "all"; U.q = ""; U.tudo = false; U.railZero = true; break;
     case "curriculo": {
       const l = certs().sort((a,b) => String(b.data||"").localeCompare(String(a.data||"")));
       if (!l.length) { toast("Ainda não há certificados para listar"); return; }
@@ -1387,7 +1415,7 @@ function bind(){
     if (an && U.am[an] && U.am[an].m) { U.am[an].m[ev.target.dataset.f] = ev.target.value; return; }
     if (ev.target.dataset && ev.target.dataset.f && ev.target.closest("[data-form]")) { digitou(ev.target); return; }
     const k = ev.target.dataset && ev.target.dataset.in; if (!k || !ev.target.closest(".cf-root")) return;
-    if (k === "q") { U.q = ev.target.value; const r = $("[data-rail]", root.cert); if (r) { r.innerHTML = PX(railHtml()); r.scrollLeft = 0; r.parentNode.dataset.n = filtrados().length; caber(root.cert); setasRail(); } const lp = $(".cf-cq-lp", root.cert); if (lp) lp.hidden = !filtrando(); }
+    if (k === "q") { U.q = ev.target.value; const r = $("[data-grade]", root.cert); if (r) { r.innerHTML = PX(gradeHtml()); $("[data-mais]", root.cert).innerHTML = PX(maisHtml()); r.parentNode.dataset.n = filtrados().length; caber(root.cert); } const lp = $(".cf-cq-lp", root.cert); if (lp) lp.hidden = !filtrando(); }
     if (k === "tnome" || k === "tart" || k === "tlink") U.tdraft[k] = ev.target.value;
     if (k === "mtxt") { U.mesDraft = { ym:ev.target.dataset.ym, v:ev.target.value }; const c = $("[data-cnt]", root.foto); if (c) c.textContent = ev.target.value.length; }
     if (k === "mpal") { U.palDraft = { ym:ev.target.dataset.ym, v:ev.target.value }; const lb = ev.target.closest("label"); if (lb) lb.classList.toggle("cf-tem", !!ev.target.value); }
@@ -1426,7 +1454,7 @@ function bind(){
   }));
   document.addEventListener("keydown", ev => {
     const jan = root.cert && $$('[role="dialog"]', root.cert).pop(), el = ev.target;
-    if (el.matches && el.matches(".cf-cq-card") && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); el.click(); return; }
+    if (el.matches && el.matches(".cf-cq-card,.cf-cq-fi") && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); el.click(); return; }
     if (jan && ev.key === "Tab") {
       const l = $$('button:not([disabled]),a[href],input:not([hidden]),select,textarea', jan).filter(x => x.offsetParent || x.getClientRects().length); if (!l.length) return;
       const pri = l[0], ult = l[l.length - 1], a = document.activeElement;
