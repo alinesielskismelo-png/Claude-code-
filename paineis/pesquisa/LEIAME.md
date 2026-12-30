@@ -44,3 +44,7 @@ Aba em que ninguém mexeu sai exatamente como `pgUS(aba)` a desenha. O identific
 ## Texto reto
 
 Todo texto corrido é justificado, também o que é digitado nos campos. `reto()` mede cada texto depois do desenho e estreita só os que abririam buraco entre as palavras. Campo de texto usa hifenização em português (`lang="pt-BR"`). Título, botão e etiqueta ficam à esquerda; número e palavra solta em tabela podem ser centralizados.
+
+## Publicar (30/12/2026)
+
+O Painel aceita até 5 MB por versão. `publica.js` junta CSS, dados e código da Pesquisa em um pacote gzip dentro de `<script type="text/plain" id="pz-gz">`; ao abrir o Painel, o carregador preenche `#pz-style`, roda o código e monta a página. Usar `PZPUB.monta(codigoNoAr, antigos, novos, particulares)` na página `/teste`. A partir daí, cada publicação troca o pacote inteiro: os três arquivos de dados particulares (FDRP, XII CCTI e IC) vão juntos em `particulares`.
