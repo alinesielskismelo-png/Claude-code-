@@ -237,6 +237,11 @@ export class D1Store implements Store {
     return this.kvRows(artifactId);
   }
 
+  async getKvItem(artifactId: string, key: string) {
+    const [r] = await this.q("select value from artifact_kv where artifact_id = ? and key = ?", artifactId, key);
+    return r ? JSON.parse(r.value) : null;
+  }
+
   async getKvChangedSince(artifactId: string, since: string) {
     const [keys, changed] = await Promise.all([
       this.q("select key from artifact_kv where artifact_id = ? order by key", artifactId),

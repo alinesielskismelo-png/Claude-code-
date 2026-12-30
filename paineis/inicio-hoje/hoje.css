@@ -1,0 +1,43 @@
+
+/* ===== quadro Hoje reorganizado (28/12/2026): título inteiro, tudo no mesmo alinhamento ===== */
+#inRow .day-head.in-head{align-items:center;padding-bottom:16px!important}
+#inRow .in-acts{flex-direction:row;gap:10px}
+#inRow .in-bola,#inRow .in-mais{width:40px;height:40px}
+.day-card #dayEyebrow::after{content:attr(data-dia) " ✦"!important;font-size:inherit!important;color:inherit!important;margin-left:-6px;white-space:pre}
+#inRow .in-resumo{margin-top:5px}
+#inRow #inList{margin:4px -8px 0;padding:8px 8px 20px;scrollbar-gutter:auto}
+#inRow #inList li+li{margin-top:8px}
+#inRow #inList .in-it{display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;gap:14px!important;align-items:center;min-height:0;padding:12px 14px 12px 12px!important;border:1px solid #F6DCE7!important;border-radius:14px!important;background:#FFF6F8!important}
+#inRow #inList .in-it:hover{background:#FFEDF4!important}
+#inRow #inList .in-px .in-it{border-color:transparent!important;background:none!important;padding-top:6px!important;padding-bottom:6px!important}
+#inRow #inList .in-px+.in-px{margin-top:2px}
+#inRow #inList .in-px .in-it:hover{background:#FFF3F8!important}
+.in-sel{width:44px;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.in-sel .in-ic{width:20px;height:20px;vertical-align:0}
+.in-sel small{font-size:12px;line-height:1;font-weight:600}
+.in-sel b{font-size:18px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.in-sel.t-prazo{background:#FDE3EF;color:#9E1F55}
+.in-sel.t-tarefa{background:#EEE6FA;color:#5B3E96}
+.in-sel.t-lembrete{background:#E2EDFA;color:#2B4C8C}
+.in-sel.t-evento{background:#FCE3F2;color:#A01F6E}
+.in-sel.t-feriado{background:#FDE6E3;color:#A83240}
+#inRow #inList .in-tx>b{display:block;-webkit-line-clamp:none;overflow:visible;font-size:15.5px;line-height:1.35;overflow-wrap:break-word;text-wrap:pretty}
+#inRow #inList .in-mt{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-top:4px;font-size:13.5px;line-height:1.4;color:#5B6178}
+#inRow #inList .in-hr{font-size:13.5px;text-align:left}
+#inRow #inList .in-nm{font-weight:600}
+.in-nm.t-prazo{color:#9E1F55}.in-nm.t-tarefa{color:#5B3E96}.in-nm.t-lembrete{color:#2B4C8C}.in-nm.t-evento{color:#A01F6E}.in-nm.t-feriado{color:#A83240}
+#inRow #inList .in-ag{width:8px;height:8px;margin:0 0 0 2px;flex:none}
+#inRow #inList .in-sep{margin:18px 0 6px;padding:0 12px;font-size:13px;font-weight:700;color:#9E1F55}
+#inRow #inList .in-vazio{padding:18px 12px 4px;text-align:left;line-height:1.5;color:#5B6178}
+#inRow #inList .in-vazio.in-so{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 28px;text-wrap:balance}
+/* humor e e-mails: a caixinha não encosta mais na linha de baixo */
+#inSide .in-h{min-height:44px}
+#inSide .in-hm,#inSide .in-ml{margin:8px 0 10px}
+#inSide .in-ml-list{height:58px}
+#inSide .in-ml-list li{height:29px}
+#inSide .in-hm-big,#inSide .in-ml-n{height:66px;border-radius:16px}
+#inSide .in-hm-big span{line-height:1.15;padding:0 8px}
+@media (max-width:860px){
+ #inRow #dayTitle.in-t{font-size:23px!important}
+ #inRow .in-hr:empty{display:none}
+}

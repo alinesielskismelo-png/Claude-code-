@@ -1,0 +1,107 @@
+/* Confirmação da ligação do Claude: o mesmo quadro da tela de entrada (login.css). */
+.lc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: radial-gradient(520px 300px at 8% 100%, rgba(250, 208, 226, 0.7), transparent 70%),
+    radial-gradient(560px 320px at 92% 100%, rgba(214, 226, 250, 0.8), transparent 70%), var(--creme);
+}
+.lc .lc-card {
+  flex: 0 1 560px;
+  min-width: 0;
+  padding: 40px 44px 36px;
+  text-align: left;
+}
+.lc-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  color: var(--tit);
+}
+.lc-marca svg {
+  width: 26px;
+  height: 26px;
+}
+.lc em {
+  color: var(--magenta);
+}
+.lc h1 {
+  margin: 22px 0 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--tit);
+  text-wrap: balance;
+}
+.lc-txt {
+  margin: 14px 0 24px !important;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.lc-lista {
+  margin: 24px 0 28px !important;
+}
+.lc-lista div {
+  padding: 16px 0;
+  border-top: 1px solid #efe6d3;
+}
+.lc-lista div:last-child {
+  border-bottom: 1px solid #efe6d3;
+}
+.lc-lista dt {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--vinho);
+}
+.lc-lista dd {
+  margin-top: 4px;
+  font-size: 17px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.lc-acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lc-nao {
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #cfd4e8;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.lc-nao:hover {
+  border-color: var(--navy);
+  text-decoration: none;
+}
+.lc-erro {
+  margin-top: 14px !important;
+}
+.lc-nota {
+  margin-top: 20px !important;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--suave);
+  text-wrap: pretty;
+}
+.lc-nota b {
+  color: var(--tit);
+}
+@media (max-width: 600px) {
+  .lc .lc-card {
+    padding: 32px 22px 28px;
+  }
+  .lc h1 {
+    font-size: 26px;
+  }
+  .lc-acoes {
+    grid-template-columns: 1fr;
+  }
+}

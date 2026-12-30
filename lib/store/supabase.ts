@@ -173,6 +173,12 @@ export class SupabaseStore implements Store {
     return out;
   }
 
+  async getKvItem(artifactId: string, key: string) {
+    if (!UUID_RE.test(artifactId)) return null;
+    const rows = check(await this.db.from("artifact_kv").select("value").eq("artifact_id", artifactId).eq("key", key)) as unknown as Row[];
+    return rows[0]?.value ?? null;
+  }
+
   async getKvChangedSince(artifactId: string, since: string) {
     if (!UUID_RE.test(artifactId)) return { keys: [], changed: {} };
     const [keys, rows] = await Promise.all([

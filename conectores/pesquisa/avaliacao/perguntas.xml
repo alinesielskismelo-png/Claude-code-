@@ -1,0 +1,42 @@
+<evaluation>
+  <qa_pair>
+    <question>Entre as fontes que a pessoa decidiu usar no trabalho da FDRP/USP, só uma ainda não tem a referência em ABNT escrita. Qual é o título dela?</question>
+    <answer>Fila, senha e espera</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Há uma lei no catálogo que foi descartada em uma das áreas, mas vai ser usada em outra. Na área em que ela foi descartada, quantos dias separam o primeiro prazo aberto do último? Responda só o número.</question>
+    <answer>46</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Uma das citações guardadas é de alguém que foi citado dentro do texto de outra pessoa. Quem falou primeiro, e em que ano? Responda no formato Sobrenome, ano.</question>
+    <answer>Moura, 1998</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>No trabalho da FDRP/USP, a parte que está com a orientadora precisa de quantas palavras a mais para chegar à meta? Responda só o número.</question>
+    <answer>890</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Qual fonte está ligada a partes do texto em duas áreas diferentes ao mesmo tempo? Responda com o título.</question>
+    <answer>Renda própria e recomeço</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>A nota de um dos destaques sugere comparar o trecho com outra fonte do catálogo. De quem é a autoria dessa outra fonte?</question>
+    <answer>Instituto Fictício de Pesquisa</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Alguém deixou, na ficha de uma fonte, o lembrete de conferir uma tabela. Em que página está a citação guardada dessa mesma fonte? Responda só o número.</question>
+    <answer>7</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Em qual área a maior fração das partes do texto já está pronta? Responda A para Iniciação Científica, B para Congresso ou C para FDRP/USP.</question>
+    <answer>B</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Uma fonte já tem citações guardadas, mas a leitura dela ainda não terminou. Em que ano foi publicada?</question>
+    <answer>2021</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Os parágrafos do rascunho mais longo do Congresso são numerados. Qual é o número do último? Responda só o número.</question>
+    <answer>60</answer>
+  </qa_pair>
+</evaluation>
