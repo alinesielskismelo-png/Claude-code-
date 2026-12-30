@@ -30,5 +30,11 @@ function corpo(w,s){return '<div class="wx wx-co wp-'+w+'">'+s+'</div>'}
 /* cor escolhida pela pessoa: vira azul, vermelho, bordô ou preto nas placas e etiquetas */
 var KH={'#5A1026':'b','#A3182F':'v','#1D3F82':'a','#1D4690':'a','#1A0A10':'p','#22080F':'p','#24334F':'p','#B23A63':'v'};
 function kl(c){c=String(c||'').toUpperCase();if(KH[c])return KH[c];var r=parseInt(c.slice(1,3),16)||0,g=parseInt(c.slice(3,5),16)||0,b=parseInt(c.slice(5,7),16)||0,mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx<60||mx-mn<48?'p':r>=mx?(r<130?'b':'v'):'a'}
-window.WX={kl:kl,I:I,i:i,ar:ar,dt:dt,pq:pq,bt:bt,lk:lk,bx:bx,eb:eb,cb:cb,seg:seg,abas:abas,sel:sel,busca:busca,data:data,mais:mais,capa:capa,capaP:capaP,corpo:corpo,h:h,K:KH};
+/* etiquetas: cores claras e variadas, fora da paleta da página. Cada uma é [nome, fundo, letra]; o que se guarda é a cor da letra */
+var PT=[['Rosa','#FBD9E3','#8A1746'],['Coral','#FFDAD3','#9B2318'],['Pêssego','#FFE3CC','#9C3A00'],['Amarelo','#FFF1B0','#665500'],['Limão','#E8F3BC','#4A5A00'],['Verde','#D5F1D7','#1F6130'],['Menta','#CBF2E5','#0B5E4B'],['Água','#CDF0F5','#0A5966'],['Céu','#D2E9FC','#0F4F82'],['Azul','#DCE3FD','#2A3F94'],['Lilás','#E9DFFB','#553394'],['Cinza','#E7E9EE','#3B4250']];
+function par(c){c=String(c||'').toUpperCase();var p=PT.find(function(x){return x[2]===c});if(p)return p;var r=parseInt(c.slice(1,3),16)||0,g=parseInt(c.slice(3,5),16)||0,b=parseInt(c.slice(5,7),16)||0,mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);if(d<28)return PT[11];var m=d&&(mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60,q=[338,8,24,48,70,125,163,188,207,229,262],k=0,z=999;q.forEach(function(x,i){var e=Math.abs(x-m);e=Math.min(e,360-e);if(e<z){z=e;k=i}});return PT[k]}
+function tom(c){var p=par(c);return ' style="--k:'+p[2]+';--kt:'+p[1]+';--kx:'+p[2]+'"'}
+/* amostras: a = atributos de cada botão, recebe a cor; s = cor marcada */
+function tons(a,s){return PT.map(function(p){return '<button type="button"'+a(p[2])+' style="--k:'+p[1]+';color:'+p[2]+'" aria-pressed="'+(p[2]===s)+'" title="'+p[0]+'" aria-label="'+p[0]+'">'+(p[2]===s?i('ck'):'')+'</button>'}).join('')}
+window.WX={PT:PT,par:par,tom:tom,tons:tons,kl:kl,I:I,i:i,ar:ar,dt:dt,pq:pq,bt:bt,lk:lk,bx:bx,eb:eb,cb:cb,seg:seg,abas:abas,sel:sel,busca:busca,data:data,mais:mais,capa:capa,capaP:capaP,corpo:corpo,h:h,K:KH};
 })();

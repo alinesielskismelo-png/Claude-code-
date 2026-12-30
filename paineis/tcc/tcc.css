@@ -2067,6 +2067,22 @@
 .tz .m-art .tw-cp textarea.in{line-height:22px}
 .wx .wx-lk3{overflow-x:hidden}
 @media (min-width:821px){.wx .wx-acs{max-height:392px}}
+/* Versões: a nota fica na linha do tempo e na lista; no topo, só a capinha, no centro */
+.wx .wx-pn.wx-fo{display:flex;flex-direction:row;justify-content:center;align-items:center;padding:20px 30px 30px 20px}
+
+/* etiquetas: tons claros e variados, com a paleta de amostras */
+.wx .wx-tgs .wx-tg{padding-left:0}.tz .tc-tn{display:inline-flex;align-items:center;width:auto!important;height:100%!important;min-height:0;margin:0!important;font:inherit;color:inherit;border-radius:8px}.wx .wx-tgs .wx-tg .tc-tn{padding:0 2px 0 11px}.tz .tc-tn:hover{text-decoration:underline;text-underline-offset:3px}
+.tz .tc-tg.tc-tc{background:var(--kt);border-color:var(--kt);color:var(--kx);font-size:14px}.tz .tc-tc button:hover{background:none}
+.tc-tns{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}.tz .tc-tns button,.tz .tk-pl>button[title]{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--k)!important;border:1px solid color-mix(in srgb,currentColor 28%,transparent)}.tz .tc-tns button[aria-pressed="true"]{box-shadow:0 0 0 2px #FFFDF9,0 0 0 4px currentColor}.tz :is(.tc-tns,.tk-pl) svg{width:16px;height:16px;stroke-width:3}
+.wx .wx-tgs .tc-tns{padding:4px 0}.tz .tc-etf{flex-wrap:wrap;flex:1 1 100%}
+.tz .tv-et i{background:var(--kt);border:1px solid var(--k);width:12px;height:12px}.tz .tv-et button[aria-pressed="true"]{background:var(--kt)!important;color:var(--kx)}
+/* comentários da versão: um balão com o número */
+.wx .wx-vrw{position:relative}.wx .wx-vl .wx-vrw .wx-vrh>svg:last-child{width:20px;height:20px;justify-self:end;margin:0 -4px 0 0}.wx .wx-cbl .wx-vrh{grid-template-columns:52px minmax(0,1fr) 44px 44px 24px}.wx .wx-cbl .wx-vrh em{grid-column:4;text-align:right}.wx .wx-cbl .wx-vrh>svg{grid-column:5}
+.wx .wx-blo{position:absolute;top:50%;margin-top:-22px;right:100px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--b)}.wx .wx-blo svg{width:28px;height:28px;fill:#F8DFE3}.wx .wx-blo[aria-expanded="true"] svg{fill:#FFFDF9}.wx .wx-blo:hover,.wx .wx-blo[aria-expanded="true"]{background:var(--rs)}
+.wx .wx-blo b{position:absolute;top:-1px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#C4203B;color:#fff;font-size:12px;line-height:20px;font-weight:750;text-align:center;box-shadow:0 0 0 2px #FFFDF9}
+.wx .wx-cmb{margin:0 0 16px 68px;background:#FBF0F2;border-radius:12px;padding:4px 16px}.wx .wx-cmb li+li{border-top:1px solid #E7CDD2}.wx .wx-cmb button{width:100%;min-height:56px;padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:12px;align-items:center;text-align:left;color:var(--b)}.wx .wx-cmb b{display:block;font-size:15px;line-height:1.35;font-weight:650;color:var(--tit)}.wx .wx-cmb small{font-size:14px;color:var(--sub)}.wx .wx-cmb button:hover b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:820px){.wx .wx-cbl .wx-vrh{grid-template-columns:52px minmax(0,1fr) 36px 36px 18px;gap:12px}.wx .wx-vl .wx-vrw .wx-vrh>svg:last-child{width:18px}.wx .wx-blo{right:74px}.wx .wx-cmb{margin-left:0}.tz .tc-tns button,.tz .tk-pl>button[title]{width:40px;height:40px}}
+.wx .wx-ets button:not([aria-pressed="true"]){border-color:color-mix(in srgb,var(--k) 32%,#fff)}.wx .wx-ets svg{color:var(--k)}
 /* ---------- alinhamento, igual em todas as telas ---------- */
 .wx :is(.wx-lo2 button,.wx-vrh,.wx-au a)>svg.wx-i:last-child{justify-self:end;margin-right:-6px}.wx .wx-mais svg.wx-i{margin-right:-5px}
 .wx .wx-ab button>span,.wx .wx-ab em{line-height:24px}.wx .wx-ab em{font-variant-numeric:tabular-nums}
