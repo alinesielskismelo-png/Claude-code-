@@ -449,7 +449,7 @@ function reto(R){if(!R||!R.isConnected||!R.getClientRects().length)return;
 var rtW=0;function vigia(){if(root._rt||!window.ResizeObserver)return;root._rt=1;new ResizeObserver(function(x){var v=Math.round(x[0].contentRect.width);if(v&&v!==rtW){rtW=v;reto(root)}}).observe(root);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){reto(root)})}
 
 /* ---------- desenho ---------- */
-var TIT={ini:['Minhas','pesquisas'],ic:['Iniciação','científica'],cg:['Artigo do','XII CCTI'],us:['VIII Seminário','FDRP/USP']};
+var TIT={ini:['Minhas','pesquisas'],ic:['Iniciação','científica'],cg:['XII','CCTI'],us:['VIII Seminário','FDRP/USP']};
 function draw(){
  if(!root)return;
  var a=document.activeElement,fk=null;
