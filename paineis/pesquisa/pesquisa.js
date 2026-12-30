@@ -851,7 +851,7 @@ function pedePdf(e,c,tx){return '<label class="'+c+'">'+tx+'<input type="file" a
 function vitrine(e,x,v,v0){
  if(v.st==='sobe')return '<div class="gpa vit"><div class="gvz" role="status"><i class="gpg"></i><b>'+h(v.tx)+'</b></div></div>';
  if(!x)return '<div class="gpa vit">'+pedePdf(e,'gvz',ic('doc')+(v.er?'<b role="alert">'+t(v.er)+'</b>':'')+'<span class="bt">'+ic('mais')+'Subir PDF</span>')+'</div>';
- return '<div class="gpa vit">'+gVai('res',e,'Página anterior',-1)+'<button class="gfo" data-a="amp" data-v="'+v0+'" aria-label="Ampliar: '+h(gConta('res',e))+'"><img src="'+h(x.u)+'" alt="'+h(x.t)+'">'+(e==='cg'?'':'<i>'+ic('amp')+'</i>')+'</button>'+gVai('res',e,'Próxima página',1)+'</div>'}
+ return '<div class="gpa vit">'+gVai('res',e,'Página anterior',-1)+'<button class="gfo"'+(e==='us'?' data-rol="vit'+gPos('res',e)+'"':'')+' data-a="amp" data-v="'+v0+'" aria-label="Ampliar: '+h(gConta('res',e))+'"><img src="'+h(x.u)+'" alt="'+h(x.t)+'">'+(e==='cg'?'':'<i>'+ic('amp')+'</i>')+'</button>'+gVai('res',e,'Próxima página',1)+'</div>'}
 function verRes(e,ti){var n=((S.vit[e]||{}).im||[]).length;return '<section class="cd gal"'+(e==='us'?' data-g="resumo-expandido"':'')+'>'+cab('',ti,n?pedePdf(e,'bt s trp',ic('volta2')+'Trocar PDF'):'')+'<div class="gvi" data-gal="res|'+e+'">'+visor('res',e)+'</div></section>'}
 function sobePdf(f,e){var v=VR[e]={st:'sobe',tx:'Abrindo o PDF'},im=[],L=window.PZ_LEITOR,as,pdf;if(!f)return;
  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){VR[e]={er:'Esse arquivo não é um PDF. Escolha outro.'};draw();return}
@@ -1122,10 +1122,10 @@ var A={
  en:function(v){U.en=v;U.ie=0;draw()},ie:function(){U.ie++;draw()},ir:function(v){v=v.split('|');U.sub[v[0]]=v[1];A.tab(v[0]);if(v[2]){U.bib='fontes';A.fi(v[2])}},
  cal:function(v){U.cal=v||null;U.dia=null;U.cp=0;draw()},cp:function(v){U.cp=Math.max(0,+v);draw()},dia:function(v){U.dia=U.dia===v?null:v;U.cp=0;draw()},
  ldel:function(v){S.links=S.links.filter(function(x){return x.id!==v});salvar();draw()},
- tab:function(v){if(U.tab===v)return;U.tab=v;U.org=false;U.oh=[];U.fi=null;U.ap=null;U.bp=0;U.tl=0;U.form=null;U.rap=null;U.qd='';U.qq='';U.busca=null;U.mf='';U.mp=0;U.esc='txt';U.dl=0;U.doc=null;U.ed=null;U.dia=null;U.cal=null;U.cp=0;U.rp=0;U.bf={e:'',s:'',q:'',k:'',d:''};draw();if(root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start'})},
+ tab:function(v){if(U.tab===v)return;U.tab=v;U.k.gresus=0;U.org=false;U.oh=[];U.fi=null;U.ap=null;U.bp=0;U.tl=0;U.form=null;U.rap=null;U.qd='';U.qq='';U.busca=null;U.mf='';U.mp=0;U.esc='txt';U.dl=0;U.doc=null;U.ed=null;U.dia=null;U.cal=null;U.cp=0;U.rp=0;U.bf={e:'',s:'',q:'',k:'',d:''};draw();if(root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start'})},
  tm:function(v){U.tm=v;draw()},cm:function(v){U.cm=v;U.ab=null;draw()},ab:function(v){U.ab=U.ab===v?null:v;draw()},ling:function(v){U.ling=v;draw()},reg:function(v){U.reg=+v;draw()},
  bib:function(v){U.bib=v;U.form=null;U.fi=null;U.tf=U.tc=U.tg='';U.k.tr=0;draw()},bp:function(v){U.bp=Math.max(0,+v);draw()},tl:function(v){U.tl=Math.max(0,+v);draw()},
- sub:function(v){U.sub[U.tab]=v;U.qd='';U.ab=null;U.fi=null;U.ap=null;U.rap=null;U.ed=null;U.rp=0;U.form=null;U.bp=0;U.tl=0;U.mf='';U.mp=0;U.doc=null;draw();rolaCro()},
+ sub:function(v){U.sub[U.tab]=v;U.k.gresus=0;U.qd='';U.ab=null;U.fi=null;U.ap=null;U.rap=null;U.ed=null;U.rp=0;U.form=null;U.bp=0;U.tl=0;U.mf='';U.mp=0;U.doc=null;draw();rolaCro()},
  form:function(v){U.form=v||null;if(v==='fon')U.ad=U.bib==='des'||U.bib==='cit'?U.bib:'fon';draw();if(v){var i=root.querySelector('.form .in');if(i)i.focus({preventScroll:true})}},
  parte:function(v){v=v.split('|');U.pt[v[0]]=U.pt[v[0]]===v[1]?null:v[1];draw()},
  chk:function(v){tog(S.chk,v);salvar();draw()},pronta:function(v){S.st[v]=3;salvar();draw()},
