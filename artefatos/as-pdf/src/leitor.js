@@ -1,4 +1,4 @@
-/* AS PDF · leitor: abrir, folhas na tela, zoom, busca, painel da esquerda e estante */
+/* AS PDF · leitor: abrir, folhas na tela, zoom, busca e painel da esquerda */
 const PADRAO = {
   cores: ['#FFE45E', '#FFB8D2', '#A9D8FF', '#FFC59E'], iCor: 0,
   sub: { cor: '#E0202B', esp: 1.6 }, risca: { cor: '#E0202B', esp: 1.6 },
@@ -7,7 +7,7 @@ const PADRAO = {
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
   post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag'
 };
-const A = { itens: [], abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
+const A = { itens: [], pastas: [], etq: [], xp: {}, xe: {}, abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
 const VAO = 18, celular = () => innerWidth < 760;
 
@@ -24,10 +24,14 @@ let _tg, _gravando = Promise.resolve();
 function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = t === 'erro' ? 'Não guardou' : ''; }
 function agenda(o) { A.sujos.add(o); situacao('indo'); clearTimeout(_tg); _tg = setTimeout(grava, 450); }
 const _falta = new Map(); /* o que ainda não foi gravado, já com o conteúdo: trocar de arquivo no meio de uma falha não perde nada */
+/* os arquivos ficam em 16 gavetas: mudar a posição de um não regrava a biblioteca inteira */
+const NG = 16, gavetaDe = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % NG; }, _ult = new Map();
+const gavetas = () => { const g = Array.from({ length: NG }, () => ({ itens: [], x: {} })); A.itens.forEach(i => g[gavetaDe(i.id)].itens.push(i)); for (const id in A.xi) g[gavetaDe(id)].x[id] = A.xi[id]; return g; };
 function grava() {
   clearTimeout(_tg); const s = [...A.sujos], id = A.id; A.sujos.clear(); if (!s.length && !_falta.size) return _gravando;
   for (const o of s) { const em = agora();
-    if (o === 'pref') _falta.set(o, copia({ v: A.pref, em })); else if (o === 'estante') _falta.set(o, copia({ itens: A.itens, abas: A.abas, x: A.xi, em }));
+    if (o === 'pref') _falta.set(o, copia({ v: A.pref, em })); else if (o === 'pastas') _falta.set(o, copia({ itens: A.pastas, x: A.xp, em })); else if (o === 'etiquetas') _falta.set(o, copia({ itens: A.etq, x: A.xe, em }));
+    else if (o === 'estante') { _falta.set('abas', { v: [...A.abas], em }); gavetas().forEach((g, n) => { const k = 'e-' + n, j = JSON.stringify(g); if ((_ult.get(k) || '{"itens":[],"x":{}}') === j) return; _ult.set(k, j); _falta.set(k, { ...JSON.parse(j), em }); }); }
     else if (id) { const b = +o.slice(1); _falta.set(`m-${id}-${b}`, copia({ a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), x: A.x[b] || {}, em })); } }
   return _gravando = _gravando.then(() => Promise.all([..._falta].map(([k, v]) => Guarda.poe(k, v).then(() => { if (_falta.get(k) === v) _falta.delete(k); })))).then(() => { if (!A.sujos.size && !_falta.size) situacao('ok'); }, () => { situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); clearTimeout(_tg); _tg = setTimeout(grava, 5000); });
 }
@@ -37,31 +41,29 @@ addEventListener('pagehide', grava); document.addEventListener('visibilitychange
 /* ---------- abrir arquivo ---------- */
 const item = id => A.itens.find(x => x.id === id);
 let prontoOk; const pronto = new Promise(r => prontoOk = r);
+const TIPOS = { pdf: 'pdf', docx: 'docx', pptx: 'pptx' };
+const tipoDe = f => { const ext = ((f.name || '').split('.').pop() || '').toLowerCase(); return f.type === 'application/pdf' ? 'pdf' : TIPOS[ext] || (/^image\/(png|jpe?g|webp|gif)$/.test(f.type) ? 'img' : null); };
 async function recebe(files) {
-  await pronto; let ult = null;
-  for (const f of files) {
-    const nome = f.name || 'Documento', ext = (nome.split('.').pop() || '').toLowerCase();
-    const tipo = f.type === 'application/pdf' || ext === 'pdf' ? 'pdf' : /^image\/(png|jpe?g|webp|gif)$/.test(f.type) ? 'img' : null;
-    if (!tipo) { aviso(/^(docx?|pptx?)$/.test(ext) ? 'Word e PowerPoint entram na próxima parte do leitor. Por enquanto, exporte como PDF.' : `Ainda não leio "${nome}". Abra um PDF ou uma imagem.`, 1); continue; }
-    const id = await digital(f), ja = item(id);
-    if (!ja) A.itens.unshift({ id, nome: nome.replace(/\.[^.]+$/, ''), tam: f.size, tipo, n: 0, em: Date.now(), aberto: agora(), pos: { p: 0, y: 0 }, blocos: [], q: 0 });
-    if (!await Guarda.poeArq(id, f) && f.size > 0) A.soMemoria = true;
-    ult = id;
-  }
-  if (ult) { agenda('estante'); await abre(ult); }
+  await pronto; const l = [];
+  for (const f of files) { const nome = f.name || 'Documento', tipo = tipoDe(f); if (!tipo) { aviso(/\.(doc|ppt)$/i.test(nome) ? `"${nome}" está no formato antigo do Office. Abra no ${/doc$/i.test(nome) ? 'Word e salve como .docx' : 'PowerPoint e salve como .pptx'}.` : `"${nome}" não abre aqui. Envie PDF, Word, PowerPoint ou imagem.`, 1); continue; } l.push({ f, tipo, id: await digital(f), nome: nome.replace(/\.[^.]+$/, '') }); }
+  if (l.length) subir(l);
 }
+const motorDe = (tipo, blob, senha) => tipo === 'img' ? abreImagem(blob) : tipo === 'docx' ? abreDocx(blob) : tipo === 'pptx' ? abrePptx(blob) : abrePDF(blob, senha);
+const primeira = async d => d.tipo === 'img' ? [d.w, d.h] : d.tipo === 'dom' ? [d.F[0].w, d.F[0].h] : (v => [v.width, v.height])((await d.pag(0)).getViewport({ scale: 1 }));
+function espera(it) { document.body.dataset.tela = 'ler'; $('#abrindo').hidden = false; $('#abrindo b').textContent = it.nome; topo(); }
 async function abre(id) {
   const it = item(id); if (!it) return; guardaPos(); await grava();
-  const vez = ++A.vez, blob = await Guarda.leArq(id);
-  if (!blob) { aviso(`Escolha "${it.nome}" de novo no aparelho. Suas marcações continuam guardadas.`, 1); $('#arq').click(); return; }
-  fechaDoc(); document.body.dataset.tela = 'ler'; $('#abrindo').hidden = false; $('#abrindo b').textContent = it.nome;
+  const vez = ++A.vez; let blob = await Guarda.leArq(id);
+  if (!blob && it.nuv) { fechaDoc(); espera(it); try { blob = await Guarda.desceArq(id, it.tipo, it.nuv); } catch (e) {} if (vez !== A.vez) return; }
+  if (!blob) { casa(); aviso(`Escolha "${it.nome}" de novo no aparelho. Suas marcações continuam guardadas.`, 1); return; }
+  fechaDoc(); espera(it);
   try {
-    const d = it.tipo === 'img' ? await abreImagem(blob) : await abrePDF(blob, m => pergunta({ titulo: m ? 'Senha incorreta' : 'Este PDF tem senha', texto: m ? 'Confira e digite de novo.' : 'Digite a senha para abrir. Ela não fica guardada.', campo: 'password', sim: 'Abrir' }));
+    const d = await motorDe(it.tipo, blob, m => pergunta({ titulo: m ? 'Senha incorreta' : 'Este PDF tem senha', texto: m ? 'Confira e digite de novo.' : 'Digite a senha para abrir. Ela não fica guardada.', campo: 'password', sim: 'Abrir' }));
     if (vez !== A.vez) return d.fecha();
-    const v0 = d.tipo === 'img' ? { width: d.w, height: d.h } : (await d.pag(0)).getViewport({ scale: 1 });
+    const v0 = await primeira(d);
     const bl = await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`)));
     if (vez !== A.vez) return d.fecha();
-    A.id = id; A.doc = d; A.blob = blob; A.tam = Array.from({ length: d.n }, () => [v0.width, v0.height]); A.certo = new Uint8Array(d.n);
+    A.id = id; A.doc = d; A.blob = blob; A.tam = Array.from({ length: d.n }, (_, i) => d.tipo === 'dom' ? [d.F[i].w, d.F[i].h] : [...v0]); A.certo = new Uint8Array(d.n);
     A.m = new Map(); A.x = {}; recolhe(it.blocos || [], bl); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
     it.n = d.n; it.aberto = agora(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
     A.modo = 'larg'; A.z = zoomDe('larg'); arruma(); irPara(it.pos ? it.pos.p : 0, it.pos ? it.pos.y : 0);
@@ -72,9 +74,9 @@ async function abre(id) {
 function recolhe(ns, bl) { const fs = new Set(); bl.forEach((b, i) => { if (!b) return; A.x[ns[i]] = { ...b.x, ...A.x[ns[i]] }; for (const a of b.a || []) { const t = A.m.get(a.id), m = A.x[a.p / 40 | 0]; if (t && (t.em || 0) >= (a.em || 0) || m && m[a.id] >= (a.em || 0)) continue; if (t) fs.add(t.p); A.m.set(a.id, a); fs.add(a.p); } }); return fs; }
 /* o banco respondeu depois de um arquivo já aberto: traz o que foi marcado em outro aparelho, sem tocar no que está sendo editado */
 async function atualiza() { const id = A.id, it = item(id); if (!A.doc || !it || A.edita || A.sel) return; const ns = [...it.blocos || []], bl = await Promise.all(ns.map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (A.id !== id || A.edita || A.sel) return; for (const p of recolhe(ns, bl)) { const F = A.f.get(p); if (F) { desenhaMarcas(F); desenhaObs(F); } } listaViva(); nums(); }
-function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
-async function capa(it) {
-  if (it.capa) return; try { const c = await miniatura(0, 260); await Guarda.poe('capa-' + it.id, { v: c.toDataURL('image/jpeg', .72), em: Date.now() }); it.capa = 1; agenda('estante'); } catch (e) {}
+function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.escuro = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
+async function capa(it, d = A.doc) {
+  if (it.capa) return; try { const c = await miniatura(0, 360, d), v = c.toDataURL('image/jpeg', .8); await Guarda.poe('capa-' + it.id, { v, em: Date.now() }); it.capa = 1; agenda('estante'); return v; } catch (e) {}
 }
 function guardaPos() { const it = A.doc && item(A.id); if (!it) return; const a = ancora(); it.pos = { p: a.p, y: Math.round(a.y) }; it.pg = A.pag || 0; it.q = A.m.size; A.sujos.add('estante'); }
 
@@ -127,7 +129,8 @@ function novaFolha(i) {
 function tiraFolha(F) { if (F.tarefa) F.tarefa.cancel(); if (F.tt) F.tt.cancel(); $$('canvas', F.el).forEach(c => c.width = c.height = 0); F.morta = 1; F.el.remove(); }
 async function desenha(F) {
   if (F.morta || F.z === A.z || F.fazendo === A.z) return; const z = F.fazendo = A.z, doc = A.doc;
-  if (doc.tipo === 'img') { if (!F.z) { const im = doc.im.cloneNode(); F.tela.replaceChildren(im); F.sp = []; } F.z = z; F.fazendo = 0; return; }
+  if (doc.tipo === 'dom') { if (!F.z) { F.tela.replaceChildren(folhaDom(doc, F.i)); F.el.classList.add('pronta'); letrasDom(F, doc.F[F.i].it); claroEscuro(F); } F.z = z; F.fazendo = 0; return; }
+  if (doc.tipo === 'img') { if (!F.z) { const im = doc.im.cloneNode(); F.tela.replaceChildren(im); F.sp = []; claroEscuro(F); } F.z = z; F.fazendo = 0; return; }
   if (F.tarefa) F.tarefa.cancel();
   try {
     const pg = await doc.pag(F.i); if (F.morta || z !== A.z) return;
@@ -136,9 +139,17 @@ async function desenha(F) {
     const c = document.createElement('canvas'); c.width = Math.round(w * z * k); c.height = Math.round(h * z * k);
     F.tarefa = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: pg.getViewport({ scale: z * k }) }); await F.tarefa.promise; F.tarefa = null;
     if (F.morta) return; const v = $('canvas', F.tela); if (v) v.width = v.height = 0; F.tela.replaceChildren(c); F.z = z; F.el.classList.add('pronta');
-    if (!F.sp) await letras(F, pg);
+    if (!F.sp) { await letras(F, pg); claroEscuro(F); }
   } catch (e) { if (e && e.name !== 'RenderingCancelledException') { if (!F.morta && !F.erro) { F.erro = 1; F.el.classList.add('falhou'); console.error(e); } } }
   finally { if (F.fazendo === z) F.fazendo = 0; }
+}
+/* Word e PowerPoint: a camada de texto fica por cima da folha, no lugar exato de cada linha */
+const _med = document.createElement('canvas').getContext('2d');
+function letrasDom(F, its) {
+  let off = 0; const sp = []; F.tl.replaceChildren(); _med.font = '100px Arial,sans-serif';
+  for (const t of its) { const e = document.createElement('span'), fs = t.h * .82, lg = _med.measureText(t.s).width * fs / 100 || 1; e.textContent = t.s; e.style.cssText = `left:calc(var(--scale-factor)*${N(t.x)}px);top:calc(var(--scale-factor)*${N(t.y)}px);font:calc(var(--scale-factor)*${N(fs)}px)/${N(t.h / fs)} Arial,sans-serif;transform:scaleX(${(t.w / lg).toFixed(4)})`; F.tl.append(e); if (t.eol) F.tl.append(document.createElement('br'));
+    sp.push({ el: e, no: e.firstChild, off, n: t.s.length, vazio: !t.s.trim(), x: t.x, y: t.y, w: t.w, h: t.h }); e.dataset.s = sp.length - 1; off += t.s.length + (t.eol ? 1 : 0); }
+  F.sp = sp; achadosNa(F);
 }
 async function letras(F, pg) {
   const tc = await pg.getTextContent(); if (F.morta || F.sp) return; const divs = [];
@@ -158,9 +169,9 @@ function nums() { if (!A.doc) return; const c = $('#npag'); if (document.activeE
 
 /* ---------- painel da esquerda: páginas, sumário, marcações, busca ---------- */
 let _io;
-async function miniatura(i, larg) {
-  const [w, h] = A.tam[i]; const c = document.createElement('canvas'), k = larg / w; c.width = larg; c.height = Math.round(h * k); const x = c.getContext('2d', { alpha: false });
-  if (A.doc.tipo === 'img') x.drawImage(A.doc.im, 0, 0, c.width, c.height); else { const pg = await A.doc.pag(i); await pg.render({ canvasContext: x, viewport: pg.getViewport({ scale: larg / pg.getViewport({ scale: 1 }).width }) }).promise; } return c;
+async function miniatura(i, larg, d = A.doc) {
+  if (d.tipo === 'dom') return pintaFolha(d, i, larg); const [w, h] = d === A.doc ? A.tam[i] : await primeira(d); const c = document.createElement('canvas'), k = larg / w; c.width = larg; c.height = Math.round(h * k); const x = c.getContext('2d', { alpha: false });
+  if (d.tipo === 'img') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(d.im, 0, 0, c.width, c.height); } else { const pg = await d.pag(i); await pg.render({ canvasContext: x, viewport: pg.getViewport({ scale: larg / pg.getViewport({ scale: 1 }).width }) }).promise; } return c;
 }
 let _fila = Promise.resolve();
 function esquerda() {
@@ -189,10 +200,10 @@ async function salvaPagina() {
 async function renomeia(id) { const a = A.m.get(id); if (!a) return; const t = await pergunta({ titulo: 'Editar título', campo: 'text', rotulo: 'Título', valor: a.titulo || '', sim: 'Guardar' }); if (t !== null && A.m.has(id)) { fechaNota(); muda(id, { titulo: t.trim().slice(0, 200) }); } }
 
 /* ---------- busca, sem diferenciar acento nem maiúscula ---------- */
-async function textoDe(i) { if (A.texto.has(i)) return A.texto.get(i); const tc = await (await A.doc.pag(i)).getTextContent(); const s = tc.items.filter(x => x.str !== undefined).map(x => x.str + (x.hasEOL ? '\n' : '')).join(''); const v = { s, c: chao(s) }; if (A.texto.size < 1500) A.texto.set(i, v); return v; }
+async function textoDe(i) { if (A.texto.has(i)) return A.texto.get(i); if (A.doc.tipo === 'dom') { const s = A.doc.F[i].it.map(x => x.s + (x.eol ? '\n' : '')).join(''), v = { s, c: chao(s) }; A.texto.set(i, v); return v; } const tc = await (await A.doc.pag(i)).getTextContent(); const s = tc.items.filter(x => x.str !== undefined).map(x => x.str + (x.hasEOL ? '\n' : '')).join(''); const v = { s, c: chao(s) }; if (A.texto.size < 1500) A.texto.set(i, v); return v; }
 async function busca(q) {
   q = chao(q.trim()).replace(/ +/g, ' '); if (!A.doc) return; if (q.length < 2) { A.busca = null; A.f.forEach(achadosNa); esquerda(); return; }
-  const b = A.busca = { q, r: [], i: -1, lidas: 0, fim: false }, vez = A.vez; if (!A.pref.esq && !celular()) A.pref.esq = true; esquerda(); if (A.doc.tipo !== 'pdf') { b.fim = true; return listaBusca(); }
+  const b = A.busca = { q, r: [], i: -1, lidas: 0, fim: false }, vez = A.vez; if (!A.pref.esq && !celular()) A.pref.esq = true; esquerda(); if (A.doc.tipo === 'img') { b.fim = true; return listaBusca(); }
   let com = 0; for (let i = 0; i < A.doc.n; i++) { if (A.busca !== b || vez !== A.vez) return; let t; try { t = await textoDe(i); } catch (e) { continue; } if (t.c.trim()) com++; let p = -1; while ((p = t.c.indexOf(q, p + 1)) >= 0 && b.r.length < 3000) b.r.push({ p: i, o: p, a: t.s.slice(Math.max(0, p - 34), p), m: t.s.slice(p, p + q.length), d: t.s.slice(p + q.length, p + q.length + 60) }); b.lidas = i + 1; if (i % 25 === 24) { listaBusca(); A.f.forEach(achadosNa); await new Promise(r => setTimeout(r)); } }
   b.fim = true; b.semTexto = !com; listaBusca(); A.f.forEach(achadosNa); if (b.r.length && b.i < 0) vaiAchado(Math.max(0, b.r.findIndex(x => x.p >= A.pag)));
 }
@@ -206,14 +217,3 @@ function achadosNa(F) { if (!F.sp) return; const b = A.busca; F.ach.innerHTML = 
 function vaiAchado(i) { const b = A.busca; if (!b || !b.r.length) return; b.i = (i + b.r.length) % b.r.length; const x = b.r[b.i], F = A.f.get(x.p); if (F && F.sp) { b.vai = F.i; A.f.forEach(achadosNa); } else { b.vai = x.p; irPara(x.p); A.f.forEach(achadosNa); } $$('.res').forEach((e, k) => e.classList.toggle('on', k === b.i)); const e = $('.res.on'); if (e) e.scrollIntoView({ block: 'nearest' }); $('#quais').textContent = `${b.i + 1} de ${b.r.length}`; }
 const caixa = (F, svg) => svg.setAttribute('viewBox', `0 0 ${A.tam[F.i][0]} ${A.tam[F.i][1]}`);
 
-/* ---------- estante ---------- */
-const quando = t => { const d = new Date(t), h = new Date(), dias = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : dias < 7 ? `há ${dias} dias` : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); };
-const peso = b => b > 1048576 ? (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: b > 1e7 ? 0 : 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-async function casa() {
-  guardaPos(); await grava(); ++A.vez; fechaDoc(); document.body.dataset.tela = 'casa'; topo(); const q = chao($('#bcasa')?.value || ''), l = [...A.itens].sort((a, b) => b.aberto - a.aberto), v = l.filter(i => !q || chao(i.nome).includes(q)), u = l[0];
-  const pct = i => i.n ? Math.round(100 * ((i.pg || 0) + 1) / i.n) : 0, marc = i => i.q ? `${i.q} ${i.q === 1 ? 'marcação' : 'marcações'}` : 'sem marcações';
-  $('#continua').innerHTML = u ? `<button class="cont" data-abre="${esc(u.id)}"><span class="cp" data-capa="${esc(u.id)}"></span><span class="ct"><em>Continuar lendo</em><b>${esc(u.nome)}</b><span>Página ${(u.pg || 0) + 1} de ${u.n}</span><i class="pr"><i style="width:${pct(u)}%"></i></i></span></button>` : '';
-  $('#docs').innerHTML = v.map(i => `<article><button class="doc" data-abre="${esc(i.id)}"><span class="cp" data-capa="${esc(i.id)}"></span><b>${esc(i.nome)}</b><span>${i.n} ${i.n === 1 ? 'página' : 'páginas'}, ${marc(i)}</span><span>Aberto ${quando(i.aberto)}, ${peso(i.tam)}</span></button><button class="tira" data-exclui="${esc(i.id)}" aria-label="Excluir ${esc(i.nome)}" title="Excluir">${ic('lixo', 18)}</button></article>`).join('');
-  $('#semdoc').hidden = !!l.length; $('#cabdocs').hidden = !l.length; $('#nadocs').hidden = !(l.length && !v.length);
-  $$('[data-capa]').forEach(async e => { const c = await Guarda.leMelhor('capa-' + e.dataset.capa); if (c && /^data:image\/jpeg;base64,/.test(c.v)) { const im = new Image(); im.src = c.v; im.alt = ''; e.append(im); } });
-}

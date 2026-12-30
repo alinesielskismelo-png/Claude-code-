@@ -14,16 +14,22 @@ let _hora = 0; const agora = () => _hora = Math.max(Date.now(), _hora + 1);
    Duas abas ou dois aparelhos podem gravar o mesmo bloco: as listas são somadas por item, nunca trocadas inteiras.
    Vale a versão mais nova de cada item (em); o que foi apagado fica anotado em x, para não voltar. */
 const LAPIDE = 180 * 864e5;
+/* listas de marcações (m-…) guardam em a; as de arquivos (e-…), pastas e etiquetas, em itens */
+const emLista = k => /^(m-|e-|pastas$|etiquetas$)/.test(k), campo = k => k.startsWith('m-') ? 'a' : 'itens';
+const versao = i => Math.max(i.em || 0, i.aberto || 0, i.mod || 0);
+/* num arquivo, onde parou e o que ela organizou são duas histórias: abrir num aparelho não desfaz a pasta escolhida no outro */
+const ORG = ['nome', 'pasta', 'tags', 'fav', 'lixo', 'nuv', 'mod'];
+function somaArq(a, b) { const [n, v] = (b.aberto || 0) > (a.aberto || 0) ? [b, a] : [a, b], o = (v.mod || 0) > (n.mod || 0) ? v : n, r = { ...n, blocos: [...new Set([...a.blocos || [], ...b.blocos || []])] }; for (const k of ORG) if (o[k] === undefined) delete r[k]; else r[k] = o[k]; return r; }
 function soma(k, a, b) {
-  if (!a || !b) return a || b; const novo = (b.em || 0) > (a.em || 0) ? b : a, est = k === 'estante'; if (!est && !k.startsWith('m-')) return novo;
-  const c = est ? 'itens' : 'a', h = est ? i => i.aberto || 0 : i => i.em || 0, x = {}, m = new Map(), velho = Date.now() - LAPIDE;
+  if (!a || !b) return a || b; const novo = (b.em || 0) > (a.em || 0) ? b : a; if (!emLista(k)) return novo;
+  const c = campo(k), arq = k.startsWith('e-'), x = {}, m = new Map(), velho = Date.now() - LAPIDE;
   for (const o of [a.x, b.x]) for (const id in o || {}) if (o[id] > velho) x[id] = Math.max(x[id] || 0, o[id]);
-  for (const i of [...(novo === a ? a : b)[c] || [], ...(novo === a ? b : a)[c] || []]) { const t = m.get(i.id); let v = !t || h(i) > h(t) ? i : t; if (est && t) v = { ...v, blocos: [...new Set([...t.blocos || [], ...i.blocos || []])] }; m.set(i.id, v); }
-  for (const id in x) { const i = m.get(id); if (i && h(i) <= x[id]) m.delete(id); else if (i) delete x[id]; }
+  for (const i of [...(novo === a ? a : b)[c] || [], ...(novo === a ? b : a)[c] || []]) { const t = m.get(i.id); m.set(i.id, !t ? i : arq ? somaArq(t, i) : versao(i) > versao(t) ? i : t); }
+  for (const id in x) { const i = m.get(id); if (i && versao(i) <= x[id]) m.delete(id); else if (i) delete x[id]; }
   return { ...novo, [c]: [...m.values()], x };
 }
 /* resumo de uma lista: se o do banco for diferente do somado, falta mandar alguma coisa */
-const resumo = (k, v) => { const e = k === 'estante'; return !v ? '' : JSON.stringify([(v[e ? 'itens' : 'a'] || []).map(i => [i.id, (e ? i.aberto : i.em) || 0, e ? (i.blocos || []).length : 0].join(':')).sort(), Object.keys(v.x || {}).sort()]); };
+const resumo = (k, v) => !v ? '' : JSON.stringify([(v[campo(k)] || []).map(i => [i.id, i.em || 0, i.aberto || 0, i.mod || 0, (i.blocos || []).length].join(':')).sort(), Object.keys(v.x || {}).sort()]);
 const Guarda = (() => {
   let idb = null, nuvem = null, indo = null, espera = 4000, _tn; const mem = new Map(), arqs = new Map(), fila = new Set();
   const abre = new Promise(ok => { try { const r = indexedDB.open('as-pdf', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('arq'); };
@@ -41,7 +47,6 @@ const Guarda = (() => {
   async function leNuvem(k, certa) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); if (certa && s.metadata && s.metadata.fromCache) throw new Error('sem resposta do banco'); return s.exists ? copia(s.data()) : undefined; }
   async function leMelhor(k) { const a = await le(k); let b, leu = false; try { b = await leNuvem(k, true); leu = !!nuvem; } catch (e) { try { b = await leNuvem(k); } catch (e) {} }
     const t = soma(k, a, b); if (leu && a && emLista(k) && resumo(k, t) !== resumo(k, b)) { fila.add(k); anota(); envia(); } return t; }
-  const emLista = k => k === 'estante' || k.startsWith('m-');
   /* o banco não tem transação: se dois aparelhos gravarem no mesmo instante, um passa por cima do outro. Pouco depois confere e manda o que faltou */
   const _cf = new Map(); function confere(k) { if (!emLista(k)) return; clearTimeout(_cf.get(k)); _cf.set(k, setTimeout(async () => { _cf.delete(k); if (fila.has(k)) return;
     try { const v = await le(k), r = await leNuvem(k, true); if (v && resumo(k, soma(k, v, r)) !== resumo(k, r)) { fila.add(k); anota(); envia(); } } catch (e) { fila.add(k); anota(); clearTimeout(_tn); _tn = setTimeout(envia, espera); } }, 700 + Math.random() * 700)); }
@@ -61,8 +66,16 @@ const Guarda = (() => {
   async function tira(k) { await abre; mem.delete(k); if (idb) try { await tx('kv', 'readwrite', s => s.delete(k)); } catch (e) {} if (nuvem) { fila.add(k); anota(); envia(); } }
   async function poeArq(id, blob) { arqs.set(id, blob); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.put(blob, id)); return true; } catch (e) {} return false; }
   async function leArq(id) { if (arqs.has(id)) return arqs.get(id); await abre; if (idb) try { return await tx('arq', 'readonly', s => s.get(id)); } catch (e) {} }
+  /* cópia do arquivo junto da página, para abrir em outro aparelho. Word e PowerPoint vão dentro de um JSON, que é um dos tipos aceitos lá */
+  let _as; const caixaArq = () => _as ||= (async () => { try { return window.claude && claude.use ? await claude.use('assets') : null; } catch (e) { return null; } })();
+  const TETO = 32 * 1048576, b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(f); });
+  async function sobeArq(tipo, f) { const c = await caixaArq(); if (!c || !c.upload) return null; let b = f, t = f.type; if (tipo === 'pdf') t = 'application/pdf'; else if (tipo !== 'img') { if (f.size > TETO * .74) return null; b = new Blob([JSON.stringify({ aspdf: 1, tipo, dados: await b64(f) })], { type: t = 'application/json' }); }
+    if (b.size > TETO) return null; const r = await c.upload(b, { type: t }); return r && r.id || null; }
+  async function desceArq(id, tipo, nuv) { if (!/^[\w-]{8,80}$/.test(nuv || '')) return; const c = await caixaArq(); let b; if (c && c.read) { const r = await c.read(nuv); b = r instanceof Blob ? r : r && new Blob([r.data || r.bytes || r]); } else { const r = await fetch('/_blob/' + nuv); if (!r.ok) return; b = await r.blob(); }
+    if (!b) return; if (tipo !== 'pdf' && tipo !== 'img') { const j = JSON.parse(await b.text()), s = atob(j.dados), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); b = new Blob([u]); } await poeArq(id, b); return b; }
+  async function tiraNuv(nuv) { try { const c = await caixaArq(); if (c && c.delete && nuv) await c.delete(nuv); } catch (e) {} }
   async function tiraArq(id) { arqs.delete(id); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.delete(id)); } catch (e) {} }
-  return { liga, le, leMelhor, poe, tira, poeArq, leArq, tiraArq };
+  return { liga, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, desceArq, tiraNuv };
 })();
 
 /* identidade do arquivo: tamanho + começo, meio e fim. Reabrir o mesmo arquivo devolve as marcações. */
