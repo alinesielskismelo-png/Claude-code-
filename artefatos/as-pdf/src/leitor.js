@@ -55,7 +55,7 @@ async function abre(id) {
   const it = item(id); if (!it) return; guardaPos(); await grava();
   const vez = ++A.vez; let blob = await Guarda.leArq(id);
   if (!blob && it.nuv) { fechaDoc(); espera(it); try { blob = await Guarda.desceArq(id, it.tipo, it.nuv); } catch (e) {} if (vez !== A.vez) return; }
-  if (!blob) { casa(); aviso(`Escolha "${it.nome}" de novo no aparelho. Suas marcações continuam guardadas.`, 1); return; }
+  if (!blob) { casa(); aviso(`Escolha "${it.nome}" de novo no aparelho. As marcações continuam lá.`, 1); return; }
   fechaDoc(); espera(it);
   try {
     const d = await motorDe(it.tipo, blob, m => pergunta({ titulo: m ? 'Senha incorreta' : 'Este PDF tem senha', texto: m ? 'Confira e digite de novo.' : 'Digite a senha para abrir. Ela não fica guardada.', campo: 'password', sim: 'Abrir' }));
@@ -66,7 +66,7 @@ async function abre(id) {
     A.id = id; A.doc = d; A.blob = blob; A.tam = Array.from({ length: d.n }, (_, i) => d.tipo === 'dom' ? [d.F[i].w, d.F[i].h] : [...v0]); A.certo = new Uint8Array(d.n);
     A.m = new Map(); A.x = {}; recolhe(it.blocos || [], bl); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
     it.n = d.n; it.aberto = agora(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
-    A.modo = 'larg'; A.z = zoomDe('larg'); arruma(); irPara(it.pos ? it.pos.p : 0, it.pos ? it.pos.y : 0);
+    A.modo = 'larg'; A.z = zoomDe('larg'); A.larg = 0; arruma(); irPara(it.pos ? it.pos.p : 0, it.pos ? it.pos.y : 0);
     $('#abrindo').hidden = true; topo(); esquerda(); direita(); refazBt(); medidas(vez); capa(it);
   } catch (e) { if (vez !== A.vez) return; $('#abrindo').hidden = true; casa(); const m = String(e && e.name) === 'InvalidPDFException' ? 'Este PDF está danificado e não abriu.' : /destroy|terminated/i.test(e && e.message) ? '' : 'Não consegui abrir: ' + (e && e.message || e); if (m) aviso(m, 1); }
 }
@@ -94,9 +94,9 @@ function mede(i, pg) { A.certo[i] = 1; const v = pg.getViewport({ scale: 1 }), t
 /* ---------- disposição e zoom ---------- */
 function zoomDe(m) { if (typeof m === 'number') return m; const p = A.pag || 0, [w, h] = A.tam[p] || A.tam[0], lw = mesa.clientWidth - (celular() ? 16 : 76); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
 function arruma() {
-  let y = VAO; A.topo = A.tam.map(t => { const v = y; y += t[1] * A.z + VAO; return v; }); let mw = 0; for (const t of A.tam) if (t[0] > mw) mw = t[0];
+  const lado = A.larg ? mesa.scrollLeft + (A.cw - A.larg) / 2 : 0; let y = VAO; A.topo = A.tam.map(t => { const v = y; y += t[1] * A.z + VAO; return v; }); let mw = 0; for (const t of A.tam) if (t[0] > mw) mw = t[0];
   A.larg = Math.max(mesa.clientWidth, mw * A.z + (celular() ? 16 : 24)); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
-  A.f.forEach(poeFolha);
+  A.cw = mesa.clientWidth; mesa.scrollLeft = (A.larg - A.cw) / 2 + lado; A.f.forEach(poeFolha);
 }
 function poeFolha(F) { const [w, h] = A.tam[F.i], s = F.el.style; s.width = w * A.z + 'px'; s.height = h * A.z + 'px'; s.transform = `translate(${Math.round((A.larg - w * A.z) / 2)}px,${Math.round(A.topo[F.i])}px)`; s.setProperty('--z', A.z); s.setProperty('--scale-factor', A.z); }
 const emY = y => { let a = 0, b = A.topo.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (A.topo[m] <= y) a = m; else b = m - 1; } return a; };
@@ -191,7 +191,7 @@ const puro = h => { const d = new DOMParser().parseFromString(String(h || '').re
 /* salvos: páginas com estrela e comentários, só página e título, da primeira à última página */
 function listaMarcas(c) {
   const l = [...A.m.values()].filter(a => a.t === 'salvo' || a.t === 'nota').sort((a, b) => a.p - b.p || a.y - b.y || a.em - b.em);
-  c.innerHTML = `<button class="b salvar" data-salva>${ic('estrela', 18)}Salvar esta página</button>` + (l.length ? l.map(a => { const n = a.t === 'nota', t = a.titulo || (n ? 'Comentário sem título' : ''); return `<div class="sv"><button class="svv" data-vai="${esc(a.id)}">${n ? `<i class="nt" title="Comentário">${ic('nota', 18)}</i>` : `<i title="Página salva">${ic('estrela', 18)}</i>`}<span><b>Página ${a.p + 1}</b>${t ? `<span>${esc(t)}</span>` : ''}</span></button><span class="svb"><button class="ci" data-renomeia="${esc(a.id)}" title="Editar título" aria-label="Editar título">${ic('lapis', 16)}</button><button class="ci" data-tira="${esc(a.id)}" title="Excluir" aria-label="Excluir">${ic('lixo', 16)}</button></span></div>`; }).join('') : '<p class="vazio">Nada salvo neste arquivo. Clique na estrela para guardar a página com um título.</p>');
+  c.innerHTML = `<button class="b salvar" data-salva>${ic('estrela', 18)}Salvar esta página</button>` + (l.length ? l.map(a => { const n = a.t === 'nota', t = a.titulo || (n ? 'Comentário sem título' : ''); return `<div class="sv"><button class="svv" data-vai="${esc(a.id)}">${n ? `<i class="nt" title="Comentário">${ic('nota', 18)}</i>` : `<i title="Página salva">${ic('estrela', 18)}</i>`}<span><b>Página ${a.p + 1}</b>${t ? `<span>${esc(t)}</span>` : ''}</span></button><span class="svb"><button class="ci" data-renomeia="${esc(a.id)}" title="Editar título" aria-label="Editar título">${ic('lapis', 16)}</button><button class="ci" data-tira="${esc(a.id)}" title="Excluir" aria-label="Excluir">${ic('lixo', 16)}</button></span></div>`; }).join('') : '<p class="vazio">Nada salvo ainda</p>');
 }
 async function salvaPagina() {
   if (!A.doc) return; const p = A.pag || 0, a = ancora(), id = A.id, t = await pergunta({ titulo: `Salvar página ${p + 1}`, campo: 'text', rotulo: 'Título', sim: 'Salvar' }); if (t === null || A.id !== id) return;

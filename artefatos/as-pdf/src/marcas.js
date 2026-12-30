@@ -28,7 +28,9 @@ function desenhaMarcas(F) {
   let d = '', l = ''; for (const a of A.m.values()) { if (a.p !== F.i || !a.r) continue; const c = corOk(a.cor, '#FFE45E'), on = a.id === A.mini ? ' class="on"' : '';
     if (a.t === 'marca') d += a.r.map(r => `<rect${on} x="${N(r[0] - 1)}" y="${N(r[1] - .5)}" width="${N(r[2] + 2)}" height="${N(r[3] + 1)}" rx="1.800" fill="${c}"/>`).join('');
     else l += a.r.map(r => { const y = a.t === 'sub' ? r[1] + r[3] + .4 + a.esp / 2 : r[1] + r[3] * .56; return `<path${on} d="M${N(r[0])} ${N(y)}h${N(r[2])}" stroke="${c}" stroke-width="${a.esp}"/>`; }).join(''); }
-  F.mar.innerHTML = d + l; caixa(F, F.mar);
+  /* em slide escuro o trecho vira claro antes de receber a cor: letra escura sobre a cor de verdade, como no papel */
+  const e = F.el.classList.contains('escura') && d ? [...A.m.values()].flatMap(a => a.p === F.i && a.t === 'marca' ? a.r : []).map(r => `M${N(r[0] - 1)} ${N(r[1] - .5)}h${N(r[2] + 2)}v${N(r[3] + 1)}h${N(-r[2] - 2)}z`).join('') : '';
+  F.mar.innerHTML = (e && `<path class="cinza" d="${e}"/><path class="vira" d="${e}"/><path class="abre" d="${e}"/>`) + d + l; caixa(F, F.mar);
 }
 function desenhaObs(F) { F.obs.replaceChildren(...[...A.m.values()].filter(a => a.p === F.i && solto(a)).sort((a, b) => (a.o || 0) - (b.o || 0)).map(objeto)); }
 /* só entram negrito, itálico, sublinhado, riscado e quebra de linha */
@@ -48,8 +50,8 @@ function objeto(a) {
     h = `<svg width="${w}" height="${k}"><path class="pega" d="M${a.x1 - x} ${a.y1 - y}L${a.x2 - x} ${a.y2 - y}" stroke="transparent" stroke-width="${a.esp + 14}"/>${tracoSVG({ ...a, cor: corOk(a.cor, '#E0202B') }, x, y)}</svg>`;
   } else {
     s.cssText = `left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.t === 'texto' ? 'auto' : a.h + 'px'};${a.r0 ? `transform:rotate(${a.r0}deg);` : ''}`;
-    if (a.t === 'texto') { s.minHeight = a.h + 'px'; h = `<div class="tx" style="${estTexto(a)}line-height:1.35;min-height:${a.h}px;${a.fundo ? `background:${corOk(a.fundo, 'none')};` : ''}">${mostra(a.html)}</div>`; }
-    else if (a.t === 'post') { const P = PECAS[a.k] || PECAS.fitas, i = P.t(a.w, a.h), k = passoDe(a); h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${P.d(a.w, a.h, pastel(a), k, a.id)}</svg><div class="tx" style="${estTexto(a)}line-height:${P.pauta ? k + 'px' : 1.35};left:${i[0]}px;top:${i[1]}px;right:${i[2]}px;bottom:${i[3]}px">${mostra(a.html)}</div>`; }
+    if (a.t === 'texto') { s.minHeight = a.h + 'px'; h = `<div class="tx" style="${estTexto(a)}line-height:${Math.round(a.tam * 1.35)}px;min-height:${a.h}px;${a.fundo ? `background:${corOk(a.fundo, 'none')};` : ''}">${mostra(a.html)}</div>`; }
+    else if (a.t === 'post') { const P = PECAS[a.k] || PECAS.fitas, i = P.t(a.w, a.h), k = passoDe(a); h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${P.d(a.w, a.h, pastel(a), k, a.id)}</svg><div class="tx" style="${estTexto(a)}line-height:${P.pauta ? k : Math.round((a.tam || 12) * 1.35)}px;left:${i[0]}px;top:${i[1]}px;right:${i[2]}px;bottom:${i[3]}px">${mostra(a.html)}</div>`; }
     else if (a.t === 'fig') h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${figuraSVG({ ...a, cor: corOk(a.cor, '#E0202B'), fundo: a.fundo ? corOk(a.fundo, '') : '' })}</svg>`;
     else if (a.t === 'elem') h = ELEMENTOS[a.k] ? elementoSVG(a.k, a.w, a.h) : '';
     else if (a.t === 'nota') { h = `<svg width="${a.w}" height="${a.h}" viewBox="0 0 26 26" overflow="visible">${(NOTAS[a.k] || NOTAS.balao)[1](corOk(a.cor, '#FFD257'))}</svg>`; e.title = a.titulo || 'Comentário sem título'; }

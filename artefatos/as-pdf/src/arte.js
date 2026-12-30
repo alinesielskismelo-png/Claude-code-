@@ -34,5 +34,5 @@ const FAIXAS = {
 };
 function ceuCasa() {
   const c = $('#faixa'), g = $('#ceucasa'), des = () => { const b = c.getBoundingClientRect(), W = Math.round(b.width), H = Math.round(b.height); if (!W) return; const q = e => { const r = e.getBoundingClientRect(); return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top }; }; g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.innerHTML = FAIXAS[$('#casa').dataset.faixa](W, H, [$('#logocasa'), $('#lbusca')].map(q), q($('#logocasa'))); };
-  new ResizeObserver(des).observe(c); des(); return des;
+  new ResizeObserver(des).observe(c); new MutationObserver(des).observe($('#casa'), { attributeFilter: ['data-faixa'] }); des(); return des;
 }

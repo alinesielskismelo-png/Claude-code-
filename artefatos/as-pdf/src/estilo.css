@@ -36,9 +36,9 @@ body[data-tela=casa] .so-ler,body[data-tela=ler] #casa{display:none!important}
 .bus input::placeholder{color:#C3CAE0}
 .bus output{white-space:nowrap;font-size:14px;color:#D5DAEB}
 input[type=search]::-webkit-search-cancel-button{display:none}
-.num{display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.num{display:flex;flex:none;align-items:center;gap:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .num input{width:48px;height:32px;text-align:center;border:0;border-radius:8px;background:var(--ceu2)}
-.num #tpag{padding:0 2px 0 6px}
+.num #tpag{padding:0 5px 0 6px;white-space:nowrap}
 #nz{width:56px;height:32px;border-radius:8px;font-weight:600}
 
 /* ferramentas */

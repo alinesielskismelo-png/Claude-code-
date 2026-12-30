@@ -7,7 +7,9 @@ const LIBS = {
 };
 const _lib = {}; const SEMREDE = 'O leitor precisa de internet para abrir este tipo de arquivo pela primeira vez. Confira a conexão e tente de novo.';
 const lib = k => _lib[k] ||= (async () => { for (const u of LIBS[k]) try { if (k === 'pptx') return await import(u); await script(u); return true; } catch (e) {} _lib[k] = null; throw new Error(SEMREDE); })();
-const paraData = async u => { const b = await (await fetch(u)).blob(); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); };
+const porTela = async u => { const m = new Image(); m.src = u; await m.decode(); const c = document.createElement('canvas'); c.width = m.naturalWidth || 800; c.height = m.naturalHeight || 600; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/png'); };
+const paraData = async u => { try { return await porRede(u); } catch (e) { return porTela(u); } };
+const porRede = async u => { const b = await (await fetch(u)).blob(); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); };
 /* as imagens do slide passam a morar na própria folha */
 async function imagensSoltas(c) {
   const XL = 'http://www.w3.org/1999/xlink', t = [];
@@ -123,15 +125,21 @@ async function pinta(raiz, k, alfa) {
 async function pintaFolha(d, i, larg) { const O = oficina(d.css), no1 = d.F[i].no.cloneNode(true); O.c.append(no1); await assenta(no1); try { return await pinta(no1, larg / (d.F[i].w / .75)); } finally { O.fecha(); } }
 
 /* página de fundo escuro (slide): o destaque clareia por cima em vez de sumir no escuro */
-async function folhaEscura(p) { const e = A.escuro ||= new Map(); if (!e.has(p)) try { const c = await miniatura(p, 40), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; e.set(p, s / (d.length / 4) < 95); } catch (x) { e.set(p, false); } return e.get(p); }
-async function claroEscuro(F) { const d = A.doc, v = await folhaEscura(F.i); if (d === A.doc && !F.morta) F.el.classList.toggle('escura', v); }
+async function folhaEscura(p) { const e = A.escuro ||= new Map(); if (!e.has(p)) try { const c = await miniatura(p, 40), q = document.createElement('canvas'); q.width = q.height = 24; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; e.set(p, s / (d.length / 4) < 95); } catch (x) { e.set(p, false); } return e.get(p); }
+async function claroEscuro(F) { const d = A.doc, v = await folhaEscura(F.i); if (d === A.doc && !F.morta) { F.el.classList.toggle('escura', v); if (v) desenhaMarcas(F); } }
 
 /* ---------- PDF com as marcações ---------- */
 const rgbDe = c => { const n = parseInt(corOk(c, '#000000').slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => v / 255); };
 async function pngDe(a) { /* um post-it, texto, figura, traço ou elemento, como aparece na tela */
   const e = objeto(a), x1 = a.t === 'traco' ? parseFloat(e.style.left) : a.x, y1 = a.t === 'traco' ? parseFloat(e.style.top) : a.y, h = document.createElement('div'); h.style.cssText = 'position:fixed;left:-30000px;top:0'; document.body.append(h); const q = document.createElement('div'); q.style.cssText = 'position:relative;overflow:visible'; q.append(e); h.append(q);
   const w = e.offsetWidth, l = e.offsetHeight, f = a.t === 'traco' ? 0 : 30 + (a.r0 ? (Math.hypot(w, l) - Math.min(w, l)) / 2 : 0); q.style.width = w + 2 * f + 'px'; q.style.height = l + 2 * f + 'px'; e.style.left = e.style.top = f + 'px';
-  try { const c = await pinta(q, Math.min(4, Math.sqrt(16e6 / ((w + 2 * f) * (l + 2 * f)))), true), b = await new Promise(r => c.toBlob(r, 'image/png')); return { x: x1 - f, y: y1 - f, w: w + 2 * f, h: l + 2 * f, png: new Uint8Array(await b.arrayBuffer()) }; } finally { h.remove(); }
+  try { const c = await pinta(q, Math.min(4, Math.sqrt(16e6 / ((w + 2 * f) * (l + 2 * f)))), true); return { x: x1 - f, y: y1 - f, w: w + 2 * f, h: l + 2 * f, c }; } finally { h.remove(); }
+}
+/* cor e transparência separadas; a cor avança um ponto sobre o vazio, senão alguns leitores mostram um fio escuro na borda */
+function imagemPdf(D, c) {
+  const w = c.width, h = c.height, p = c.getContext('2d').getImageData(0, 0, w, h).data, cor = new Uint8Array(w * h * 3), alfa = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) { alfa[i] = p[i * 4 + 3]; let j = i; if (p[i * 4 + 3] < 200) { const x = i % w; let m = p[i * 4 + 3]; for (const dy of [-w, 0, w]) for (const dx of [-1, 0, 1]) { if (x + dx < 0 || x + dx >= w) continue; const k = i + dy + dx; if (k >= 0 && k < w * h && p[k * 4 + 3] > m) { m = p[k * 4 + 3]; j = k; } } } for (let k = 0; k < 3; k++) cor[i * 3 + k] = p[j * 4 + 3] ? p[j * 4 + k] : 255; }
+  const o = { Type: 'XObject', Subtype: 'Image', Width: w, Height: h, BitsPerComponent: 8 }, s = D.context.register(D.context.flateStream(alfa, { ...o, ColorSpace: 'DeviceGray' })); return D.context.register(D.context.flateStream(cor, { ...o, ColorSpace: 'DeviceRGB', SMask: s }));
 }
 async function pdfMarcado(anda) {
   await lib('pdf'); const L = PDFLib, dc = A.doc, its = [...A.m.values()].filter(a => a.t !== 'salvo'); let D, fonte;
@@ -144,11 +152,13 @@ async function pdfMarcado(anda) {
     /* fecha o que o arquivo deixou aberto antes de desenhar por cima */
     if (dc.tipo === 'pdf') { const q1 = D.context.register(D.context.contentStream([L.pushGraphicsState()])), q2 = D.context.register(D.context.contentStream([L.popGraphicsState()])); g.node.wrapContentStreams(q1, q2); }
     const op = g.pushOperators.bind(g), mult = g.node.newExtGState('Mult', D.context.obj({ Type: 'ExtGState', BM: 'Multiply' })); op(L.pushGraphicsState(), L.concatTransformationMatrix(...inv));
-    const esc = await folhaEscura(p); op(L.pushGraphicsState(), L.setGraphicsState(esc ? g.node.newExtGState('Claro', D.context.obj({ Type: 'ExtGState', ca: .38, CA: 1 })) : mult)); for (const t of l) if (t.r) { const [r1, g1, b1] = rgbDe(t.cor); if (t.t === 'marca') { op(L.setFillingRgbColor(r1, g1, b1)); for (const q of t.r) op(L.rectangle(q[0] - 1, q[1] - .5, q[2] + 2, q[3] + 1), L.fill()); } else { op(L.setStrokingRgbColor(r1, g1, b1), L.setLineWidth(t.esp)); for (const q of t.r) { const y = t.t === 'sub' ? q[1] + q[3] + .4 + t.esp / 2 : q[1] + q[3] * .56; op(L.moveTo(q[0], y), L.lineTo(q[0] + q[2], y), L.stroke()); } } } op(L.popGraphicsState());
-    for (const t of l.filter(t => !t.r && t.t !== 'nota').sort((u, v) => (u.o || 0) - (v.o || 0))) { const q = await pngDe(t), im = await D.embedPng(q.png), n = g.node.newXObject('Obj', im.ref); op(L.pushGraphicsState(), L.concatTransformationMatrix(q.w, 0, 0, -q.h, q.x, q.y + q.h), L.drawObject(n), L.popGraphicsState()); }
+    const esc = await folhaEscura(p); op(L.pushGraphicsState());
+    if (esc && l.some(t => t.t === 'marca')) for (const [BM, k] of [['Saturation', .5], ['Difference', 1], ['ColorDodge', .15]]) { op(L.setGraphicsState(g.node.newExtGState(BM, D.context.obj({ Type: 'ExtGState', BM }))), L.setFillingRgbColor(k, k, k)); for (const t of l) if (t.t === 'marca') for (const q of t.r) op(L.rectangle(q[0] - 1, q[1] - .5, q[2] + 2, q[3] + 1)); op(L.fill()); }
+    const nor = esc && g.node.newExtGState('Nor', D.context.obj({ Type: 'ExtGState', BM: 'Normal' })); op(L.setGraphicsState(mult)); for (const t of l) if (t.r) { const [r1, g1, b1] = rgbDe(t.cor); if (t.t === 'marca') { op(L.setFillingRgbColor(r1, g1, b1)); for (const q of t.r) op(L.rectangle(q[0] - 1, q[1] - .5, q[2] + 2, q[3] + 1), L.fill()); } else { if (esc) op(L.setGraphicsState(nor)); op(L.setStrokingRgbColor(r1, g1, b1), L.setLineWidth(t.esp)); for (const q of t.r) { const y = t.t === 'sub' ? q[1] + q[3] + .4 + t.esp / 2 : q[1] + q[3] * .56; op(L.moveTo(q[0], y), L.lineTo(q[0] + q[2], y), L.stroke()); } if (esc) op(L.setGraphicsState(mult)); } } op(L.popGraphicsState());
+    for (const t of l.filter(t => !t.r && t.t !== 'nota').sort((u, v) => (u.o || 0) - (v.o || 0))) { const q = await pngDe(t), im = { ref: imagemPdf(D, q.c) }, n = g.node.newXObject('Obj', im.ref); op(L.pushGraphicsState(), L.concatTransformationMatrix(q.w, 0, 0, -q.h, q.x, q.y + q.h), L.drawObject(n), L.popGraphicsState()); }
     op(L.popGraphicsState());
     /* comentários entram como comentários de verdade: qualquer leitor abre título e texto */
-    for (const t of l.filter(t => t.t === 'nota')) { const u = (x, y) => [inv[0] * x + inv[2] * y + inv[4], inv[1] * x + inv[3] * y + inv[5]], [xa, ya] = u(t.x, t.y), [xb, yb] = u(t.x + t.w, t.y + t.h), S = s => L.PDFHexString.fromText(s), q = await pngDe(t), im = await D.embedPng(q.png), ap = D.context.register(D.context.formXObject([L.pushGraphicsState(), L.concatTransformationMatrix(q.w, 0, 0, q.h, q.x - t.x, t.y + t.h - q.y - q.h), L.drawObject('Im'), L.popGraphicsState()], { BBox: [0, 0, t.w, t.h], Resources: { XObject: { Im: im.ref } } })); g.node.addAnnot(D.context.register(D.context.obj({ Type: 'Annot', Subtype: 'Text', Rect: [Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb)], Contents: S([t.titulo, t.html].filter(Boolean).join('\n\n') || 'Comentário'), T: S(t.titulo || 'Comentário'), Name: 'Comment', C: rgbDe(t.cor), F: 4, AP: { N: ap }, Open: false }))); }
+    for (const t of l.filter(t => t.t === 'nota')) { const u = (x, y) => [inv[0] * x + inv[2] * y + inv[4], inv[1] * x + inv[3] * y + inv[5]], [xa, ya] = u(t.x, t.y), [xb, yb] = u(t.x + t.w, t.y + t.h), S = s => L.PDFHexString.fromText(s), q = await pngDe(t), im = { ref: imagemPdf(D, q.c) }, ap = D.context.register(D.context.formXObject([L.pushGraphicsState(), L.concatTransformationMatrix(q.w, 0, 0, q.h, q.x - t.x, t.y + t.h - q.y - q.h), L.drawObject('Im'), L.popGraphicsState()], { BBox: [0, 0, t.w, t.h], Resources: { XObject: { Im: im.ref } } })); g.node.addAnnot(D.context.register(D.context.obj({ Type: 'Annot', Subtype: 'Text', Rect: [Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb)], Contents: S([t.titulo, t.html].filter(Boolean).join('\n\n') || 'Comentário'), T: S(t.titulo || 'Comentário'), Name: 'Comment', C: rgbDe(t.cor), F: 4, AP: { N: ap }, Open: false }))); }
     await quadro();
   }
   return new Blob([await D.save()], { type: 'application/pdf' });
