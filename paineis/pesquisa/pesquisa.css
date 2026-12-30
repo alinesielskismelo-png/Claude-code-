@@ -1913,7 +1913,7 @@ main:has(#view-pesquisa:not([hidden]) #pz[data-e="cg"]){background:#F7F0E9}
 .pz[data-e="us"] .cd.gal .gpa{position:relative;flex:none;height:var(--vtr);display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:0;padding:12px;border:0;border-radius:0;overflow:hidden}
 .pz[data-e="us"] .cd.gal .gpa:has(label.gvz,button.gvz){border:0;outline:1.5px dashed var(--cp);outline-offset:-14px}
 /* o quadro do PDF tem a proporção do A4: a página inteira ocupa o quadro todo, e a moldura fina em vinho escuro é do quadro */
-.pz[data-e="us"] .cd.gal{border:3px solid var(--esc)}
+.pz[data-e="us"] .cd.gal{border:3px solid var(--esc);background-image:linear-gradient(var(--fx),var(--fx))!important;background-size:100% 40px!important;background-repeat:no-repeat!important}.pz[data-e="us"] .cd.gal>.pzcb:first-child{border-radius:0}
 /* os dois quadros dividem a linha por igual; a folha usa a largura toda do seu, e as Memórias acompanham a altura */
 @media (min-width:821px){.pz[data-e="us"] .g2:has(>.gal .vit){grid-template-columns:min(50% - 10px,(100dvh + 66px)*210/297 + 6px) minmax(0,1fr)}.pz[data-e="us"] .cd.gal{display:grid;grid-template-rows:auto minmax(0,1fr)}.pz[data-e="us"] .cd.gal>.gvi{position:relative}.pz[data-e="us"] .cd.gal .gpa.vit{height:auto;aspect-ratio:210/297}.pz[data-e="us"] .cd.gal .gpa:not(.vit){position:absolute;inset:0;height:auto}}
 .pz[data-e="us"] .gal .vit:has(.gfo){padding:0;background:#FDF9F0}
