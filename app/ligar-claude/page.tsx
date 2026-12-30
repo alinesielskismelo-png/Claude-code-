@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Bus
             <dl className="lc-lista">
               <div>
                 <dt>Vai poder ler</dt>
-                <dd>Fontes, trechos e citações, rascunhos, prazos e tarefas da IC, do Congresso e da FDRP/USP.</dd>
+                <dd>Fontes, trechos e citações, rascunhos, prazos e tarefas da IC, do XII CCTI e da FDRP/USP.</dd>
               </div>
               <div>
                 <dt>Não vai poder</dt>

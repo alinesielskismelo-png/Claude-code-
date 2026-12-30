@@ -12,7 +12,7 @@ Cada espaço usa as cores da sua instituição ou evento (IC: PUC Goiás; Congre
 ## Agenda na Pesquisa (v6)
 
 - `pesquisa.js` e `pesquisa.css` são a fonte: editar aqui e montar com `build.py`.
-- Tudo o que tem data mora no Google Agenda. A pesquisa e o tipo ficam na descrição do compromisso: `Pesquisa: FDRP/USP · tarefa (ref)`.
+- Tudo o que tem data mora no Google Agenda. A pesquisa e o tipo ficam na descrição do compromisso: `Pesquisa: FDRP/USP · tarefa (ref)`. O nome antigo "Congresso" continua sendo lido como XII CCTI.
 - O site só cria e apaga compromissos; editar é criar o novo e apagar o antigo. Regras em "Contrato com o site".
 - Cores na agenda do Início: IC `#0098DA`, Congresso `#F16A8D`, FDRP/USP `#A5292D` (`CORA`).
 - v74 também mudou `itensHoje()` no bloco INICIO do Painel: pula o aviso `.empty` e completa o quadro Hoje com o que está em `#mwBody`/`#foBody`, porque `#dayList` segue a aba aberta do calendário.

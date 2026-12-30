@@ -92,7 +92,7 @@ const testes: [string, () => Promise<void> | void][] = [
   }],
   ["erros dizem o que fazer", async () => {
     for (const [n, a, re] of [
-      ["pesquisa_ver_fonte", { fonte_id: "nada" }, /pesquisa_buscar_fontes/], ["pesquisa_ler_rascunho", { parte_id: "p99" }, /p1 \(Congresso/],
+      ["pesquisa_ver_fonte", { fonte_id: "nada" }, /pesquisa_buscar_fontes/], ["pesquisa_ler_rascunho", { parte_id: "p99" }, /p1 \(XII CCTI/],
       ["pesquisa_ler_rascunho", { parte_id: "p1", inicio: 50 }, /inicio menor/], ["pesquisa_buscar_fontes", { area: "tcc" }, /area/], ["pesquisa_buscar_fontes", { apagar: true }, /apagar/],
     ] as const) { const r = await chama(n, a); assert.ok(r.erro, `${n} deveria recusar`); assert.match(r.texto, re); }
   }],

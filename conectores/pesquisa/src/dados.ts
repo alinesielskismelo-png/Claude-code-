@@ -8,7 +8,7 @@ import * as z from "zod/v4";
 
 export const AREAS = ["ic", "congresso", "fdrp"] as const;
 export type Area = (typeof AREAS)[number];
-export const NOME_AREA: Record<Area, string> = { ic: "Iniciação Científica", congresso: "Congresso", fdrp: "FDRP/USP" };
+export const NOME_AREA: Record<Area, string> = { ic: "Iniciação Científica", congresso: "XII CCTI", fdrp: "FDRP/USP" };
 export const LEITURA = ["quero_ler", "lendo", "lida", "citada"] as const;
 export const DECISAO = ["a_decidir", "vou_usar", "talvez", "nao_vou_usar"] as const;
 export const SITUACAO_PARTE = ["a_escrever", "escrevendo", "com_a_orientadora", "pronta"] as const;
