@@ -57,7 +57,7 @@ function sala() {
   s.innerHTML = h; s.dataset.v = q ? 'busca' : v; capas(s); fila1();
 }
 const _capa = new Map();
-function capas(r) { $$('[data-capa]', r).forEach(async e => { const id = e.dataset.capa; if (!_capa.has(id)) { const c = await Guarda.leMelhor('capa-' + id); if (c && /^data:image\/jpeg;base64,[\w+/=]+$/.test(c.v)) _capa.set(id, c.v); } const v = _capa.get(id); if (!v || e.firstChild) return; const im = new Image(); im.onload = () => e.classList.toggle('dei', im.naturalHeight < im.naturalWidth * 1.15); im.src = v; im.alt = ''; im.draggable = false; e.append(im); }); }
+function capas(r) { $$('[data-capa]', r).forEach(async e => { const id = e.dataset.capa; if (!_capa.has(id)) { const c = await Guarda.leMelhor('capa-' + id); if (c && /^data:image\/jpeg;base64,[\w+/=]+$/.test(c.v)) _capa.set(id, c.v); } const v = _capa.get(id); if (!v || e.firstChild) return; const im = new Image(); im.onload = () => e.classList.toggle('dei', Math.abs(im.naturalHeight / im.naturalWidth - 297 / 210) > .03); im.src = v; im.alt = ''; im.draggable = false; e.append(im); }); }
 async function casa() { fechaLado(); focoTela(0); guardaPos(); await grava(); ++A.vez; fechaDoc(); document.body.dataset.tela = 'casa'; $('#abrindo').hidden = true; sala(); }
 /* setas dos recentes: andam uma tela por vez e somem quando tudo cabe */
 function fila1() { const f = $('.fila'); if (!f) return; const p = () => { const m = f.scrollWidth - f.clientWidth, [a, b] = $$('[data-anda]'); if (!a) return; a.parentNode.hidden = m < 4; a.disabled = f.scrollLeft < 4; b.disabled = f.scrollLeft > m - 4; }; f.onscroll = p; new ResizeObserver(p).observe(f); p(); }
