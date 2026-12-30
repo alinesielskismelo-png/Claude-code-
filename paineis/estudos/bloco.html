@@ -73,6 +73,8 @@ button.x-in{text-align:left}.ce{outline:none;white-space:pre-wrap;overflow-wrap:
 .k-r.f .ac2 .ib:first-child{background:none;padding:0;position:relative;color:#FFF9F1}.k-r.f .ac2 .ib:first-child:before{content:"";position:absolute;width:28px;height:28px;border-radius:9px;background:#1E8A6A;left:50%;top:50%;transform:translate(-50%,-50%)}.k-r.f .ac2 .ib:first-child svg{position:relative}
 @container es (max-width:820px) and (min-width:641px){.y-fi{flex-wrap:wrap}.eb{white-space:nowrap}.hd{gap:10px}}
 
+@container es (max-width:928px) and (min-width:641px){.k-dia header{padding:14px 14px 14px 16px!important}.k-dia h2{font-size:20px!important}.k-dia header .bt{padding:0 10px!important;gap:5px}}
+
 </script>
 <style>
 </style>
@@ -152,7 +154,7 @@ const linhaX=(t,c,cl='')=>`<div class="z-ln ${cl}" role="status"><i>${ic('trash'
 const falha=(k,id)=>{const e=ERR[k+'/'+id];return e?`<button type="button" class="n-er"${at('denovo',k+'/'+id)}>${ic('alert')}<span>Não guardou</span><b>Tentar de novo</b></button>`:''};
 
 const mat=id=>DB.mat.find(m=>m.id==id),nome=(id,r)=>{const m=mat(id);return m?m.nome:r&&r.matNome||'Disciplina excluída'},cor=id=>pal((mat(id)||{}).cor);
-const curto=n=>String(n).replace(/^Direito (?=\S)/,''),nc=(id,r)=>esc(curto(nome(id,r)));
+const curto=n=>String(n).replace(/^Direito (?=[A-ZÀ-Ý])/,''),nc=(id,r)=>esc(curto(nome(id,r)));
 const tiposDe=m=>{const t=(m&&m.tipos||[]).filter(k=>T[k]);return t.length?t:[m&&m.cat=='pes'?'pes':'fac']},tipoI=o=>T[o.tipo]?o.tipo:tiposDe(mat(o.mat))[0];
 const mats=()=>DB.mat.filter(m=>!m.arq).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),vivo=o=>{const m=mat(o.mat);return m&&!m.arq};
 const dot=id=>`<i class="d" style="background:${cor(id).c}"></i>`,tl=(id,k)=>`<i class="x-pl" style="background:${cor(id).c};color:${cor(id).i}">${ic(T[k][1])}</i>`;
@@ -312,7 +314,7 @@ function resumo(A,a,b){const h=hoje(),p=st.hper,C=[];const col=(l,x,y,on)=>{cons
  else if(p=='m'){let x=a;while(x<=b){let y=soma(seg_(x),6);if(y>b)y=b;col(x==y?''+ +x.slice(8):+x.slice(8)+' a '+ +y.slice(8),x,y,h>=x&&h<=y);x=soma(y,1)}}
  else for(let i=0;i<12;i++){const m=a.slice(0,5)+p2(i+1);col(MS[i],m+'-01',m+'-31',h.slice(0,7)==m)}
  const so={};C.forEach(c=>{for(const k in c[1])so[k]=(so[k]||0)+c[1][k]});const S_=Object.entries(so).filter(x=>x[1]>=.5).sort((x,y)=>y[1]-x[1]),T0=S_.reduce((x,y)=>x+y[1],0),or=S_.map(x=>x[0]);
- const tot=c=>Object.values(c[1]).reduce((x,y)=>x+y,0),mx=Math.max(...C.map(tot),30),ps=[30,60,120,240,300,600,1200,2400].find(x=>mx/x<=3.3)||4800,n=Math.max(1,Math.ceil(mx*1.04/ps)),top=n*ps,yr=p=='a',g=k=>`linear-gradient(${cor(k).g})`;
+ const tot=c=>Object.values(c[1]).reduce((x,y)=>x+y,0),mx=Math.max(...C.map(tot),30),ps=[60,120,240,300,600,1200,2400].find(x=>mx/x<=3.3)||4800,n=Math.max(1,Math.ceil(mx*1.04/ps)),top=n*ps,yr=p=='a',g=k=>`linear-gradient(${cor(k).g})`;
  const NM=k=>nc(k,DB.reg.find(r=>r.mat==k)),R=56,Q=2*Math.PI*R,gp=S_.length>1?15:0;let ac=0;const ar=S_.map(x=>{const l=x[1]/T0*Q,s=`<circle cx="75" cy="75" r="${R}" fill="none" stroke="${cor(x[0]).c}" stroke-width="13" stroke-linecap="${gp?'round':'butt'}" stroke-dasharray="${Math.max(l-gp,.5).toFixed(1)} ${Q.toFixed(1)}" stroke-dashoffset="${(-ac-gp/2).toFixed(1)}" transform="rotate(-90 75 75)"/>`;ac+=l;return s}).join('');
  const cur=l=>mob()?(yr?l[0]:p=='s'&&l!='Hoje'?l.slice(0,3):l):l;
  const gr=p=='m'?`<div class="q-m">${C.map(c=>{const t=tot(c);return `<div class="${c[2]?'on':''}"><span>${c[0]}</span><i class="${t?'':'vz'}">${t?`<u style="width:${(t/mx*100).toFixed(1)}%">${or.filter(k=>c[1][k]).map(k=>`<s title="${NM(k)}" style="flex:${c[1][k]} 1 0;background:${g(k)}"></s>`).join('')}</u>`:''}</i><b class="t">${t?hm(t):''}</b></div>`}).join('')}</div>`

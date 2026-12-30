@@ -72,7 +72,7 @@ const linhaX=(t,c,cl='')=>`<div class="z-ln ${cl}" role="status"><i>${ic('trash'
 const falha=(k,id)=>{const e=ERR[k+'/'+id];return e?`<button type="button" class="n-er"${at('denovo',k+'/'+id)}>${ic('alert')}<span>Não guardou</span><b>Tentar de novo</b></button>`:''};
 
 const mat=id=>DB.mat.find(m=>m.id==id),nome=(id,r)=>{const m=mat(id);return m?m.nome:r&&r.matNome||'Disciplina excluída'},cor=id=>pal((mat(id)||{}).cor);
-const curto=n=>String(n).replace(/^Direito (?=\S)/,''),nc=(id,r)=>esc(curto(nome(id,r)));
+const curto=n=>String(n).replace(/^Direito (?=[A-ZÀ-Ý])/,''),nc=(id,r)=>esc(curto(nome(id,r)));
 const tiposDe=m=>{const t=(m&&m.tipos||[]).filter(k=>T[k]);return t.length?t:[m&&m.cat=='pes'?'pes':'fac']},tipoI=o=>T[o.tipo]?o.tipo:tiposDe(mat(o.mat))[0];
 const mats=()=>DB.mat.filter(m=>!m.arq).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),vivo=o=>{const m=mat(o.mat);return m&&!m.arq};
 const dot=id=>`<i class="d" style="background:${cor(id).c}"></i>`,tl=(id,k)=>`<i class="x-pl" style="background:${cor(id).c};color:${cor(id).i}">${ic(T[k][1])}</i>`;

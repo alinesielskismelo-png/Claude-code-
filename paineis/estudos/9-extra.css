@@ -78,3 +78,5 @@ button.x-in{text-align:left}.ce{outline:none;white-space:pre-wrap;overflow-wrap:
 .x-md>.x-fm{grid-auto-rows:max-content}.x-as span{white-space:normal!important}
 .k-r.f .ac2 .ib:first-child{background:none;padding:0;position:relative;color:#FFF9F1}.k-r.f .ac2 .ib:first-child:before{content:"";position:absolute;width:28px;height:28px;border-radius:9px;background:#1E8A6A;left:50%;top:50%;transform:translate(-50%,-50%)}.k-r.f .ac2 .ib:first-child svg{position:relative}
 @container es (max-width:820px) and (min-width:641px){.y-fi{flex-wrap:wrap}.eb{white-space:nowrap}.hd{gap:10px}}
+
+@container es (max-width:928px) and (min-width:641px){.k-dia header{padding:14px 14px 14px 16px!important}.k-dia h2{font-size:20px!important}.k-dia header .bt{padding:0 10px!important;gap:5px}}
