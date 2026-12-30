@@ -97,6 +97,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 
 /* mesa e folhas */
 #mesa{flex:1;position:relative;overflow:auto;background:var(--mesa);scrollbar-color:#6675A8 transparent;outline:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#mesa:focus-visible{outline:3px solid #FFC6DC;outline-offset:-3px}
 #rolo{position:relative;min-width:100%}
 .folha{position:absolute;left:0;top:0;background:#fff;box-shadow:0 4px 22px rgba(6,11,30,.42);isolation:isolate}
 .folha:not(.pronta) .tela:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(#EEF0F7,#EEF0F7) 10% 8%/46% 14px no-repeat,repeating-linear-gradient(transparent 0 22px,#F3F4FA 22px 32px) 50% 90px/80% 72% no-repeat}
@@ -286,11 +287,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 </header>
 <div id="barra" class="so-ler">
   <div id="ferr" role="toolbar" aria-label="Ferramentas"></div>
-  <div class="lado"><button id="bvolta" class="fb" data-ic="volta" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" data-ic="refaz" disabled><span>Refazer</span></button><button id="bdir" class="fb" data-ic="painelD"><span>Opções</span></button></div>
+  <div class="lado"><button id="bvolta" class="fb" aria-label="Desfazer" data-ic="volta" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" aria-label="Refazer" data-ic="refaz" disabled><span>Refazer</span></button><button id="bdir" class="fb" aria-label="Opções" data-ic="painelD"><span>Opções</span></button></div>
 </div>
 <main id="ler" class="so-ler">
   <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag" data-ic="paginas"><span>Páginas</span></button><button role="tab" data-esq="sum" data-ic="sumario"><span>Sumário</span></button><button role="tab" data-esq="mar" data-ic="estrela"><span>Salvos</span></button></div><div id="esqc"></div></aside>
-  <div id="mesa" tabindex="-1"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div>
+  <div id="mesa" tabindex="0" aria-label="Páginas do documento" role="region"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div>
   <aside id="dir"><header><h2 id="dirt"></h2><span id="sit" data-s="ok" role="alert"><i></i><span></span></span><button class="ci" data-dirfecha data-ic="x" data-t="18" aria-label="Fechar opções"></button></header><div id="dirc"></div></aside>
 </main>
 <main id="casa">
@@ -1062,7 +1063,7 @@ function ceu() {
 /* AS PDF · barra de ferramentas, painel da direita, atalhos e partida */
 const FERR = [['mao', 'Selecionar'], ['marca', 'Destacar'], ['sub', 'Sublinhar'], ['risca', 'Riscar'], ['texto', 'Texto'], ['traco', 'Traço'], ['fig', 'Figuras'], ['adesivo', 'Adesivos'], ['nota', 'Comentar']];
 function barra() {
-  $('#ferr').innerHTML = FERR.map(([k, n]) => `<button class="fb" data-f="${k}" aria-pressed="${A.ferr === k}">${ic(k, 23)}<span>${n}</span></button>` + (k === 'marca' ? `<div class="quatro" role="group" aria-label="Suas 4 cores de destaque">${A.pref.cores.map((c, i) => `<button data-cor4="${i}" class="${A.ferr === 'marca' && A.pref.iCor === i ? 'on' : ''}" style="--c:${corOk(c, '#fff')}" title="Cor ${i + 1}" aria-label="Destacar com a cor ${i + 1}"></button>`).join('')}</div>` : '')).join('');
+  $('#ferr').innerHTML = FERR.map(([k, n]) => `<button class="fb" data-f="${k}" aria-label="${n}" aria-pressed="${A.ferr === k}">${ic(k, 23)}<span>${n}</span></button>` + (k === 'marca' ? `<div class="quatro" role="group" aria-label="Suas 4 cores de destaque">${A.pref.cores.map((c, i) => `<button data-cor4="${i}" class="${A.ferr === 'marca' && A.pref.iCor === i ? 'on' : ''}" style="--c:${corOk(c, '#fff')}" title="Cor ${i + 1}" aria-label="Destacar com a cor ${i + 1}"></button>`).join('')}</div>` : '')).join('');
 }
 function ferramenta(f, calma) { A.ferr = f; document.body.dataset.f = f; if (!calma) { sairEdicao(); fechaNota(); if (A.sel) { A.sel = null; poeSel(); } } mini(null); if (f !== 'mao') getSelection().removeAllRanges(); aberto = null; barra(); direita(); if (celular() && !calma) document.body.classList.toggle('gaveta', f === 'fig' || f === 'adesivo'); }
 

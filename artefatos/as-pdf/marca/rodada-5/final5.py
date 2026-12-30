@@ -5,9 +5,9 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.boundsPen import BoundsPen
 CR='#FBF6EE';NV='#1E2B4D';BEGE='#EEE6DB';BG='#F7F2EB'
-FU=('#6E3B73','#3F1F45')
-ESC=(('#FFC6DC','#F48CB6'),('#FFEDF3','#FBCBDD'),('#E65C95','#C73676'))
-CLA=(('#F79ABF','#E3649A'),('#A77CC2','#6A3B70'),('#8E2C66','#4F1B45'))
+FU=('#5B2F5E','#3F1F45')
+ESC=(('#FFC6DC','#FAA6C8'),('#FFEDF3','#FBCBDD'),('#F27BAC','#E04E8C'))
+CLA=(('#D9568F','#C43C78'),('#8F5FAE','#5B2F5E'),('#6B1F50','#3A1234'))
 def fol(W,L,r,lado):
     R=W/2; a=f"M{-R} 0V{-(L-R)}A{R} {R} 0 0 1 {R} {-(L-R)}V0"
     return (f"M{-R} 0V{-(L-R)}A{R} {R} 0 0 1 {R} {-(L-R)}V{-r}Q{R} 0 {R-r} 0Z" if lado<0 else f"M{-R} {-r}V{-(L-R)}A{R} {R} 0 0 1 {R} {-(L-R)}V0H{-R+r}Q{-R} 0 {-R} {-r}Z")

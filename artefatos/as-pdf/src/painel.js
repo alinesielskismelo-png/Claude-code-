@@ -1,7 +1,7 @@
 /* AS PDF · barra de ferramentas, painel da direita, atalhos e partida */
 const FERR = [['mao', 'Selecionar'], ['marca', 'Destacar'], ['sub', 'Sublinhar'], ['risca', 'Riscar'], ['texto', 'Texto'], ['traco', 'Traço'], ['fig', 'Figuras'], ['adesivo', 'Adesivos'], ['nota', 'Comentar']];
 function barra() {
-  $('#ferr').innerHTML = FERR.map(([k, n]) => `<button class="fb" data-f="${k}" aria-pressed="${A.ferr === k}">${ic(k, 23)}<span>${n}</span></button>` + (k === 'marca' ? `<div class="quatro" role="group" aria-label="Suas 4 cores de destaque">${A.pref.cores.map((c, i) => `<button data-cor4="${i}" class="${A.ferr === 'marca' && A.pref.iCor === i ? 'on' : ''}" style="--c:${corOk(c, '#fff')}" title="Cor ${i + 1}" aria-label="Destacar com a cor ${i + 1}"></button>`).join('')}</div>` : '')).join('');
+  $('#ferr').innerHTML = FERR.map(([k, n]) => `<button class="fb" data-f="${k}" aria-label="${n}" aria-pressed="${A.ferr === k}">${ic(k, 23)}<span>${n}</span></button>` + (k === 'marca' ? `<div class="quatro" role="group" aria-label="Suas 4 cores de destaque">${A.pref.cores.map((c, i) => `<button data-cor4="${i}" class="${A.ferr === 'marca' && A.pref.iCor === i ? 'on' : ''}" style="--c:${corOk(c, '#fff')}" title="Cor ${i + 1}" aria-label="Destacar com a cor ${i + 1}"></button>`).join('')}</div>` : '')).join('');
 }
 function ferramenta(f, calma) { A.ferr = f; document.body.dataset.f = f; if (!calma) { sairEdicao(); fechaNota(); if (A.sel) { A.sel = null; poeSel(); } } mini(null); if (f !== 'mao') getSelection().removeAllRanges(); aberto = null; barra(); direita(); if (celular() && !calma) document.body.classList.toggle('gaveta', f === 'fig' || f === 'adesivo'); }
 

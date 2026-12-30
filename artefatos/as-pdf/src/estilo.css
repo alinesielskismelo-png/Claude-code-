@@ -88,6 +88,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 
 /* mesa e folhas */
 #mesa{flex:1;position:relative;overflow:auto;background:var(--mesa);scrollbar-color:#6675A8 transparent;outline:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#mesa:focus-visible{outline:3px solid #FFC6DC;outline-offset:-3px}
 #rolo{position:relative;min-width:100%}
 .folha{position:absolute;left:0;top:0;background:#fff;box-shadow:0 4px 22px rgba(6,11,30,.42);isolation:isolate}
 .folha:not(.pronta) .tela:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(#EEF0F7,#EEF0F7) 10% 8%/46% 14px no-repeat,repeating-linear-gradient(transparent 0 22px,#F3F4FA 22px 32px) 50% 90px/80% 72% no-repeat}
