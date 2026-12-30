@@ -3562,6 +3562,9 @@
 .wx .tg-ro article>header>.wx-bt.wx-q{width:40px;height:40px}
 }
 
+/* o botão de fechar o painel do leitor cabia cortado na tela da Aline (1093) */
+.tl-s.tl-s.tl-s .tl-ab [role=tab]{padding:0 4px!important}.tl-s.tl-s.tl-s .tl-ab [aria-selected="true"]{padding:0 7px!important}.tl-s.tl-s.tl-s .tl-ab .tl-b{margin-right:-4px}
+
 /* leitor */
 html.tl-on{overflow:hidden}
 .tl{position:fixed;inset:0;z-index:9000;background:#EFE6E0;color:#22080F;font:500 15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template:62px 66px 46px minmax(0,1fr)/minmax(0,1fr) 0;outline:0}

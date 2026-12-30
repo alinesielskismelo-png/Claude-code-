@@ -51,6 +51,7 @@ def forte(c): # regras do TCC vencem a base
         return o
     return f(a)+l
 tudo=re.sub(r'\.pz-toast','.tz-toast',base+forte(r('tcc.css')));tudo=re.sub(r'\.pz(?![\w-])','.tz',tudo)
+tudo=re.sub(r'\.tl(?![\w-])','.tl-r0',re.sub(r'(?<![\w-])\.qm(?![\w-])','.tl-qm',tudo)) # o leitor abre fora do .tz: nome só dele, para não pegar a linha dos meses da Fototeca
 tudo=tudo.replace('#D6246E66','#B3324A80').replace("stroke='%231E2B4D'","stroke='%235A1026'").replace('background:#1E2B4D;color:#FFFDF5;font:600','background:#2A0813;color:#FFFDF5;font:600')
 assert '</' not in tudo
 p=[r(f) for f in('arte.js','tcc-dados.js','mapa-dados.js','artefato-dados.js','uni-dados.js','acv-dados.js','pv-dados.js','ev-dados.js','cita.js','wx.js','tcc.js','logos.js','artefato.js','word.js','importa.js','baixar.js','leitor.js','acervo.js','evernote.js','agenda.js','pagina.js','jus.js')]
