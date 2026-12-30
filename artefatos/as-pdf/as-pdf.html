@@ -317,9 +317,9 @@ body[data-tela=casa] #cima{display:none}
 [data-v=lixo] .arqs:not(.lista) .pe{flex-wrap:wrap}[data-v=lixo] .arqs:not(.lista) small{flex-basis:100%;margin-top:2px}[data-v=lixo] .arqs:not(.lista) .ci:first-of-type{margin-left:-6px}[data-v=lixo] .cp img{filter:saturate(.3)}
 
 /* lista */
-.arqs.lista{--lcol:36px minmax(160px,1fr) minmax(0,240px) minmax(0,150px) 92px 176px;display:block;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--bor)}
-.cols{display:grid;grid-template-columns:var(--lcol);gap:14px;align-items:center;height:38px;padding:0 10px 0 14px;font-size:14px;font-weight:600;color:var(--sub);border-bottom:1px solid var(--bor)}.cols :first-child{grid-column:1/3}
-.lista .arq{grid-template:"c n t o k p" 56px/var(--lcol);gap:14px;align-items:center;padding:0 10px 0 14px;transition:background .1s}.lista .arq+.arq{border-top:1px solid var(--bor)}.lista .arq:last-child{border-radius:0 0 12px 12px}.lista .arq:hover{background:var(--nv1)}
+.arqs.lista{--lcol:36px minmax(160px,1fr) minmax(0,240px) minmax(0,150px) 92px 176px;display:block;border-radius:12px;background:#F6EBC6;box-shadow:0 0 0 1px #D9C993}
+.cols{display:grid;grid-template-columns:var(--lcol);gap:14px;align-items:center;height:38px;padding:0 10px 0 14px;font-size:14px;font-weight:600;color:var(--txt);background:#ECDDAE;border-radius:12px 12px 0 0;border-bottom:1px solid #D9C993}.cols :first-child{grid-column:1/3}
+.lista .arq{grid-template:"c n t o k p" 56px/var(--lcol);gap:14px;align-items:center;padding:0 10px 0 14px;transition:background .1s}.lista .arq+.arq{border-top:1px solid #DFD09D}.lista .arq:last-child{border-radius:0 0 12px 12px}.lista .arq:hover{background:#F0E2B4}
 .lista .cp{grid-area:c;width:32px;height:42px;aspect-ratio:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(23,34,74,.22)!important}.lista .cp .dei{padding:2px}.lista .cp .dei img{border-radius:1px;box-shadow:none}
 .lista b{grid-area:n;margin:0}.lista .tgl{grid-area:t}.arqs.lista.sp{--lcol:36px minmax(160px,1fr) minmax(0,260px) 92px 176px}.lista.sp .arq{grid-template-areas:"c n t k p"}.sp .ond,.sp .cols :nth-child(3){display:none!important}
 .lista .ond{grid-area:o;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--txt)}.ond svg{flex:none}.ond span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
