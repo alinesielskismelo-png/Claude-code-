@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teste</title><style>*{box-sizing:border-box}body{margin:0;background:#FBF7EA;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:15px;color:#2A2F4F}button{background:red;border-radius:0}h1{color:lime}.app{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:100vh}nav{background:#16215E;color:#fff}nav a{color:#fff;display:block;padding:10px}nav svg{width:18px}@media(max-width:900px){.app{display:block}nav{display:none}}</style>
+<script>
+/* banco de mentira: mesma forma do site (snapshots na hora de gravar) */
+(function(){const D=window.D=JSON.parse(sessionStorage.getItem('D')||'null')||window.name&&JSON.parse(window.name)||{};window.CAL=[];window.QUEBRA=0;const sub={};const salva=()=>sessionStorage.setItem('D',JSON.stringify(D));
+const emite=c=>{(sub[c]||[]).forEach(f=>f())};
+const doc=(c,id)=>({get:async()=>({exists:!!(D[c]||{})[id],data:()=>D[c][id]}),set:o=>{if(QUEBRA)return Promise.reject(new Error('rede'));(D[c]=D[c]||{})[id]=o;salva();emite(c);return Promise.resolve()},delete:()=>{if(QUEBRA)return Promise.reject(new Error('rede'));delete (D[c]||{})[id];salva();emite(c);return Promise.resolve()},onSnapshot:f=>{const g=()=>f({exists:!!(D[c]||{})[id],id,data:()=>(D[c]||{})[id]});(sub[c]=sub[c]||[]).push(g);setTimeout(g,0)}});
+const db={doc:p=>doc(...p.split('/')),collection:c=>({doc:id=>doc(c,id),onSnapshot:f=>{const g=()=>f({docs:Object.entries(D[c]||{}).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});(sub[c]=sub[c]||[]).push(g);setTimeout(g,0)}})};
+window.claude={use:async k=>k=='db'?db:{callTool:async(s,t,a)=>{CAL.push([t,a]);if(t=='list_calendars')return{payload:{calendars:[{id:'fac',summary:'Faculdade',accessRole:'owner'}]}};if(QUEBRA)throw new Error('x');return{payload:{id:'ev'+CAL.length}}}}}})();
+</script></head><body><div class="app"><nav id="nav"><a href="#faculdade" data-page="faculdade">Faculdade</a></nav><main></main></div><script>var PAGES={},VIEWS={};</script>
+<!--BLOCO-->
+</body></html>

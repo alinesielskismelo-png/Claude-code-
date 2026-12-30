@@ -67,7 +67,7 @@ const Store={db:null,modo:'?',
 /* excluir na hora, com Desfazer na própria linha por 12 s; o compromisso na agenda só sai quando o prazo passa */
 function exclui(k,id,fim){const o=DB[k].find(x=>x.id==id);if(!o)return;MORTO[k+'/'+id]={k,o,fim,i:DB[k].indexOf(o)};Store.del(k,id);const m=MORTO[k+'/'+id];m.t=setTimeout(()=>{if(MORTO[k+'/'+id]!==m)return;delete MORTO[k+'/'+id];if(fim)fim(o);logo()},12000);logo()}
 function desfaz(c){const m=MORTO[c];if(!m)return;clearTimeout(m.t);delete MORTO[c];if(m.volta)m.volta();else Store.put(m.k,m.o);tudo()}
-const L=k=>{const a=DB[k].slice();for(const c in MORTO){const m=MORTO[c];if(m.k==k&&!a.some(x=>x.id==m.o.id))a.splice(Math.min(m.i,a.length),0,Object.assign({},m.o,{_m:c}))}return a};
+const L=k=>{const a=DB[k].slice();for(const c in MORTO){const m=MORTO[c];if(m.k!=k)continue;const j=a.findIndex(x=>x.id==m.o.id);a.splice(j<0?Math.min(m.i||0,a.length):j,j<0?0:1,Object.assign({},m.o,{_m:c}))}return a};
 const linhaX=(t,c,cl='')=>`<div class="z-ln ${cl}" role="status"><i>${ic('trash')}</i><b>${t}</b><button type="button"${at('desfaz',c)} data-f="dz-${esc(c)}">${ic('undo')}Desfazer</button></div>`;
 const falha=(k,id)=>{const e=ERR[k+'/'+id];return e?`<button type="button" class="n-er"${at('denovo',k+'/'+id)}>${ic('alert')}<span>Não guardou</span><b>Tentar de novo</b></button>`:''};
 
