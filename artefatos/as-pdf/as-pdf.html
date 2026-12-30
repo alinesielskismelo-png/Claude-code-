@@ -10,7 +10,7 @@
 <style>:root{color-scheme:light;--mar:#1E2B4D;--mar2:#2B3C6B;--mag:#D6246E;--vin:#9E1F55;--tit:#17224A;--txt:#2A3052;--sub:#4D5475;--fundo:#FBF7EA;--card:#FFFDF5;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#C3CAE0;--bor:#EFE6D2;--rosa:#FCE3EC;--err:#B3261E;--ok:#1E7F62;--mesa:#1E2B4D;--hov:#DDE1F0;--sel:#5B2F5E;--sel2:#F0E4F0;--barra:#FFFDF5;--campo:#8B8799}
 /* leitor: topo e fundo marinho, barra e painéis em bege claro, um só tom fechado para o que está selecionado */
 body[data-tela=ler]{--card:#F7F2EB;--barra:#EEE6DB;--bor:#DED5C8;--nv1:#F1EBE2;--nv2:#EAE2D6;--nv3:#C9C1B5;--hov:#DED7CC}
-body[data-cor=malva]{--sel:#7A4A70;--sel2:#F1E5EE}body[data-cor=grafite]{--sel:#45434D;--sel2:#E3E0E3}
+
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -174,9 +174,10 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 .livre{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:40px;font-size:14px;font-weight:600;color:var(--mar);cursor:pointer}
 .livre input{width:40px;height:30px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}
 .livre input::-webkit-color-swatch-wrapper{padding:0}.livre input::-webkit-color-swatch{border:0;border-radius:9px;box-shadow:inset 0 0 0 1.5px rgba(30,43,77,.2)}
-.q4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:6px 2px 4px}
-.q4 button{height:52px;border-radius:14px;background:var(--c);box-shadow:inset 0 0 0 1.500px rgba(30,43,77,.2)}
+.q4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;justify-items:center;padding:6px 2px 4px}
+.q4 button{width:50px;height:50px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.500px rgba(30,43,77,.2)}
 .q4 [aria-pressed=true]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--sel)}
+.q4~.grade{gap:9px 7px}.q4~.grade button{border-radius:50%}.q4~.livre{margin-top:14px}.q4~.livre input{width:34px;height:34px;border-radius:50%}.q4~.livre input::-webkit-color-swatch{border-radius:50%}
 #dirc .grade{margin-top:0;gap:5px}
 .fx1{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:14px;font-size:14px}
 .fx1 label{font-weight:700;color:var(--sel)}.fx1 output{font-weight:600;font-variant-numeric:tabular-nums}

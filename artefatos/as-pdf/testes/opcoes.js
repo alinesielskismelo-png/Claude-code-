@@ -12,4 +12,4 @@ const um = async (cor, n) => {
   await p.click('[data-f=marca]'); await p.waitForTimeout(700); await p.screenshot({ path: `${S}/${n}.png` }); const r = await contraste(p);
   await p.click('[data-esq=mar]'); await p.click('[data-f=adesivo]'); await p.waitForTimeout(300); r.push(...await contraste(p)); await p.click('[data-f=texto]'); await p.waitForTimeout(200); r.push(...await contraste(p));
   console.log(n, JSON.stringify(r), erros); await b.close(); };
-Promise.all([um('', 'cor-1-berinjela'), um('malva', 'cor-2-malva'), um('grafite', 'cor-3-grafite')]);
+um('', '1-destacar-4-cores');
