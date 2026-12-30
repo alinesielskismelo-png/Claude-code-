@@ -299,7 +299,7 @@ body[data-tela=casa] #cima{display:none}
 #corre::before{content:'';position:absolute;z-index:8;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#D6246E,#A98BE0 50%,#7F9BE6)}
 #palco[data-v=inicio]:not(.passou) #corre{background:none;border-radius:0}#palco[data-v=inicio]:not(.passou) #corre::before{display:none}
 /* a saudação fica parada com a logo e a busca; o que rola some no céu, sem emenda */
-#topo:not(:empty){flex:none;padding:6px 32px 0;color:#F7F2EB}#palco[data-v=inicio].desceu:not(.passou) #corre{-webkit-mask-image:linear-gradient(transparent,#000 24px);mask-image:linear-gradient(transparent,#000 24px)}
+#topo:not(:empty){flex:none;padding:6px 32px 0;color:#F7F2EB}#palco[data-v=inicio].desceu:not(.passou) #corre{-webkit-mask-image:linear-gradient(transparent,#000 var(--some,24px));mask-image:linear-gradient(transparent,#000 var(--some,24px))}
 #palco[data-v=inicio]:not(.passou) #corre::after{content:'';position:absolute;z-index:-1;right:0;top:var(--cu,100%);width:var(--gut,0);height:300%;background:var(--chao);border-top:3px solid #7F9BE6;transform:skewY(var(--inc,0rad));transform-origin:0 0}
 #sala{height:100%;overflow-y:auto;padding:0 32px 56px;outline:0;scrollbar-width:thin;scrollbar-color:var(--nv3) transparent;container-type:inline-size;--vao:26px}
 #palco[data-v=inicio] #sala{display:flex;flex-direction:column;padding-bottom:0;scrollbar-color:#8E99CC transparent}
@@ -1874,6 +1874,8 @@ const olhaCeu = new ResizeObserver(() => sombra());
 function sombra() { const p = $('#palco'), k = $('#corre').getBoundingClientRect(), c = $('.ceu1 .curva'), r = c && c.getBoundingClientRect(); p.classList.toggle('desceu', $('#sala').scrollTop > 4);
   /* a curva do Início subiu inteira: a faixa ganha o mesmo canto e a mesma linha colorida das outras abas */
   p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= k.top);
+  /* o esfumado é só para as capas no céu: quando o bege chega ao topo ele acaba, para o bege não sujar o marinho */
+  p.style.setProperty('--some', r ? lim((r.top - k.top) / esc1(), 0, 24) + 'px' : '24px');
   /* Mac com barra de rolagem sempre à vista: a curva continua por baixo dela, sem deixar uma tira de céu */
   const s = $('#sala'), g = r && r.height ? s.offsetWidth - s.clientWidth : 0; p.style.setProperty('--gut', g + 'px'); if (g) { p.style.setProperty('--cu', (r.top - k.top) / esc1() + 'px'); p.style.setProperty('--inc', -Math.atan(2 * r.height / r.width) + 'rad'); } }
 $('#sala').addEventListener('scroll', sombra, { passive: true }); olhaCeu.observe($('#sala'));

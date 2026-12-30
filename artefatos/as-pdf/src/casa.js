@@ -121,6 +121,8 @@ const olhaCeu = new ResizeObserver(() => sombra());
 function sombra() { const p = $('#palco'), k = $('#corre').getBoundingClientRect(), c = $('.ceu1 .curva'), r = c && c.getBoundingClientRect(); p.classList.toggle('desceu', $('#sala').scrollTop > 4);
   /* a curva do Início subiu inteira: a faixa ganha o mesmo canto e a mesma linha colorida das outras abas */
   p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= k.top);
+  /* o esfumado é só para as capas no céu: quando o bege chega ao topo ele acaba, para o bege não sujar o marinho */
+  p.style.setProperty('--some', r ? lim((r.top - k.top) / esc1(), 0, 24) + 'px' : '24px');
   /* Mac com barra de rolagem sempre à vista: a curva continua por baixo dela, sem deixar uma tira de céu */
   const s = $('#sala'), g = r && r.height ? s.offsetWidth - s.clientWidth : 0; p.style.setProperty('--gut', g + 'px'); if (g) { p.style.setProperty('--cu', (r.top - k.top) / esc1() + 'px'); p.style.setProperty('--inc', -Math.atan(2 * r.height / r.width) + 'rad'); } }
 $('#sala').addEventListener('scroll', sombra, { passive: true }); olhaCeu.observe($('#sala'));
