@@ -413,7 +413,7 @@ main:has(#view-pesquisa:not([hidden]) #pz[data-e="us"]){background:#FAF8F5}
 .pz .x{color:var(--sub)!important}
 .pz .cd{box-shadow:0 1px 2px #2222220a,0 8px 22px #2222220a}
 .pz .cd h2{color:var(--tit)}
-.pz .tabs button .pt{box-shadow:0 0 0 2px #ffffffb3}
+.pz .tabs button .pt{width:10px;height:10px;flex:none;box-shadow:none}.pz .tabs .pt[data-e="ic"]{background:#007DB8}.pz .tabs .pt[data-e="cg"]{background:#DB3D6B}.pz .tabs .pt[data-e="us"]{background:#A5292D}.pz .tabs [aria-selected="true"] .pt[data-e="ic"]{background:#A6DCF7}.pz .tabs [aria-selected="true"] .pt[data-e="cg"]{background:#FBD3DA}.pz .tabs [aria-selected="true"] .pt[data-e="us"]{background:#F9D5D1}
 
 /* faixa de cor no alto dos cartões */
 .pz[data-e]:not([data-e=""]) .cd{padding-top:28px;background-repeat:no-repeat;background-size:100% 6px;background-origin:border-box;overflow:hidden}
