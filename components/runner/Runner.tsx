@@ -3,8 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildDocument } from "@/lib/runner/build";
 import type { ArtifactKind, KvMap } from "@/lib/types";
+import { SESSAO_ABERTA, SESSAO_VENCIDA } from "@/components/Guarda";
 import { getRunnerOrigin } from "./runnerOrigin";
-import { loadKv } from "@/lib/client/kvCache";
+import { ErroDeLeitura, loadKv, mudouDesde } from "@/lib/client/kvCache";
+import { filaDe, type Estado, type Item } from "@/lib/client/fila";
+import Salvamento from "./Salvamento";
 
 /** Mude quando a página do runner (/run/shell) mudar, para o navegador não usar a cópia antiga. */
 const SHELL_VERSION = "2";
@@ -28,6 +31,18 @@ interface Props {
   onOpenArtifact?: (ref: string) => void;
   /** O artefato mudou document.title (ex.: contagem regressiva): a página pai pode levar para a aba do navegador. */
   onTitle?: (title: string) => void;
+  /** Página do site em volta do artefato. Sem isto (ex.: no editor), o artefato não recebe os atalhos do site. */
+  site?: SitePonte;
+}
+
+/** Lugares do site que um artefato pode abrir pelo menu dele. Só estes: nada de endereço livre. */
+export const DESTINOS_DO_SITE = ["biblioteca", "seguranca", "editar"] as const;
+export type DestinoDoSite = (typeof DESTINOS_DO_SITE)[number];
+export interface SitePonte {
+  versao: number;
+  /** O artefato mostra os atalhos no próprio menu: a página pode tirar a barra de cima. */
+  onMenu: () => void;
+  onAbrir: (destino: DestinoDoSite) => void;
 }
 
 const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
@@ -36,16 +51,26 @@ const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-s
  * Roda um artefato num iframe sandbox (sem allow-same-origin) servido de outra origem.
  * A página pai é a ponte: carrega/salva os dados do artefato e responde a window.claude.complete que a IA não está disponível.
  */
-export default function Runner({ artifactId, code, kind, runKey = 0, onLog, className, title, onOpenArtifact, onTitle }: Props) {
+export default function Runner({ artifactId, code, kind, runKey = 0, onLog, className, title, onOpenArtifact, onTitle, site }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [origin, setOrigin] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "running" | "error">("loading");
+  /** Artefato novo pedindo para usar o Google: mostra a pergunta e guarda como responder. */
+  const [pedido, setPedido] = useState<((ok: boolean) => void) | null>(null);
+  const fila = useMemo(() => filaDe(artifactId), [artifactId]);
+  const [salvo, setSalvo] = useState<Estado>("salvo");
+  /** Leitura dos dados falhou: guarda como tentar de novo. O artefato não abre vazio. */
+  const [semDados, setSemDados] = useState<(() => void) | null>(null);
+  /** O mesmo item mudou aqui (sem enviar) e em outro aparelho: guarda como responder. */
+  const [escolha, setEscolha] = useState<((deste: boolean) => void) | null>(null);
   const logRef = useRef(onLog);
   logRef.current = onLog;
   const openRef = useRef(onOpenArtifact);
   openRef.current = onOpenArtifact;
   const titleRef = useRef(onTitle);
   titleRef.current = onTitle;
+  const siteRef = useRef(site);
+  siteRef.current = site;
   const doc = useMemo(() => buildDocument(code, kind), [code, kind]);
   const docHash = useMemo(() => hash(doc), [doc]);
 
@@ -55,41 +80,95 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     if (!origin) return;
     let disposed = false;
     let port: MessagePort | null = null;
-    const pendingKv = new Map<string, unknown>();
-    let flushTimer: ReturnType<typeof setTimeout> | null = null;
+    let iniciando = false;
     setStatus("loading");
 
-    const flush = (keepalive = false) => {
-      if (flushTimer) clearTimeout(flushTimer);
-      flushTimer = null;
-      if (!pendingKv.size) return;
-      const entries = [...pendingKv.entries()].map(([key, value]) => ({ key, value }));
-      pendingKv.clear();
-      fetch(`/api/artifacts/${artifactId}/kv`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ entries }),
-        keepalive,
-      }).then(
-        (r) => { if (!r.ok) logRef.current?.({ level: "error", message: "Não consegui salvar os dados do artefato.", at: Date.now() }); },
-        () => logRef.current?.({ level: "error", message: "Sem conexão: dados do artefato não foram salvos.", at: Date.now() }),
-      );
+    /** Espera a pessoa clicar em "Tentar de novo" ou, com a sessão vencida, entrar outra vez. */
+    const esperarNovaTentativa = (sessao: boolean) =>
+      new Promise<void>((seguir) => {
+        const ir = () => {
+          window.removeEventListener(SESSAO_ABERTA, ir);
+          setSemDados(null);
+          seguir();
+        };
+        window.addEventListener(SESSAO_ABERTA, ir);
+        setSemDados(() => ir);
+        if (sessao) window.dispatchEvent(new Event(SESSAO_VENCIDA));
+      });
+
+    /** Dados do servidor, com o que ficou guardado neste aparelho sem enviar por cima. */
+    const lerDados = async (): Promise<KvMap> => {
+      const { kv, at } = await loadKv(artifactId);
+      const guardados = await fila.guardados();
+      const meus: Item[] = [];
+      const choques: Item[] = [];
+      for (const base of new Set(guardados.map((i) => i.base))) {
+        const mudou = await mudouDesde(artifactId, base);
+        for (const i of guardados) {
+          if (i.base !== base) continue;
+          if (!(i.key in mudou)) meus.push(i);
+          else if (JSON.stringify(mudou[i.key]) === JSON.stringify(i.value)) await fila.descartar([i]); // já tinha chegado
+          else choques.push(i);
+        }
+      }
+      if (choques.length && !disposed) {
+        const deste = await new Promise<boolean>((ok) => setEscolha(() => (v: boolean) => { setEscolha(null); ok(v); }));
+        if (deste) meus.push(...choques);
+        else await fila.descartar(choques);
+      }
+      if (disposed) return kv;
+      fila.sincronizado(at);
+      fila.retomarGuardados(meus);
+      return fila.aplicar(kv) as KvMap;
     };
 
     const answer = (id: number, result?: unknown, error?: { code: string; message: string }) =>
       port?.postMessage({ type: "rpc:result", id, result, error });
+
+    // Uma pergunta só, mesmo que o artefato faça várias chamadas; o "não" vale até a página ser reaberta.
+    // Se a permissão não chegou ao site (internet, sessão vencida), a próxima chamada pergunta de novo.
+    let resposta: Promise<boolean> | null = null;
+    const permitir = async () => {
+      const ok = await new Promise<boolean>((resolve) => {
+        setPedido(() => (sim: boolean) => {
+          setPedido(null);
+          resolve(sim);
+        });
+      });
+      if (!ok) return false;
+      const r = await fetch(`/api/artifacts/${artifactId}/conectores`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ permitir: true }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      return true;
+    };
+    const perguntar = () =>
+      (resposta ??= permitir().catch((e) => {
+        resposta = null;
+        throw e;
+      }));
+
+    const chamarConector = async (server: unknown, tool: unknown, toolArgs: unknown) => {
+      const r = await fetch("/api/mcp", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ server, tool, args: toolArgs || {}, artefato: artifactId }),
+      });
+      return { r, j: await r.json().catch(() => ({})) };
+    };
 
     // Sem IA dentro do site (decisão da Aline): window.claude.complete responde "não disponível".
     const handleRpc = async (id: number, method: string, args: unknown) => {
       if (method === "mcp" && Array.isArray(args)) {
         const [server, tool, toolArgs] = args;
         try {
-          const r = await fetch("/api/mcp", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ server, tool, args: toolArgs || {} }),
-          });
-          const j = await r.json().catch(() => ({}));
+          let { r, j } = await chamarConector(server, tool, toolArgs);
+          if (j?.error?.code === "permission_required") {
+            if (!(await perguntar())) return answer(id, undefined, { code: "not_granted", message: "Você não permitiu que este artefato use o seu Google." });
+            ({ r, j } = await chamarConector(server, tool, toolArgs));
+          }
           if (j && j.error && typeof j.error === "object") return answer(id, undefined, j.error);
           if (!r.ok) return answer(id, undefined, { code: "server_unavailable", message: String(j?.error || r.status) });
           return answer(id, j);
@@ -112,6 +191,16 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
         } catch {
           return answer(id, undefined, { code: "upload_failed", message: "Sem conexão com o site." });
         }
+      }
+      if (method === "site:menu" && siteRef.current) {
+        siteRef.current.onMenu();
+        return answer(id, { versao: siteRef.current.versao });
+      }
+      if (method === "site:abrir" && siteRef.current && Array.isArray(args)) {
+        const destino = DESTINOS_DO_SITE.find((d) => d === args[0]);
+        if (!destino) return answer(id, undefined, { code: "invalid_argument", message: "Lugar desconhecido." });
+        answer(id, true);
+        return siteRef.current.onAbrir(destino);
       }
       if (method === "notify:state") {
         return answer(id, typeof Notification === "undefined" ? "unsupported" : Notification.permission);
@@ -143,12 +232,15 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
 
     const onMessage = async (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow) return;
-      if (e.data?.type !== "shell:ready" || port) return;
-      let kv: KvMap = {};
-      try {
-        kv = await loadKv(artifactId);
-      } catch {
-        /* roda sem dados salvos */
+      if (e.data?.type !== "shell:ready" || port || iniciando) return;
+      iniciando = true;
+      let kv: KvMap | null = null;
+      while (!kv && !disposed) {
+        try {
+          kv = await lerDados();
+        } catch (erro) {
+          if (!disposed) await esperarNovaTentativa(erro instanceof ErroDeLeitura && erro.status === 401);
+        }
       }
       if (disposed || !frame.current?.contentWindow) return;
       const channel = new MessageChannel();
@@ -156,8 +248,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       port.onmessage = (ev) => {
         const m = ev.data || {};
         if (m.type === "kv:set" && typeof m.key === "string") {
-          pendingKv.set(m.key, m.value ?? null);
-          if (!flushTimer) flushTimer = setTimeout(() => flush(), 500);
+          fila.mudar(m.key, m.value ?? null);
         } else if (m.type === "rpc") {
           handleRpc(m.id, String(m.method), m.args);
         } else if (m.type === "open" && typeof m.ref === "string" && /^[A-Za-z0-9-]{1,64}$/.test(m.ref)) {
@@ -173,19 +264,41 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       setStatus("running");
     };
 
-    const onUnload = () => flush(true);
+    const onUnload = () => fila.aoFechar();
+    // Só pergunta antes de fechar quando o navegador não deixou guardar a alteração no aparelho.
+    const antesDeFechar = (e: BeforeUnloadEvent) => { if (fila.emRisco && fila.estado !== "salvando") e.preventDefault(); };
+    const voltou = () => { if (fila.estado === "reenviando") void fila.tentarAgora(); };
+    const entrou = () => void fila.tentarAgora();
+    let antes: Estado = "salvo";
+    const largar = fila.ouvir((e) => {
+      setSalvo(e);
+      if (e === antes) return;
+      antes = e;
+      if (e === "sessao") window.dispatchEvent(new Event(SESSAO_VENCIDA));
+      if (e === "reenviando") logRef.current?.({ level: "error", message: "Sem conexão: os dados do artefato serão enviados depois.", at: Date.now() });
+      if (e === "recusado") logRef.current?.({ level: "error", message: "Um dado do artefato não foi aceito (limite de 1 MB por item).", at: Date.now() });
+    });
     window.addEventListener("message", onMessage);
     window.addEventListener("pagehide", onUnload);
-    const timeout = setTimeout(() => { if (!port && !disposed) setStatus("error"); }, 15000);
+    window.addEventListener("beforeunload", antesDeFechar);
+    window.addEventListener("online", voltou);
+    window.addEventListener(SESSAO_ABERTA, entrou);
+    const timeout = setTimeout(() => { if (!port && !iniciando && !disposed) setStatus("error"); }, 15000);
     return () => {
       disposed = true;
+      setPedido(null);
       clearTimeout(timeout);
       window.removeEventListener("message", onMessage);
       window.removeEventListener("pagehide", onUnload);
-      flush(true);
+      window.removeEventListener("beforeunload", antesDeFechar);
+      window.removeEventListener("online", voltou);
+      window.removeEventListener(SESSAO_ABERTA, entrou);
+      largar();
+      setSemDados(null);
+      setEscolha(null);
       port?.close();
     };
-  }, [origin, doc, artifactId, runKey]);
+  }, [origin, doc, artifactId, runKey, fila]);
 
   if (!origin) return <div className={className} />;
   const src = `${origin}/run/shell?v=${SHELL_VERSION}&parent=${encodeURIComponent(window.location.origin)}`;
@@ -196,6 +309,25 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
           O artefato não carregou. Verifique se a origem dos artefatos ({origin}) está no ar.
         </div>
       )}
+      {pedido && (
+        <div className="runner-pedido" role="alertdialog" aria-labelledby="rp-t" aria-describedby="rp-d">
+          <div>
+            <b id="rp-t">“{title || "Este artefato"}” quer usar o seu Google</b>
+            <p id="rp-d">Ele poderá ler seus e-mails e arquivos e alterar sua agenda e suas planilhas. Permita só se você conhece a origem dele.</p>
+          </div>
+          <div className="runner-pedido-acoes">
+            <button type="button" onClick={() => pedido(false)}>Agora não</button>
+            <button type="button" className="sim" onClick={() => pedido(true)}>Permitir</button>
+          </div>
+        </div>
+      )}
+      <Salvamento
+        estado={salvo}
+        emRisco={fila.emRisco}
+        tentar={() => void fila.tentarAgora()}
+        semDados={semDados}
+        escolha={escolha}
+      />
       <iframe
         key={`${runKey}:${docHash}:${origin}`}
         ref={frame}

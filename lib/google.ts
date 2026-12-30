@@ -15,7 +15,15 @@ export function redirectUri(req: Request): string {
 
 /** Só aceita caminhos internos como destino depois do login. */
 export function safeNext(next: string | null | undefined): string {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+  if (!next || !next.startsWith("/")) return "/";
+  // O navegador ignora tabulações e lê "\\" como "/": quem decide é o mesmo leitor de endereços que ele usa.
+  const base = "https://site.invalid";
+  try {
+    const u = new URL(next, base);
+    return u.origin === base && !u.pathname.startsWith("//") ? u.pathname + u.search + u.hash : "/";
+  } catch {
+    return "/";
+  }
 }
 
 export function authorizeUrl(req: Request, state: string, loginHint?: string): string {

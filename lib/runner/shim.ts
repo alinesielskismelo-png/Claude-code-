@@ -255,6 +255,13 @@ var notifyApi = {
   }
 };
 
+/* ---------- site: atalhos do site (Biblioteca, Segurança, Editar) dentro do menu do artefato ---------- */
+var siteApi = {
+  /* Avisa que o artefato mostra os atalhos; a página tira a barra de cima e devolve { versao }. */
+  menu: function(){ return rpc("site:menu", []); },
+  abrir: function(destino){ return rpc("site:abrir", [String(destino)]); }
+};
+
 window.claude = {
   complete: complete,
   use: function(name){
@@ -263,6 +270,7 @@ window.claude = {
     if (name === "mcp") return Promise.resolve(mcpApi);
     if (name === "assets") return Promise.resolve(assetsApi);
     if (name === "notify") return Promise.resolve(notifyApi);
+    if (name === "site") return Promise.resolve(siteApi);
     return Promise.reject(err("not_granted", "Recurso \"" + name + "\" ainda não existe nesta plataforma"));
   }
 };

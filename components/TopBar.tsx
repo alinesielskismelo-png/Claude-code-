@@ -1,9 +1,11 @@
 "use client";
 
+import { esvaziarFilas } from "@/lib/client/fila";
 import Link from "next/link";
 
 export default function TopBar({ children }: { children?: React.ReactNode }) {
   async function logout() {
+    await esvaziarFilas();
     await fetch("/api/logout", { method: "POST" });
     window.location.href = "/login";
   }
@@ -14,9 +16,12 @@ export default function TopBar({ children }: { children?: React.ReactNode }) {
       </Link>
       <div className="spacer" />
       {children}
-      <a className="btn sm" href="/api/backup" download title="Baixa uma cópia de todos os artefatos, versões e dados">
-        Baixar backup
-      </a>
+      <Link className="btn sm" href="/copia" title="Baixar ou restaurar tudo: páginas, versões, dados e fotos">
+        Cópia de segurança
+      </Link>
+      <Link className="btn sm" href="/seguranca">
+        Segurança
+      </Link>
       <button className="btn sm" type="button" onClick={logout}>
         Sair
       </button>

@@ -41,3 +41,9 @@ test("CSP bloqueia conexões de rede do artefato", () => {
   assert.match(csp, /connect-src 'none'/);
   assert.match(csp, /frame-ancestors 'self'/);
 });
+
+test("artefato alcança os atalhos do site pelo shim", () => {
+  const doc = buildDocument("<!doctype html><p>oi</p>", "html");
+  assert.ok(doc.includes('name === "site"'));
+  assert.ok(doc.includes('rpc("site:menu"') && doc.includes('rpc("site:abrir"'));
+});

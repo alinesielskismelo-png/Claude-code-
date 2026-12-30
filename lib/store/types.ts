@@ -8,6 +8,12 @@ import type {
   VersionWithCode,
 } from "../types";
 
+export interface AssetInfo {
+  id: string;
+  contentType: string;
+  size: number;
+}
+
 export interface ListQuery {
   q?: string;
   tag?: string;
@@ -15,7 +21,7 @@ export interface ListQuery {
 
 /** Contrato de persistência. Há duas implementações: arquivos locais e Supabase. */
 export interface Store {
-  readonly name: "local" | "supabase";
+  readonly name: "local" | "supabase" | "d1";
   listArtifacts(query?: ListQuery): Promise<Artifact[]>;
   listTags(): Promise<{ tag: string; count: number }[]>;
   getArtifact(id: string): Promise<Artifact | null>;
@@ -24,7 +30,7 @@ export interface Store {
   deleteArtifact(id: string): Promise<boolean>;
   listVersions(artifactId: string): Promise<Version[]>;
   getVersion(artifactId: string, versionId: string): Promise<VersionWithCode | null>;
-  /** Cria uma nova versão e a torna a atual. */
+  /** Cria uma nova versão e a torna a atual. Lança VersaoMudou se `base` não for mais a versão atual. */
   saveVersion(artifactId: string, input: SaveVersionInput): Promise<Version | null>;
   getKv(artifactId: string): Promise<KvMap>;
   /**
@@ -37,7 +43,12 @@ export interface Store {
   /** Configurações do site (ex.: conexão com o Google). value === null apaga. */
   getSetting(key: string): Promise<string | null>;
   setSetting(key: string, value: string | null): Promise<void>;
+  /** Nomes das configurações que começam com `prefix`. */
+  listSettingKeys(prefix: string): Promise<string[]>;
+  deleteSettings(keys: string[]): Promise<void>;
   /** Arquivos enviados pelos artefatos (fotos, PDFs). id é aleatório e longo. */
   putAsset(id: string, data: Uint8Array, contentType: string): Promise<void>;
   getAsset(id: string): Promise<{ data: Uint8Array; contentType: string } | null>;
+  /** Quais arquivos existem, sem o conteúdo (cópia de segurança). */
+  listAssets?(): Promise<AssetInfo[]>;
 }

@@ -8,6 +8,7 @@ import type {
   Version,
   VersionWithCode,
 } from "../types";
+import { conferirBase } from "./conflito";
 import { countTags, matches } from "./filter";
 import type { ListQuery, Store } from "./types";
 
@@ -136,6 +137,12 @@ export class SupabaseStore implements Store {
 
   async saveVersion(artifactId: string, input: SaveVersionInput) {
     if (!UUID_RE.test(artifactId)) return null;
+    if (input.base !== undefined) {
+      // Banco de reserva: aqui a conferência é feita antes de salvar, não dentro do banco como no D1.
+      const a = await this.getArtifact(artifactId);
+      if (!a) return null;
+      conferirBase(input.base, a.versionCount);
+    }
     const row = check(
       await this.db.rpc("save_artifact_version", {
         p_artifact_id: artifactId,
@@ -201,6 +208,16 @@ export class SupabaseStore implements Store {
       return;
     }
     check(await this.db.from("app_settings").upsert({ key, value, updated_at: new Date().toISOString() }));
+  }
+
+  async listSettingKeys(prefix: string): Promise<string[]> {
+    const like = prefix.replace(/[\\%_]/g, "\\$&") + "%";
+    const rows = (check(await this.db.from("app_settings").select("key").like("key", like).limit(1000)) || []) as Row[];
+    return rows.map((r) => String(r.key));
+  }
+
+  async deleteSettings(keys: string[]) {
+    if (keys.length) check(await this.db.from("app_settings").delete().in("key", keys));
   }
 
   private bucketReady: Promise<void> | null = null;
