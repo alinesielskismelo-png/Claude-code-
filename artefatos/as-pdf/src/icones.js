@@ -15,6 +15,7 @@ const IC = {
   busca: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   mais: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  ampliar: '<path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/>',
   menos: '<path d="M5 12h14"/>',
   esq: '<path d="m15 18-6-6 6-6"/>',
   dir: '<path d="m9 18 6-6-6-6"/>',
