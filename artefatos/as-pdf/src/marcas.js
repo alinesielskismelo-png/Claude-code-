@@ -10,7 +10,9 @@ const fonteDe = a => { const f = FONTES[a.fonte] || FONTES.arial; return (f.v[a.
 const passoDe = a => Math.round((a.tam || 14) * 1.5), pastel = a => PASTEL[a.cor] || PASTEL.rosa;
 
 /* ---------- mudar, desfazer, refazer ---------- */
-function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; if (v) A.m.set(id, v); else A.m.delete(id); const p = (v || antes).p, b = p / 40 | 0; agenda('b' + b); const it = item(A.id); if (it) { it.q = A.m.size; if (!(it.blocos ||= []).includes(b)) { it.blocos.push(b); A.sujos.add('estante'); } } redesenha(p, id); }
+function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; const p = (v || antes).p, b = p / 40 | 0, h = agora(), o = antes ? antes.p / 40 | 0 : b;
+  if (antes && (!v || o !== b)) { (A.x[o] ||= {})[id] = h; if (o !== b) agenda('b' + o); }
+  if (v) { v.em = agora(); A.m.set(id, v); if (A.x[b]) delete A.x[b][id]; } else A.m.delete(id); agenda('b' + b); const it = item(A.id); if (it) { it.q = A.m.size; if (!(it.blocos ||= []).includes(b)) { it.blocos.push(b); A.sujos.add('estante'); } } redesenha(p, id); }
 function faz(l) { l = l.filter(([, a, d]) => JSON.stringify(a) !== JSON.stringify(d)).map(x => copia(x).length ? [x[0], copia(x[1]), copia(x[2])] : x); if (!l.length) return; A.feito.push(l); if (A.feito.length > 200) A.feito.shift(); A.refeito = []; l.forEach(([id, , d]) => aplica(id, copia(d))); refazBt(); listaViva(); nums(); }
 function desfaz(volta) { sairEdicao(); mini(); const de = volta ? A.refeito : A.feito, l = de.pop(); if (!l) return; (volta ? A.feito : A.refeito).push(l); l.forEach(([id, a, d]) => aplica(id, copia(volta ? d : a))); if (A.sel && !A.m.has(A.sel)) A.sel = null; if (A.nota && !A.m.has(A.nota)) fechaNota(); if (!A.f.has(l[0][1]?.p ?? l[0][2]?.p)) irPara(l[0][1]?.p ?? l[0][2].p); poeSel(); direita(); refazBt(); listaViva(); nums(); }
 function refazBt() { $('#bvolta').disabled = !A.feito.length; $('#brefaz').disabled = !A.refeito.length; }

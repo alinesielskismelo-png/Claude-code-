@@ -530,11 +530,24 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 const HEX = /^#[0-9a-f]{3,8}$/i, corOk = (c, p) => HEX.test(c || '') ? c : p;
 const chao = s => { let o = ''; for (const c of s) { const n = c.length > 1 ? c : /\s/.test(c) ? ' ' : (c.normalize('NFD')[0] || c).toLowerCase(); o += n.length === c.length ? n : c; } return o; };
 
+/* hora que nunca repete nem volta: decide qual versão é a mais nova */
+let _hora = 0; const agora = () => _hora = Math.max(Date.now(), _hora + 1);
 /* ---------- guarda ----------
    Neste aparelho: IndexedDB (o arquivo inteiro e as marcações).
-   Com o banco da página ligado (claude.ai ou o site), as marcações e a estante também vão para lá. */
+   Com o banco da página ligado, as marcações e a estante também vão para lá.
+   Duas abas ou dois aparelhos podem gravar o mesmo bloco: as listas são somadas por item, nunca trocadas inteiras.
+   Vale a versão mais nova de cada item (em); o que foi apagado fica anotado em x, para não voltar. */
+const LAPIDE = 180 * 864e5;
+function soma(k, a, b) {
+  if (!a || !b) return a || b; const novo = (b.em || 0) > (a.em || 0) ? b : a, est = k === 'estante'; if (!est && !k.startsWith('m-')) return novo;
+  const c = est ? 'itens' : 'a', h = est ? i => i.aberto || 0 : i => i.em || 0, x = {}, m = new Map(), velho = Date.now() - LAPIDE;
+  for (const o of [a.x, b.x]) for (const id in o || {}) if (o[id] > velho) x[id] = Math.max(x[id] || 0, o[id]);
+  for (const i of [...(novo === a ? a : b)[c] || [], ...(novo === a ? b : a)[c] || []]) { const t = m.get(i.id); let v = !t || h(i) > h(t) ? i : t; if (est && t) v = { ...v, blocos: [...new Set([...t.blocos || [], ...i.blocos || []])] }; m.set(i.id, v); }
+  for (const id in x) { const i = m.get(id); if (i && h(i) <= x[id]) m.delete(id); else if (i) delete x[id]; }
+  return { ...novo, [c]: [...m.values()], x };
+}
 const Guarda = (() => {
-  let idb = null, nuvem = null; const mem = new Map(), arqs = new Map();
+  let idb = null, nuvem = null, indo = null, espera = 4000, _tn; const mem = new Map(), arqs = new Map(), fila = new Set();
   const abre = new Promise(ok => { try { const r = indexedDB.open('as-pdf', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('arq'); };
     r.onsuccess = () => { idb = r.result; ok(); }; r.onerror = () => ok(); r.onblocked = () => ok(); } catch (e) { ok(); } });
   const tx = (loja, modo, f) => new Promise((ok, no) => { const t = idb.transaction(loja, modo), q = f(t.objectStore(loja)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); });
@@ -543,15 +556,26 @@ const Guarda = (() => {
     await abre;
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     try { nuvem = window.claude && claude.use ? await claude.use('db') : null; } catch (e) { nuvem = null; }
+    if (nuvem) { try { if (idb) (await tx('kv', 'readonly', s => s.get('fila')) || []).forEach(k => fila.add(k)); } catch (e) {} addEventListener('online', () => envia()); envia(); }
     return !!nuvem;
   }
   async function le(k) { await abre; if (idb) try { const v = await tx('kv', 'readonly', s => s.get(k)); if (v !== undefined) return v; } catch (e) {} return copia(mem.get(k)); }
-  async function leNuvem(k) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); return s.exists ? copia(s.data()) : undefined; }
-  /* fica com a mais nova entre a do aparelho e a da nuvem */
-  async function leMelhor(k) { const a = await le(k); let b; try { b = await leNuvem(k); } catch (e) {} return b && (!a || (b.em || 0) > (a.em || 0)) ? b : a; }
-  async function poe(k, v) { v = copia(v); await abre; mem.set(k, v); let ok = false; if (idb) try { await tx('kv', 'readwrite', s => s.put(v, k)); ok = true; } catch (e) {}
-    if (nuvem) { try { await nuvem.doc(caminho(k)).set(v); ok = true; } catch (e) { if (!ok) throw e; } } return ok; }
-  async function tira(k) { await abre; mem.delete(k); if (idb) try { await tx('kv', 'readwrite', s => s.delete(k)); } catch (e) {} if (nuvem) try { await nuvem.doc(caminho(k)).delete(); } catch (e) {} }
+  async function leNuvem(k, certa) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); if (certa && s.metadata && s.metadata.fromCache) throw new Error('sem resposta do banco'); return s.exists ? copia(s.data()) : undefined; }
+  async function leMelhor(k) { const a = await le(k); let b; try { b = await leNuvem(k); } catch (e) {} return soma(k, a, b); }
+  /* lê, soma e grava na mesma transação: outra aba não entra no meio */
+  async function local(k, v) { mem.set(k, soma(k, v, mem.get(k))); await abre; if (!idb) return false;
+    try { await tx('kv', 'readwrite', s => { const q = s.get(k); q.onsuccess = () => s.put(soma(k, v, q.result), k); }); return true; } catch (e) { return false; } }
+  const anota = () => { if (idb) tx('kv', 'readwrite', s => s.put([...fila], 'fila')).catch(() => {}); };
+  /* envia o que está na fila, um de cada vez; se o banco falhar, a fila fica guardada e tenta de novo */
+  function envia() {
+    if (!nuvem) return Promise.resolve(false); clearTimeout(_tn);
+    return indo ||= (async () => { let ok = true;
+      for (const k of [...fila]) { fila.delete(k); try { const v = await le(k); if (v === undefined) await nuvem.doc(caminho(k)).delete(); else { const r = await leNuvem(k, true), t = soma(k, v, r); await nuvem.doc(caminho(k)).set(copia(t)); if (r) await local(k, t); } } catch (e) { fila.add(k); ok = false; } }
+      anota(); return ok; })().finally(() => { indo = null; }).then(ok => { espera = ok ? 4000 : Math.min(espera * 2, 120000); if (fila.size) _tn = setTimeout(envia, ok ? 0 : espera); return ok; });
+  }
+  async function poe(k, v) { v = copia(v); const ok = await local(k, v); if (nuvem) { fila.add(k); anota(); const e = envia(); if (!ok) { await e; if (fila.has(k)) await envia(); if (fila.has(k)) throw new Error('não guardou'); return true; } }
+    if (!ok) throw new Error('não guardou'); return true; }
+  async function tira(k) { await abre; mem.delete(k); if (idb) try { await tx('kv', 'readwrite', s => s.delete(k)); } catch (e) {} if (nuvem) { fila.add(k); anota(); envia(); } }
   async function poeArq(id, blob) { arqs.set(id, blob); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.put(blob, id)); return true; } catch (e) {} return false; }
   async function leArq(id) { if (arqs.has(id)) return arqs.get(id); await abre; if (idb) try { return await tx('arq', 'readonly', s => s.get(id)); } catch (e) {} }
   async function tiraArq(id) { arqs.delete(id); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.delete(id)); } catch (e) {} }
@@ -603,7 +627,7 @@ const PADRAO = {
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
   post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag'
 };
-const A = { itens: [], abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), vez: 0 };
+const A = { itens: [], abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
 const VAO = 18, celular = () => innerWidth < 760;
 
@@ -619,13 +643,13 @@ function pergunta({ titulo, texto = '', campo, rotulo, valor = '', sim = 'Confir
 let _tg, _gravando = Promise.resolve();
 function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = t === 'erro' ? 'Não guardou' : ''; }
 function agenda(o) { A.sujos.add(o); situacao('indo'); clearTimeout(_tg); _tg = setTimeout(grava, 450); }
+const _falta = new Map(); /* o que ainda não foi gravado, já com o conteúdo: trocar de arquivo no meio de uma falha não perde nada */
 function grava() {
-  clearTimeout(_tg); const s = [...A.sujos]; A.sujos.clear(); if (!s.length) return _gravando; const id = A.id;
-  const pac = s.map(o => { const em = Date.now();
-    if (o === 'pref') return [o, { v: A.pref, em }];
-    if (o === 'estante') return [o, { itens: A.itens, abas: A.abas, em }];
-    const b = +o.slice(1); return [`m-${id}-${b}`, { a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), em }]; });
-  return _gravando = _gravando.then(() => Promise.all(pac.map(([k, v]) => Guarda.poe(k, v)))).then(r => { if (!A.sujos.size) situacao('ok'); }, e => { s.forEach(o => { if (o[0] !== 'b' || A.id === id) A.sujos.add(o); }); situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); _tg = setTimeout(grava, 5000); });
+  clearTimeout(_tg); const s = [...A.sujos], id = A.id; A.sujos.clear(); if (!s.length && !_falta.size) return _gravando;
+  for (const o of s) { const em = agora();
+    if (o === 'pref') _falta.set(o, copia({ v: A.pref, em })); else if (o === 'estante') _falta.set(o, copia({ itens: A.itens, abas: A.abas, x: A.xi, em }));
+    else if (id) { const b = +o.slice(1); _falta.set(`m-${id}-${b}`, copia({ a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), x: A.x[b] || {}, em })); } }
+  return _gravando = _gravando.then(() => Promise.all([..._falta].map(([k, v]) => Guarda.poe(k, v).then(() => { if (_falta.get(k) === v) _falta.delete(k); })))).then(() => { if (!A.sujos.size && !_falta.size) situacao('ok'); }, () => { situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); clearTimeout(_tg); _tg = setTimeout(grava, 5000); });
 }
 const gPref = () => agenda('pref');
 addEventListener('pagehide', grava); document.addEventListener('visibilitychange', () => document.hidden && (guardaPos(), grava()));
@@ -640,7 +664,7 @@ async function recebe(files) {
     const tipo = f.type === 'application/pdf' || ext === 'pdf' ? 'pdf' : /^image\/(png|jpe?g|webp|gif)$/.test(f.type) ? 'img' : null;
     if (!tipo) { aviso(/^(docx?|pptx?)$/.test(ext) ? 'Word e PowerPoint entram na próxima parte do leitor. Por enquanto, exporte como PDF.' : `Ainda não leio "${nome}". Abra um PDF ou uma imagem.`, 1); continue; }
     const id = await digital(f), ja = item(id);
-    if (!ja) A.itens.unshift({ id, nome: nome.replace(/\.[^.]+$/, ''), tam: f.size, tipo, n: 0, em: Date.now(), aberto: Date.now(), pos: { p: 0, y: 0 }, blocos: [], q: 0 });
+    if (!ja) A.itens.unshift({ id, nome: nome.replace(/\.[^.]+$/, ''), tam: f.size, tipo, n: 0, em: Date.now(), aberto: agora(), pos: { p: 0, y: 0 }, blocos: [], q: 0 });
     if (!await Guarda.poeArq(id, f) && f.size > 0) A.soMemoria = true;
     ult = id;
   }
@@ -658,13 +682,17 @@ async function abre(id) {
     const bl = await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`)));
     if (vez !== A.vez) return d.fecha();
     A.id = id; A.doc = d; A.blob = blob; A.tam = Array.from({ length: d.n }, () => [v0.width, v0.height]); A.certo = new Uint8Array(d.n);
-    A.m = new Map(bl.flatMap(b => b && b.a || []).map(a => [a.id, a])); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
-    it.n = d.n; it.aberto = Date.now(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
+    A.m = new Map(); A.x = {}; recolhe(it.blocos || [], bl); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
+    it.n = d.n; it.aberto = agora(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
     A.modo = 'larg'; A.z = zoomDe('larg'); arruma(); irPara(it.pos ? it.pos.p : 0, it.pos ? it.pos.y : 0);
     $('#abrindo').hidden = true; topo(); esquerda(); direita(); refazBt(); medidas(vez); capa(it);
   } catch (e) { if (vez !== A.vez) return; $('#abrindo').hidden = true; casa(); const m = String(e && e.name) === 'InvalidPDFException' ? 'Este PDF está danificado e não abriu.' : /destroy|terminated/i.test(e && e.message) ? '' : 'Não consegui abrir: ' + (e && e.message || e); if (m) aviso(m, 1); }
 }
-function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.id = null; A.sel = null; A.m = new Map(); A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
+/* junta à tela as marcações lidas; o mesmo item em dois blocos fica com a versão mais nova */
+function recolhe(ns, bl) { const fs = new Set(); bl.forEach((b, i) => { if (!b) return; A.x[ns[i]] = { ...b.x, ...A.x[ns[i]] }; for (const a of b.a || []) { const t = A.m.get(a.id), m = A.x[a.p / 40 | 0]; if (t && (t.em || 0) >= (a.em || 0) || m && m[a.id] >= (a.em || 0)) continue; if (t) fs.add(t.p); A.m.set(a.id, a); fs.add(a.p); } }); return fs; }
+/* o banco respondeu depois de um arquivo já aberto: traz o que foi marcado em outro aparelho, sem tocar no que está sendo editado */
+async function atualiza() { const id = A.id, it = item(id); if (!A.doc || !it || A.edita || A.sel) return; const ns = [...it.blocos || []], bl = await Promise.all(ns.map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (A.id !== id || A.edita || A.sel) return; for (const p of recolhe(ns, bl)) { const F = A.f.get(p); if (F) { desenhaMarcas(F); desenhaObs(F); } } listaViva(); nums(); }
+function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
 async function capa(it) {
   if (it.capa) return; try { const c = await miniatura(0, 260); await Guarda.poe('capa-' + it.id, { v: c.toDataURL('image/jpeg', .72), em: Date.now() }); it.capa = 1; agenda('estante'); } catch (e) {}
 }
@@ -822,7 +850,9 @@ const fonteDe = a => { const f = FONTES[a.fonte] || FONTES.arial; return (f.v[a.
 const passoDe = a => Math.round((a.tam || 14) * 1.5), pastel = a => PASTEL[a.cor] || PASTEL.rosa;
 
 /* ---------- mudar, desfazer, refazer ---------- */
-function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; if (v) A.m.set(id, v); else A.m.delete(id); const p = (v || antes).p, b = p / 40 | 0; agenda('b' + b); const it = item(A.id); if (it) { it.q = A.m.size; if (!(it.blocos ||= []).includes(b)) { it.blocos.push(b); A.sujos.add('estante'); } } redesenha(p, id); }
+function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; const p = (v || antes).p, b = p / 40 | 0, h = agora(), o = antes ? antes.p / 40 | 0 : b;
+  if (antes && (!v || o !== b)) { (A.x[o] ||= {})[id] = h; if (o !== b) agenda('b' + o); }
+  if (v) { v.em = agora(); A.m.set(id, v); if (A.x[b]) delete A.x[b][id]; } else A.m.delete(id); agenda('b' + b); const it = item(A.id); if (it) { it.q = A.m.size; if (!(it.blocos ||= []).includes(b)) { it.blocos.push(b); A.sujos.add('estante'); } } redesenha(p, id); }
 function faz(l) { l = l.filter(([, a, d]) => JSON.stringify(a) !== JSON.stringify(d)).map(x => copia(x).length ? [x[0], copia(x[1]), copia(x[2])] : x); if (!l.length) return; A.feito.push(l); if (A.feito.length > 200) A.feito.shift(); A.refeito = []; l.forEach(([id, , d]) => aplica(id, copia(d))); refazBt(); listaViva(); nums(); }
 function desfaz(volta) { sairEdicao(); mini(); const de = volta ? A.refeito : A.feito, l = de.pop(); if (!l) return; (volta ? A.feito : A.refeito).push(l); l.forEach(([id, a, d]) => aplica(id, copia(volta ? d : a))); if (A.sel && !A.m.has(A.sel)) A.sel = null; if (A.nota && !A.m.has(A.nota)) fechaNota(); if (!A.f.has(l[0][1]?.p ?? l[0][2]?.p)) irPara(l[0][1]?.p ?? l[0][2].p); poeSel(); direita(); refazBt(); listaViva(); nums(); }
 function refazBt() { $('#bvolta').disabled = !A.feito.length; $('#brefaz').disabled = !A.refeito.length; }
@@ -1171,7 +1201,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.abre) abre(d.abre); else if (d.aba) { if (d.aba !== A.id) abre(d.aba); }
   else if (d.fecha) { const i = A.abas.indexOf(d.fecha); A.abas = A.abas.filter(x => x !== d.fecha); agenda('estante'); if (d.fecha === A.id) { const p = A.abas[Math.min(i, A.abas.length - 1)]; p ? abre(p) : casa(); } else topo(); }
-  else if (d.exclui) { const it = item(d.exclui); pergunta({ titulo: 'Excluir da estante?', texto: `"${it.nome}" e ${it.q ? `as ${it.q} marcações dele saem` : 'as marcações dele saem'} do leitor. O arquivo original no seu aparelho continua lá.`, sim: 'Excluir', perigo: 1 }).then(async s => { if (!s) return; await Promise.all((it.blocos || []).map(k => Guarda.tira(`m-${it.id}-${k}`))); await Guarda.tira('capa-' + it.id); await Guarda.tiraArq(it.id); A.itens = A.itens.filter(x => x !== it); A.abas = A.abas.filter(x => x !== it.id); agenda('estante'); casa(); }); }
+  else if (d.exclui) { const it = item(d.exclui); pergunta({ titulo: 'Excluir da estante?', texto: `"${it.nome}" e ${it.q ? `as ${it.q} marcações dele saem` : 'as marcações dele saem'} do leitor. O arquivo original no seu aparelho continua lá.`, sim: 'Excluir', perigo: 1 }).then(async s => { if (!s) return; await Promise.all((it.blocos || []).map(k => Guarda.tira(`m-${it.id}-${k}`))); await Guarda.tira('capa-' + it.id); await Guarda.tiraArq(it.id); A.xi[it.id] = agora(); A.itens = A.itens.filter(x => x !== it); A.abas = A.abas.filter(x => x !== it.id); agenda('estante'); casa(); }); }
   else if (d.esq) { A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; A.f.forEach(achadosNa); A.pref.abaEsq = d.esq; gPref(); esquerda(); }
   else if (d.p !== undefined && b.classList.contains('mini')) { irPara(+d.p); if (celular()) { document.body.classList.remove('gesq'); } }
   else if (d.sum !== undefined) A.doc.destino(A.sum[+d.sum]).then(p => { if (p != null) irPara(p); document.body.classList.remove('gesq'); }, () => aviso('Esse item do sumário não aponta para uma página.', 1));
@@ -1211,9 +1241,11 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
 
 (async () => {
   $$('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, +e.dataset.t || 22))); $('#arte').innerHTML = arteCapa(); ceu(); barra(); document.body.dataset.f = 'mao';
-  const junta1 = async rem => { const f = rem ? Guarda.leMelhor : Guarda.le, [p, e] = await Promise.all([f('pref'), f('estante')]); if (p && p.v) { A.pref = { ...copia(PADRAO), ...p.v }; for (const k of ['sub', 'risca', 'texto', 'traco', 'fig', 'nota']) A.pref[k] = { ...PADRAO[k], ...A.pref[k] }; } if (e && e.itens) { const m = new Map(e.itens.map(i => [i.id, i])); A.itens.forEach(i => m.has(i.id) || m.set(i.id, i)); A.itens = [...m.values()]; A.abas = (e.abas || []).filter(i => m.has(i)); } };
+  const junta1 = async rem => { const f = rem ? Guarda.leMelhor : Guarda.le, [p, e] = await Promise.all([f('pref'), f('estante')]);
+    if (p && p.v && !A.sujos.has('pref')) { A.pref = { ...copia(PADRAO), ...p.v }; for (const k of ['sub', 'risca', 'texto', 'traco', 'fig', 'nota']) A.pref[k] = { ...PADRAO[k], ...A.pref[k] }; }
+    if (e && e.itens) { const t = soma('estante', { itens: A.itens, x: A.xi, em: rem && A.itens.length ? agora() : 0 }, e), v = new Map(A.itens.map(i => [i.id, i])); A.xi = t.x || {}; A.itens = t.itens.map(i => v.has(i.id) ? Object.assign(v.get(i.id), i) : i); if (!A.doc) A.abas = (e.abas || []).filter(item); } };
   await junta1(false); if (innerWidth < 1180 && innerWidth >= 760) A.pref.esq = false; barra(); await casa(); prontoOk();
-  if (await Guarda.liga()) { const v = A.vez; if (!A.doc && !A.sujos.size) { await junta1(true); if (!A.doc && v === A.vez) { barra(); casa(); } } }
+  if (await Guarda.liga()) { const v = A.vez; await junta1(true); if (!A.doc && v === A.vez) { barra(); casa(); } else await atualiza(); }
 })();
 
 </script>

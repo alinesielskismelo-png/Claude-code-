@@ -7,7 +7,7 @@ const PADRAO = {
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
   post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag'
 };
-const A = { itens: [], abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), vez: 0 };
+const A = { itens: [], abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
 const VAO = 18, celular = () => innerWidth < 760;
 
@@ -23,13 +23,13 @@ function pergunta({ titulo, texto = '', campo, rotulo, valor = '', sim = 'Confir
 let _tg, _gravando = Promise.resolve();
 function situacao(t) { const s = $('#sit'); s.dataset.s = t; s.lastElementChild.textContent = t === 'erro' ? 'Não guardou' : ''; }
 function agenda(o) { A.sujos.add(o); situacao('indo'); clearTimeout(_tg); _tg = setTimeout(grava, 450); }
+const _falta = new Map(); /* o que ainda não foi gravado, já com o conteúdo: trocar de arquivo no meio de uma falha não perde nada */
 function grava() {
-  clearTimeout(_tg); const s = [...A.sujos]; A.sujos.clear(); if (!s.length) return _gravando; const id = A.id;
-  const pac = s.map(o => { const em = Date.now();
-    if (o === 'pref') return [o, { v: A.pref, em }];
-    if (o === 'estante') return [o, { itens: A.itens, abas: A.abas, em }];
-    const b = +o.slice(1); return [`m-${id}-${b}`, { a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), em }]; });
-  return _gravando = _gravando.then(() => Promise.all(pac.map(([k, v]) => Guarda.poe(k, v)))).then(r => { if (!A.sujos.size) situacao('ok'); }, e => { s.forEach(o => { if (o[0] !== 'b' || A.id === id) A.sujos.add(o); }); situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); _tg = setTimeout(grava, 5000); });
+  clearTimeout(_tg); const s = [...A.sujos], id = A.id; A.sujos.clear(); if (!s.length && !_falta.size) return _gravando;
+  for (const o of s) { const em = agora();
+    if (o === 'pref') _falta.set(o, copia({ v: A.pref, em })); else if (o === 'estante') _falta.set(o, copia({ itens: A.itens, abas: A.abas, x: A.xi, em }));
+    else if (id) { const b = +o.slice(1); _falta.set(`m-${id}-${b}`, copia({ a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), x: A.x[b] || {}, em })); } }
+  return _gravando = _gravando.then(() => Promise.all([..._falta].map(([k, v]) => Guarda.poe(k, v).then(() => { if (_falta.get(k) === v) _falta.delete(k); })))).then(() => { if (!A.sujos.size && !_falta.size) situacao('ok'); }, () => { situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); clearTimeout(_tg); _tg = setTimeout(grava, 5000); });
 }
 const gPref = () => agenda('pref');
 addEventListener('pagehide', grava); document.addEventListener('visibilitychange', () => document.hidden && (guardaPos(), grava()));
@@ -44,7 +44,7 @@ async function recebe(files) {
     const tipo = f.type === 'application/pdf' || ext === 'pdf' ? 'pdf' : /^image\/(png|jpe?g|webp|gif)$/.test(f.type) ? 'img' : null;
     if (!tipo) { aviso(/^(docx?|pptx?)$/.test(ext) ? 'Word e PowerPoint entram na próxima parte do leitor. Por enquanto, exporte como PDF.' : `Ainda não leio "${nome}". Abra um PDF ou uma imagem.`, 1); continue; }
     const id = await digital(f), ja = item(id);
-    if (!ja) A.itens.unshift({ id, nome: nome.replace(/\.[^.]+$/, ''), tam: f.size, tipo, n: 0, em: Date.now(), aberto: Date.now(), pos: { p: 0, y: 0 }, blocos: [], q: 0 });
+    if (!ja) A.itens.unshift({ id, nome: nome.replace(/\.[^.]+$/, ''), tam: f.size, tipo, n: 0, em: Date.now(), aberto: agora(), pos: { p: 0, y: 0 }, blocos: [], q: 0 });
     if (!await Guarda.poeArq(id, f) && f.size > 0) A.soMemoria = true;
     ult = id;
   }
@@ -62,13 +62,17 @@ async function abre(id) {
     const bl = await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`)));
     if (vez !== A.vez) return d.fecha();
     A.id = id; A.doc = d; A.blob = blob; A.tam = Array.from({ length: d.n }, () => [v0.width, v0.height]); A.certo = new Uint8Array(d.n);
-    A.m = new Map(bl.flatMap(b => b && b.a || []).map(a => [a.id, a])); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
-    it.n = d.n; it.aberto = Date.now(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
+    A.m = new Map(); A.x = {}; recolhe(it.blocos || [], bl); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
+    it.n = d.n; it.aberto = agora(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
     A.modo = 'larg'; A.z = zoomDe('larg'); arruma(); irPara(it.pos ? it.pos.p : 0, it.pos ? it.pos.y : 0);
     $('#abrindo').hidden = true; topo(); esquerda(); direita(); refazBt(); medidas(vez); capa(it);
   } catch (e) { if (vez !== A.vez) return; $('#abrindo').hidden = true; casa(); const m = String(e && e.name) === 'InvalidPDFException' ? 'Este PDF está danificado e não abriu.' : /destroy|terminated/i.test(e && e.message) ? '' : 'Não consegui abrir: ' + (e && e.message || e); if (m) aviso(m, 1); }
 }
-function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.id = null; A.sel = null; A.m = new Map(); A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
+/* junta à tela as marcações lidas; o mesmo item em dois blocos fica com a versão mais nova */
+function recolhe(ns, bl) { const fs = new Set(); bl.forEach((b, i) => { if (!b) return; A.x[ns[i]] = { ...b.x, ...A.x[ns[i]] }; for (const a of b.a || []) { const t = A.m.get(a.id), m = A.x[a.p / 40 | 0]; if (t && (t.em || 0) >= (a.em || 0) || m && m[a.id] >= (a.em || 0)) continue; if (t) fs.add(t.p); A.m.set(a.id, a); fs.add(a.p); } }); return fs; }
+/* o banco respondeu depois de um arquivo já aberto: traz o que foi marcado em outro aparelho, sem tocar no que está sendo editado */
+async function atualiza() { const id = A.id, it = item(id); if (!A.doc || !it || A.edita || A.sel) return; const ns = [...it.blocos || []], bl = await Promise.all(ns.map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (A.id !== id || A.edita || A.sel) return; for (const p of recolhe(ns, bl)) { const F = A.f.get(p); if (F) { desenhaMarcas(F); desenhaObs(F); } } listaViva(); nums(); }
+function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
 async function capa(it) {
   if (it.capa) return; try { const c = await miniatura(0, 260); await Guarda.poe('capa-' + it.id, { v: c.toDataURL('image/jpeg', .72), em: Date.now() }); it.capa = 1; agenda('estante'); } catch (e) {}
 }

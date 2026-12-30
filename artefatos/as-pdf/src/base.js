@@ -6,11 +6,24 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 const HEX = /^#[0-9a-f]{3,8}$/i, corOk = (c, p) => HEX.test(c || '') ? c : p;
 const chao = s => { let o = ''; for (const c of s) { const n = c.length > 1 ? c : /\s/.test(c) ? ' ' : (c.normalize('NFD')[0] || c).toLowerCase(); o += n.length === c.length ? n : c; } return o; };
 
+/* hora que nunca repete nem volta: decide qual versão é a mais nova */
+let _hora = 0; const agora = () => _hora = Math.max(Date.now(), _hora + 1);
 /* ---------- guarda ----------
    Neste aparelho: IndexedDB (o arquivo inteiro e as marcações).
-   Com o banco da página ligado (claude.ai ou o site), as marcações e a estante também vão para lá. */
+   Com o banco da página ligado, as marcações e a estante também vão para lá.
+   Duas abas ou dois aparelhos podem gravar o mesmo bloco: as listas são somadas por item, nunca trocadas inteiras.
+   Vale a versão mais nova de cada item (em); o que foi apagado fica anotado em x, para não voltar. */
+const LAPIDE = 180 * 864e5;
+function soma(k, a, b) {
+  if (!a || !b) return a || b; const novo = (b.em || 0) > (a.em || 0) ? b : a, est = k === 'estante'; if (!est && !k.startsWith('m-')) return novo;
+  const c = est ? 'itens' : 'a', h = est ? i => i.aberto || 0 : i => i.em || 0, x = {}, m = new Map(), velho = Date.now() - LAPIDE;
+  for (const o of [a.x, b.x]) for (const id in o || {}) if (o[id] > velho) x[id] = Math.max(x[id] || 0, o[id]);
+  for (const i of [...(novo === a ? a : b)[c] || [], ...(novo === a ? b : a)[c] || []]) { const t = m.get(i.id); let v = !t || h(i) > h(t) ? i : t; if (est && t) v = { ...v, blocos: [...new Set([...t.blocos || [], ...i.blocos || []])] }; m.set(i.id, v); }
+  for (const id in x) { const i = m.get(id); if (i && h(i) <= x[id]) m.delete(id); else if (i) delete x[id]; }
+  return { ...novo, [c]: [...m.values()], x };
+}
 const Guarda = (() => {
-  let idb = null, nuvem = null; const mem = new Map(), arqs = new Map();
+  let idb = null, nuvem = null, indo = null, espera = 4000, _tn; const mem = new Map(), arqs = new Map(), fila = new Set();
   const abre = new Promise(ok => { try { const r = indexedDB.open('as-pdf', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('arq'); };
     r.onsuccess = () => { idb = r.result; ok(); }; r.onerror = () => ok(); r.onblocked = () => ok(); } catch (e) { ok(); } });
   const tx = (loja, modo, f) => new Promise((ok, no) => { const t = idb.transaction(loja, modo), q = f(t.objectStore(loja)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); });
@@ -19,15 +32,26 @@ const Guarda = (() => {
     await abre;
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     try { nuvem = window.claude && claude.use ? await claude.use('db') : null; } catch (e) { nuvem = null; }
+    if (nuvem) { try { if (idb) (await tx('kv', 'readonly', s => s.get('fila')) || []).forEach(k => fila.add(k)); } catch (e) {} addEventListener('online', () => envia()); envia(); }
     return !!nuvem;
   }
   async function le(k) { await abre; if (idb) try { const v = await tx('kv', 'readonly', s => s.get(k)); if (v !== undefined) return v; } catch (e) {} return copia(mem.get(k)); }
-  async function leNuvem(k) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); return s.exists ? copia(s.data()) : undefined; }
-  /* fica com a mais nova entre a do aparelho e a da nuvem */
-  async function leMelhor(k) { const a = await le(k); let b; try { b = await leNuvem(k); } catch (e) {} return b && (!a || (b.em || 0) > (a.em || 0)) ? b : a; }
-  async function poe(k, v) { v = copia(v); await abre; mem.set(k, v); let ok = false; if (idb) try { await tx('kv', 'readwrite', s => s.put(v, k)); ok = true; } catch (e) {}
-    if (nuvem) { try { await nuvem.doc(caminho(k)).set(v); ok = true; } catch (e) { if (!ok) throw e; } } return ok; }
-  async function tira(k) { await abre; mem.delete(k); if (idb) try { await tx('kv', 'readwrite', s => s.delete(k)); } catch (e) {} if (nuvem) try { await nuvem.doc(caminho(k)).delete(); } catch (e) {} }
+  async function leNuvem(k, certa) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); if (certa && s.metadata && s.metadata.fromCache) throw new Error('sem resposta do banco'); return s.exists ? copia(s.data()) : undefined; }
+  async function leMelhor(k) { const a = await le(k); let b; try { b = await leNuvem(k); } catch (e) {} return soma(k, a, b); }
+  /* lê, soma e grava na mesma transação: outra aba não entra no meio */
+  async function local(k, v) { mem.set(k, soma(k, v, mem.get(k))); await abre; if (!idb) return false;
+    try { await tx('kv', 'readwrite', s => { const q = s.get(k); q.onsuccess = () => s.put(soma(k, v, q.result), k); }); return true; } catch (e) { return false; } }
+  const anota = () => { if (idb) tx('kv', 'readwrite', s => s.put([...fila], 'fila')).catch(() => {}); };
+  /* envia o que está na fila, um de cada vez; se o banco falhar, a fila fica guardada e tenta de novo */
+  function envia() {
+    if (!nuvem) return Promise.resolve(false); clearTimeout(_tn);
+    return indo ||= (async () => { let ok = true;
+      for (const k of [...fila]) { fila.delete(k); try { const v = await le(k); if (v === undefined) await nuvem.doc(caminho(k)).delete(); else { const r = await leNuvem(k, true), t = soma(k, v, r); await nuvem.doc(caminho(k)).set(copia(t)); if (r) await local(k, t); } } catch (e) { fila.add(k); ok = false; } }
+      anota(); return ok; })().finally(() => { indo = null; }).then(ok => { espera = ok ? 4000 : Math.min(espera * 2, 120000); if (fila.size) _tn = setTimeout(envia, ok ? 0 : espera); return ok; });
+  }
+  async function poe(k, v) { v = copia(v); const ok = await local(k, v); if (nuvem) { fila.add(k); anota(); const e = envia(); if (!ok) { await e; if (fila.has(k)) await envia(); if (fila.has(k)) throw new Error('não guardou'); return true; } }
+    if (!ok) throw new Error('não guardou'); return true; }
+  async function tira(k) { await abre; mem.delete(k); if (idb) try { await tx('kv', 'readwrite', s => s.delete(k)); } catch (e) {} if (nuvem) { fila.add(k); anota(); envia(); } }
   async function poeArq(id, blob) { arqs.set(id, blob); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.put(blob, id)); return true; } catch (e) {} return false; }
   async function leArq(id) { if (arqs.has(id)) return arqs.get(id); await abre; if (idb) try { return await tx('arq', 'readonly', s => s.get(id)); } catch (e) {} }
   async function tiraArq(id) { arqs.delete(id); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.delete(id)); } catch (e) {} }

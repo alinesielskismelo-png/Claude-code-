@@ -109,7 +109,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.abre) abre(d.abre); else if (d.aba) { if (d.aba !== A.id) abre(d.aba); }
   else if (d.fecha) { const i = A.abas.indexOf(d.fecha); A.abas = A.abas.filter(x => x !== d.fecha); agenda('estante'); if (d.fecha === A.id) { const p = A.abas[Math.min(i, A.abas.length - 1)]; p ? abre(p) : casa(); } else topo(); }
-  else if (d.exclui) { const it = item(d.exclui); pergunta({ titulo: 'Excluir da estante?', texto: `"${it.nome}" e ${it.q ? `as ${it.q} marcações dele saem` : 'as marcações dele saem'} do leitor. O arquivo original no seu aparelho continua lá.`, sim: 'Excluir', perigo: 1 }).then(async s => { if (!s) return; await Promise.all((it.blocos || []).map(k => Guarda.tira(`m-${it.id}-${k}`))); await Guarda.tira('capa-' + it.id); await Guarda.tiraArq(it.id); A.itens = A.itens.filter(x => x !== it); A.abas = A.abas.filter(x => x !== it.id); agenda('estante'); casa(); }); }
+  else if (d.exclui) { const it = item(d.exclui); pergunta({ titulo: 'Excluir da estante?', texto: `"${it.nome}" e ${it.q ? `as ${it.q} marcações dele saem` : 'as marcações dele saem'} do leitor. O arquivo original no seu aparelho continua lá.`, sim: 'Excluir', perigo: 1 }).then(async s => { if (!s) return; await Promise.all((it.blocos || []).map(k => Guarda.tira(`m-${it.id}-${k}`))); await Guarda.tira('capa-' + it.id); await Guarda.tiraArq(it.id); A.xi[it.id] = agora(); A.itens = A.itens.filter(x => x !== it); A.abas = A.abas.filter(x => x !== it.id); agenda('estante'); casa(); }); }
   else if (d.esq) { A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; A.f.forEach(achadosNa); A.pref.abaEsq = d.esq; gPref(); esquerda(); }
   else if (d.p !== undefined && b.classList.contains('mini')) { irPara(+d.p); if (celular()) { document.body.classList.remove('gesq'); } }
   else if (d.sum !== undefined) A.doc.destino(A.sum[+d.sum]).then(p => { if (p != null) irPara(p); document.body.classList.remove('gesq'); }, () => aviso('Esse item do sumário não aponta para uma página.', 1));
@@ -149,7 +149,9 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
 
 (async () => {
   $$('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, +e.dataset.t || 22))); $('#arte').innerHTML = arteCapa(); ceu(); barra(); document.body.dataset.f = 'mao';
-  const junta1 = async rem => { const f = rem ? Guarda.leMelhor : Guarda.le, [p, e] = await Promise.all([f('pref'), f('estante')]); if (p && p.v) { A.pref = { ...copia(PADRAO), ...p.v }; for (const k of ['sub', 'risca', 'texto', 'traco', 'fig', 'nota']) A.pref[k] = { ...PADRAO[k], ...A.pref[k] }; } if (e && e.itens) { const m = new Map(e.itens.map(i => [i.id, i])); A.itens.forEach(i => m.has(i.id) || m.set(i.id, i)); A.itens = [...m.values()]; A.abas = (e.abas || []).filter(i => m.has(i)); } };
+  const junta1 = async rem => { const f = rem ? Guarda.leMelhor : Guarda.le, [p, e] = await Promise.all([f('pref'), f('estante')]);
+    if (p && p.v && !A.sujos.has('pref')) { A.pref = { ...copia(PADRAO), ...p.v }; for (const k of ['sub', 'risca', 'texto', 'traco', 'fig', 'nota']) A.pref[k] = { ...PADRAO[k], ...A.pref[k] }; }
+    if (e && e.itens) { const t = soma('estante', { itens: A.itens, x: A.xi, em: rem && A.itens.length ? agora() : 0 }, e), v = new Map(A.itens.map(i => [i.id, i])); A.xi = t.x || {}; A.itens = t.itens.map(i => v.has(i.id) ? Object.assign(v.get(i.id), i) : i); if (!A.doc) A.abas = (e.abas || []).filter(item); } };
   await junta1(false); if (innerWidth < 1180 && innerWidth >= 760) A.pref.esq = false; barra(); await casa(); prontoOk();
-  if (await Guarda.liga()) { const v = A.vez; if (!A.doc && !A.sujos.size) { await junta1(true); if (!A.doc && v === A.vez) { barra(); casa(); } } }
+  if (await Guarda.liga()) { const v = A.vez; await junta1(true); if (!A.doc && v === A.vez) { barra(); casa(); } else await atualiza(); }
 })();
