@@ -1,6 +1,6 @@
 /* AS PDF · página inicial: recentes, pastas, arquivos, etiquetas, favoritos e lixo */
-/* nome, frente (claro e escuro do degradê), costas, contorno */
-const CORP = { rosa: ['Rosa', '#FFC9DC', '#F29BBF', '#A8396B', '#FBB3CD'], amarelo: ['Amarelo', '#FFE59B', '#E9B94A', '#85640B', '#FAD777'], lilas: ['Lilás', '#DCCDF9', '#AC8FE2', '#6D49AB', '#CAB6F2'], azul: ['Azul', '#C1E0F9', '#7AB2E4', '#2C6A9E', '#A6CFF3'], menta: ['Verde menta', '#C1ECDA', '#6DC5A4', '#25725A', '#A3E0C8'], vermelho: ['Vermelho', '#FFBCB5', '#E97C74', '#A5332E', '#FAA49C'], laranja: ['Laranja', '#FFD5AA', '#F09D56', '#96530D', '#FDC28B'] };
+/* nome, cor lisa, contorno */
+const CORP = { rosa: ['Rosa', '#FFB9D2', '#A8396B'], amarelo: ['Amarelo', '#FFD970', '#85640B'], lilas: ['Lilás', '#D0BCF5', '#6D49AB'], azul: ['Azul', '#A9D3F5', '#2C6A9E'], menta: ['Verde menta', '#A4DEC5', '#25725A'], vermelho: ['Vermelho', '#FFA59C', '#A5332E'], laranja: ['Laranja', '#FFC287', '#96530D'] };
 const CORE = ['#D6246E', '#9E1F55', '#5B2F5E', '#8455C4', '#2C4BA0', '#2583BF', '#0F7C80', '#2E8259', '#C2560F', '#C92A2A'];
 Object.assign(A, { v: 'inicio', q: '', ordem: 'aberto', fechadas: new Set() });
 const pasta = id => A.pastas.find(p => p.id === id), etq = id => A.etq.find(e => e.id === id);
@@ -12,9 +12,8 @@ const mexe = (it, m) => { Object.assign(it, m, { mod: agora() }); for (const k i
 const mexeL = (l, o, m) => { Object.assign(o, m, { mod: agora() }); agenda(l); };
 
 /* ---------- desenho ---------- */
-/* pasta no formato do GoodNotes: aba à esquerda, corpo liso, sem ícone; as pequenas não levam a borda de luz */
-document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(CORP).map(([k, c]) => `<linearGradient id="pg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[4]}"/></linearGradient>`).join('')}</defs></svg>`);
-const pastaSVG = (cor, w = 132) => { const k = CORP[cor] ? cor : 'azul'; return `<svg class="pst" width="${w}" height="${N(w * .7375)}" viewBox="0 0 160 118" aria-hidden="true"><path d="M0 13A13 13 0 0 1 13 0h33c5 0 9.200 1.600 12.600 5l4.400 4.400c2.800 2.800 6 4.100 10 4.100H147a13 13 0 0 1 13 13V60H0z" fill="${CORP[k][2]}"/><path d="M0 40a13 13 0 0 1 13-13h134a13 13 0 0 1 13 13v65a13 13 0 0 1-13 13H13a13 13 0 0 1-13-13z" fill="url(#pg-${k})"/>${w > 60 ? '<path d="M1 40.500A12.500 12.500 0 0 1 13 28h134a12.500 12.500 0 0 1 12 12.500A13 13 0 0 0 147 29.800H13A13 13 0 0 0 1 40.500z" fill="#fff" fill-opacity=".65"/>' : ''}</svg>`; };
+/* pasta: uma forma só, de uma cor lisa; nada escrito nem desenhado nela */
+const pastaSVG = (cor, w = 132) => `<svg class="pst" width="${w}" height="${N(w * .725)}" viewBox="0 0 160 116" aria-hidden="true"><path d="M0 12A12 12 0 0 1 12 0h38c4.500 0 7.500 1.600 10 5l3.500 4.700c1.800 2.400 4 3.300 7 3.300H148a12 12 0 0 1 12 12v79a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12z" fill="${(CORP[cor] || CORP.azul)[1]}"/></svg>`;
 const bola = c => `<i class="bola" style="--c:${corOk(c, '#D6246E')}"></i>`;
 const quando = t => { const d = new Date(t), h = new Date(), n = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return n <= 0 ? 'Hoje' : n === 1 ? 'Ontem' : d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(d.getFullYear() !== h.getFullYear() && { year: 'numeric' }) }).replace('.', '').replace(/ de /g, ' '); };
 /* 30 dias inteiros no lixo; no 31º o arquivo some */
@@ -26,7 +25,7 @@ function cartao(i, lixo) {
   <b title="${esc(i.nome)}">${esc(i.nome)}</b>
   <div class="pe"><small>${lixo ? d <= 1 ? 'Último dia' : d === 2 ? '<span class="smi">Some em </span>1 dia' : `<span class="smi">Some em </span>${d - 1} dias` : quando(i.aberto || i.em)}</small>${lixo ? '' : etqs(i)}${lixo ? `<button class="ci" data-volta="${id}" aria-label="Restaurar ${esc(i.nome)}" title="Restaurar">${ic('restaura', 18)}</button>` : `<button class="ci cor" data-fav="${id}" aria-pressed="${!!i.fav}" aria-label="${i.fav ? 'Tirar dos favoritos' : 'Favoritar'}" title="${i.fav ? 'Tirar dos favoritos' : 'Favoritar'}">${ic('coracao', 18)}</button>`}<button class="ci" data-menu="${lixo ? 'lixo' : 'arq'}:${id}" aria-haspopup="menu" aria-label="Mais opções de ${esc(i.nome)}" title="Mais opções">${ic('pontos', 18)}</button></div></article>`;
 }
-const cartaoP = p => `<div class="pas" data-pasta="${esc(p.id)}"><button class="pb" data-ir="pasta:${esc(p.id)}" aria-label="Abrir a pasta ${esc(p.nome)}" title="${esc(p.nome)}">${pastaSVG(p.cor, 160)}<b><i></i>${esc(p.nome)}</b></button><button class="pn" data-menu="pasta:${esc(p.id)}" aria-haspopup="menu" aria-label="Opções da pasta ${esc(p.nome)}" title="Opções">${ic('pontos', 18)}</button></div>`;
+const cartaoP = p => `<div class="pas" data-pasta="${esc(p.id)}"><button class="pb" data-ir="pasta:${esc(p.id)}" aria-label="Abrir a pasta ${esc(p.nome)}">${pastaSVG(p.cor, 160)}</button><div class="np"><b title="${esc(p.nome)}">${esc(p.nome)}</b><button class="ci pn" data-menu="pasta:${esc(p.id)}" aria-haspopup="menu" aria-label="Opções da pasta ${esc(p.nome)}" title="Mais opções">${ic('pontos', 18)}</button></div></div>`;
 /* volta um nível: caminho escrito no computador, seta no celular */
 const sobe = (v, n, so) => `<button class="mig${so ? ' so-f' : ''}" data-ir="${v}" aria-label="Voltar para ${n}">${ic('esq', 22)}<span>${n}</span></button>${so ? '' : ic('dir', 18)}`;
 const grade1 = (l, x) => `<div class="arqs">${l.map(i => cartao(i, x)).join('')}</div>`;
@@ -92,7 +91,7 @@ const fimJ = (sim, c = 'cheio') => `<div class="fim"><button type="button" class
 const falta = (j, c) => { c.setAttribute('aria-invalid', 'true'); c.focus(); c.oninput = () => c.removeAttribute('aria-invalid'); return false; };
 async function editaPasta(p) {
   let cor = p ? p.cor : Object.keys(CORP).find(k => !A.pastas.some(x => x.cor === k)) || 'rosa', nova = null;
-  await janelinha(`<h2>${p ? 'Editar pasta' : 'Nova pasta'}</h2><div class="prev">${pastaSVG(cor, 150)}</div><label for="jn">Nome</label><input id="jn" data-foco maxlength="80" value="${esc(p ? p.nome : '')}"><h3 id="jc">Cor</h3><div class="pcor" role="radiogroup" aria-labelledby="jc">${Object.entries(CORP).map(([k, c]) => `<button type="button" role="radio" data-c="${k}" aria-checked="${k === cor}" aria-label="${c[0]}" title="${c[0]}" style="--c:${c[1]};--l:${c[3]}"></button>`).join('')}</div>${fimJ(p ? 'Salvar' : 'Criar pasta')}`, { classe: 'jp',
+  await janelinha(`<h2>${p ? 'Editar pasta' : 'Nova pasta'}</h2><div class="prev">${pastaSVG(cor, 150)}</div><label for="jn">Nome</label><input id="jn" data-foco maxlength="80" value="${esc(p ? p.nome : '')}"><h3 id="jc">Cor</h3><div class="pcor" role="radiogroup" aria-labelledby="jc">${Object.entries(CORP).map(([k, c]) => `<button type="button" role="radio" data-c="${k}" aria-checked="${k === cor}" aria-label="${c[0]}" title="${c[0]}" style="--c:${c[1]};--l:${c[2]}"></button>`).join('')}</div>${fimJ(p ? 'Salvar' : 'Criar pasta')}`, { classe: 'jp',
     liga: j => { $('.pcor', j).onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cor = b.dataset.c; $$('[data-c]', j).forEach(x => x.setAttribute('aria-checked', x === b)); $('.prev', j).innerHTML = pastaSVG(cor, 150); }; },
     sim: j => { const c = $('#jn', j), nome = c.value.trim(); if (!nome) return falta(j, c); if (p) mexeL('pastas', p, { nome, cor }); else { nova = { id: novoId(), nome, cor }; A.pastas.push(nova); mexeL('pastas', nova, {}); } sala(); } }); return nova;
 }
