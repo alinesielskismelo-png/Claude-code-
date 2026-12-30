@@ -10,6 +10,8 @@ const PADRAO = {
 const A = { itens: [], pastas: [], etq: [], xp: {}, xe: {}, abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
 const VAO = 18, celular = () => innerWidth < 760;
+/* celular e tablet têm um limite de tamanho de tela desenhada, também deitados: acima dele a folha sairia em branco */
+const FONE = document.documentElement.classList.contains('fone');
 
 /* ---------- avisos e janelas próprias (a página não pode usar alert) ---------- */
 let _av; function aviso(t, erro) { const e = $('#aviso'); e.textContent = t; e.className = 'on' + (erro ? ' erro' : ''); clearTimeout(_av); _av = setTimeout(() => e.className = '', erro ? 7000 : 3200); }
@@ -27,12 +29,14 @@ const _falta = new Map(); /* o que ainda não foi gravado, já com o conteúdo: 
 /* os arquivos ficam em 16 gavetas: mudar a posição de um não regrava a biblioteca inteira */
 const NG = 16, gavetaDe = id => { let h = 7; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % NG; }, _ult = new Map();
 const gavetas = () => { const g = Array.from({ length: NG }, () => ({ itens: [], x: {} })); A.itens.forEach(i => g[gavetaDe(i.id)].itens.push(i)); for (const id in A.xi) g[gavetaDe(id)].x[id] = A.xi[id]; return g; };
+/* o site aceita até 1 MB por bloco de 40 páginas: se um dia passar, sai só a cópia do texto dos destaques, nunca a marcação */
+const cabe = v => { if (JSON.stringify(v).length > 8e5) for (const a of v.a) if (a.r && a.txt && a.txt.length > 60) a.txt = a.txt.slice(0, 60); return v; };
 function grava() {
   clearTimeout(_tg); const s = [...A.sujos], id = A.id; A.sujos.clear(); if (!s.length && !_falta.size) return _gravando;
   for (const o of s) { const em = agora();
     if (o === 'pref') _falta.set(o, copia({ v: A.pref, em })); else if (o === 'pastas') _falta.set(o, copia({ itens: A.pastas, x: A.xp, em })); else if (o === 'etiquetas') _falta.set(o, copia({ itens: A.etq, x: A.xe, em }));
     else if (o === 'estante') { _falta.set('abas', { v: [...A.abas], em }); gavetas().forEach((g, n) => { const k = 'e-' + n, j = JSON.stringify(g); if ((_ult.get(k) || '{"itens":[],"x":{}}') === j) return; _ult.set(k, j); _falta.set(k, { ...JSON.parse(j), em }); }); }
-    else if (id) { const b = +o.slice(1); _falta.set(`m-${id}-${b}`, copia({ a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), x: A.x[b] || {}, em })); } }
+    else if (id) { const b = +o.slice(1); _falta.set(`m-${id}-${b}`, cabe(copia({ a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), x: A.x[b] || {}, em }))); } }
   return _gravando = _gravando.then(() => Promise.all([..._falta].map(([k, v]) => Guarda.poe(k, v).then(() => { if (_falta.get(k) === v) _falta.delete(k); })))).then(() => { if (!A.sujos.size && !_falta.size) situacao('ok'); }, () => { situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); clearTimeout(_tg); _tg = setTimeout(grava, 5000); });
 }
 const gPref = () => agenda('pref');
@@ -50,12 +54,17 @@ async function recebe(files) {
 }
 const motorDe = (tipo, blob, senha) => tipo === 'img' ? abreImagem(blob) : tipo === 'docx' ? abreDocx(blob) : tipo === 'pptx' ? abrePptx(blob) : abrePDF(blob, senha);
 const primeira = async d => d.tipo === 'img' ? [d.w, d.h] : d.tipo === 'dom' ? [d.F[0].w, d.F[0].h] : (v => [v.width, v.height])((await d.pag(0)).getViewport({ scale: 1 }));
+/* o arquivo que está no site; se este aparelho ainda não sabe que ele subiu, pergunta antes de desistir */
+async function traz(it) {
+  if (!it.nuv && A.sinc) await A.sinc().catch(() => {}); if (it.nuv) try { const b = await Guarda.desceArq(it.id, it.tipo, it.nuv); if (b) return b; } catch (e) { if (!e || e.code !== 'not_found') throw new Error(`"${it.nome}" não chegou até aqui. Confira a internet e abra de novo.`); _perdeu.add(it.id); }
+  throw new Error(`Escolha "${it.nome}" de novo no aparelho. As marcações continuam lá.`);
+}
 function espera(it) { document.body.dataset.tela = 'ler'; $('#abrindo').hidden = false; $('#abrindo b').textContent = it.nome; topo(); }
 async function abre(id) {
   const it = item(id); if (!it) return; guardaPos(); await grava();
-  const vez = ++A.vez; let blob = await Guarda.leArq(id);
-  if (!blob && it.nuv) { fechaDoc(); espera(it); try { blob = await Guarda.desceArq(id, it.tipo, it.nuv); } catch (e) {} if (vez !== A.vez) return; }
-  if (!blob) { casa(); aviso(`Escolha "${it.nome}" de novo no aparelho. As marcações continuam lá.`, 1); return; }
+  const vez = ++A.vez; let blob = await Guarda.leArq(id), falta = '';
+  if (!blob) { fechaDoc(); espera(it); try { blob = await traz(it); } catch (e) { falta = e.message; } if (vez !== A.vez) return; }
+  if (!blob) { casa(); aviso(falta, 1); return; }
   if (!it.nuv) mandaNuvem(it, blob);
   fechaDoc(); espera(it);
   try {
@@ -145,7 +154,7 @@ async function desenha(F) {
   try {
     const pg = await doc.pag(F.i); if (F.morta || z !== A.z) return;
     if (mede(F.i, pg)) refaz();
-    let k = Math.min(devicePixelRatio || 1, 3); const [w, h] = A.tam[F.i], teto = celular() ? 9e6 : 18e6; if (w * h * z * z * k * k > teto) k = Math.sqrt(teto / (w * h * z * z));
+    let k = Math.min(devicePixelRatio || 1, 3); const [w, h] = A.tam[F.i], teto = celular() || FONE ? 9e6 : 18e6; if (w * h * z * z * k * k > teto) k = Math.sqrt(teto / (w * h * z * z));
     const c = document.createElement('canvas'); c.width = Math.round(w * z * k); c.height = Math.round(h * z * k);
     F.tarefa = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: pg.getViewport({ scale: z * k }) }); await F.tarefa.promise; F.tarefa = null;
     if (F.morta) return; const v = $('canvas', F.tela); if (v) v.width = v.height = 0; F.tela.replaceChildren(c); F.z = z; F.el.classList.add('pronta');

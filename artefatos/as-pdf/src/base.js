@@ -21,7 +21,9 @@ const emLista = k => /^(m-|e-|pastas$|etiquetas$)/.test(k), campo = k => k.start
 const versao = i => Math.max(i.em || 0, i.aberto || 0, i.mod || 0);
 /* num arquivo, onde parou e o que ela organizou são duas histórias: abrir num aparelho não desfaz a pasta escolhida no outro */
 const ORG = ['nome', 'pasta', 'tags', 'fav', 'lixo', 'nuv', 'mod'];
-function somaArq(a, b) { const [n, v] = (b.aberto || 0) > (a.aberto || 0) ? [b, a] : [a, b], o = (v.mod || 0) > (n.mod || 0) ? v : n, r = { ...n, blocos: [...new Set([...a.blocos || [], ...b.blocos || []])] }; for (const k of ORG) if (o[k] === undefined) delete r[k]; else r[k] = o[k]; return r; }
+function somaArq(a, b) { const [n, v] = (b.aberto || 0) > (a.aberto || 0) ? [b, a] : [a, b], o = (v.mod || 0) > (n.mod || 0) ? v : n, r = { ...n, blocos: [...new Set([...a.blocos || [], ...b.blocos || []])] }; for (const k of ORG) if (o[k] === undefined) delete r[k]; else r[k] = o[k];
+  /* quem mexeu por último pode ainda não saber que o arquivo já subiu: o endereço da cópia nunca se perde na soma */
+  const nuv = r.nuv || a.nuv || b.nuv; if (nuv) r.nuv = nuv; return r; }
 function soma(k, a, b) {
   if (!a || !b) return a || b; const novo = (b.em || 0) > (a.em || 0) ? b : a; if (!emLista(k)) return novo;
   const c = campo(k), arq = k.startsWith('e-'), x = {}, m = new Map(), velho = Date.now() - LAPIDE;
@@ -31,7 +33,7 @@ function soma(k, a, b) {
   return { ...novo, [c]: [...m.values()], x };
 }
 /* resumo de uma lista: se o do banco for diferente do somado, falta mandar alguma coisa */
-const resumo = (k, v) => !v ? '' : JSON.stringify([(v[campo(k)] || []).map(i => [i.id, i.em || 0, i.aberto || 0, i.mod || 0, (i.blocos || []).length].join(':')).sort(), Object.keys(v.x || {}).sort()]);
+const resumo = (k, v) => !v ? '' : JSON.stringify([(v[campo(k)] || []).map(i => [i.id, i.em || 0, i.aberto || 0, i.mod || 0, (i.blocos || []).length, i.nuv ? 1 : 0].join(':')).sort(), Object.keys(v.x || {}).sort()]);
 const Guarda = (() => {
   let idb = null, nuvem = null, indo = null, espera = 4000, _tn, aoSomar = null; const mem = new Map(), arqs = new Map(), fila = new Set();
   const abre = new Promise(ok => { try { const r = indexedDB.open('as-pdf', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('arq'); };
@@ -78,14 +80,23 @@ const Guarda = (() => {
   const TOTAL = 200 * 1048576, NUV = /^[\w-]{8,80}(\.[\w-]{8,80}){0,99}$/;
   async function sobeUm(c, b, t) { for (let n = 0; ; n++) try { const r = await c.upload(b, { type: t }); return r && r.id || null; } catch (e) { if (n > 1 || e && /too_large|invalid|not_granted/.test(e.code)) throw e; await new Promise(ok => setTimeout(ok, 1500 * (n + 1))); } }
   async function leUm(c, id) { if (c && c.read) { const r = await c.read(id); return r instanceof Blob ? r : r && new Blob([r.data || r.bytes || r]); } const r = await fetch('/_blob/' + id); return r.ok ? r.blob() : null; }
-  async function sobeArq(tipo, f) { const c = await caixaArq(); if (!c || !c.upload) return null; const P = c.maxBytes || 0; let b = f, t = f.type; if (tipo === 'pdf') t = 'application/pdf'; else if (tipo !== 'img') { if (f.size > (P ? TOTAL : TETO) * .74) return null; b = new Blob([JSON.stringify({ aspdf: 1, tipo, dados: await b64(f) })], { type: t = 'application/json' }); }
+  async function sobeArq(tipo, f, dono) { const c = await caixaArq(); if (!c || !c.upload) return null; const P = c.maxBytes || 0; let b = f, t = f.type; if (tipo === 'pdf') t = 'application/pdf'; else if (tipo !== 'img') { if (f.size > (P ? TOTAL : TETO) * .74) return null; b = new Blob([JSON.stringify({ aspdf: 1, tipo, dados: await b64(f) })], { type: t = 'application/json' }); }
     if (b.size > (P ? TOTAL : TETO)) return null; if (!P || b.size <= P) return sobeUm(c, b, t);
-    const l = []; for (let i = 0; i < b.size; i += P) { const id = await sobeUm(c, b.slice(i, i + P), 'application/octet-stream').catch(e => { tiraNuv(l.join('.')); throw e; }); if (!id) { tiraNuv(l.join('.')); return null; } l.push(id); } return l.join('.'); }
-  async function desceArq(id, tipo, nuv) { if (!NUV.test(nuv || '')) return; const c = await caixaArq(), l = []; for (const n of nuv.split('.')) { const x = await leUm(c, n); if (!x) return; l.push(x); } let b = l.length > 1 || tipo === 'pdf' ? new Blob(l, { type: tipo === 'pdf' ? 'application/pdf' : '' }) : l[0];
-    if (tipo !== 'pdf' && tipo !== 'img') { const j = JSON.parse(await b.text()), s = atob(j.dados), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); b = new Blob([u]); } await poeArq(id, b); return b; }
+    /* anota cada parte que chegou: se a internet cair ou a página fechar no meio, o envio continua de onde parou, sem deixar parte perdida no site */
+    const k = 'up-' + dono, g = (await leMelhor(k))?.v, l = g && g.p === P && g.t === b.size ? [...g.l] : [];
+    for (let i = l.length * P; i < b.size; i += P) { const id = await sobeUm(c, b.slice(i, i + P), 'application/octet-stream'); if (!id) return null; l.push(id); await poe(k, { v: { p: P, t: b.size, l }, em: agora() }).catch(() => {}); } return l.join('.'); }
+  /* fim do envio: some a anotação; com `partes`, o arquivo foi excluído antes de acabar e o que já tinha subido sai do site */
+  async function fimEnvio(dono, partes) { const k = 'up-' + dono, g = (await leMelhor(k))?.v; if (!g) return; if (partes) await tiraNuv(g.l.join('.')); await tira(k); }
+  const sumiu = () => Object.assign(new Error('o arquivo não está no site'), { code: 'not_found' });
+  async function desceUm(c, n) { for (let k = 0; ; k++) try { const x = await leUm(c, n); if (!x) throw sumiu(); return x; } catch (e) { if (k > 1) throw e; await new Promise(ok => setTimeout(ok, 700 * (k + 1))); } }
+  /* no site nada fica no aparelho: os arquivos trazidos ficam na memória, e só os últimos, para não pesar no celular */
+  const _veio = new Map(); function guardaVeio(id, b) { _veio.delete(id); _veio.set(id, b.size); let t = 0; for (const [k, n] of [..._veio].reverse()) { t += n; if (t > 128 * 1048576 && k !== id) { _veio.delete(k); arqs.delete(k); } } }
+  async function desceArq(id, tipo, nuv) { if (!NUV.test(nuv || '')) return; const c = await caixaArq(), ns = nuv.split('.'), l = new Array(ns.length); let q = 0;
+    const puxa = async () => { while (q < ns.length) { const k = q++; try { l[k] = await desceUm(c, ns[k]); } catch (e) { q = ns.length; throw e; } } }; await Promise.all([puxa(), puxa(), puxa()]); let b = l.length > 1 || tipo === 'pdf' ? new Blob(l, { type: tipo === 'pdf' ? 'application/pdf' : '' }) : l[0];
+    if (tipo !== 'pdf' && tipo !== 'img') { const j = JSON.parse(await b.text()), s = atob(j.dados), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); b = new Blob([u]); } if (!await poeArq(id, b)) guardaVeio(id, b); return b; }
   async function tiraNuv(nuv) { try { const c = await caixaArq(); if (c && c.delete && nuv) for (const n of nuv.split('.')) await c.delete(n); } catch (e) {} }
   async function tiraArq(id) { arqs.delete(id); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.delete(id)); } catch (e) {} }
-  return { liga, renova, somou: f => { aoSomar = f; }, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, desceArq, tiraNuv };
+  return { liga, renova, somou: f => { aoSomar = f; }, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, fimEnvio, desceArq, tiraNuv };
 })();
 
 /* identidade do arquivo: tamanho + começo, meio e fim. Reabrir o mesmo arquivo devolve as marcações. */

@@ -180,7 +180,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     /** Conteúdo de um arquivo guardado. Vai como bytes: o iframe tem outra origem e o Safari não lê bem um Blob de fora. */
     const lerArquivo = async (url: string) => {
       const r = await fetch(url);
-      if (!r.ok) return null;
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(String(r.status)); // servidor fora ou sessão vencida: o arquivo continua lá
       return { dados: await r.arrayBuffer(), tipo: r.headers.get("content-type") || "" };
     };
 

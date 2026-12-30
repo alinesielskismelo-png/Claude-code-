@@ -20,8 +20,7 @@ async function escolheArq(titulo, sim, l, extra = '') {
 const porUso = () => vivos().sort(ORDENS.aberto[1]);
 async function escolheLado() { const id = await escolheArq('Abrir ao lado', 'Abrir', porUso().filter(i => i.id !== A.id), `<label><input type="radio" name="p" value="${esc(A.id)}"><i class="cpq" data-capa="${esc(A.id)}"></i><span>Este mesmo arquivo, em outra página</span>${ic('visto', 20)}</label>`); if (id && A.doc) aoLado(id); }
 async function aoLado(id, pos) {
-  const it = item(id), vez = ++B.vez; if (!it) return; let blob = await Guarda.leArq(id); if (!blob && it.nuv) try { blob = await Guarda.desceArq(id, it.tipo, it.nuv); } catch (e) {}
-  if (!blob) return aviso(`Escolha "${it.nome}" de novo no aparelho para abrir aqui.`, 1); let d;
+  const it = item(id), vez = ++B.vez; if (!it) return; let blob = await Guarda.leArq(id); if (!blob) try { blob = await traz(it); } catch (e) { return aviso(e.message, 1); } let d;
   try { d = await motorDe(it.tipo, blob, m => pergunta({ titulo: m ? 'Senha incorreta' : 'Este PDF tem senha', campo: 'password', sim: 'Abrir' })); } catch (e) { return aviso('Não consegui abrir esse arquivo ao lado.', 1); }
   const v0 = await primeira(d), bl = id === A.id ? [] : await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (vez !== B.vez || !A.doc) return d.fecha();
   limpaLado(); if (B.id === null) { B.ant = [A.pref.esq, A.pref.dir]; if (innerWidth < 1700) A.pref.esq = A.pref.dir = false; }
@@ -47,7 +46,7 @@ function janelaB() {
 async function pintaB(F) {
   if (F.morta || F.z === B.z || F.faz === B.z) return; const z = F.faz = B.z, d = B.doc; try {
     if (d.tipo === 'dom') { if (!F.z) F.tela.replaceChildren(folhaDom(d, F.i)); } else if (d.tipo === 'img') { if (!F.z) F.tela.replaceChildren(d.im.cloneNode()); }
-    else { if (F.t) F.t.cancel(); const pg = await d.pag(F.i), [w, h] = B.tam[F.i]; if (F.morta || z !== B.z) return; let k = Math.min(devicePixelRatio || 1, 3); const teto = celular() ? 6e6 : 14e6; if (w * h * z * z * k * k > teto) k = Math.sqrt(teto / (w * h * z * z)); const c = document.createElement('canvas'); c.width = Math.round(w * z * k); c.height = Math.round(h * z * k); F.t = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: pg.getViewport({ scale: z * k }) }); await F.t.promise; F.t = null; if (F.morta) return; const v = $('canvas', F.tela); if (v) v.width = v.height = 0; F.tela.replaceChildren(c);
+    else { if (F.t) F.t.cancel(); const pg = await d.pag(F.i), [w, h] = B.tam[F.i]; if (F.morta || z !== B.z) return; let k = Math.min(devicePixelRatio || 1, 3); const teto = celular() || FONE ? 6e6 : 14e6; if (w * h * z * z * k * k > teto) k = Math.sqrt(teto / (w * h * z * z)); const c = document.createElement('canvas'); c.width = Math.round(w * z * k); c.height = Math.round(h * z * k); F.t = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: pg.getViewport({ scale: z * k }) }); await F.t.promise; F.t = null; if (F.morta) return; const v = $('canvas', F.tela); if (v) v.width = v.height = 0; F.tela.replaceChildren(c);
       if (!F.tx) { F.tx = 1; const tc = await pg.getTextContent(); if (!F.morta) pdfjsLib.renderTextLayer({ textContentSource: tc, container: F.tl, viewport: pg.getViewport({ scale: z }), textDivs: [] }); } }
     F.z = z; F.el.classList.add('pronta'); escuroLado(F); } catch (e) { if (e && e.name !== 'RenderingCancelledException') console.warn('lado', e); } finally { if (F.faz === z) F.faz = 0; }
 }

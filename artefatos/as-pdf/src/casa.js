@@ -212,7 +212,7 @@ function desfazer(t, f) { aviso(t); const e = $('#aviso'), b = document.createEl
 /* ---------- lixo ---------- */
 function praLixo(l) { const h = Date.now(); l.forEach(i => mexe(i, { lixo: h })); A.abas = A.abas.filter(x => !l.some(i => i.id === x)); A.marc = null; sala(); desfazer(l.length === 1 ? 'Foi para o lixo' : 'Foram para o lixo', () => l.forEach(i => mexe(i, { lixo: '' }))); }
 function volta(id) { const i = item(id); mexe(i, { lixo: '' }); sala(); aviso(`Voltou para ${naPasta(i) ? pasta(i.pasta).nome : 'Arquivos'}`); }
-async function apaga(l) { const fts = new Map(); for (const i of l) for (const k of i.blocos || []) for (const a of (await Guarda.leMelhor(`m-${i.id}-${k}`))?.a || []) if (a.t === 'foto') fts.set(a.k, a.nuv || fts.get(a.k)); for (const i of l) { A.xi[i.id] = agora(); A.itens = A.itens.filter(x => x.id !== i.id); A.abas = A.abas.filter(x => x !== i.id); _capa.delete(i.id); _prop.delete(i.id); _quad.delete(i.id); for (const k of i.blocos || []) await Guarda.tira(`m-${i.id}-${k}`); await Guarda.tira('capa-' + i.id); await Guarda.tiraArq(i.id); if (i.nuv) Guarda.tiraNuv(i.nuv); } agenda('estante'); varreFt(fts).catch(() => {}); }
+async function apaga(l) { const fts = new Map(); for (const i of l) for (const k of i.blocos || []) for (const a of (await Guarda.leMelhor(`m-${i.id}-${k}`))?.a || []) if (a.t === 'foto') fts.set(a.k, a.nuv || fts.get(a.k)); for (const i of l) { A.xi[i.id] = agora(); A.itens = A.itens.filter(x => x.id !== i.id); A.abas = A.abas.filter(x => x !== i.id); _capa.delete(i.id); _prop.delete(i.id); _quad.delete(i.id); for (const k of i.blocos || []) await Guarda.tira(`m-${i.id}-${k}`); await Guarda.tira('capa-' + i.id); await Guarda.tiraArq(i.id); if (i.nuv) Guarda.tiraNuv(i.nuv); chegou(i.id); if (!_indo.has(i.id)) Guarda.fimEnvio(i.id, !i.nuv).catch(() => {}); } agenda('estante'); varreFt(fts).catch(() => {}); }
 async function some1(id) { const i = item(id); if (await pergunta({ titulo: 'Excluir de vez?', texto: `“${i.nome}” e as marcações dele não poderão ser recuperados.`, sim: 'Excluir', perigo: 1 })) { await apaga([i]); sala(); } }
 async function esvazia() { if (await pergunta({ titulo: 'Esvaziar o lixo?', texto: 'Os arquivos e as marcações não poderão ser recuperados.', sim: 'Esvaziar', perigo: 1 })) { await apaga(A.itens.filter(i => i.lixo)); sala(); } }
 async function varre() { const l = A.itens.filter(i => i.lixo && diasLixo(i.lixo) <= 0); if (!l.length) return; await apaga(l); if (document.body.dataset.tela === 'casa') sala(); }
@@ -251,12 +251,19 @@ async function subir(l) {
 async function fazCapa(tipo, f) { const d = await motorDe(tipo, f, () => Promise.resolve(null)); try { return (await capaCv(d)).toDataURL('image/jpeg', .8); } finally { d.fecha(); } }
 async function capaDe(i, f) { if (i.capa) return; try { const v = await fazCapa(i.tipo, f); await Guarda.poe('capa-' + i.id, { v, em: Date.now() }); _capa.set(i.id, v); _quad.delete(i.id); i.capa = 1; agenda('estante'); } catch (e) {} }
 /* cópia do arquivo na nuvem da página: em segundo plano, sem atrapalhar */
-let _fn = Promise.resolve(); const _indo = new Map(); function mandaNuvem(i, f) { if (i.nuv) return Promise.resolve(true); if (_indo.has(i.id)) return _indo.get(i.id);
-  const p = _fn.then(async () => { try { const n = await Guarda.sobeArq(i.tipo, f); if (n && item(i.id)) mexe(i, { nuv: n }); else if (n) Guarda.tiraNuv(n); return !!n; } catch (e) { console.warn('cópia na nuvem', e); return false; } finally { _indo.delete(i.id); } }); _indo.set(i.id, p); _fn = p; return p; }
+let _fn = Promise.resolve(); const _indo = new Map(); /* cópia que o site não tem mais: escolher o arquivo de novo manda outra vez */
+const _perdeu = new Set();
+function mandaNuvem(i, f) { const id = i.id; if (i.nuv && !_perdeu.has(id)) return Promise.resolve(true); if (_indo.has(id)) return _indo.get(id);
+  const p = _fn.then(async () => { try { const n = await Guarda.sobeArq(i.tipo, f, id), at = item(id); if (!n) return false; if (!at) { await Guarda.tiraNuv(n); await Guarda.fimEnvio(id); return true; }
+      const era = _perdeu.delete(id) && at.nuv; mexe(at, { nuv: n }); await grava(); chegou(id); await Guarda.fimEnvio(id); if (era) Guarda.tiraNuv(era); return true; }
+    catch (e) { console.warn('cópia na nuvem', e); if (!item(id)) { await Guarda.fimEnvio(id, true).catch(() => {}); return true; } if (/too_large|invalid|not_granted/.test(e && e.code)) return false; insiste(id, () => { const x = item(id); return x && mandaNuvem(x, f); }); return null; } finally { _indo.delete(id); } }); _indo.set(id, p); _fn = p; return p; }
+/* envio que falhou tenta de novo sozinho, com espera cada vez maior, e na hora em que a internet volta */
+const _nov = new Map(); function insiste(id, vai) { const o = _nov.get(id) || { n: 0 }; clearTimeout(o.t); o.vai = vai; o.t = setTimeout(vai, Math.min(300, 5 * 2 ** o.n++) * 1e3); _nov.set(id, o); }
+function chegou(id) { const o = _nov.get(id); if (o) { clearTimeout(o.t); _nov.delete(id); } _soAqui.delete(id); }
 /* dentro do site o navegador não guarda nada no aparelho: a cópia que vale é a da nuvem, e só há o que avisar se ela falhar */
-const _soAqui = new Set(), naoSubiu = i => `"${i.nome}" não subiu. O arquivo fica só até você fechar a página.`; function semCopia(id, subiu, oque) { _soAqui.add(id); subiu.then(ok => { _soAqui.delete(id); if (!ok) aviso(oque, 1); }); }
+const _soAqui = new Set(), naoSubiu = i => `"${i.nome}" não subiu. O arquivo fica só até você fechar a página.`; function semCopia(id, subiu, oque) { _soAqui.add(id); subiu.then(ok => { if (ok) return _soAqui.delete(id); aviso(ok === null ? oque.replace(/ não subiu\. .*/, ' ainda não subiu. Deixe esta página aberta: o envio continua sozinho.') : oque, 1); }); }
 addEventListener('beforeunload', e => { if (_soAqui.size) e.preventDefault(); });
-addEventListener('online', async () => { for (const i of A.itens) if (!i.nuv && !i.lixo) { const f = await Guarda.leArq(i.id); if (f) mandaNuvem(i, f); } });
+addEventListener('online', async () => { for (const o of _nov.values()) { clearTimeout(o.t); o.vai(); } for (const i of A.itens) if (!i.nuv && !i.lixo) { const f = await Guarda.leArq(i.id); if (f) mandaNuvem(i, f); } });
 
 /* ---------- cliques e arrastos ---------- */
 $('#casa').addEventListener('click', e => {

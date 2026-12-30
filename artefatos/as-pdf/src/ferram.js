@@ -21,7 +21,7 @@ async function escolheF({ titulo, sim, l, varios, tipos, aceita, pede }) {
 /* abre a fonte: páginas, marcações e nome */
 async function trazF(x) {
   const it = x.id && item(x.id); let blob = x.f, tipo = x.tipo, m = new Map();
-  if (it) { tipo = it.tipo; blob = await Guarda.leArq(it.id); if (!blob && it.nuv) blob = await Guarda.desceArq(it.id, it.tipo, it.nuv); if (!blob) throw new Error(`Escolha "${it.nome}" de novo no aparelho para usar aqui.`); for (const b of await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${it.id}-${b}`)))) for (const a of b && b.a || []) { const t = m.get(a.id); if (!t || (t.em || 0) < (a.em || 0)) m.set(a.id, a); } }
+  if (it) { tipo = it.tipo; blob = await Guarda.leArq(it.id); if (!blob) blob = await traz(it); for (const b of await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${it.id}-${b}`)))) for (const a of b && b.a || []) { const t = m.get(a.id); if (!t || (t.em || 0) < (a.em || 0)) m.set(a.id, a); } }
   const nome = it ? it.nome : x.nome; let doc; try { doc = await motorDe(tipo, blob, v => pergunta({ titulo: v ? 'Senha incorreta' : 'Este PDF tem senha', texto: nome, campo: 'password', sim: 'Abrir' })); } catch (e) { throw new Error(/[.]$/.test(e.message || '') ? e.message : `Não consegui abrir "${nome}".`); }
   return { doc, blob, tipo, m, nome, pasta: it ? naPasta(it) : '' };
 }
