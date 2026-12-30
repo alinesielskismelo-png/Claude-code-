@@ -16,7 +16,18 @@ export interface Item {
   marca: string;
   /** Hora do servidor na última leitura ou gravação confirmada antes desta alteração. */
   base: string | null;
+  /** Só grava se o servidor estiver numa destas versões (`_v` do valor). Sem isto, grava sempre. */
+  se?: string[];
 }
+
+/** O servidor recusou porque outro aparelho gravou antes. */
+export interface Conflito {
+  key: string;
+  meu: unknown;
+  atual: unknown;
+}
+const MAX_SE = 30;
+const versao = (v: unknown) => String((v as { _v?: unknown } | null)?._v ?? "");
 
 /** salvo; salvando; reenviando (sem conexão ou servidor fora); sessao (precisa entrar); recusado (item grande ou inválido). */
 export type Estado = "salvo" | "salvando" | "reenviando" | "sessao" | "recusado";
@@ -27,6 +38,11 @@ export interface Deposito {
   guardar(id: string, item: Item): Promise<void>;
   /** Apaga só se a marca ainda for a mesma. */
   tirar(id: string, key: string, marca: string): Promise<void>;
+}
+
+interface Resposta {
+  at?: string;
+  conflitos?: { key: string; value: unknown }[];
 }
 
 type Pedido = (url: string, init: RequestInit) => Promise<Response>;
@@ -41,6 +57,12 @@ export class Fila {
   private recusados = new Set<string>();
   private antigos = new Set<string>();
   private foraDoDeposito = new Set<string>();
+  /** Recusados por conflito: ficam guardados até o artefato somar os dois lados e gravar de novo. */
+  private emConflito = new Set<string>();
+  /** Marcas que já saíram daqui: podem ter chegado ao servidor mesmo sem resposta. */
+  private sairam = new Set<string>();
+  /** Quem soma os dois lados (o artefato, pela página). */
+  aoConflitar: ((c: Conflito) => void) | null = null;
   private base: string | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private enviando: Promise<void> | null = null;
@@ -57,7 +79,7 @@ export class Fila {
 
   get estado(): Estado {
     if (this.semSessao && this.aEnviar().length) return "sessao";
-    if (this.aEnviar().length) return this.falhas ? "reenviando" : "salvando";
+    if (this.aEnviar().length || this.emConflito.size) return this.falhas ? "reenviando" : "salvando";
     return this.recusados.size ? "recusado" : "salvo";
   }
 
@@ -73,7 +95,7 @@ export class Fila {
   }
 
   private aEnviar(): Item[] {
-    return [...this.itens.values()].filter((i) => !this.recusados.has(i.key));
+    return [...this.itens.values()].filter((i) => !this.recusados.has(i.key) && !this.emConflito.has(i.key));
   }
 
   /** Há alteração que só existe na memória desta página (o navegador não deixou guardar). */
@@ -97,6 +119,7 @@ export class Fila {
     for (const i of itens) {
       if (this.itens.has(i.key)) continue;
       this.itens.set(i.key, i);
+      this.sairam.add(i.marca);
       this.antigos.add(i.key);
     }
     this.agendar(0);
@@ -104,6 +127,22 @@ export class Fila {
 
   async descartar(itens: Item[]) {
     for (const i of itens) await this.deposito.tirar(this.id, i.key, i.marca).catch(() => {});
+  }
+
+  /** A página abriu de novo: o que estava em conflito volta a ser enviado, para o artefato novo receber os dois lados. */
+  retomarConflitos() {
+    if (!this.emConflito.size) return;
+    this.emConflito.clear();
+    this.agendar(0);
+  }
+
+  pendente(key: string): boolean {
+    return this.itens.has(key);
+  }
+
+  /** O que existe aqui e ainda não chegou (os que vão ser apagados ficam de fora). */
+  chavesPendentes(): string[] {
+    return [...this.itens.values()].filter((i) => i.value !== null).map((i) => i.key);
   }
 
   /** Alterações ainda não confirmadas, por cima dos dados lidos do servidor. */
@@ -116,9 +155,20 @@ export class Fila {
     return out;
   }
 
-  mudar(key: string, value: unknown) {
+  /** `se`: versão que o artefato tinha em mãos ao gravar; undefined grava sem conferir. */
+  mudar(key: string, value: unknown, se?: string) {
     const item: Item = { key, value: value ?? null, marca: `${Date.now().toString(36)}-${++this.n}-${Math.random().toString(36).slice(2, 8)}`, base: this.base };
+    const antes = this.itens.get(key);
+    // Ainda há um "apagar" na fila: a gravação nova substitui tudo, como ele faria.
+    if (se !== undefined && !(antes && antes.value === null)) {
+      // O que não foi confirmado pode ter chegado ou não: vale qualquer uma das duas versões.
+      const l = [...(antes?.se ?? []), ...(antes && this.sairam.has(antes.marca) ? [versao(antes.value)] : []), ...(antes && versao(antes.value) === se ? [] : [se])];
+      const u = [...new Set(l)];
+      item.se = u.length > MAX_SE ? [u[0], ...u.slice(1 - MAX_SE)] : u;
+    }
+    if (antes) this.sairam.delete(antes.marca);
     this.itens.set(key, item);
+    this.emConflito.delete(key);
     this.antigos.delete(key);
     this.recusados.delete(key);
     if (tamanho(item.value) > MAX_VALOR) this.recusados.add(key);
@@ -201,13 +251,14 @@ export class Fila {
     return {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ entries: lote.map(({ key, value }) => ({ key, value })) }),
+      body: JSON.stringify({ entries: lote.map(({ key, value, se }) => ({ key, value, se })) }),
       keepalive,
     };
   }
 
   private async gravar(lote: Item[]): Promise<"ok" | "recusado" | "sessao" | "falhou"> {
     let r: Response;
+    for (const i of lote) this.sairam.add(i.marca);
     try {
       r = await this.pedir(`/api/artifacts/${this.id}/kv`, this.init(lote));
     } catch {
@@ -216,8 +267,7 @@ export class Fila {
     }
     if (r.ok) {
       this.falhas = 0;
-      this.sincronizado(((await r.json().catch(() => ({}))) as { at?: string }).at);
-      this.confirmar(lote);
+      this.confirmar(lote, (await r.json().catch(() => ({}))) as Resposta);
       return "ok";
     }
     if (r.status === 401) {
@@ -229,8 +279,18 @@ export class Fila {
     return "falhou";
   }
 
-  private confirmar(lote: Item[]) {
+  private confirmar(lote: Item[], resposta: Resposta) {
+    this.sincronizado(resposta.at);
+    const conflitos = new Map((resposta.conflitos ?? []).map((c) => [c.key, c.value]));
     for (const i of lote) {
+      if (conflitos.has(i.key)) {
+        // Se já mudou de novo aqui, a gravação mais nova é que vai conferir.
+        if (this.itens.get(i.key)?.marca !== i.marca) continue;
+        this.emConflito.add(i.key);
+        this.aoConflitar?.({ key: i.key, meu: i.value, atual: conflitos.get(i.key) });
+        continue;
+      }
+      this.sairam.delete(i.marca);
       if (this.itens.get(i.key)?.marca === i.marca) {
         this.itens.delete(i.key);
         this.foraDoDeposito.delete(i.key);
@@ -251,7 +311,8 @@ export class Fila {
       lote.push(i);
     }
     if (!lote.length) return;
-    this.pedir(`/api/artifacts/${this.id}/kv`, this.init(lote, true)).then((r) => { if (r.ok) this.confirmar(lote); }, () => {});
+    for (const i of lote) this.sairam.add(i.marca);
+    this.pedir(`/api/artifacts/${this.id}/kv`, this.init(lote, true)).then(async (r) => { if (r.ok) this.confirmar(lote, (await r.json().catch(() => ({}))) as Resposta); }, () => {});
   }
 }
 

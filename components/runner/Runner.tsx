@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildDocument } from "@/lib/runner/build";
+import { ASSET_ID_RE } from "@/lib/assets";
+import type { FotoDaFototeca } from "@/lib/fototeca";
 import type { ArtifactKind, KvMap } from "@/lib/types";
 import { SESSAO_ABERTA, SESSAO_VENCIDA } from "@/components/Guarda";
 import { getRunnerOrigin } from "./runnerOrigin";
-import { ErroDeLeitura, loadKv, mudouDesde } from "@/lib/client/kvCache";
-import { filaDe, type Estado, type Item } from "@/lib/client/fila";
+import { ErroDeLeitura, loadKv, mudouDesde, novidades } from "@/lib/client/kvCache";
+import { filaDe, type Conflito, type Estado, type Item } from "@/lib/client/fila";
 import Salvamento from "./Salvamento";
 
 /** Mude quando a página do runner (/run/shell) mudar, para o navegador não usar a cópia antiga. */
@@ -45,6 +47,21 @@ export interface SitePonte {
   onAbrir: (destino: DestinoDoSite) => void;
 }
 
+/** O que um artefato pode pedir para usar, onde o "Permitir" é guardado e o que a pergunta diz. */
+const PEDIDOS = {
+  google: {
+    rota: "conectores",
+    titulo: "quer usar o seu Google",
+    texto: "Ele poderá ler seus e-mails e arquivos e alterar sua agenda e suas planilhas. Permita só se você conhece a origem dele.",
+  },
+  fototeca: {
+    rota: "fototeca",
+    titulo: "quer ver a sua Fototeca",
+    texto: "Ele poderá mostrar suas fotos e copiar para os seus arquivos as que você escolher. Nada muda na Fototeca.",
+  },
+} as const;
+type Recurso = keyof typeof PEDIDOS;
+
 const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
 
 /**
@@ -55,8 +72,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
   const frame = useRef<HTMLIFrameElement>(null);
   const [origin, setOrigin] = useState<string | null>(null);
   const [status, setStatus] = useState<"loading" | "running" | "error">("loading");
-  /** Artefato novo pedindo para usar o Google: mostra a pergunta e guarda como responder. */
-  const [pedido, setPedido] = useState<((ok: boolean) => void) | null>(null);
+  /** Artefato pedindo para usar o Google ou a Fototeca: mostra a pergunta e guarda como responder. */
+  const [pedido, setPedido] = useState<{ recurso: Recurso; responder: (ok: boolean) => void } | null>(null);
   const fila = useMemo(() => filaDe(artifactId), [artifactId]);
   const [salvo, setSalvo] = useState<Estado>("salvo");
   /** Leitura dos dados falhou: guarda como tentar de novo. O artefato não abre vazio. */
@@ -81,6 +98,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     let disposed = false;
     let port: MessagePort | null = null;
     let iniciando = false;
+    /** Hora do servidor na última leitura entregue ao artefato. */
+    let lidoEm: string | undefined;
     setStatus("loading");
 
     /** Espera a pessoa clicar em "Tentar de novo" ou, com a sessão vencida, entrar outra vez. */
@@ -99,8 +118,11 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     /** Dados do servidor, com o que ficou guardado neste aparelho sem enviar por cima. */
     const lerDados = async (): Promise<KvMap> => {
       const { kv, at } = await loadKv(artifactId);
-      const guardados = await fila.guardados();
-      const meus: Item[] = [];
+      lidoEm = at;
+      const todos = await fila.guardados();
+      // Gravação com versão não precisa de pergunta: se outro aparelho mudou, o próprio artefato soma os dois lados.
+      const meus: Item[] = todos.filter((i) => i.se);
+      const guardados = todos.filter((i) => !i.se);
       const choques: Item[] = [];
       for (const base of new Set(guardados.map((i) => i.base))) {
         const mudou = await mudouDesde(artifactId, base);
@@ -122,21 +144,26 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       return fila.aplicar(kv) as KvMap;
     };
 
+    const entregarConflito = (c: Conflito) => port?.postMessage({ type: "kv:conflito", ...c });
+
     const answer = (id: number, result?: unknown, error?: { code: string; message: string }) =>
       port?.postMessage({ type: "rpc:result", id, result, error });
 
     // Uma pergunta só, mesmo que o artefato faça várias chamadas; o "não" vale até a página ser reaberta.
     // Se a permissão não chegou ao site (internet, sessão vencida), a próxima chamada pergunta de novo.
-    let resposta: Promise<boolean> | null = null;
-    const permitir = async () => {
-      const ok = await new Promise<boolean>((resolve) => {
-        setPedido(() => (sim: boolean) => {
+    const respostas: Partial<Record<Recurso, Promise<boolean>>> = {};
+    // Se os dois recursos forem pedidos juntos, a segunda pergunta espera a primeira.
+    let vez: Promise<unknown> = Promise.resolve();
+    const permitir = async (recurso: Recurso) => {
+      const pergunta = vez.then(() => new Promise<boolean>((resolve) => {
+        setPedido({ recurso, responder: (sim) => {
           setPedido(null);
           resolve(sim);
-        });
-      });
-      if (!ok) return false;
-      const r = await fetch(`/api/artifacts/${artifactId}/conectores`, {
+        } });
+      }));
+      vez = pergunta;
+      if (!(await pergunta)) return false;
+      const r = await fetch(`/api/artifacts/${artifactId}/${PEDIDOS[recurso].rota}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ permitir: true }),
@@ -144,11 +171,37 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       if (!r.ok) throw new Error(String(r.status));
       return true;
     };
-    const perguntar = () =>
-      (resposta ??= permitir().catch((e) => {
-        resposta = null;
+    const perguntar = (recurso: Recurso) =>
+      (respostas[recurso] ??= permitir(recurso).catch((e) => {
+        delete respostas[recurso];
         throw e;
       }));
+
+    /** Conteúdo de um arquivo guardado. Vai como bytes: o iframe tem outra origem e o Safari não lê bem um Blob de fora. */
+    const lerArquivo = async (url: string) => {
+      const r = await fetch(url);
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(String(r.status)); // servidor fora ou sessão vencida: o arquivo continua lá
+      return { dados: await r.arrayBuffer(), tipo: r.headers.get("content-type") || "" };
+    };
+
+    // Fotos que esta página já mostrou ao artefato: ele só consegue ler uma destas.
+    let fotos: FotoDaFototeca[] | null = null;
+    const listarFotos = async (): Promise<{ fotos?: FotoDaFototeca[]; error?: { code: string; message: string } }> => {
+      const pedir = async () => {
+        const r = await fetch(`/api/artifacts/${artifactId}/fototeca`, { cache: "no-store" });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && Array.isArray(j?.fotos)) return { fotos: j.fotos as FotoDaFototeca[] };
+        return { error: j?.error && typeof j.error === "object" ? j.error : { code: "server_unavailable", message: String(j?.error || r.status) } };
+      };
+      let l = await pedir();
+      if (l.error?.code === "permission_required") {
+        if (!(await perguntar("fototeca"))) return { error: { code: "not_granted", message: "Você não permitiu que este artefato veja a Fototeca." } };
+        l = await pedir();
+      }
+      if (l.fotos) fotos = l.fotos;
+      return l;
+    };
 
     const chamarConector = async (server: unknown, tool: unknown, toolArgs: unknown) => {
       const r = await fetch("/api/mcp", {
@@ -166,7 +219,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
         try {
           let { r, j } = await chamarConector(server, tool, toolArgs);
           if (j?.error?.code === "permission_required") {
-            if (!(await perguntar())) return answer(id, undefined, { code: "not_granted", message: "Você não permitiu que este artefato use o seu Google." });
+            if (!(await perguntar("google"))) return answer(id, undefined, { code: "not_granted", message: "Você não permitiu que este artefato use o seu Google." });
             ({ r, j } = await chamarConector(server, tool, toolArgs));
           }
           if (j && j.error && typeof j.error === "object") return answer(id, undefined, j.error);
@@ -181,7 +234,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
         try {
           const r = await fetch("/api/assets", {
             method: "POST",
-            headers: { "content-type": blob.type || "application/octet-stream" },
+            headers: { "content-type": blob.type || "application/octet-stream", "x-artefato": artifactId },
             body: blob,
           });
           const j = await r.json().catch(() => ({}));
@@ -190,6 +243,38 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
           return answer(id, j);
         } catch {
           return answer(id, undefined, { code: "upload_failed", message: "Sem conexão com o site." });
+        }
+      }
+      if (method === "db:renovar" && Array.isArray(args)) {
+        try {
+          const r = await novidades(artifactId, lidoEm, String(args[0]));
+          lidoEm = r.at;
+          // O que mudou aqui e ainda não foi confirmado fica como está: a gravação com versão resolve.
+          return answer(id, { kv: Object.fromEntries(Object.entries(r.kv).filter(([k]) => !fila.pendente(k))), chaves: [...r.chaves, ...fila.chavesPendentes()] });
+        } catch {
+          return answer(id, undefined, { code: "server_unavailable", message: "Sem conexão com o site." });
+        }
+      }
+      if (method === "asset:read" && Array.isArray(args)) {
+        if (!ASSET_ID_RE.test(String(args[0]))) return answer(id, undefined, { code: "invalid_argument", message: "Arquivo inválido." });
+        try {
+          const a = await lerArquivo(`/_blob/${args[0]}`);
+          return a ? answer(id, a) : answer(id, undefined, { code: "not_found", message: "Arquivo não encontrado." });
+        } catch {
+          return answer(id, undefined, { code: "server_unavailable", message: "Sem conexão com o site." });
+        }
+      }
+      if (method === "fototeca:listar" || (method === "fototeca:ler" && Array.isArray(args))) {
+        try {
+          if (method === "fototeca:listar") {
+            const l = await listarFotos();
+            return answer(id, l.fotos, l.error);
+          }
+          const foto = fotos?.find((f) => f.id === (args as unknown[])[0]);
+          const a = foto ? await lerArquivo(foto.url) : null;
+          return a ? answer(id, a) : answer(id, undefined, { code: "not_found", message: "Foto não encontrada." });
+        } catch {
+          return answer(id, undefined, { code: "server_unavailable", message: "Sem conexão com o site." });
         }
       }
       if (method === "site:menu" && siteRef.current) {
@@ -248,7 +333,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       port.onmessage = (ev) => {
         const m = ev.data || {};
         if (m.type === "kv:set" && typeof m.key === "string") {
-          fila.mudar(m.key, m.value ?? null);
+          fila.mudar(m.key, m.value ?? null, typeof m.se === "string" ? m.se : undefined);
         } else if (m.type === "rpc") {
           handleRpc(m.id, String(m.method), m.args);
         } else if (m.type === "open" && typeof m.ref === "string" && /^[A-Za-z0-9-]{1,64}$/.test(m.ref)) {
@@ -261,6 +346,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       };
       // O iframe tem origem opaca ("null"), então o alvo precisa ser "*"; a checagem é pela fonte acima.
       frame.current.contentWindow.postMessage({ type: "load", html: doc, kv }, "*", [channel.port2]);
+      fila.aoConflitar = entregarConflito;
+      fila.retomarConflitos();
       setStatus("running");
     };
 
@@ -294,6 +381,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       window.removeEventListener("online", voltou);
       window.removeEventListener(SESSAO_ABERTA, entrou);
       largar();
+      if (fila.aoConflitar === entregarConflito) fila.aoConflitar = null;
       setSemDados(null);
       setEscolha(null);
       port?.close();
@@ -312,12 +400,12 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       {pedido && (
         <div className="runner-pedido" role="alertdialog" aria-labelledby="rp-t" aria-describedby="rp-d">
           <div>
-            <b id="rp-t">“{title || "Este artefato"}” quer usar o seu Google</b>
-            <p id="rp-d">Ele poderá ler seus e-mails e arquivos e alterar sua agenda e suas planilhas. Permita só se você conhece a origem dele.</p>
+            <b id="rp-t">“{title || "Este artefato"}” {PEDIDOS[pedido.recurso].titulo}</b>
+            <p id="rp-d">{PEDIDOS[pedido.recurso].texto}</p>
           </div>
           <div className="runner-pedido-acoes">
-            <button type="button" onClick={() => pedido(false)}>Agora não</button>
-            <button type="button" className="sim" onClick={() => pedido(true)}>Permitir</button>
+            <button type="button" onClick={() => pedido.responder(false)}>Agora não</button>
+            <button type="button" className="sim" onClick={() => pedido.responder(true)}>Permitir</button>
           </div>
         </div>
       )}

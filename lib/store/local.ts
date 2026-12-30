@@ -10,7 +10,7 @@ import type {
   Version,
   VersionWithCode,
 } from "../types";
-import { conferirBase } from "./conflito";
+import { conferirBase, versaoDe } from "./conflito";
 import { countTags, matches } from "./filter";
 import type { ListQuery, Store } from "./types";
 
@@ -201,6 +201,16 @@ export class LocalStore implements Store {
     });
   }
 
+  setKvSe(artifactId: string, key: string, value: { _v: string }, se: string[]) {
+    return this.lock(async () => {
+      const kv = await this.getKv(artifactId);
+      if (key in kv && ![...se, value._v].includes(versaoDe(kv[key]))) return false;
+      kv[key] = value;
+      await this.writeAtomic(this.kvFile(artifactId), JSON.stringify(kv));
+      return true;
+    });
+  }
+
   private settingsFile() {
     return path.join(this.dir, "settings.json");
   }
@@ -250,6 +260,11 @@ export class LocalStore implements Store {
     await fs.mkdir(path.join(this.dir, "assets"), { recursive: true });
     await fs.writeFile(this.assetPath(id), data);
     await fs.writeFile(this.assetPath(id) + ".type", contentType);
+  }
+
+  async deleteAsset(id: string) {
+    await fs.rm(this.assetPath(id), { force: true });
+    await fs.rm(this.assetPath(id) + ".type", { force: true });
   }
 
   async listAssets() {

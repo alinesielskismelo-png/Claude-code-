@@ -1,0 +1,16 @@
+const { abre } = require('./apoio'); const D = process.env.SAIDA || '/tmp';
+(async () => { const { b, p, erros, leva, onde, puxa } = await abre(); await p.waitForTimeout(300); await p.screenshot({ path: D + '/a0.png' });
+  await leva('Direito das Sucessões.pdf'); await p.waitForTimeout(600); await p.screenshot({ path: D + '/a1.png' });
+  const T = f => p.click(`[data-f="${f}"]`);
+  await p.click('[data-cor4="0"]'); await puxa(await onde('a herança transmite-se'), await onde('testamentários', 1));
+  await p.keyboard.press('2'); await puxa(await onde('Morrendo'), await onde('legítimos; o mesmo', 1));
+  await p.keyboard.press('3'); await puxa(await onde('A sucessão abre-se'), await onde('falecido', 1)); await p.screenshot({ path: D + '/a2.png' });
+  await T('sub'); await puxa(await onde('disposição de última'), await onde('vontade', 1)); await T('risca'); await puxa(await onde('Regula a sucess'), await onde('legitimação', 1));
+  await T('traco'); await puxa([420, 300], [560, 303]); await p.screenshot({ path: D + '/a3.png' });
+  await T('fig'); await p.click('[data-poe="fig:alerta"]'); await p.screenshot({ path: D + '/a4.png' });
+  await T('adesivo'); const s = await p.locator('[data-poe="post:fitas:rosa"]').boundingBox(); await puxa([s.x + 30, s.y + 30], [880, 480]); await p.keyboard.press('Enter'); await p.keyboard.type('Herdeiro necessário: metade é a legítima!'); await p.screenshot({ path: D + '/a5.png' });
+  await p.click('[data-abaad=elem]').catch(() => {}); await T('adesivo'); await p.click('[data-abaad=elem]'); await p.waitForTimeout(100); await p.screenshot({ path: D + '/a6.png' });
+  await T('texto'); await p.mouse.click(420, 560); await p.keyboard.type('Cai na prova'); await p.screenshot({ path: D + '/a7.png' }); await p.keyboard.press('Escape');
+  await T('nota'); await p.mouse.click(930, 300); await p.keyboard.type('Perguntar na monitoria se vale para união estável.'); await p.screenshot({ path: D + '/a8.png' }); await p.click('[data-nf]');
+  await p.click('[data-esq=mar]'); await T('mao'); await p.waitForTimeout(300); await p.screenshot({ path: D + '/a9.png' });
+  console.log(await p.evaluate(() => JSON.stringify([...A.m.values()].map(a => [a.t, a.txt || a.html || a.k, a.r && a.r.length])))); console.log('erros', erros); await b.close(); })().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>AS PDF</title>
+<meta name="claude:search" content="Leitor e anotador de PDF, Word, PowerPoint e imagens, no estilo PDF Expert e GoodNotes. Página inicial com recentes, pastas coloridas, etiquetas com subetiquetas, favoritos e lixo de 30 dias. No arquivo, destaca com quatro cores editáveis, sublinha, escreve, põe setas, figuras, comentários, post-its e adesivos, e baixa o PDF marcado. Visual azul-marinho, bege e magenta.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,400..800&family=Roboto+Slab:wght@400;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400;1,700&family=Gelasio:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>/*CSS*/</style>
+</head>
+<body data-tela="casa">
+<header id="cima"><svg id="ceu" aria-hidden="true"></svg>
+  <button id="bcasasair" class="marca" title="Início" aria-label="AS PDF, voltar ao início"></button>
+  <nav id="abas" aria-label="Arquivos abertos"></nav>
+  <button class="ci" data-arq data-ic="mais" aria-label="Subir arquivo" title="Subir arquivo"></button>
+  <div class="vao"></div>
+  <label class="bus so-ler"><span data-ic="busca" data-t="18"></span><input id="busca" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar no arquivo"><output id="quais"></output></label>
+  <div class="num so-ler"><button id="pant" class="ci" data-ic="esq" data-t="18" aria-label="Página anterior"></button><input id="npag" inputmode="numeric" aria-label="Página"><span id="tpag"></span><button id="pprox" class="ci" data-ic="dir" data-t="18" aria-label="Próxima página"></button></div>
+  <button id="bsalva" class="ci so-ler" data-ic="estrela" data-t="20" aria-label="Salvar esta página" title="Salvar esta página"></button>
+  <div class="num zz so-ler"><button id="zmenos" class="ci" data-ic="menos" data-t="18" aria-label="Diminuir o zoom"></button><button id="nz"></button><button id="zmais" class="ci" data-ic="mais" data-t="18" aria-label="Aumentar o zoom"></button></div>
+</header>
+<div id="barra" class="so-ler">
+  <div class="lado le"><button id="besq" class="fb" data-ic="painel" data-t="22" aria-label="Painel: páginas, sumário e salvos" title="Páginas, sumário e salvos"><span>Painel</span></button><button id="bvolta" class="fb" aria-label="Desfazer" title="Desfazer" data-ic="volta" data-t="22" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" aria-label="Refazer" title="Refazer" data-ic="refaz" data-t="22" disabled><span>Refazer</span></button></div>
+  <div id="ferr" role="toolbar" aria-label="Ferramentas"></div>
+  <div class="lado ld"><button id="bouve" class="fb" data-ic="som" data-t="22" aria-pressed="false" aria-label="Ouvir" title="Ouvir"><span>Ouvir</span></button><button id="blado" class="fb" data-ic="lado" data-t="22" aria-pressed="false" aria-label="Ao lado: abrir outro arquivo ao lado" title="Abrir outro arquivo ao lado"><span>Ao lado</span></button><button id="bbaixa" class="fb" aria-label="Baixar o PDF com as marcações" title="Baixar o PDF com as marcações" data-ic="baixa" data-t="22"><span>Baixar</span></button><button id="bdir" class="fb" aria-label="Opções" title="Opções" data-ic="painelD" data-t="22"><span>Opções</span></button></div>
+</div>
+<main id="ler" class="so-ler">
+  <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag" data-ic="paginas"><span>Páginas</span></button><button role="tab" data-esq="sum" data-ic="sumario"><span>Sumário</span></button><button role="tab" data-esq="mar" data-ic="estrela"><span>Salvos</span></button></div><div id="esqc"></div></aside>
+  <div id="meio"><header id="topoa" class="blado" aria-label="Primeiro arquivo" hidden></header><div id="mesa" tabindex="0" aria-label="Páginas do documento" role="region"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div><section id="par" aria-label="Segundo arquivo" hidden></section><div id="voz" role="group" aria-label="Leitura em voz alta" hidden></div><button id="sairtela" data-ic="sai" data-t="20" aria-label="Sair da tela cheia" title="Sair da tela cheia"></button></div>
+  <aside id="dir"><header><h2 id="dirt"></h2><span id="sit" data-s="ok" role="alert"><i></i><span></span></span><button class="ci" data-dirfecha data-ic="x" data-t="18" aria-label="Fechar opções"></button></header><div id="dirc"></div></aside>
+</main>
+<div id="casa"><svg id="ceucasa" aria-hidden="true"></svg>
+  <header id="faixa"><h1 id="logocasa" aria-label="AS PDF"></h1>
+    <label id="lbusca"><span data-ic="busca" data-t="20"></span><input id="bcasa" type="search" placeholder="Buscar" aria-label="Buscar arquivos, pastas e etiquetas" autocomplete="off"></label></header>
+  <div id="predio">
+    <nav id="nav" aria-label="Biblioteca"></nav>
+    <div id="palco"><main id="sala" tabindex="-1"></main></div>
+  </div>
+</div>
+<section id="org" aria-label="Organizar páginas" hidden></section>
+<div id="aviso" role="status"></div>
+<dialog id="janela"></dialog>
+<div id="soltar" aria-hidden="true"><b>Solte aqui</b></div>
+<input id="arq" type="file" multiple accept="application/pdf,.pdf,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/png,image/jpeg,image/webp,image/gif" hidden>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
