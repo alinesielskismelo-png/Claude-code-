@@ -1034,6 +1034,12 @@ function draw(){
 }
 
 /* ---------- envio de arquivos ---------- */
+/* canvas -> JPEG na hora: o toBlob do Chrome espera a página ficar ociosa e chegava a levar 7 segundos */
+function jpegDe(cv, q){
+  const d = cv.toDataURL("image/jpeg", q); if (d.indexOf("data:image/jpeg") !== 0) return null;
+  const t = atob(d.slice(d.indexOf(",") + 1)), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+  return new Blob([u], { type:"image/jpeg" });
+}
 function shrink(file, max=2000){
   return new Promise(res => {
     if (!/^image\//.test(file.type) || file.size < 900*1024) return res(file);
@@ -1042,7 +1048,7 @@ function shrink(file, max=2000){
       const k = Math.min(1, max / Math.max(img.width, img.height));
       const cv = document.createElement("canvas"); cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
       cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
-      cv.toBlob(b => res(b || file), "image/jpeg", 0.86);
+      res(jpegDe(cv, 0.86) || file);
     };
     img.onerror = () => { URL.revokeObjectURL(u); res(file); };
     img.src = u;
@@ -1104,7 +1110,7 @@ async function capaDoPdf(file){
     await pg.render({ canvasContext:cx, viewport:vp }).promise;
     doc.destroy();
     let q = 0.88, b = null;
-    do { b = await new Promise(r => cv.toBlob(r, "image/jpeg", q)); q -= 0.12; } while (b && b.size > 3.5*1024*1024 && q > 0.4);
+    do { b = jpegDe(cv, q); q -= 0.12; } while (b && b.size > 3.5*1024*1024 && q > 0.4);
     if (!b) return null;
     const r = await AS.upload(b);
     return { capa:r.id, cw:cv.width, ch:cv.height };

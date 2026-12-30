@@ -319,3 +319,5 @@ body:has(.cf-kx) .cf-cqav{bottom:76px}
 .cf-kx .cf-kxb h2,.cf-kx .cf-emi,.cf-cq-pv b,.cf-cq-pv span,.cf-cq-aq b{overflow-wrap:anywhere}
 @media (max-width:480px){.cf-root .cf-cq .cf-cq-lp{font-size:14px;gap:5px;padding:0}}
 .cf-cq-fi,.cf-cq-card{grid-template-columns:minmax(0,1fr)}
+/* prévia da janela: nome, emissor e data no centro, como nos cartões */
+.cf-cq-pv,.cf-cq-pv>:is(b,span){text-align:center}
