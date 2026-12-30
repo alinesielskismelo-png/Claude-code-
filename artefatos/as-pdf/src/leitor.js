@@ -78,7 +78,10 @@ function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fech
 async function capa(it, d = A.doc) {
   if (it.capa) return; try { const c = await miniatura(0, 360, d), v = c.toDataURL('image/jpeg', .8); await Guarda.poe('capa-' + it.id, { v, em: Date.now() }); it.capa = 1; agenda('estante'); return v; } catch (e) {}
 }
-function guardaPos() { const it = A.doc && item(A.id); if (!it) return; const a = ancora(); it.pos = { p: a.p, y: Math.round(a.y) }; it.pg = A.pag || 0; it.q = A.m.size; A.sujos.add('estante'); }
+function guardaPos() { const it = A.doc && item(A.id); if (!it) return; const a = ancora(); it.pos = { p: a.p, y: Math.round(a.y) }; it.pg = A.pag || 0; it.q = A.m.size; it.mk = resumoMk(); A.sujos.add('estante'); }
+/* o que o Início mostra deste arquivo: páginas salvas e post-its escritos */
+const soTexto = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<\/?(br|div|p|li|ul|ol)\b[^>]*>/gi, ' $&'), 'text/html'); return (d.body.textContent || '').replace(/[\u00ad\u200b]/g, '').replace(/\s+/g, ' ').trim(); };
+function resumoMk() { const s = [], n = []; for (const a of A.m.values()) if (a.t === 'salvo') s.push([a.id, a.p, (a.titulo || '').slice(0, 120), a.em || 0]); else if (a.t === 'post') { const t = soTexto(a.html).slice(0, 160); if (t) n.push([a.id, a.p, a.cor, t, a.em || 0]); } const f = (l, k) => l.sort((x, y) => y[k] - x[k]).slice(0, 24); return s.length + n.length ? { s: f(s, 3), n: f(n, 4) } : undefined; }
 
 /* tamanho real de cada folha, em segundo plano, sem mexer no que está na tela */
 async function medidas(vez) {

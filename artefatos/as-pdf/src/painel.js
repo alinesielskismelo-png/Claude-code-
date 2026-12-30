@@ -147,10 +147,10 @@ addEventListener('keydown', e => {
 let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc || Math.abs(w - _lw) < 2) return; _lw = w; ajusta(); }).observe(mesa);
 
 (async () => {
-  $$('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, +e.dataset.t || 22))); $('#bcasasair').innerHTML = LOGO.toda + LOGO.simbolo; $('#logocasa').innerHTML = LOGO.toda; ceu(); ceuCasa(); barra(); document.body.dataset.f = 'mao';
+  $$('[data-ic]').forEach(e => e.insertAdjacentHTML('afterbegin', ic(e.dataset.ic, +e.dataset.t || 22))); $('#bcasasair').innerHTML = LOGO.toda + LOGO.simbolo; $('#logocasa').innerHTML = LOGO.toda; ceu(); navega(); A.ceu = ceuCasa(); barra(); document.body.dataset.f = 'mao';
   const some = (k, a, xa, e, rem) => soma(k, { itens: a, x: xa, em: rem && a.length ? agora() : 0 }, e), velhos = (a, l) => { const v = new Map(a.map(i => [i.id, i])); return l.map(i => { const o = v.get(i.id); if (!o) return i; for (const k in o) if (!(k in i)) delete o[k]; return Object.assign(o, i); }); };
   const junta1 = async rem => { const f = rem ? Guarda.leMelhor : Guarda.le, [p, ab, ps, et, ...gs] = await Promise.all(['pref', 'abas', 'pastas', 'etiquetas', ...Array.from({ length: NG }, (_, n) => 'e-' + n)].map(f));
-    if (p && p.v && !A.sujos.has('pref')) { A.pref = { ...copia(PADRAO), ...p.v }; for (const k of ['sub', 'risca', 'texto', 'traco', 'fig', 'nota']) A.pref[k] = { ...PADRAO[k], ...A.pref[k] }; if (ORDENS[A.pref.ordem]) A.ordem = A.pref.ordem; }
+    if (p && p.v && !A.sujos.has('pref')) { A.pref = { ...copia(PADRAO), ...p.v }; for (const k of ['sub', 'risca', 'texto', 'traco', 'fig', 'nota']) A.pref[k] = { ...PADRAO[k], ...A.pref[k] }; if (ORDENS[A.pref.ordem]) A.ordem = A.pref.ordem; A.ordemP = A.pref.ordemP || ''; }
     if (ps) { const t = some('pastas', A.pastas, A.xp, ps, rem); A.pastas = velhos(A.pastas, t.itens); A.xp = t.x || {}; } if (et) { const t = some('etiquetas', A.etq, A.xe, et, rem); A.etq = velhos(A.etq, t.itens); A.xe = t.x || {}; }
     const at = gavetas(), it = [], x = {}; gs.forEach((g, n) => { const t = some('e-' + n, at[n].itens, at[n].x, g || { itens: [], x: {} }, rem); it.push(...t.itens); Object.assign(x, t.x); }); A.itens = velhos(A.itens, it); A.xi = x; gavetas().forEach((g, n) => { if (gs[n] && !A.sujos.has('estante')) _ult.set('e-' + n, JSON.stringify(g)); });
     if (!A.doc && !A.abas.length && ab) A.abas = (ab.v || []).filter(id => item(id) && !item(id).lixo); };
