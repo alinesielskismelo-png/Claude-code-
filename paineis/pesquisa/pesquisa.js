@@ -851,7 +851,7 @@ function pedePdf(e,c,tx){return '<label class="'+c+'">'+tx+'<input type="file" a
 function vitrine(e,x,v,v0){
  if(v.st==='sobe')return '<div class="gpa vit"><div class="gvz" role="status"><i class="gpg"></i><b>'+h(v.tx)+'</b></div></div>';
  if(!x)return '<div class="gpa vit">'+pedePdf(e,'gvz',ic('doc')+(v.er?'<b role="alert">'+t(v.er)+'</b>':'')+'<span class="bt">'+ic('mais')+'Subir PDF</span>')+'</div>';
- return '<div class="gpa vit">'+gVai('res',e,'Página anterior',-1)+'<button class="gfo"'+(e==='us'?' data-rol="vit'+gPos('res',e)+'"':'')+' data-a="amp" data-v="'+v0+'" aria-label="Ampliar: '+h(gConta('res',e))+'"><img src="'+h(x.u)+'" alt="'+h(x.t)+'">'+(e==='cg'?'':'<i>'+ic('amp')+'</i>')+'</button>'+gVai('res',e,'Próxima página',1)+'</div>'}
+ return '<div class="gpa vit">'+gVai('res',e,'Página anterior',-1)+'<button class="gfo" data-a="amp" data-v="'+v0+'" aria-label="Ampliar: '+h(gConta('res',e))+'"><img src="'+h(x.u)+'" alt="'+h(x.t)+'">'+(e==='cg'?'':'<i>'+ic('amp')+'</i>')+'</button>'+gVai('res',e,'Próxima página',1)+'</div>'}
 function verRes(e,ti){var n=((S.vit[e]||{}).im||[]).length;return '<section class="cd gal"'+(e==='us'?' data-g="resumo-expandido"':'')+'>'+cab('',ti,n?pedePdf(e,'bt s trp',ic('volta2')+'Trocar PDF'):'')+'<div class="gvi" data-gal="res|'+e+'">'+visor('res',e)+'</div></section>'}
 function sobePdf(f,e){var v=VR[e]={st:'sobe',tx:'Abrindo o PDF'},im=[],L=window.PZ_LEITOR,as,pdf;if(!f)return;
  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){VR[e]={er:'Esse arquivo não é um PDF. Escolha outro.'};draw();return}
