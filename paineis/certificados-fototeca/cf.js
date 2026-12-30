@@ -263,14 +263,13 @@ const pastaSvg = k => `<svg class="cq-pt" viewBox="0 0 216 166" aria-hidden="tru
 const solE = c => !c.complementar ? ["no", "Não conta para o SOL"] : c.sol === "sim" ? ["ok", "Enviado ao SOL"] : ["pe", "Falta enviar ao SOL"];
 /* alfinete da fileira dos fixados: cor lisa em dois tons, sem contorno, na família das pastas */
 const ALFINETE = `<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(32 24 24)" stroke="none"><path fill="#F1EDFB" d="M22.2 29h3.6l-1.35 14.6a.45.45 0 0 1-.9 0z"/><path fill="#E93C8E" d="M18.6 8h10.8l1.9 14H16.7z"/><rect fill="#FF6FB0" x="14.6" y="3.6" width="18.8" height="7" rx="3.5"/><path fill="#FF6FB0" d="M17.4 19.4h13.2c4.3 1.7 7 5.3 7.3 9.4a2 2 0 0 1-2 2.2H12.1a2 2 0 0 1-2-2.2c.3-4.1 3-7.7 7.3-9.4z"/></g></svg>`;
-const quando = c => [br(c.data) || "Sem data", c.horas ? c.horas + " h" : ""].filter(Boolean).join(" · ");
 function cc(c, mini){
-  const k = catK(c), nm = (c.notas||[]).length + certFotos(c).length, sol = solE(c);
+  const k = catK(c), sol = solE(c);
   return `<article class="${mini ? "cq-fi" : "cq-card"}" data-act="abrir" data-id="${c.id}" tabindex="0" aria-label="Abrir ${esc(c.titulo || "certificado")}">
       <div class="cq-pic">${pic(c)}</div><i class="cq-fa" style="background:${PCOR[k][0]}" title="${CAT[k].s}"></i>
       ${mini ? `<div class="cq-ti"><b>${titC(c)}</b></div><small>${br(c.data) || "Sem data"}</small>`
       : `<div class="cq-bd"><h3>${titC(c)}</h3><button class="cq-pin ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button></div>
-      <div class="cq-mt"><span>${quando(c)}</span>${nm ? `<span class="cq-nm" title="Memórias" aria-label="${nm} memória${nm > 1 ? "s" : ""}">${I.note}${nm}</span>` : ""}</div>
+      <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span>${c.horas ? `<i></i><span>${c.horas} ${Number(c.horas) === 1 ? "hora" : "horas"}</span>` : ""}</div>
       <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? "" : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}</div>`}</article>`;
 }
 /* quantos aparecem antes de "Ver todos" */

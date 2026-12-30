@@ -1379,7 +1379,6 @@ color:var(--tx);font-size:15px;line-height:1.45;font-variant-numeric:tabular-num
 .cf-root .cf-cq .cf-cq-pin:hover{background:#ECE8F6}
 .cf-root .cf-cq .cf-cq-pin.cf-on{color:var(--mag)}
 .cf-cq-mt{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:5px;font-size:15px;line-height:22px;color:var(--tx)}
-.cf-cq-nm{display:flex;align-items:center;gap:5px}.cf-cq .cf-cq-nm svg{width:17px;height:17px}
 .cf-cq-sol{text-align:center;margin-top:4px;font-size:15px;font-weight:600;white-space:nowrap}
 .cf-root .cf-cq .cf-cq-sb{display:inline-flex;align-items:center;gap:9px;height:32px;font-size:15px;font-weight:600}
 .cf-cq-sb i{width:19px;height:19px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid currentColor;transition:background .15s}
@@ -1401,23 +1400,32 @@ color:var(--tx);font-size:15px;line-height:1.45;font-variant-numeric:tabular-num
 .cf-cq-gr:has(>.cf-cq-card):not(:has(>:nth-child(2))){grid-template-columns:calc((100% - (var(--k) - 1)*var(--v))/var(--k))}
 /* datas, horas e legendas: marinho cheio e traço médio, para ler de longe */
 .cf-cq-pg{--tx:#141B4D}
-.cf-root .cf-cq-pg :is(.cf-cq-mt,.cf-cq-fi small){font-size:16px;font-weight:600;color:#1D2558}
+.cf-root .cf-cq-pg :is(.cf-cq-mt,.cf-cq-fi small){font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.005em;font-variant-numeric:proportional-nums;color:#1D2558}
+.cf-cq-pg .cf-cq-mt{gap:9px;margin-top:6px}.cf-cq-mt i{width:4px;height:4px;border-radius:50%;background:#A78AE2;flex:none}
+.cf-cq-pg .cf-cq-sol{margin-top:3px}.cf-cq-pg .cf-cq-sb i{width:17px;height:17px}.cf-cq .cf-cq-pg .cf-cq-sb i svg{width:11px;height:11px}.cf-root .cf-cq .cf-cq-pg .cf-cq-sb{gap:8px;letter-spacing:-.005em}
 .cf-root .cf-cq-pg :is(.cf-cq-ring span,.cf-cq-li>span,.cf-cq-sl,.cf-cq-sw,.cf-cq-in p){font-weight:500}
 .cf-root .cf-cq-pg :is(.cf-cq-ring span,.cf-cq-li>span){color:#1D2558}
 .cf-root .cf-cq-pg .cf-cq-in p,.cf-cq-pg .cf-cq-dd small{color:#ECEEF9}.cf-cq-pg .cf-cq-dd small{font-weight:500}
 .cf-root .cf-cq-pg :is(.cf-cq-bd h3,.cf-cq-ti b){font-weight:700}
-.cf-root .cf-cq .cf-cq-pin{color:#1D2558}.cf-cq .cf-cq-nm svg{stroke-width:2.1}
+.cf-root .cf-cq .cf-cq-pin{color:#1D2558}
 /* alfinete no canto de cima, afastado da ponta; o nome continua no centro do cartão */
 .cf-cq-bd{position:relative;padding:0 42px}
 .cf-root .cf-cq .cf-cq-bd .cf-cq-pin{position:absolute;right:8px;top:50%;margin:-17px 0 0}
+/* alfinete: rosa em quem está fixado; nos outros não aparece, só surge claro quando o cursor passa no cartão */
+.cf-root .cf-cq .cf-cq-bd .cf-cq-pin:not(.cf-on){opacity:0;color:#F29CC0;transition:opacity .15s,color .15s}
+.cf-root .cf-cq .cf-cq-bd .cf-cq-pin:not(.cf-on) svg{fill:currentColor}
+.cf-root .cf-cq .cf-cq-bd .cf-cq-pin:hover{color:var(--mag)}
+@media(hover:hover){.cf-root .cf-cq .cf-cq-card:hover .cf-cq-pin:not(.cf-on){opacity:1}}
+.cf-root .cf-cq .cf-cq-bd .cf-cq-pin:not(.cf-on):focus-visible{opacity:1}
+@media(hover:none){.cf-root .cf-cq .cf-cq-bd .cf-cq-pin:not(.cf-on){display:none}.cf-cq-bd:has(.cf-cq-pin:not(.cf-on)){padding:0 4px}}
 /* busca e filtros em lilás cheio, sem branco */
-.cf-cq-q,.cf-root .cf-cq .cf-cq-sw,.cf-root .cf-cq .cf-cq-mais .cf-cq-b{background:#DFD5F7;border-color:#DFD5F7;color:var(--tit)}
-.cf-root .cf-cq-col .cf-cq-sl{background-color:#DFD5F7!important;border-color:#DFD5F7!important}
+.cf-cq-q,.cf-root .cf-cq .cf-cq-sw,.cf-root .cf-cq .cf-cq-mais .cf-cq-b{background:#D6C7F8;border-color:#D6C7F8;color:var(--tit)}
+.cf-root .cf-cq-col .cf-cq-sl{background-color:#D6C7F8!important;border-color:#D6C7F8!important}
 .cf-cq-q input::placeholder{color:#2C3156}
-.cf-root .cf-cq .cf-cq-sw:hover,.cf-root .cf-cq .cf-cq-mais .cf-cq-b:hover{background:#D3C6F2;border-color:#D3C6F2}
-.cf-root .cf-cq-col .cf-cq-sl:hover{background-color:#D3C6F2!important}
+.cf-root .cf-cq .cf-cq-sw:hover,.cf-root .cf-cq .cf-cq-mais .cf-cq-b:hover{background:#C8B4F3;border-color:#C8B4F3}
+.cf-root .cf-cq-col .cf-cq-sl:hover{background-color:#C8B4F3!important}
 .cf-cq-q:focus-within,.cf-root .cf-cq .cf-cq-sw.cf-on{border-color:var(--nv)}.cf-root .cf-cq-col .cf-cq-sl.cf-on{border-color:var(--nv)!important}
-.cf-cq-sw i{background:#7D77AE}.cf-cq-sw.cf-on i{background:var(--nv)}
+.cf-cq-sw i{background:#A78AE2}.cf-cq-sw.cf-on i{background:var(--nv)}
 @container cq (min-width:1240px){
 .cf-cq-gr{--k:4}
 .cf-cq-gr{grid-template-columns:repeat(4,minmax(0,1fr))}.cf-cq-he{gap:60px;grid-template-columns:minmax(0,600px) minmax(0,1fr)}.cf-root .cf-cq .cf-cq-img{justify-self:start}.cf-root .cf-cq-pg .cf-cq-in h2{font-size:32px;line-height:40px;max-height:40px}
@@ -1814,14 +1822,13 @@ const pastaSvg = k => `<svg class="cq-pt" viewBox="0 0 216 166" aria-hidden="tru
 const solE = c => !c.complementar ? ["no", "Não conta para o SOL"] : c.sol === "sim" ? ["ok", "Enviado ao SOL"] : ["pe", "Falta enviar ao SOL"];
 /* alfinete da fileira dos fixados: cor lisa em dois tons, sem contorno, na família das pastas */
 const ALFINETE = `<svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(32 24 24)" stroke="none"><path fill="#F1EDFB" d="M22.2 29h3.6l-1.35 14.6a.45.45 0 0 1-.9 0z"/><path fill="#E93C8E" d="M18.6 8h10.8l1.9 14H16.7z"/><rect fill="#FF6FB0" x="14.6" y="3.6" width="18.8" height="7" rx="3.5"/><path fill="#FF6FB0" d="M17.4 19.4h13.2c4.3 1.7 7 5.3 7.3 9.4a2 2 0 0 1-2 2.2H12.1a2 2 0 0 1-2-2.2c.3-4.1 3-7.7 7.3-9.4z"/></g></svg>`;
-const quando = c => [br(c.data) || "Sem data", c.horas ? c.horas + " h" : ""].filter(Boolean).join(" · ");
 function cc(c, mini){
-  const k = catK(c), nm = (c.notas||[]).length + certFotos(c).length, sol = solE(c);
+  const k = catK(c), sol = solE(c);
   return `<article class="${mini ? "cq-fi" : "cq-card"}" data-act="abrir" data-id="${c.id}" tabindex="0" aria-label="Abrir ${esc(c.titulo || "certificado")}">
       <div class="cq-pic">${pic(c)}</div><i class="cq-fa" style="background:${PCOR[k][0]}" title="${CAT[k].s}"></i>
       ${mini ? `<div class="cq-ti"><b>${titC(c)}</b></div><small>${br(c.data) || "Sem data"}</small>`
       : `<div class="cq-bd"><h3>${titC(c)}</h3><button class="cq-pin ${c.fixado?"on":""}" data-act="fixar" data-id="${c.id}" title="${fixT(c)}" aria-label="${fixT(c)}" aria-pressed="${!!c.fixado}">${PINO}</button></div>
-      <div class="cq-mt"><span>${quando(c)}</span>${nm ? `<span class="cq-nm" title="Memórias" aria-label="${nm} memória${nm > 1 ? "s" : ""}">${I.note}${nm}</span>` : ""}</div>
+      <div class="cq-mt"><span>${br(c.data) || "Sem data"}</span>${c.horas ? `<i></i><span>${c.horas} ${Number(c.horas) === 1 ? "hora" : "horas"}</span>` : ""}</div>
       <div class="cq-sol ${sol[0]}">${sol[0] === "no" ? "" : `<button class="cq-sb" data-act="solCard" data-id="${c.id}" aria-pressed="${sol[0] === "ok"}" title="${sol[0] === "ok" ? "Voltar para Falta enviar" : "Marcar como enviado"}"><i>${sol[0] === "ok" ? I.check : ""}</i>${sol[1]}</button>`}</div>`}</article>`;
 }
 /* quantos aparecem antes de "Ver todos" */
