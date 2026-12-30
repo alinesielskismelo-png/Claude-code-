@@ -16,7 +16,7 @@ function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; co
 function faz(l) { l = l.filter(([, a, d]) => JSON.stringify(a) !== JSON.stringify(d)).map(x => copia(x).length ? [x[0], copia(x[1]), copia(x[2])] : x); if (!l.length) return; A.feito.push(l); if (A.feito.length > 200) A.feito.shift(); A.refeito = []; l.forEach(([id, , d]) => aplica(id, copia(d))); refazBt(); listaViva(); nums(); }
 function desfaz(volta) { sairEdicao(); mini(); const de = volta ? A.refeito : A.feito, l = de.pop(); if (!l) return; (volta ? A.feito : A.refeito).push(l); l.forEach(([id, a, d]) => aplica(id, copia(volta ? d : a))); if (A.sel && !A.m.has(A.sel)) A.sel = null; if (A.nota && !A.m.has(A.nota)) fechaNota(); if (!A.f.has(l[0][1]?.p ?? l[0][2]?.p)) irPara(l[0][1]?.p ?? l[0][2].p); poeSel(); direita(); refazBt(); listaViva(); nums(); }
 function refazBt() { $('#bvolta').disabled = !A.feito.length; $('#brefaz').disabled = !A.refeito.length; }
-let _lv; function listaViva() { clearTimeout(_lv); _lv = setTimeout(() => { if (A.doc && A.pref.esq && !A.busca && A.pref.abaEsq === 'mar') { const c = $('#esqc'), s = c.scrollTop; listaMarcas(c); c.scrollTop = s; } }, 150); }
+let _lv; function listaViva() { ecoLado(); clearTimeout(_lv); _lv = setTimeout(() => { if (A.doc && A.pref.esq && !A.busca && A.pref.abaEsq === 'mar') { const c = $('#esqc'), s = c.scrollTop; listaMarcas(c); c.scrollTop = s; } }, 150); }
 const muda = (id, m) => { const a = A.m.get(id); if (a) faz([[id, a, { ...a, ...m }]]); };
 function exclui(id) { const a = A.m.get(id); if (!a) return; if (A.edita === id) A.edita = null; if (A.sel === id) A.sel = null; if (A.nota === id) fechaNota(); mini(); faz([[id, a, null]]); poeSel(); direita(); }
 function duplica(a0) { if (!a0 || !solto(a0)) return; const a = copia(a0), p = a.p = A.pag, [W, H] = A.tam[p]; a.id = novoId(); a.o = Date.now(); if (a.t === 'traco') { a.x1 += 14; a.x2 += 14; a.y1 += 14; a.y2 += 14; } else { a.x = lim(a.x + 14, 0, W - 10); a.y = lim(a.y + 14, 0, H - 10); } faz([[a.id, null, a]]); seleciona(a.id); }
@@ -44,7 +44,7 @@ const divide = t => esc(t.replace(/\p{L}+/gu, silabas));
 const mostra = h => seguro(h).replace(/<[^>]*>|&[a-z#0-9]+;|\p{L}+/giu, w => /^[<&]/.test(w) ? w : silabas(w));
 const estTexto = a => `font-family:${fonteDe(a).replace(/"/g, "'")};font-size:${+a.tam || 14}px;font-weight:${a.neg ? 700 : 400};font-style:${a.ita ? 'italic' : 'normal'};text-decoration:${[a.sub && 'underline', a.ris && 'line-through'].filter(Boolean).join(' ') || 'none'};text-align:${/^(left|center|right|justify)$/.test(a.al) ? a.al : 'justify'};color:${corOk(a.corT || (a.t === 'texto' ? a.cor : ''), '#1E2B4D')};`;
 function objeto(a) {
-  const e = document.createElement('div'); e.className = 'ob ob-' + a.t; e.dataset.id = a.id; let h = ''; const s = e.style;
+  const e = document.createElement('div'); e.className = 'ob ob-' + a.t + (/^(texto|traco|fig)$/.test(a.t) && !a.fundo ? ' vaz' : ''); e.dataset.id = a.id; let h = ''; const s = e.style;
   if (a.t === 'traco') {
     const m = 14 + a.esp * 3, x = Math.min(a.x1, a.x2) - m, y = Math.min(a.y1, a.y2) - m, w = Math.abs(a.x1 - a.x2) + 2 * m, k = Math.abs(a.y1 - a.y2) + 2 * m; s.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${k}px`;
     h = `<svg width="${w}" height="${k}"><path class="pega" d="M${a.x1 - x} ${a.y1 - y}L${a.x2 - x} ${a.y2 - y}" stroke="transparent" stroke-width="${a.esp + 14}"/>${tracoSVG({ ...a, cor: corOk(a.cor, '#E0202B') }, x, y)}</svg>`;
@@ -119,7 +119,7 @@ let _pend = null;
 function mini(o) {
   const v = $('.barrinha'); if (v) v.remove(); if (A.mini) { const F = A.f.get(A.m.get(A.mini)?.p); A.mini = null; if (F) desenhaMarcas(F); } if (o === undefined && _pend && !v) return; _pend = o || null; if (!o) return; const F = A.f.get(o.p); if (!F) return;
   const a = o.id && A.m.get(o.id), b = document.createElement('div'); b.className = 'barrinha'; const at = a && a.cor;
-  b.innerHTML = (!a || a.t === 'marca' ? A.pref.cores.map((c, i) => `<button class="cr ${at === c ? 'on' : ''}" data-mc="${i}" aria-label="Destacar com a cor ${i + 1}"><i style="background:${corOk(c, '#fff')}"></i></button>`).join('') + '<hr>' : '') + (a ? '' : `<button data-mt="sub" title="Sublinhar" aria-label="Sublinhar">${ic('sub', 20)}</button><button data-mt="risca" title="Riscar" aria-label="Riscar">${ic('risca', 20)}</button>`) + `<button data-mt="nota" title="Comentar" aria-label="Comentar">${ic('nota', 20)}</button><button data-mt="copia" title="Copiar o texto" aria-label="Copiar o texto">${ic('copia', 20)}</button>` + (a ? `<button data-mt="x" title="Excluir" aria-label="Excluir" class="pg">${ic('lixo', 20)}</button>` : '');
+  b.innerHTML = (!a || a.t === 'marca' ? A.pref.cores.map((c, i) => `<button class="cr ${at === c ? 'on' : ''}" data-mc="${i}" aria-label="Destacar com a cor ${i + 1}"><i style="background:${corOk(c, '#fff')}"></i></button>`).join('') + '<hr>' : '') + (a ? '' : `<button data-mt="sub" title="Sublinhar" aria-label="Sublinhar">${ic('sub', 20)}</button><button data-mt="risca" title="Riscar" aria-label="Riscar">${ic('risca', 20)}</button>`) + `<button data-mt="nota" title="Comentar" aria-label="Comentar">${ic('nota', 20)}</button>${a ? '' : `<button data-mt="ouve" title="Ouvir a partir daqui" aria-label="Ouvir a partir daqui">${ic('som', 20)}</button>`}<button data-mt="copia" title="Copiar o texto" aria-label="Copiar o texto">${ic('copia', 20)}</button>` + (a ? `<button data-mt="x" title="Excluir" aria-label="Excluir" class="pg">${ic('lixo', 20)}</button>` : '');
   F.sob.append(b); if (a) { A.mini = a.id; desenhaMarcas(F); } const r = o.r[0], z = A.z, fw = A.tam[o.p][0] * z, bw = b.offsetWidth, bh = b.offsetHeight; const fx = F.el.getBoundingClientRect(), mx = mesa.getBoundingClientRect(); let y = r[1] * z - bh - 8; if (fx.top + y < mx.top + 6) { const u = o.r[o.r.length - 1]; y = (u[1] + u[3]) * z + 10; }
   b.style.left = lim(r[0] * z + r[2] * z / 2 - bw / 2, Math.max(4, mx.left - fx.left + 6), Math.max(4, Math.min(fw - bw - 4, mx.right - fx.left - bw - 16))) + 'px'; b.style.top = y + 'px';
 }
@@ -133,6 +133,7 @@ function acaoMini(e) {
   if (c) { const i = +c.dataset.mc; A.pref.iCor = i; gPref(); if (o.id) muda(o.id, { cor: A.pref.cores[i] }); else l.forEach(x => novaMarca('marca', x.p, x.r, x.t)); barra(); }
   else if (t === 'sub' || t === 'risca') l.forEach(x => novaMarca(t, x.p, x.r, x.t));
   else if (t === 'x') { exclui(o.id); return; }
+  else if (t === 'ouve') { const F = A.f.get(l[0].p), r = l[0].r[0], c = F && F.sp && letraEm(F, r[0] + 1, r[1] + r[3] / 2); getSelection().removeAllRanges(); mini(null); ouve(l[0].p, c ? F.sp[c.k].off + c.o : 0); return; }
   else if (t === 'copia') { const s = o.id ? A.m.get(o.id).txt : l.map(x => x.t).join(' '); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => aviso('Texto copiado'), () => aviso('O navegador não deixou copiar. Use Cmd+C com o texto selecionado.', 1)); return; }
   else if (t === 'nota') { const r = l[0].r[0], W = A.tam[l[0].p][0], cit = o.id ? A.m.get(o.id).txt : l[0].t; getSelection().removeAllRanges(); mini(null); poeNota(l[0].p, lim(r[0] + r[2] + 6, 4, W - 28), r[1] - 4, cit); return; }
   else return; getSelection().removeAllRanges(); mini(null);
@@ -159,7 +160,7 @@ function peca(tipo, k) {
 }
 function poe(tipo, k, cx, cy) {
   if (!A.doc) return; const m = mesa.getBoundingClientRect(); let p, x, y; const a = peca(tipo, k);
-  if (cx !== undefined) { const q = ponto(cx, cy); if (!q) return; ({ p, x, y } = q); } else { const c = ancora(mesa.clientHeight / 2); p = c.p; y = c.y; x = lim((mesa.scrollLeft + mesa.clientWidth / 2 - (A.larg - A.tam[p][0] * A.z) / 2) / A.z, 0, A.tam[p][0]); if (y > A.tam[p][1]) y = A.tam[p][1]; }
+  if (cx !== undefined) { const q = ponto(cx, cy); if (!q) return; ({ p, x, y } = q); } else { const c = ancora(mesa.clientHeight / 2); p = c.p; y = c.y; if (duas() && p + 1 < A.doc.n && mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 >= A.esqx[p + 1]) p++; x = lim((mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 - A.esqx[p]) / A.z, 0, A.tam[p][0]); if (y > A.tam[p][1]) y = A.tam[p][1]; }
   const [W, H] = A.tam[p], esc1 = Math.min(1, W * .8 / a.w, H * .8 / a.h); a.w *= esc1; a.h *= esc1; a.p = p; a.x = N(lim(x - a.w / 2, 0, W - a.w)); a.y = N(lim(y - a.h / 2, 0, H - a.h)); if (cx === undefined) while ([...A.m.values()].some(b => b.p === p && !b.r && Math.abs(b.x - a.x) < 3 && Math.abs(b.y - a.y) < 3)) { a.x += 16; a.y += 16; }
   const q = tipo + ':' + k; A.pref.recentes = [q, ...A.pref.recentes.filter(v => v !== q)].slice(0, 10); gPref(); faz([[a.id, null, a]]); seleciona(a.id); if (celular()) document.body.classList.remove('gaveta');
 }

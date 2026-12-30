@@ -2,6 +2,8 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), copia = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+/* celular e tablet usam o ajuste de tom deles */
+if (matchMedia('(pointer:coarse)').matches) document.documentElement.classList.add('fone');
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const HEX = /^#[0-9a-f]{3,8}$/i, corOk = (c, p) => HEX.test(c || '') ? c : p;
 const chao = s => { let o = ''; for (const c of s) { const n = c.length > 1 ? c : /\s/.test(c) ? ' ' : (c.normalize('NFD')[0] || c).toLowerCase(); o += n.length === c.length ? n : c; } return o; };

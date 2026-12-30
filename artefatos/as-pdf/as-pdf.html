@@ -59,8 +59,8 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .fb[aria-pressed=true]{background:var(--sel);color:#F7F2EB;font-weight:600}
 .fb:disabled{opacity:.38;cursor:default;background:none}
 .quatro{display:flex;gap:2px;padding:0 10px 0 6px;margin-right:8px;position:relative;flex:none}.quatro::after{content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:var(--linha)}
-.quatro button{width:36px;height:34px;display:grid;place-items:center;border-radius:10px}
-.quatro button::before{content:"";width:25px;height:25px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(30,43,77,.22);transition:transform .12s}
+.quatro button{width:36px;height:34px;display:grid;place-items:center;border-radius:50%}
+.quatro button::before{content:"";width:25px;height:25px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(30,43,77,.22);transition:transform .12s}
 .quatro button:hover::before{transform:scale(1.1)}
 .quatro .on::before{box-shadow:0 0 0 2px var(--barra),0 0 0 4px var(--sel)}
 
@@ -96,7 +96,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 #bsalva{margin-left:4px}#bsalva[aria-pressed=true]{color:#FFB8D2}#bsalva[aria-pressed=true] path{fill:currentColor}
 
 /* mesa e folhas */
-#mesa{flex:1;position:relative;overflow:auto;background:var(--mesa);scrollbar-color:#6675A8 transparent;outline:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#mesa{flex:1 1 0;min-width:0;min-height:0;position:relative;overflow:auto;background:var(--mesa);scrollbar-color:#6675A8 transparent;outline:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
 #mesa:focus-visible{outline:3px solid #FFC6DC;outline-offset:-3px}
 #rolo{position:relative;min-width:100%}
 .folha{position:absolute;left:0;top:0;background:#fff;box-shadow:0 4px 22px rgba(6,11,30,.42);isolation:isolate}
@@ -144,7 +144,7 @@ mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 .barrinha{position:absolute;z-index:8;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--mar);color:#F7F2EB;box-shadow:0 6px 18px rgba(30,43,77,.3)}
 .barrinha button{width:36px;height:36px;display:grid;place-items:center;border-radius:9px}
 .barrinha button:hover{background:var(--mar2)}
-.barrinha .cr{width:34px}.cr i{width:24px;height:24px;border-radius:8px}.cr.on i{box-shadow:0 0 0 2px var(--mar),0 0 0 4px #F7F2EB}
+.barrinha .cr{width:34px}.cr i{width:24px;height:24px;border-radius:50%}.cr.on i{box-shadow:0 0 0 2px var(--mar),0 0 0 4px #F7F2EB}
 .barrinha hr{width:1px;height:24px;border:0;background:#55659A;margin:0 4px}
 .cnota{position:absolute;z-index:9;width:270px;background:var(--card);border-radius:12px;box-shadow:0 0 0 1px var(--nv3),0 12px 32px -4px rgba(30,43,77,.32);overflow:hidden}
 .cnota header{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--c);color:#17224A;font-size:14px}
@@ -219,7 +219,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .pcs.r svg{max-width:52px;max-height:46px}
 .seg.solta button{flex:1 1 auto}.abas3{display:flex;justify-content:space-between;margin:-8px 0 16px;border-bottom:1px solid var(--bor)}.abas3 button{position:relative;height:40px;padding:0 4px;font-size:15px;font-weight:500;color:var(--sub);border-radius:8px 8px 0 0}.abas3 button:hover{color:var(--sel)}.abas3 [aria-pressed=true]{color:var(--sel);font-weight:700}.abas3 [aria-pressed=true]::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:2px;border-radius:3px 3px 0 0;background:var(--sel)}
 .acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:20px;border-top:1px solid var(--bor)}
-.at{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:14px;align-items:center}.at dt{justify-self:start;min-width:28px;padding:2px 8px;border-radius:6px;background:#FFFDF9;box-shadow:0 0 0 1px var(--nv3),0 2px 0 var(--nv3);font-size:14px;font-weight:600;line-height:1.45;text-align:center;color:var(--mar)}
 .fantasma{position:fixed;left:0;top:0;z-index:50;pointer-events:none;opacity:.92}
 
 #aviso{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);max-width:min(560px,calc(100vw - 32px));padding:11px 16px;border-radius:11px;box-shadow:0 10px 28px -4px rgba(12,20,60,.4);background:var(--mar);color:#F7F2EB;font-weight:500;opacity:0;pointer-events:none;transition:.18s;z-index:60}#aviso.on{opacity:1;transform:translate(-50%,0)}#aviso.erro{background:var(--err)}
@@ -389,6 +388,72 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
  .ups.um .up{grid-template-columns:88px 1fr;gap:14px}.um .mc{height:116px}#janela{padding:20px 18px}#janela.jup .fim{display:grid;grid-template-columns:1fr 1fr}#janela.jup .fim .cheio:last-child{grid-column:1/-1;order:-1}#janela.jup .fim:not(:has([value=abrir])) .cheio{grid-column:auto;order:0}
 }
 @media(max-width:360px){#lbusca{flex-basis:130px}}
+
+/* ---------- painel de leitura ---------- */
+.lbs{display:grid;gap:6px}
+.lb{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border-radius:10px;background:var(--barra);font-size:15px;font-weight:600;color:var(--tit);text-align:left;transition:background .12s,color .12s}.lb .ic{color:var(--sel)}
+.lb:hover{background:var(--hov)}.lb[aria-pressed=true]{background:var(--sel);color:#F7F2EB}.lb[aria-pressed=true] .ic{color:inherit}
+.papeis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.papeis button{display:grid;justify-items:center;gap:7px;padding:10px 4px 9px;border-radius:10px;font-size:14px;font-weight:500}.papeis button:hover{background:var(--nv2)}
+.papeis i{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.500px var(--campo)}.papeis [aria-pressed=true]{color:var(--sel);font-weight:700}.papeis [aria-pressed=true] i{box-shadow:inset 0 0 0 1.500px var(--campo),0 0 0 2.500px var(--card),0 0 0 5px var(--sel)}
+
+/* cor da folha */
+[data-papel=bege] .pronta .tela::after{content:"";position:absolute;inset:0;background:#F3E7D3;mix-blend-mode:multiply;pointer-events:none}
+[data-papel=bege] :is(.folha,.folhab){background:#F3E7D3}
+[data-papel=escura] .pronta .tela{filter:invert(1) hue-rotate(180deg)}
+[data-papel=escura] .pronta .tela::after{content:"";position:absolute;inset:0;background:#DDE2F4;mix-blend-mode:multiply;pointer-events:none}
+[data-papel=escura] :is(.folha,.folhab){background:#1B2340}
+[data-papel=escura] .folha:not(.pronta) .tela:empty::after{opacity:.12}
+[data-papel=escura] .escura .vaz{filter:invert(1) hue-rotate(180deg)}
+.escura .achados{mix-blend-mode:normal}.escura .achados rect{fill-opacity:.42}
+
+@media(min-width:760px) and (max-width:1339px){#bouve,#blado{display:none}}
+
+/* ---------- miolo: um arquivo ou dois ---------- */
+#meio{flex:1 1 0;min-width:0;min-height:0;position:relative;display:flex}
+#par{flex:0 0 calc(var(--parte,.5)*100%);min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--mesa);border-left:6px solid var(--barra)}
+#par header{display:flex;align-items:center;gap:2px;height:46px;padding:0 8px 0 6px;background:var(--barra);border-bottom:1px solid var(--bor);flex:none}
+#par .qual{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:36px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:650;color:var(--tit);text-align:left}#par .qual span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#par .ci:hover,#par .qual:hover{background:var(--hov)}#par .num{gap:6px;margin-right:4px}#par .num input{background:var(--card);box-shadow:inset 0 0 0 1px var(--campo);color:var(--txt)}
+#mesab{flex:1;min-height:0;position:relative;overflow:auto;outline:0;overscroll-behavior:contain;scrollbar-color:#6675A8 transparent}#mesab:focus-visible{outline:3px solid #FFC6DC;outline-offset:-3px}#rolob{position:relative;min-width:100%}
+.folhab{position:absolute;left:0;top:0;background:#fff;box-shadow:0 4px 22px rgba(6,11,30,.42);isolation:isolate}.folhab .ob{cursor:default;pointer-events:none}.folhab.escura .marcas rect{opacity:.45}
+#risco{position:absolute;left:-12px;top:0;bottom:0;width:18px;z-index:6;cursor:col-resize;touch-action:none}#risco::after{content:"";position:absolute;left:7px;top:50%;width:4px;height:38px;margin-top:-19px;border-radius:2px;background:var(--campo)}#risco:hover::after,#risco:focus-visible::after{background:var(--sel)}
+.cpq{flex:none;width:30px;height:40px;border-radius:3px;overflow:hidden;background:var(--nv2);box-shadow:0 0 0 1px rgba(30,43,77,.24)}.cpq img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+#janela .arqd label:not(.bdest){min-height:54px}
+
+/* ---------- ouvir ---------- */
+.lendo rect{fill:#EBDDF0}.lendo .pl{fill:#D9B5E3}.escura .lendo rect{fill:#B98AC6;fill-opacity:.38}.escura .lendo .pl{fill:#D77FE8;fill-opacity:.6}
+#voz{position:absolute;z-index:12;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px 8px;border-radius:16px;background:var(--mar);color:#F7F2EB;box-shadow:0 0 0 1px #7F8BC0,0 10px 28px rgba(6,11,30,.45)}
+#voz button{min-width:42px;height:42px;display:grid;place-items:center;border-radius:11px}#voz button:hover{background:var(--mar2)}#voz .pr{width:48px;height:48px;border-radius:50%;background:#F7F2EB;color:var(--mar);margin:0 4px}#voz .pr:hover{background:#E9DDF0}#voz [data-z=p] .ic{fill:currentColor}#voz .tx1{padding:0 12px;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}#voz hr{width:1px;height:26px;border:0;margin:0 6px;background:#55659A}#voz :focus-visible{outline-color:#FFB8D2}
+.dois #voz{left:calc((100% - var(--px,50%))/2)}
+
+/* ---------- tela cheia ---------- */
+#sairtela{display:none;position:absolute;z-index:12;right:22px;bottom:18px;width:44px;height:44px;place-items:center;border-radius:12px;background:var(--mar);color:#F7F2EB;box-shadow:0 0 0 1px #7F8BC0,0 6px 18px rgba(6,11,30,.4)}#sairtela:hover{background:var(--mar2)}
+.foco :is(#cima,#barra,#esq,#dir){display:none!important}.foco #sairtela{display:grid}
+
+/* ---------- organizar páginas ---------- */
+#org{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--mesa);color:var(--txt)}
+#org>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--bor);flex:none}#org h2{font-size:19px;font-weight:700;letter-spacing:-.01em;color:var(--tit)}#org .fim{margin:0}#org .b:disabled{opacity:.45;cursor:default}
+.fo{display:flex;align-items:center;gap:2px;padding:6px 12px;background:var(--barra);border-bottom:1px solid var(--bor);overflow-x:auto;scrollbar-width:none;flex:none}.fo .fb{padding:0 12px;white-space:nowrap}
+.go{outline:0;position:relative;flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px 26px;align-content:start;padding:28px 34px 40px;scrollbar-color:#6675A8 transparent;user-select:none;-webkit-user-select:none}
+.pgo{position:relative;display:grid;grid-template-rows:1fr 26px;justify-items:center;align-items:end;cursor:grab;-webkit-touch-callout:none;content-visibility:auto;contain-intrinsic-size:168px 250px;padding:6px}
+.pgo i{position:relative;display:block;background:#FBF8F3;box-shadow:0 3px 14px rgba(6,11,30,.4);overflow:hidden;border-radius:2px;transition:box-shadow .12s}.pgo u{position:absolute;left:50%;top:50%}.pgo canvas{display:block;width:100%;height:100%}
+.pgo span{align-self:end;font-size:15px;font-weight:600;color:#E3E7F4;font-variant-numeric:tabular-nums}.pgo:hover i{box-shadow:0 0 0 3px #AEB9DF}.pgo[aria-selected=true] i{box-shadow:0 0 0 4px #FFB8D2}.pgo[aria-selected=true] span{color:#FFB8D2}
+.ck{position:absolute;right:12px;top:12px;width:26px;height:26px;display:none;place-items:center;border-radius:50%;background:#FFB8D2;color:var(--mar);z-index:1}.pgo[aria-selected=true] .ck{display:grid}.pgo:focus-visible{outline-color:#FFB8D2}
+.pgo.indo{opacity:.35}.fano{position:fixed;left:0;top:0;z-index:70;pointer-events:none;background:#FBF8F3;box-shadow:0 10px 30px rgba(6,11,30,.6);border-radius:3px;overflow:hidden}.fano canvas{width:100%;height:100%;object-fit:contain}.onde1{position:absolute;width:4px;border-radius:2px;background:#FFB8D2;pointer-events:none}
+#org.ocupa .go{opacity:.5;pointer-events:none}
+
+@media(max-width:759px){
+ .lbs{grid-template-columns:1fr 1fr;gap:8px}.lb{padding:0 12px;gap:10px;min-height:50px;line-height:1.2}
+ #meio{flex-direction:column}#par{border-left:0;border-top:8px solid var(--barra)}#par .num>span{display:none}#par [data-b=menos],#par [data-b=mais]{display:none}#par header{height:44px}#par .ci{width:40px;height:40px}
+ #risco{left:0;right:0;top:-14px;bottom:auto;width:auto;height:22px;cursor:row-resize}#risco::after{left:50%;top:9px;width:44px;height:4px;margin:0 0 0 -22px}
+ #voz,.dois #voz{left:50%;bottom:12px}#voz hr{margin:0 2px}.dois #voz{bottom:calc(var(--parte,.5)*100% + 12px)}#sairtela{right:12px;bottom:14px}#voz:not([hidden])~#sairtela{bottom:88px}
+ #org>header{padding:10px 14px}#org h2{font-size:17px}#org .b{min-height:42px}.fo .fb{min-width:82px;height:54px;font-size:14px}.go{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px;padding:18px 14px 32px}.ck{right:8px;top:8px}
+}
+
+/* ---------- celular e tablet: a tela é mais clara que a do computador, então o tom parte mais fundo para chegar ao mesmo que ela aprovou lá ---------- */
+:root.fone{--ceu:#0C1650;--mesa:#0C1650;--ceu2:#1D2968}
+.fone body[data-tela=ler]{--barra:#F1E9D8;--card:#F9F4E8}
+.fone .lg path[fill="#D6246E"]{fill:#DB2F66}.fone .lg path[fill="#EEE6DB"]{fill:#F3ECDC}
 </style>
 </head>
 <body data-tela="casa">
@@ -404,11 +469,11 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
 </header>
 <div id="barra" class="so-ler">
   <div id="ferr" role="toolbar" aria-label="Ferramentas"></div>
-  <div class="lado"><button id="bvolta" class="fb" aria-label="Desfazer" data-ic="volta" data-t="23" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" aria-label="Refazer" data-ic="refaz" data-t="23" disabled><span>Refazer</span></button><button id="bbaixa" class="fb" aria-label="Baixar o PDF com as marcações" title="Baixar o PDF com as marcações" data-ic="baixa" data-t="23"><span>Baixar</span></button><button id="bdir" class="fb" aria-label="Opções" data-ic="painelD" data-t="23"><span>Opções</span></button></div>
+  <div class="lado"><button id="bouve" class="fb" data-ic="som" data-t="23" aria-pressed="false" aria-label="Ouvir"><span>Ouvir</span></button><button id="blado" class="fb" data-ic="lado" data-t="23" aria-pressed="false" aria-label="Ao lado: abrir outro arquivo ao lado"><span>Ao lado</span></button><button id="bvolta" class="fb" aria-label="Desfazer" data-ic="volta" data-t="23" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" aria-label="Refazer" data-ic="refaz" data-t="23" disabled><span>Refazer</span></button><button id="bbaixa" class="fb" aria-label="Baixar o PDF com as marcações" title="Baixar o PDF com as marcações" data-ic="baixa" data-t="23"><span>Baixar</span></button><button id="bdir" class="fb" aria-label="Opções" data-ic="painelD" data-t="23"><span>Opções</span></button></div>
 </div>
 <main id="ler" class="so-ler">
   <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag" data-ic="paginas"><span>Páginas</span></button><button role="tab" data-esq="sum" data-ic="sumario"><span>Sumário</span></button><button role="tab" data-esq="mar" data-ic="estrela"><span>Salvos</span></button></div><div id="esqc"></div></aside>
-  <div id="mesa" tabindex="0" aria-label="Páginas do documento" role="region"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div>
+  <div id="meio"><div id="mesa" tabindex="0" aria-label="Páginas do documento" role="region"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div><section id="par" aria-label="Segundo arquivo" hidden></section><div id="voz" role="group" aria-label="Leitura em voz alta" hidden></div><button id="sairtela" data-ic="sai" data-t="20" aria-label="Sair da tela cheia" title="Sair da tela cheia"></button></div>
   <aside id="dir"><header><h2 id="dirt"></h2><span id="sit" data-s="ok" role="alert"><i></i><span></span></span><button class="ci" data-dirfecha data-ic="x" data-t="18" aria-label="Fechar opções"></button></header><div id="dirc"></div></aside>
 </main>
 <div id="casa">
@@ -419,6 +484,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
     <main id="sala" tabindex="-1"></main>
   </div>
 </div>
+<section id="org" aria-label="Organizar páginas" hidden></section>
 <div id="aviso" role="status"></div>
 <dialog id="janela"></dialog>
 <div id="soltar" aria-hidden="true"><b>Solte aqui</b></div>
@@ -476,6 +542,21 @@ const IC = {
   vert: '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
   hori: '<path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/>',
   fig: '<rect x="3" y="3" width="12" height="12" rx="2"/><circle cx="15.500" cy="15.500" r="5.500"/>',
+  som: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  lado: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>',
+  malha: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  tela: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  toca: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  pausa: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+  frant: '<polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/>',
+  frdep: '<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>',
+  troca: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  separa: '<path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M4 7V4a2 2 0 0 1 2-2 2 2 0 0 0-2 2"/><path d="M4.063 20.999a2 2 0 0 0 2 1L18 22a2 2 0 0 0 2-2V7l-5-5H6"/><path d="m5 11-3 3"/><path d="m5 17-3-3h10"/>',
+  junta: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/>',
+  branco: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  vaiE: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  vaiD: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  sai: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
   nulo: ''
 };
 const ic = (k, t = 22) => `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
@@ -680,6 +761,8 @@ const NOTAS = {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const lim = (v, a, b) => Math.min(b, Math.max(a, v)), copia = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+/* celular e tablet usam o ajuste de tom deles */
+if (matchMedia('(pointer:coarse)').matches) document.documentElement.classList.add('fone');
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const HEX = /^#[0-9a-f]{3,8}$/i, corOk = (c, p) => HEX.test(c || '') ? c : p;
 const chao = s => { let o = ''; for (const c of s) { const n = c.length > 1 ? c : /\s/.test(c) ? ' ' : (c.normalize('NFD')[0] || c).toLowerCase(); o += n.length === c.length ? n : c; } return o; };
@@ -799,7 +882,7 @@ const PADRAO = {
   texto: { fonte: 'arial', serifa: 'sans', tam: 14, neg: false, ita: false, sub: false, ris: false, al: 'justify', cor: '#1E2B4D', fundo: '' },
   traco: { cor: '#E0202B', esp: 2, estilo: 'sol', ini: false, fim: true, ponta: 'cheia' },
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
-  post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag'
+  post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, ver: 'uma', papel: 'branca', vel: 1, voz: '', recentes: [], esq: true, dir: true, abaEsq: 'pag'
 };
 const A = { itens: [], pastas: [], etq: [], xp: {}, xe: {}, abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
@@ -868,7 +951,7 @@ async function abre(id) {
 function recolhe(ns, bl) { const fs = new Set(); bl.forEach((b, i) => { if (!b) return; A.x[ns[i]] = { ...b.x, ...A.x[ns[i]] }; for (const a of b.a || []) { const t = A.m.get(a.id), m = A.x[a.p / 40 | 0]; if (t && (t.em || 0) >= (a.em || 0) || m && m[a.id] >= (a.em || 0)) continue; if (t) fs.add(t.p); A.m.set(a.id, a); fs.add(a.p); } }); return fs; }
 /* o banco respondeu depois de um arquivo já aberto: traz o que foi marcado em outro aparelho, sem tocar no que está sendo editado */
 async function atualiza() { const id = A.id, it = item(id); if (!A.doc || !it || A.edita || A.sel) return; const ns = [...it.blocos || []], bl = await Promise.all(ns.map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (A.id !== id || A.edita || A.sel) return; for (const p of recolhe(ns, bl)) { const F = A.f.get(p); if (F) { desenhaMarcas(F); desenhaObs(F); } } listaViva(); nums(); }
-function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.escuro = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
+function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (typeof cala === 'function') cala(); if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.escuro = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
 async function capa(it, d = A.doc) {
   if (it.capa) return; try { const c = await miniatura(0, 360, d), v = c.toDataURL('image/jpeg', .8); await Guarda.poe('capa-' + it.id, { v, em: Date.now() }); it.capa = 1; agenda('estante'); return v; } catch (e) {}
 }
@@ -886,15 +969,19 @@ async function medidas(vez) {
 function mede(i, pg) { A.certo[i] = 1; const v = pg.getViewport({ scale: 1 }), t = A.tam[i]; if (Math.abs(t[0] - v.width) < .5 && Math.abs(t[1] - v.height) < .5) return false; A.tam[i] = [v.width, v.height]; return true; }
 
 /* ---------- disposição e zoom ---------- */
-function zoomDe(m) { if (typeof m === 'number') return m; const p = A.pag || 0, [w, h] = A.tam[p] || A.tam[0], lw = mesa.clientWidth - (celular() ? 16 : 76); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
+/* duas páginas lado a lado, como livro aberto: cada par divide a mesma linha */
+const duas = () => A.doc && A.doc.n > 1 && A.pref.ver === 'duas' && !celular(), parDe = p => duas() ? p - p % 2 : p, passo = () => duas() ? 2 : 1;
+const linha = p => { const a = parDe(p), t = A.tam[a] || A.tam[0], u = duas() && (A.tam[a + 1] || t); return u ? [t[0] + u[0], Math.max(t[1], u[1])] : t; };
+function zoomDe(m) { if (typeof m === 'number') return m; const [w, h] = linha(A.pag || 0), lw = mesa.clientWidth - (celular() ? 16 : 76) - (duas() ? VAO : 0); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
 function arruma() {
-  const lado = A.larg ? mesa.scrollLeft + (A.cw - A.larg) / 2 : 0; let y = VAO; A.topo = A.tam.map(t => { const v = y; y += t[1] * A.z + VAO; return v; }); let mw = 0; for (const t of A.tam) if (t[0] > mw) mw = t[0];
-  A.larg = Math.max(mesa.clientWidth, mw * A.z + (celular() ? 16 : 24)); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
+  const lado = A.larg ? mesa.scrollLeft + (A.cw - A.larg) / 2 : 0; let y = VAO, mw = 0; const z = A.z, T = A.tam, n = T.length, k = passo(); A.topo = new Array(n); A.esqx = new Array(n);
+  for (let i = 0; i < n; i += k) { const t = T[i], u = k > 1 && (T[i + 1] || t), w = u ? (t[0] + u[0]) * z + VAO : t[0] * z; A.topo[i] = y; A.esqx[i] = -w / 2; if (k > 1 && i + 1 < n) { A.topo[i + 1] = y; A.esqx[i + 1] = -w / 2 + t[0] * z + VAO; } if (w > mw) mw = w; y += Math.max(t[1], u ? u[1] : 0) * z + VAO; }
+  A.larg = Math.max(mesa.clientWidth, mw + (celular() ? 16 : 24)); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
   A.cw = mesa.clientWidth; mesa.scrollLeft = (A.larg - A.cw) / 2 + lado; A.f.forEach(poeFolha);
 }
-function poeFolha(F) { const [w, h] = A.tam[F.i], s = F.el.style; s.width = w * A.z + 'px'; s.height = h * A.z + 'px'; s.transform = `translate(${Math.round((A.larg - w * A.z) / 2)}px,${Math.round(A.topo[F.i])}px)`; s.setProperty('--z', A.z); s.setProperty('--scale-factor', A.z); }
+function poeFolha(F) { const [w, h] = A.tam[F.i], s = F.el.style; s.width = w * A.z + 'px'; s.height = h * A.z + 'px'; s.transform = `translate(${Math.round(A.larg / 2 + A.esqx[F.i])}px,${Math.round(A.topo[F.i])}px)`; s.setProperty('--z', A.z); s.setProperty('--scale-factor', A.z); }
 const emY = y => { let a = 0, b = A.topo.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (A.topo[m] <= y) a = m; else b = m - 1; } return a; };
-function ancora(oy = 0) { const y = mesa.scrollTop + oy, p = emY(y); return { p, y: (y - (A.topo[p] || 0)) / A.z, oy }; }
+function ancora(oy = 0) { const y = mesa.scrollTop + oy, p = parDe(emY(y)); return { p, y: (y - (A.topo[p] || 0)) / A.z, oy }; }
 function refaz() { const a = ancora(); arruma(); mesa.scrollTop = A.topo[a.p] + a.y * A.z; janela(); }
 function zoom(m, cx, cy) {
   if (!A.doc) return; const r = mesa.getBoundingClientRect(), ox = cx === undefined ? mesa.clientWidth / 2 : cx - r.left, oy = cy === undefined ? mesa.clientHeight / 3 : cy - r.top;
@@ -907,17 +994,17 @@ function irPara(p, y = 0, folga = 0) { p = lim(p, 0, A.doc.n - 1); mesa.scrollTo
 /* ---------- folhas: só existem as que estão perto da tela ---------- */
 let _jr, _tr, _tp;
 function janela() {
-  if (!A.doc) return; const t = mesa.scrollTop, h = mesa.clientHeight, a = emY(t), b = emY(t + h), n = A.doc.n; A.pag = emY(t + h * .35);
-  for (let i = Math.max(0, a - 1); i <= Math.min(n - 1, b + 1); i++) if (!A.f.has(i)) novaFolha(i);
-  A.f.forEach((F, i) => { if ((i < a - 2 || i > b + 2) && !F.el.contains(document.activeElement) && !(A.arr && A.arr.p === i)) { tiraFolha(F); A.f.delete(i); } });
+  if (!A.doc) return; const t = mesa.scrollTop, h = mesa.clientHeight, a = parDe(emY(t)), b = emY(t + h), n = A.doc.n, k = passo(); A.pag = parDe(emY(t + h * .35));
+  for (let i = Math.max(0, a - k); i <= Math.min(n - 1, b + k); i++) if (!A.f.has(i)) novaFolha(i);
+  A.f.forEach((F, i) => { if ((i < a - 1 - k || i > b + 1 + k) && !F.el.contains(document.activeElement) && !(A.arr && A.arr.p === i)) { tiraFolha(F); A.f.delete(i); } });
   clearTimeout(_tr); _tr = setTimeout(() => { const o = [...A.f.values()].sort((x, y) => Math.abs(x.i - A.pag) - Math.abs(y.i - A.pag)); o.forEach(desenha); }, A.f.size && [...A.f.values()].some(F => F.i === A.pag && !F.z) ? 25 : 120);
   nums();
 }
 mesa.addEventListener('scroll', () => { cancelAnimationFrame(_jr); _jr = requestAnimationFrame(janela); clearTimeout(_tp); _tp = setTimeout(() => { if (A.doc) { guardaPos(); agenda('estante'); } }, 900); }, { passive: true });
 function novaFolha(i) {
   const el = document.createElement('div'); el.className = 'folha'; el.dataset.p = i;
-  el.innerHTML = `<div class="tela"></div><svg class="achados"></svg><svg class="marcas"></svg><div class="textLayer"></div><div class="obs"></div><div class="sobre"></div>`;
-  const F = { i, el, tela: el.children[0], ach: el.children[1], mar: el.children[2], tl: el.children[3], obs: el.children[4], sob: el.children[5], z: 0, sp: null };
+  el.innerHTML = `<div class="tela"></div><svg class="achados"></svg><svg class="achados lendo"></svg><svg class="marcas"></svg><div class="textLayer"></div><div class="obs"></div><div class="sobre"></div>`;
+  const F = { i, el, tela: el.children[0], ach: el.children[1], voz: el.children[2], mar: el.children[3], tl: el.children[4], obs: el.children[5], sob: el.children[6], z: 0, sp: null };
   A.f.set(i, F); rolo.append(el); poeFolha(F); desenhaMarcas(F); desenhaObs(F); if (A.sel && A.m.get(A.sel)?.p === i) poeSel(); if (A.nota && A.m.get(A.nota)?.p === i) abreNota(A.nota); return F;
 }
 function tiraFolha(F) { if (F.tarefa) F.tarefa.cancel(); if (F.tt) F.tt.cancel(); $$('canvas', F.el).forEach(c => c.width = c.height = 0); F.morta = 1; F.el.remove(); }
@@ -1007,7 +1094,7 @@ function listaBusca(c = $('#esqc')) {
     b.r.slice(0, 400).map((x, i) => `<button class="res ${i === b.i ? 'on' : ''}" data-achado="${i}"><b>Página ${x.p + 1}</b><span>${divide(x.a.replace(/^\S*\s/, ''))}<mark>${esc(x.m)}</mark>${divide(x.d.length < 60 ? x.d : x.d.replace(/\s\S*$/, '') + '…')}</span></button>`).join(''); c.scrollTop = s;
 }
 function trecho(F, a, b) { const rs = []; for (const s of F.sp || []) { if (s.off >= b || s.off + s.n <= a || s.vazio) continue; const r = pedaco(F, s, Math.max(0, a - s.off), Math.min(s.n, b - s.off)); if (r) rs.push(r); } return junta(rs); }
-function achadosNa(F) { if (!F.sp) return; const b = A.busca; F.ach.innerHTML = !b ? '' : b.r.map((x, i) => x.p !== F.i ? '' : trecho(F, x.o, x.o + b.q.length).map(r => `<rect class="${i === b.i ? 'on' : ''}" x="${N(r[0] * 1)}" y="${N(r[1])}" width="${N(r[2])}" height="${N(r[3])}" rx="1.500"/>`).join('')).join(''); caixa(F, F.ach); if (b && b.vai === F.i) { b.vai = -1; const o = $('.on', F.ach); if (o) { const y = +o.getAttribute('y'); irPara(F.i, y, mesa.clientHeight * .35); } } }
+function achadosNa(F) { if (!F.sp) return; vozNa(F); const b = A.busca; F.ach.innerHTML = !b ? '' : b.r.map((x, i) => x.p !== F.i ? '' : trecho(F, x.o, x.o + b.q.length).map(r => `<rect class="${i === b.i ? 'on' : ''}" x="${N(r[0] * 1)}" y="${N(r[1])}" width="${N(r[2])}" height="${N(r[3])}" rx="1.500"/>`).join('')).join(''); caixa(F, F.ach); if (b && b.vai === F.i) { b.vai = -1; const o = $('.on', F.ach); if (o) { const y = +o.getAttribute('y'); irPara(F.i, y, mesa.clientHeight * .35); } } }
 function vaiAchado(i) { const b = A.busca; if (!b || !b.r.length) return; b.i = (i + b.r.length) % b.r.length; const x = b.r[b.i], F = A.f.get(x.p); if (F && F.sp) { b.vai = F.i; A.f.forEach(achadosNa); } else { b.vai = x.p; irPara(x.p); A.f.forEach(achadosNa); } $$('.res').forEach((e, k) => e.classList.toggle('on', k === b.i)); const e = $('.res.on'); if (e) e.scrollIntoView({ block: 'nearest' }); $('#quais').textContent = `${b.i + 1} de ${b.r.length}`; }
 const caixa = (F, svg) => svg.setAttribute('viewBox', `0 0 ${A.tam[F.i][0]} ${A.tam[F.i][1]}`);
 
@@ -1140,7 +1227,7 @@ async function pintaFolha(d, i, larg) { const O = oficina(d.css), no1 = d.F[i].n
 
 /* página de fundo escuro (slide): o destaque clareia por cima em vez de sumir no escuro */
 async function folhaEscura(p) { const e = A.escuro ||= new Map(); if (!e.has(p)) try { const c = await miniatura(p, 40), q = document.createElement('canvas'); q.width = q.height = 24; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; e.set(p, s / (d.length / 4) < 95); } catch (x) { e.set(p, false); } return e.get(p); }
-async function claroEscuro(F) { const d = A.doc, v = await folhaEscura(F.i); if (d === A.doc && !F.morta) { F.el.classList.toggle('escura', v); if (v) desenhaMarcas(F); } }
+async function claroEscuro(F) { const d = A.doc, v = await folhaEscura(F.i) !== (A.pref.papel === 'escura'); if (d === A.doc && !F.morta && F.el.classList.contains('escura') !== v) { F.el.classList.toggle('escura', v); desenhaMarcas(F); } }
 
 /* ---------- PDF com as marcações ---------- */
 const rgbDe = c => { const n = parseInt(corOk(c, '#000000').slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => v / 255); };
@@ -1155,11 +1242,17 @@ function imagemPdf(D, c) {
   for (let i = 0; i < w * h; i++) { alfa[i] = p[i * 4 + 3]; let j = i; if (p[i * 4 + 3] < 200) { const x = i % w; let m = p[i * 4 + 3]; for (const dy of [-w, 0, w]) for (const dx of [-1, 0, 1]) { if (x + dx < 0 || x + dx >= w) continue; const k = i + dy + dx; if (k >= 0 && k < w * h && p[k * 4 + 3] > m) { m = p[k * 4 + 3]; j = k; } } } for (let k = 0; k < 3; k++) cor[i * 3 + k] = p[j * 4 + 3] ? p[j * 4 + k] : 255; }
   const o = { Type: 'XObject', Subtype: 'Image', Width: w, Height: h, BitsPerComponent: 8 }, s = D.context.register(D.context.flateStream(alfa, { ...o, ColorSpace: 'DeviceGray' })); return D.context.register(D.context.flateStream(cor, { ...o, ColorSpace: 'DeviceRGB', SMask: s }));
 }
-async function pdfMarcado(anda) {
-  await lib('pdf'); const L = PDFLib, dc = A.doc, its = [...A.m.values()].filter(a => a.t !== 'salvo'); let D, fonte;
-  if (dc.tipo === 'pdf') { try { D = await L.PDFDocument.load(await A.blob.arrayBuffer(), { updateMetadata: false }); } catch (e) { if (!/encrypt/i.test(String(e && e.message))) throw e; throw new Error('Este PDF é protegido por senha, então não dá para gerar a cópia marcada.'); } }
-  else { D = await L.PDFDocument.create(); if (dc.tipo === 'img') { const [w, h] = A.tam[0], g = D.addPage([w, h]), b = new Uint8Array(await A.blob.arrayBuffer()); let im; try { im = b[0] === 0xFF ? await D.embedJpg(b) : await D.embedPng(b); } catch (e) { const c = document.createElement('canvas'); c.width = dc.im.naturalWidth; c.height = dc.im.naturalHeight; c.getContext('2d').drawImage(dc.im, 0, 0); im = await D.embedPng(c.toDataURL('image/png')); } g.drawImage(im, { x: 0, y: 0, width: w, height: h }); }
+/* o arquivo como PDF, ainda sem as marcações */
+async function pdfBase(L, dc, blob, anda) {
+  let D, fonte;
+  if (dc.tipo === 'pdf') { try { D = await L.PDFDocument.load(await blob.arrayBuffer(), { updateMetadata: false }); } catch (e) { if (!/encrypt/i.test(String(e && e.message))) throw e; throw new Error('Este PDF é protegido por senha, então não dá para gerar a cópia marcada.'); } }
+  else { D = await L.PDFDocument.create(); if (dc.tipo === 'img') { const [w, h] = [dc.w, dc.h], g = D.addPage([w, h]), b = new Uint8Array(await blob.arrayBuffer()); let im; try { im = b[0] === 0xFF ? await D.embedJpg(b) : await D.embedPng(b); } catch (e) { const c = document.createElement('canvas'); c.width = dc.im.naturalWidth; c.height = dc.im.naturalHeight; c.getContext('2d').drawImage(dc.im, 0, 0); im = await D.embedPng(c.toDataURL('image/png')); } g.drawImage(im, { x: 0, y: 0, width: w, height: h }); }
     else { fonte = await D.embedFont(L.StandardFonts.Helvetica); for (let i = 0; i < dc.n; i++) { anda && anda(i, dc.n); const F = dc.F[i], g = D.addPage([F.w, F.h]), c = await pintaFolha(dc, i, Math.min(1800, F.w * 2.6)), im = await D.embedJpg(c.toDataURL('image/jpeg', .9)); g.drawImage(im, { x: 0, y: 0, width: F.w, height: F.h }); g.pushOperators(L.setTextRenderingMode(3)); for (const t of F.it) { const s = t.s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, ' '), tam = t.h * .78; if (s.trim()) try { const lw = fonte.widthOfTextAtSize(s, tam); g.drawText(s, { x: t.x, y: F.h - t.y - t.h * .8, size: lim(tam * t.w / (lw || 1), 1, 400), font: fonte }); } catch (e) {} } g.pushOperators(L.setTextRenderingMode(0)); await quadro(); } } }
+  return D;
+}
+async function pdfMarcado(anda) {
+  await lib('pdf'); const L = PDFLib, dc = A.doc, its = [...A.m.values()].filter(a => a.t !== 'salvo'); let D;
+  D = await pdfBase(L, dc, A.blob, anda);
   const pg = D.getPages(), por = new Map(); for (const a of its) (por.get(a.p) || por.set(a.p, []).get(a.p)).push(a); let feitas = 0;
   for (const [p, l] of por) {
     const g = pg[p]; if (!g) continue; anda && anda(feitas++, por.size); const [W, H] = A.tam[p]; let m = [1, 0, 0, -1, 0, H]; if (dc.tipo === 'pdf') m = (await dc.pag(p)).getViewport({ scale: 1 }).transform; const [a, b, c, d, e, f] = m, dt = a * d - b * c, inv = [d / dt, -b / dt, -c / dt, a / dt, (c * f - d * e) / dt, (b * e - a * f) / dt];
@@ -1202,7 +1295,7 @@ function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; co
 function faz(l) { l = l.filter(([, a, d]) => JSON.stringify(a) !== JSON.stringify(d)).map(x => copia(x).length ? [x[0], copia(x[1]), copia(x[2])] : x); if (!l.length) return; A.feito.push(l); if (A.feito.length > 200) A.feito.shift(); A.refeito = []; l.forEach(([id, , d]) => aplica(id, copia(d))); refazBt(); listaViva(); nums(); }
 function desfaz(volta) { sairEdicao(); mini(); const de = volta ? A.refeito : A.feito, l = de.pop(); if (!l) return; (volta ? A.feito : A.refeito).push(l); l.forEach(([id, a, d]) => aplica(id, copia(volta ? d : a))); if (A.sel && !A.m.has(A.sel)) A.sel = null; if (A.nota && !A.m.has(A.nota)) fechaNota(); if (!A.f.has(l[0][1]?.p ?? l[0][2]?.p)) irPara(l[0][1]?.p ?? l[0][2].p); poeSel(); direita(); refazBt(); listaViva(); nums(); }
 function refazBt() { $('#bvolta').disabled = !A.feito.length; $('#brefaz').disabled = !A.refeito.length; }
-let _lv; function listaViva() { clearTimeout(_lv); _lv = setTimeout(() => { if (A.doc && A.pref.esq && !A.busca && A.pref.abaEsq === 'mar') { const c = $('#esqc'), s = c.scrollTop; listaMarcas(c); c.scrollTop = s; } }, 150); }
+let _lv; function listaViva() { ecoLado(); clearTimeout(_lv); _lv = setTimeout(() => { if (A.doc && A.pref.esq && !A.busca && A.pref.abaEsq === 'mar') { const c = $('#esqc'), s = c.scrollTop; listaMarcas(c); c.scrollTop = s; } }, 150); }
 const muda = (id, m) => { const a = A.m.get(id); if (a) faz([[id, a, { ...a, ...m }]]); };
 function exclui(id) { const a = A.m.get(id); if (!a) return; if (A.edita === id) A.edita = null; if (A.sel === id) A.sel = null; if (A.nota === id) fechaNota(); mini(); faz([[id, a, null]]); poeSel(); direita(); }
 function duplica(a0) { if (!a0 || !solto(a0)) return; const a = copia(a0), p = a.p = A.pag, [W, H] = A.tam[p]; a.id = novoId(); a.o = Date.now(); if (a.t === 'traco') { a.x1 += 14; a.x2 += 14; a.y1 += 14; a.y2 += 14; } else { a.x = lim(a.x + 14, 0, W - 10); a.y = lim(a.y + 14, 0, H - 10); } faz([[a.id, null, a]]); seleciona(a.id); }
@@ -1230,7 +1323,7 @@ const divide = t => esc(t.replace(/\p{L}+/gu, silabas));
 const mostra = h => seguro(h).replace(/<[^>]*>|&[a-z#0-9]+;|\p{L}+/giu, w => /^[<&]/.test(w) ? w : silabas(w));
 const estTexto = a => `font-family:${fonteDe(a).replace(/"/g, "'")};font-size:${+a.tam || 14}px;font-weight:${a.neg ? 700 : 400};font-style:${a.ita ? 'italic' : 'normal'};text-decoration:${[a.sub && 'underline', a.ris && 'line-through'].filter(Boolean).join(' ') || 'none'};text-align:${/^(left|center|right|justify)$/.test(a.al) ? a.al : 'justify'};color:${corOk(a.corT || (a.t === 'texto' ? a.cor : ''), '#1E2B4D')};`;
 function objeto(a) {
-  const e = document.createElement('div'); e.className = 'ob ob-' + a.t; e.dataset.id = a.id; let h = ''; const s = e.style;
+  const e = document.createElement('div'); e.className = 'ob ob-' + a.t + (/^(texto|traco|fig)$/.test(a.t) && !a.fundo ? ' vaz' : ''); e.dataset.id = a.id; let h = ''; const s = e.style;
   if (a.t === 'traco') {
     const m = 14 + a.esp * 3, x = Math.min(a.x1, a.x2) - m, y = Math.min(a.y1, a.y2) - m, w = Math.abs(a.x1 - a.x2) + 2 * m, k = Math.abs(a.y1 - a.y2) + 2 * m; s.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${k}px`;
     h = `<svg width="${w}" height="${k}"><path class="pega" d="M${a.x1 - x} ${a.y1 - y}L${a.x2 - x} ${a.y2 - y}" stroke="transparent" stroke-width="${a.esp + 14}"/>${tracoSVG({ ...a, cor: corOk(a.cor, '#E0202B') }, x, y)}</svg>`;
@@ -1305,7 +1398,7 @@ let _pend = null;
 function mini(o) {
   const v = $('.barrinha'); if (v) v.remove(); if (A.mini) { const F = A.f.get(A.m.get(A.mini)?.p); A.mini = null; if (F) desenhaMarcas(F); } if (o === undefined && _pend && !v) return; _pend = o || null; if (!o) return; const F = A.f.get(o.p); if (!F) return;
   const a = o.id && A.m.get(o.id), b = document.createElement('div'); b.className = 'barrinha'; const at = a && a.cor;
-  b.innerHTML = (!a || a.t === 'marca' ? A.pref.cores.map((c, i) => `<button class="cr ${at === c ? 'on' : ''}" data-mc="${i}" aria-label="Destacar com a cor ${i + 1}"><i style="background:${corOk(c, '#fff')}"></i></button>`).join('') + '<hr>' : '') + (a ? '' : `<button data-mt="sub" title="Sublinhar" aria-label="Sublinhar">${ic('sub', 20)}</button><button data-mt="risca" title="Riscar" aria-label="Riscar">${ic('risca', 20)}</button>`) + `<button data-mt="nota" title="Comentar" aria-label="Comentar">${ic('nota', 20)}</button><button data-mt="copia" title="Copiar o texto" aria-label="Copiar o texto">${ic('copia', 20)}</button>` + (a ? `<button data-mt="x" title="Excluir" aria-label="Excluir" class="pg">${ic('lixo', 20)}</button>` : '');
+  b.innerHTML = (!a || a.t === 'marca' ? A.pref.cores.map((c, i) => `<button class="cr ${at === c ? 'on' : ''}" data-mc="${i}" aria-label="Destacar com a cor ${i + 1}"><i style="background:${corOk(c, '#fff')}"></i></button>`).join('') + '<hr>' : '') + (a ? '' : `<button data-mt="sub" title="Sublinhar" aria-label="Sublinhar">${ic('sub', 20)}</button><button data-mt="risca" title="Riscar" aria-label="Riscar">${ic('risca', 20)}</button>`) + `<button data-mt="nota" title="Comentar" aria-label="Comentar">${ic('nota', 20)}</button>${a ? '' : `<button data-mt="ouve" title="Ouvir a partir daqui" aria-label="Ouvir a partir daqui">${ic('som', 20)}</button>`}<button data-mt="copia" title="Copiar o texto" aria-label="Copiar o texto">${ic('copia', 20)}</button>` + (a ? `<button data-mt="x" title="Excluir" aria-label="Excluir" class="pg">${ic('lixo', 20)}</button>` : '');
   F.sob.append(b); if (a) { A.mini = a.id; desenhaMarcas(F); } const r = o.r[0], z = A.z, fw = A.tam[o.p][0] * z, bw = b.offsetWidth, bh = b.offsetHeight; const fx = F.el.getBoundingClientRect(), mx = mesa.getBoundingClientRect(); let y = r[1] * z - bh - 8; if (fx.top + y < mx.top + 6) { const u = o.r[o.r.length - 1]; y = (u[1] + u[3]) * z + 10; }
   b.style.left = lim(r[0] * z + r[2] * z / 2 - bw / 2, Math.max(4, mx.left - fx.left + 6), Math.max(4, Math.min(fw - bw - 4, mx.right - fx.left - bw - 16))) + 'px'; b.style.top = y + 'px';
 }
@@ -1319,6 +1412,7 @@ function acaoMini(e) {
   if (c) { const i = +c.dataset.mc; A.pref.iCor = i; gPref(); if (o.id) muda(o.id, { cor: A.pref.cores[i] }); else l.forEach(x => novaMarca('marca', x.p, x.r, x.t)); barra(); }
   else if (t === 'sub' || t === 'risca') l.forEach(x => novaMarca(t, x.p, x.r, x.t));
   else if (t === 'x') { exclui(o.id); return; }
+  else if (t === 'ouve') { const F = A.f.get(l[0].p), r = l[0].r[0], c = F && F.sp && letraEm(F, r[0] + 1, r[1] + r[3] / 2); getSelection().removeAllRanges(); mini(null); ouve(l[0].p, c ? F.sp[c.k].off + c.o : 0); return; }
   else if (t === 'copia') { const s = o.id ? A.m.get(o.id).txt : l.map(x => x.t).join(' '); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => aviso('Texto copiado'), () => aviso('O navegador não deixou copiar. Use Cmd+C com o texto selecionado.', 1)); return; }
   else if (t === 'nota') { const r = l[0].r[0], W = A.tam[l[0].p][0], cit = o.id ? A.m.get(o.id).txt : l[0].t; getSelection().removeAllRanges(); mini(null); poeNota(l[0].p, lim(r[0] + r[2] + 6, 4, W - 28), r[1] - 4, cit); return; }
   else return; getSelection().removeAllRanges(); mini(null);
@@ -1345,7 +1439,7 @@ function peca(tipo, k) {
 }
 function poe(tipo, k, cx, cy) {
   if (!A.doc) return; const m = mesa.getBoundingClientRect(); let p, x, y; const a = peca(tipo, k);
-  if (cx !== undefined) { const q = ponto(cx, cy); if (!q) return; ({ p, x, y } = q); } else { const c = ancora(mesa.clientHeight / 2); p = c.p; y = c.y; x = lim((mesa.scrollLeft + mesa.clientWidth / 2 - (A.larg - A.tam[p][0] * A.z) / 2) / A.z, 0, A.tam[p][0]); if (y > A.tam[p][1]) y = A.tam[p][1]; }
+  if (cx !== undefined) { const q = ponto(cx, cy); if (!q) return; ({ p, x, y } = q); } else { const c = ancora(mesa.clientHeight / 2); p = c.p; y = c.y; if (duas() && p + 1 < A.doc.n && mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 >= A.esqx[p + 1]) p++; x = lim((mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 - A.esqx[p]) / A.z, 0, A.tam[p][0]); if (y > A.tam[p][1]) y = A.tam[p][1]; }
   const [W, H] = A.tam[p], esc1 = Math.min(1, W * .8 / a.w, H * .8 / a.h); a.w *= esc1; a.h *= esc1; a.p = p; a.x = N(lim(x - a.w / 2, 0, W - a.w)); a.y = N(lim(y - a.h / 2, 0, H - a.h)); if (cx === undefined) while ([...A.m.values()].some(b => b.p === p && !b.r && Math.abs(b.x - a.x) < 3 && Math.abs(b.y - a.y) < 3)) { a.x += 16; a.y += 16; }
   const q = tipo + ':' + k; A.pref.recentes = [q, ...A.pref.recentes.filter(v => v !== q)].slice(0, 10); gPref(); faz([[a.id, null, a]]); seleciona(a.id); if (celular()) document.body.classList.remove('gaveta');
 }
@@ -1501,7 +1595,7 @@ function sala() {
 }
 const _capa = new Map();
 function capas(r) { $$('[data-capa]', r).forEach(async e => { const id = e.dataset.capa; if (!_capa.has(id)) { const c = await Guarda.leMelhor('capa-' + id); if (c && /^data:image\/jpeg;base64,[\w+/=]+$/.test(c.v)) _capa.set(id, c.v); } const v = _capa.get(id); if (!v || e.firstChild) return; const im = new Image(); im.onload = () => e.classList.toggle('dei', im.naturalHeight < im.naturalWidth * 1.15); im.src = v; im.alt = ''; im.draggable = false; e.append(im); }); }
-async function casa() { guardaPos(); await grava(); ++A.vez; fechaDoc(); document.body.dataset.tela = 'casa'; $('#abrindo').hidden = true; sala(); }
+async function casa() { fechaLado(); focoTela(0); guardaPos(); await grava(); ++A.vez; fechaDoc(); document.body.dataset.tela = 'casa'; $('#abrindo').hidden = true; sala(); }
 /* setas dos recentes: andam uma tela por vez e somem quando tudo cabe */
 function fila1() { const f = $('.fila'); if (!f) return; const p = () => { const m = f.scrollWidth - f.clientWidth, [a, b] = $$('[data-anda]'); if (!a) return; a.parentNode.hidden = m < 4; a.disabled = f.scrollLeft < 4; b.disabled = f.scrollLeft > m - 4; }; f.onscroll = p; new ResizeObserver(p).observe(f); p(); }
 function vai(v) { A.v = v; A.q = $('#bcasa').value = ''; sala(); $('#sala').scrollTop = 0; }
@@ -1610,6 +1704,247 @@ let _bc; $('#bcasa').oninput = e => { clearTimeout(_bc); _bc = setTimeout(() => 
   s.addEventListener('drop', e => { const p = alvoP(e), i = ar && item(ar); limpa1(); if (!p || !i) return; e.preventDefault(); if (p.dataset.pasta) poeEm(i, p.dataset.pasta); else if (p.dataset.ir === 'fav') { if (!i.fav) favorita(i.id); } else if (p.dataset.ir === 'lixo') praLixo(i); else poeEm(i, ''); });
   s.addEventListener('dragend', () => { ar = null; limpa1(); $$('.indo').forEach(x => x.classList.remove('indo')); }); }
 
+/* AS PDF · leitura: jeito de ver, cor da folha, tela cheia e ouvir em voz alta */
+const PAPEIS = { branca: ['Branca', '#FFFFFF'], bege: ['Bege', '#F3E7D3'], escura: ['Escura', '#1B2340'] };
+const segL = (campo, rot, at, l) => `<section><h3>${rot}</h3><div class="seg">${l.map(([k, n]) => `<button data-ler="${campo}" data-v="${k}" aria-pressed="${at === k}">${n}</button>`).join('')}</div></section>`;
+function pLeitura() {
+  const P = A.pref, b = (k, i, n, on) => `<button class="lb" data-ler="${k}" ${on === undefined ? '' : `aria-pressed="${!!on}"`}>${ic(i, 21)}<span>${n}</span></button>`;
+  return `<div class="lbs">${b('ouvir', 'som', 'Ouvir', V.on)}${b('lado', 'lado', 'Abrir outro ao lado', !!B.id)}${A.doc.tipo === 'pdf' ? b('organiza', 'malha', 'Organizar páginas') : ''}${b('tela', 'tela', 'Tela cheia')}</div>`
+    + (celular() || A.doc.n < 2 ? '' : segL('ver', 'Páginas', P.ver, [['uma', 'Uma'], ['duas', 'Duas']]))
+    + segL('modo', 'Tamanho', A.modo, [['larg', 'Na largura'], ['pag', 'Folha inteira']])
+    + `<section><h3>Cor da folha</h3><div class="papeis">${Object.entries(PAPEIS).map(([k, [n, c]]) => `<button data-ler="papel" data-v="${k}" aria-pressed="${P.papel === k}"><i style="--c:${c}"></i>${n}</button>`).join('')}</div></section>`;
+}
+function acaoLer(k, v) {
+  if (k === 'ver') { const p = A.pag || 0; A.pref.ver = v; gPref(); zoom(typeof A.modo === 'string' ? A.modo : A.z); irPara(p); A.f.forEach(F => poeFolha(F)); direita(); }
+  else if (k === 'modo') { zoom(v); direita(); }
+  else if (k === 'papel') { A.pref.papel = v; gPref(); papel(); direita(); }
+  else { if (celular()) document.body.classList.remove('gaveta'); if (k === 'ouvir') V.on ? cala() : ouve(); else if (k === 'lado') B.id ? fechaLado() : escolheLado(); else if (k === 'organiza') organiza(); else if (k === 'tela') focoTela(1); }
+}
+function papel() { document.body.dataset.papel = PAPEIS[A.pref.papel] ? A.pref.papel : 'branca'; if (A.doc) A.f.forEach(claroEscuro); if (B.doc) B.f.forEach(escuroLado); }
+
+$('#bouve').onclick = () => acaoLer('ouvir'); $('#blado').onclick = () => acaoLer('lado');
+const luzes = () => { $('#bouve').setAttribute('aria-pressed', V.on); $('#blado').setAttribute('aria-pressed', !!B.id); };
+
+/* ---------- tela cheia: só a página ---------- */
+function focoTela(v) {
+  const c = document.body.classList; if (c.contains('foco') === !!v) return; c.toggle('foco', !!v); fechaNota();
+  try { if (v) { const r = document.documentElement.requestFullscreen?.(); r?.catch?.(() => {}); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+}
+$('#sairtela').onclick = () => focoTela(0);
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) focoTela(0); });
+
+/* ---------- ouvir ---------- */
+const V = { on: false, toca: false, p: 0, l: [], i: 0, pal: null, vez: 0 }, falador = window.speechSynthesis;
+/* o que se escreve de um jeito e se fala de outro; cada letra falada lembra de que letra da página veio */
+const FALA = [[/\barts?\.(?=\s*\d)/gi, m => /^arts/i.test(m) ? 'artigos' : 'artigo'], [/§§/g, () => 'parágrafos'], [/§/g, () => 'parágrafo'], [/\bn[º°.](?=\s*\d)/gi, () => 'número'], [/\bincs?\.(?=\s*[IVXLC])/g, m => /s/.test(m) ? 'incisos' : 'inciso'], [/\bfls?\.(?=\s*\d)/gi, () => 'folha'], [/\bp\.(?=\s*\d)/g, () => 'página'], [/\bc\/c\b/gi, () => 'combinado com'], [/\bDr\./g, () => 'Doutor'], [/\bDra\./g, () => 'Doutora'], [/[•▪➢✓_]{1,}/g, () => ' ']];
+const ABREV = /(?:^|[\s(\u0001])(?:arts?|incs?|fls?|p|pp|n|dr|dra|sr|sra|prof|profa|min|rel|ed|vol|cap|ob|cit|cf|ex|etc|par|al)\.$/i;
+function frases(s) {
+  const c = [], at = []; let i = 0; const linhas = s.split('\n').map(x => x.trim().length), larga = [...linhas].sort((a, b) => a - b)[Math.floor(linhas.length * .75)] || 0; let li = 0, desde = 0;
+  for (; i < s.length; i++) {
+    const k = s[i];
+    if (k === '\n') { const ant = s[i - 1], prox = (s.slice(i + 1).match(/\S/) || [''])[0], curta = linhas[li] < larga * .72; li++;
+      if (/[-\u00AD]/.test(ant || '') && /\p{Ll}/u.test(prox) && /\p{L}/u.test(s[i - 2] || '')) { c.pop(); at.pop(); continue; }
+      if (curta && /[\p{Lu}\d“"(]/u.test(prox) || /\n/.test(s[i + 1] || '')) { c.push('\u0001'); at.push(i); } else { c.push(' '); at.push(i); } continue; }
+    if (/\s/.test(k) && c.length && c[c.length - 1] === ' ') continue; if (k === '\u00AD') continue; c.push(/\s/.test(k) ? ' ' : k); at.push(i);
+  }
+  const t = c.join(''), l = []; desde = 0;
+  const corta = fim => { let a = desde, b = fim; while (a < b && /[\s\u0001]/.test(t[a])) a++; while (b > a && /[\s\u0001]/.test(t[b - 1])) b--; if (b > a && /[\p{L}\p{N}]/u.test(t.slice(a, b))) l.push(monta(t.slice(a, b), at.slice(a, b))); desde = fim; };
+  for (let j = 0; j < t.length; j++) { const k = t[j], n = t[j + 1], d = t.slice(j + 1).match(/^\s*(\S)/)?.[1] || '';
+    if (k === '\u0001') corta(j + 1); else if (/[.!?;]/.test(k) && (n === ' ' || n === undefined) && !(k === '.' && (ABREV.test(t.slice(Math.max(0, j - 8), j + 1)) || /\p{Ll}/u.test(d) || /^[\s\u0001]*(?:art\.|§)\s*[\d.]+\s*[º°o]?(?:-[A-Z])?\.$/i.test(t.slice(desde, j + 1))))) corta(j + 1); else if (j - desde > 240 && /[,:]/.test(k) && n === ' ' || j - desde > 380 && k === ' ') corta(j + 1); }
+  corta(t.length); return l;
+}
+function monta(t, at) {
+  const tr = []; for (const [re, f] of FALA) for (const m of t.matchAll(re)) if (!tr.some(x => m.index < x[1] && m.index + m[0].length > x[0])) tr.push([m.index, m.index + m[0].length, f(m[0])]); tr.sort((a, b) => a[0] - b[0]);
+  let f = '', i = 0; const mp = []; for (const [a, b, s] of tr) { for (; i < a; i++) { f += t[i]; mp.push(at[i]); } for (const c of s) { f += c; mp.push(at[a]); } i = b; } for (; i < t.length; i++) { f += t[i]; mp.push(at[i]); }
+  return { a: at[0], b: at[at.length - 1] + 1, f, mp };
+}
+const vozes = () => falador ? falador.getVoices() : [], vozPt = () => { const l = vozes(), pt = l.filter(v => /^pt/i.test(v.lang)), br = pt.filter(v => /br/i.test(v.lang)); return (br.length ? [...br, ...pt.filter(v => !br.includes(v))] : pt).sort((a, b) => nota(b) - nota(a)); }, nota = v => (/br/i.test(v.lang) ? 4 : 0) + (/natural|premium|enhanced|aprimorad/i.test(v.name) ? 3 : 0) + (/google|luciana|francisca|antonio/i.test(v.name) ? 2 : 0);
+const vozAt = () => { const l = vozPt(); return l.find(v => v.voiceURI === A.pref.voz) || l[0]; };
+if (falador) { falador.getVoices(); falador.addEventListener?.('voiceschanged', () => V.on && barraVoz()); }
+
+async function ouve(p = A.pag || 0, desde) {
+  if (!A.doc) return; if (!falador || !window.SpeechSynthesisUtterance) return aviso('Este navegador não lê em voz alta. No Chrome e no Safari funciona.', 1);
+  if (A.doc.tipo === 'img') return aviso('Uma imagem não tem texto para ler.', 1);
+  /* o iPhone só libera a voz se a primeira fala sair do toque */
+  falador.cancel(); if (!V.solta) { V.solta = 1; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; falador.speak(u); }
+  const vez = ++V.vez, doc = A.doc; if (desde === undefined) { const a = ancora(), F = A.f.get(p); desde = 0; if (F && F.sp && a.p === p && a.y > 20) { const s = F.sp.find(s => !s.vazio && s.y >= a.y); if (s) desde = s.off; } }
+  let q = p, l = []; for (; q < doc.n; q++) { let t; try { t = await textoDe(q); } catch (e) { continue; } if (vez !== V.vez || doc !== A.doc) return; l = frases(t.s); if (l.length) break; desde = 0; if (q - p > 60) break; }
+  if (!l.length) { cala(); let so = true; for (let i = 0; so && i < Math.min(doc.n, 6); i++) so = !(await textoDe(i).catch(() => ({ s: '' }))).s.trim(); if (doc !== A.doc) return; return aviso(!so ? 'Não há mais texto para ler daqui em diante.' : 'Este arquivo é digitalizado, só imagem, então não há texto para ler.', 1); }
+  Object.assign(V, { on: true, toca: true, p: q, l, i: Math.max(0, l.findIndex(f => f.b > desde)), pal: null }); $('#voz').hidden = false; barraVoz(); luzes(); if (A.ferr === 'mao' && !alvo()) direita(); fala();
+}
+function fala() {
+  const vez = ++V.vez; falador.cancel(); const f = V.l[V.i]; if (!f) return V.p + 1 < A.doc.n ? ouve(V.p + 1, 0) : cala(); V.pal = null; mostraVoz(1); if (!V.toca) return;
+  const u = V.u = new SpeechSynthesisUtterance(f.f), z = vozAt(); u.lang = z ? z.lang : 'pt-BR'; if (z) u.voice = z; u.rate = A.pref.vel || 1;
+  u.onboundary = e => { if (vez !== V.vez || e.name && e.name !== 'word') return; const m = f.f.slice(e.charIndex).match(/^[\p{L}\p{N}'’-]+/u); if (!m) return; V.pal = [f.mp[e.charIndex], f.mp[e.charIndex + m[0].length - 1] + 1]; mostraVoz(); };
+  u.onend = () => { if (vez !== V.vez || !V.toca) return; V.i++; fala(); };
+  u.onerror = e => { if (vez !== V.vez || /interrupted|canceled/.test(e.error)) return; V.toca = false; barraVoz(); aviso('A voz do aparelho não respondeu. Toque em continuar para tentar de novo.', 1); };
+  setTimeout(() => vez === V.vez && falador.speak(u), 30);
+}
+function cala() { if (!V.on) return; ++V.vez; V.on = V.toca = false; V.l = []; if (falador) falador.cancel(); $('#voz').hidden = true; luzes(); A.f.forEach(vozNa); if (A.doc && A.ferr === 'mao' && !alvo()) direita(); }
+/* a frase fica marcada na página, e a palavra que está sendo dita, mais forte */
+function vozNa(F) {
+  if (!V.on || F.i !== V.p || !F.sp || !V.l[V.i]) { if (F.voz.firstChild) F.voz.replaceChildren(); return; } const f = V.l[V.i], d = (r, c) => `<rect class="${c}" x="${N(r[0] - 1.5)}" y="${N(r[1] - 1)}" width="${N(r[2] + 3)}" height="${N(r[3] + 2)}" rx="2.500"/>`;
+  F.voz.innerHTML = trecho(F, f.a, f.b).map(r => d(r, 'fr')).join('') + (V.pal ? trecho(F, ...V.pal).map(r => d(r, 'pl')).join('') : ''); caixa(F, F.voz);
+}
+function mostraVoz(rola) {
+  const F = A.f.get(V.p); A.f.forEach(vozNa); if (!rola) return; if (!F || !F.sp) { if (!F || A.pag !== parDe(V.p)) irPara(V.p); const vez = V.vez; setTimeout(() => vez === V.vez && V.on && mostraVoz(A.f.get(V.p)?.sp ? 1 : 0), 350); return; }
+  const r = trecho(F, V.l[V.i].a, V.l[V.i].b); if (!r.length) return; const y = A.topo[V.p] + r[0][1] * A.z, u = r[r.length - 1], b = A.topo[V.p] + (u[1] + u[3]) * A.z, t = mesa.scrollTop, h = mesa.clientHeight;
+  if (y < t + 40 || b > t + h - 110) mesa.scrollTo({ top: Math.max(0, y - h * .3), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+const VELS = [.7, .85, 1, 1.15, 1.3, 1.5, 1.75, 2], vel = v => String(v).replace('.', ',') + '×';
+function barraVoz() {
+  $('#voz').innerHTML = `<button data-z="-1" title="Frase anterior" aria-label="Frase anterior">${ic('frant', 20)}</button><button class="pr" data-z="p" aria-label="${V.toca ? 'Pausar' : 'Continuar'}" title="${V.toca ? 'Pausar' : 'Continuar'}">${ic(V.toca ? 'pausa' : 'toca', 22)}</button><button data-z="1" title="Próxima frase" aria-label="Próxima frase">${ic('frdep', 20)}</button><hr><button class="tx1" data-z="v" title="Velocidade" aria-label="Velocidade ${vel(A.pref.vel || 1)}">${vel(A.pref.vel || 1)}</button>${vozPt().length > 1 ? '<button class="tx1" data-z="z" title="Trocar a voz">Voz</button>' : ''}<hr><button data-z="x" title="Parar de ouvir" aria-label="Parar de ouvir">${ic('x', 20)}</button>`;
+}
+$('#voz').onclick = e => {
+  const b = e.target.closest('[data-z]'); if (!b) return; const z = b.dataset.z; if (b.dataset.ja) return;
+  if (z === 'x') cala(); else if (z === 'p') { V.toca = !V.toca; barraVoz(); $('.pr', $('#voz')).focus({ preventScroll: true }); if (V.toca) fala(); else { ++V.vez; falador.cancel(); } }
+  else if (z === 'v') menu(b, VELS.map(v => ({ i: v === (A.pref.vel || 1) ? 'visto' : 'nulo', n: vel(v), on: v === (A.pref.vel || 1), f: () => { A.pref.vel = v; gPref(); barraVoz(); fala(); } })));
+  else if (z === 'z') menu(b, vozPt().map(v => ({ i: v === vozAt() ? 'visto' : 'nulo', n: v.name.replace(/^Microsoft |\s*\(.*\)$/g, ''), on: v === vozAt(), f: () => { A.pref.voz = v.voiceURI; gPref(); fala(); } })));
+  else if (+z < 0 && !V.i && V.p) { const p = V.p - 1; ouve(p, 0); } else { V.i = Math.max(0, V.i + +z); fala(); }
+};
+/* enquanto ouve, um toque no texto leva a leitura para aquela frase */
+mesa.addEventListener('click', e => { if (!V.on || A.ferr !== 'mao' || !getSelection().isCollapsed || e.target.closest('.ob,.barrinha,.cnota,.sel')) return; const q = ponto(e.clientX, e.clientY); if (!q || !q.F || !q.F.sp || !q.F.sp.length || marcaEm(q.p, q.x, q.y)) return; const c = letraEm(q.F, q.x, q.y); if (!c || c.d > 30) return; const o = q.F.sp[c.k].off + c.o; if (q.p === V.p) { const i = V.l.findIndex(f => f.b > o); if (i >= 0) { V.i = i; V.toca = true; barraVoz(); fala(); } } else ouve(q.p, o); });
+
+/* AS PDF · segundo arquivo ao lado: para consultar a lei e o resumo, ou duas partes do mesmo arquivo, sem trocar de aba */
+const B = { id: null, doc: null, f: new Map(), m: new Map(), tam: [], topo: [], z: 1, vez: 0, parte: .5 };
+const parte = $('#par');
+/* escolher um arquivo da biblioteca */
+async function escolheArq(titulo, sim, l, extra = '') {
+  return janelinha(`<h2>${titulo}</h2><div class="dest arqd">${l.length > 6 ? `<label class="bdest">${ic('busca', 18)}<input type="search" placeholder="Buscar" aria-label="Buscar arquivo"></label>` : ''}<div class="ldest" role="radiogroup" aria-label="Arquivos">${extra}${l.map(i => `<label><input type="radio" name="p" value="${esc(i.id)}"><i class="cpq" data-capa="${esc(i.id)}"></i><span>${esc(i.nome)}</span>${ic('visto', 20)}</label>`).join('')}<p class="vazio" hidden>Nenhum arquivo com esse nome</p></div></div>${fimJ(sim)}`, {
+    liga: j => { capas(j); ligaDest(j); const p = $('[name=p]', j); if (p) { p.checked = true; p.focus(); } $('.ldest', j).ondblclick = () => $('form', j).requestSubmit(); }, sim: j => $('[name=p]:checked', j)?.value || false });
+}
+const porUso = () => vivos().sort(ORDENS.aberto[1]);
+async function escolheLado() { const id = await escolheArq('Abrir ao lado', 'Abrir', porUso().filter(i => i.id !== A.id), `<label><input type="radio" name="p" value="${esc(A.id)}"><i class="cpq" data-capa="${esc(A.id)}"></i><span>Este mesmo arquivo, em outra página</span>${ic('visto', 20)}</label>`); if (id && A.doc) aoLado(id); }
+async function aoLado(id, pos) {
+  const it = item(id), vez = ++B.vez; if (!it) return; let blob = await Guarda.leArq(id); if (!blob && it.nuv) try { blob = await Guarda.desceArq(id, it.tipo, it.nuv); } catch (e) {}
+  if (!blob) return aviso(`Escolha "${it.nome}" de novo no aparelho para abrir aqui.`, 1); let d;
+  try { d = await motorDe(it.tipo, blob, m => pergunta({ titulo: m ? 'Senha incorreta' : 'Este PDF tem senha', campo: 'password', sim: 'Abrir' })); } catch (e) { return aviso('Não consegui abrir esse arquivo ao lado.', 1); }
+  const v0 = await primeira(d), bl = id === A.id ? [] : await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (vez !== B.vez || !A.doc) return d.fecha();
+  limpaLado(); if (B.id === null) { B.ant = [A.pref.esq, A.pref.dir]; if (innerWidth < 1700) A.pref.esq = A.pref.dir = false; }
+  Object.assign(B, { id, doc: d, m: new Map(), tam: Array.from({ length: d.n }, (_, i) => d.tipo === 'dom' ? [d.F[i].w, d.F[i].h] : [...v0]), larg: true, esc: new Map() }); bl.forEach(b => (b && b.a || []).forEach(a => { const t = B.m.get(a.id); if (!t || (t.em || 0) < (a.em || 0)) B.m.set(a.id, a); }));
+  document.body.classList.add('dois'); luzes(); parte.hidden = false; parte.style.setProperty('--parte', B.parte);
+  parte.innerHTML = `<div id="risco" role="separator" tabindex="0" aria-valuemin="25" aria-valuemax="75" aria-valuenow="${Math.round(B.parte * 100)}" aria-label="Largura dos dois arquivos" aria-orientation="${celular() ? 'horizontal' : 'vertical'}"></div><header><button class="qual" data-b="outro" title="Trocar o arquivo deste lado"><span>${esc(it.nome)}</span>${ic('baixo', 17)}</button><span class="num"><input inputmode="numeric" id="bpag" aria-label="Página do segundo arquivo" value="1"><span>de ${d.n}</span></span><button class="ci" data-b="menos" aria-label="Diminuir o zoom do segundo arquivo" title="Diminuir">${ic('menos', 18)}</button><button class="ci" data-b="mais" aria-label="Aumentar o zoom do segundo arquivo" title="Aumentar">${ic('mais', 18)}</button><button class="ci" data-b="troca" aria-label="Inverter os lados" title="Inverter os lados">${ic('troca', 18)}</button><button class="ci" data-b="x" aria-label="Fechar este lado" title="Fechar">${ic('x', 18)}</button></header><div id="mesab" tabindex="0" role="region" aria-label="Páginas do segundo arquivo"><div id="rolob"></div></div>`;
+  B.mesa = $('#mesab'); B.rolo = $('#rolob'); B.mesa.onscroll = () => { cancelAnimationFrame(B.jr); B.jr = requestAnimationFrame(janelaB); }; $('#bpag').onfocus = e => e.target.select(); $('#bpag').onchange = e => { const n = parseInt(e.target.value, 10); if (n) vaiB(n - 1); e.target.blur(); janelaB(); };
+  B.mesa.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomB(B.z * Math.exp(-lim(e.deltaY, -40, 40) * .01)); }, { passive: false });
+  if (B.ob) B.ob.disconnect(); let lw = 0; B.ob = new ResizeObserver(() => { const w = B.mesa.clientWidth; if (Math.abs(w - lw) < 2) return; lw = w; B.larg ? zoomB() : arrumaB(); }); B.ob.observe(B.mesa);
+  esquerda(); direita(); ajusta(); zoomB(); const p = pos || (id === A.id ? { p: Math.min((A.pag || 0) + 1, d.n - 1), y: 0 } : it.pos || { p: 0, y: 0 }); vaiB(p.p, p.y); medeB(vez);
+}
+async function medeB(vez) { const d = B.doc; if (d.tipo !== 'pdf') return; let mu = false; for (let i = 0; i < d.n; i++) { if (vez !== B.vez) return; try { const v = (await d.pag(i)).getViewport({ scale: 1 }), t = B.tam[i]; if (Math.abs(t[0] - v.width) > .5 || Math.abs(t[1] - v.height) > .5) { B.tam[i] = [v.width, v.height]; mu = true; } } catch (e) {} if ((i % 40 === 39 || i === d.n - 1) && vez === B.vez) { if (mu) { B.larg ? zoomB() : arrumaB(); mu = false; } await new Promise(r => setTimeout(r, 30)); } } }
+const onB = () => { const y = B.mesa.scrollTop; let a = 0, b = B.topo.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (B.topo[m] <= y) a = m; else b = m - 1; } return { p: a, y: (y - (B.topo[a] || 0)) / B.z }; };
+function vaiB(p, y = 0) { p = lim(p, 0, B.doc.n - 1); B.mesa.scrollTop = B.topo[p] + y * B.z - (y ? 0 : 12); janelaB(); }
+function zoomB(z) { if (!B.doc) return; const mw = Math.max(...B.tam.slice(0, 400).map(t => t[0])); B.larg = z === undefined; B.z = lim(z === undefined ? (B.mesa.clientWidth - (celular() ? 14 : 36)) / mw : z, .2, 5); arrumaB(); }
+function arrumaB() { const a = B.topo.length ? onB() : { p: 0, y: 0 }; let y = 14, mw = 0; B.topo = B.tam.map(t => { const v = y; y += t[1] * B.z + 14; if (t[0] > mw) mw = t[0]; return v; }); B.lar = Math.max(B.mesa.clientWidth, mw * B.z + 14); B.rolo.style.cssText = `width:${B.lar}px;height:${y}px`; B.f.forEach(poeB); B.mesa.scrollTop = B.topo[a.p] + a.y * B.z; B.mesa.scrollLeft = (B.lar - B.mesa.clientWidth) / 2; janelaB(); }
+function poeB(F) { const [w, h] = B.tam[F.i], s = F.el.style; s.width = w * B.z + 'px'; s.height = h * B.z + 'px'; s.transform = `translate(${Math.round((B.lar - w * B.z) / 2)}px,${Math.round(B.topo[F.i])}px)`; s.setProperty('--z', B.z); s.setProperty('--scale-factor', B.z); }
+function janelaB() {
+  if (!B.doc) return; const h = B.mesa.clientHeight, a = onB().p; let b = a; while (b < B.doc.n - 1 && B.topo[b + 1] < B.mesa.scrollTop + h) b++; const c = $('#bpag'); let p = a; while (p < B.doc.n - 1 && B.topo[p + 1] <= B.mesa.scrollTop + h * .35) p++; if (document.activeElement !== c) c.value = p + 1;
+  for (let i = Math.max(0, a - 1); i <= Math.min(B.doc.n - 1, b + 1); i++) if (!B.f.has(i)) { const el = document.createElement('div'); el.className = 'folhab'; el.innerHTML = '<div class="tela"></div><svg class="marcas"></svg><div class="textLayer"></div><div class="obs"></div>'; const F = { i, el, tela: el.children[0], mar: el.children[1], tl: el.children[2], obs: el.children[3], z: 0 }; B.f.set(i, F); B.rolo.append(el); poeB(F); marcasB(F); }
+  B.f.forEach((F, i) => { if (i < a - 2 || i > b + 2) { F.morta = 1; if (F.t) F.t.cancel(); $$('canvas', F.el).forEach(k => k.width = k.height = 0); F.el.remove(); B.f.delete(i); } }); clearTimeout(B.tr); B.tr = setTimeout(() => B.f.forEach(pintaB), 60);
+}
+async function pintaB(F) {
+  if (F.morta || F.z === B.z || F.faz === B.z) return; const z = F.faz = B.z, d = B.doc; try {
+    if (d.tipo === 'dom') { if (!F.z) F.tela.replaceChildren(folhaDom(d, F.i)); } else if (d.tipo === 'img') { if (!F.z) F.tela.replaceChildren(d.im.cloneNode()); }
+    else { if (F.t) F.t.cancel(); const pg = await d.pag(F.i), [w, h] = B.tam[F.i]; if (F.morta || z !== B.z) return; let k = Math.min(devicePixelRatio || 1, 3); const teto = celular() ? 6e6 : 14e6; if (w * h * z * z * k * k > teto) k = Math.sqrt(teto / (w * h * z * z)); const c = document.createElement('canvas'); c.width = Math.round(w * z * k); c.height = Math.round(h * z * k); F.t = pg.render({ canvasContext: c.getContext('2d', { alpha: false }), viewport: pg.getViewport({ scale: z * k }) }); await F.t.promise; F.t = null; if (F.morta) return; const v = $('canvas', F.tela); if (v) v.width = v.height = 0; F.tela.replaceChildren(c);
+      if (!F.tx) { F.tx = 1; const tc = await pg.getTextContent(); if (!F.morta) pdfjsLib.renderTextLayer({ textContentSource: tc, container: F.tl, viewport: pg.getViewport({ scale: z }), textDivs: [] }); } }
+    F.z = z; F.el.classList.add('pronta'); escuroLado(F); } catch (e) { if (e && e.name !== 'RenderingCancelledException') console.warn('lado', e); } finally { if (F.faz === z) F.faz = 0; }
+}
+async function escuroLado(F) { const d = B.doc; let v = B.esc.get(F.i); if (v === undefined) { try { const c = await miniatura(F.i, 40, d); const q = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < q.length; i += 4) s += q[i] * .3 + q[i + 1] * .59 + q[i + 2] * .11; v = s / (q.length / 4) < 95; } catch (e) { v = false; } B.esc.set(F.i, v); } if (B.doc === d && !F.morta) F.el.classList.toggle('escura', v !== (A.pref.papel === 'escura')); }
+/* as marcações aparecem dos dois lados; aqui são só para olhar */
+function marcasB(F) {
+  const l = [...(B.id === A.id ? A.m : B.m).values()].filter(a => a.p === F.i); F.mar.innerHTML = l.filter(a => a.r).map(a => { const c = corOk(a.cor, '#FFE45E'); return a.r.map(r => a.t === 'marca' ? `<rect x="${N(r[0] - 1)}" y="${N(r[1] - .5)}" width="${N(r[2] + 2)}" height="${N(r[3] + 1)}" rx="1.800" fill="${c}"/>` : `<path d="M${N(r[0])} ${N(a.t === 'sub' ? r[1] + r[3] + .4 + a.esp / 2 : r[1] + r[3] * .56)}h${N(r[2])}" stroke="${c}" stroke-width="${+a.esp || 1.6}"/>`).join(''); }).join(''); F.mar.setAttribute('viewBox', `0 0 ${B.tam[F.i][0]} ${B.tam[F.i][1]}`);
+  F.obs.replaceChildren(...l.filter(solto).sort((a, b) => (a.o || 0) - (b.o || 0)).map(a => { const e = objeto({ ...a, id: 'b' + a.id }); e.removeAttribute('data-id'); return e; }));
+}
+let _eco; function ecoLado() { if (B.doc && B.id === A.id) { clearTimeout(_eco); _eco = setTimeout(() => B.doc && B.f.forEach(marcasB), 120); } }
+function limpaLado() { B.f.forEach(F => { F.morta = 1; if (F.t) F.t.cancel(); $$('canvas', F.el).forEach(k => k.width = k.height = 0); }); B.f.clear(); B.topo = []; if (B.ob) B.ob.disconnect(); if (B.doc) B.doc.fecha(); B.doc = null; parte.innerHTML = ''; }
+function fechaLado() { if (B.id === null) return; ++B.vez; limpaLado(); B.id = null; parte.hidden = true; document.body.classList.remove('dois'); luzes(); if (B.ant) { [A.pref.esq, A.pref.dir] = B.ant; B.ant = null; } if (A.doc) { esquerda(); direita(); ajusta(); } }
+async function inverte() { const a = A.id, b = B.id, pa = ancora(), pb = onB(); if (a === b) { vaiB(pa.p, pa.y); irPara(pb.p, pb.y); return; } await abre(b); if (A.id !== b) return; irPara(pb.p, pb.y); await aoLado(a, pa); }
+parte.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b; if (k === 'x') fechaLado(); else if (k === 'outro') escolheLado(); else if (k === 'troca') inverte(); else zoomB(B.z * (k === 'mais' ? 1.2 : 1 / 1.2)); });
+/* a divisa se arrasta */
+const poeParte = v => { B.parte = lim(v, .25, .75); parte.style.setProperty('--parte', B.parte); $('#risco').setAttribute('aria-valuenow', Math.round(B.parte * 100)); };
+parte.addEventListener('pointerdown', e => { const r = e.target.closest('#risco'); if (!r) return; e.preventDefault(); r.setPointerCapture(e.pointerId); const m = $('#meio').getBoundingClientRect(), v = celular(), a = x => poeParte(v ? (m.bottom - x.clientY) / m.height : (m.right - x.clientX) / m.width), f = () => { r.removeEventListener('pointermove', a); }; r.addEventListener('pointermove', a); r.addEventListener('pointerup', f, { once: true }); r.addEventListener('pointercancel', f, { once: true }); });
+parte.addEventListener('keydown', e => { if (e.target.id !== 'risco' || !/^Arrow/.test(e.key)) return; e.preventDefault(); poeParte(B.parte + (/Left|Up/.test(e.key) ? .05 : -.05)); });
+
+/* AS PDF · organizar páginas: ordem, giro, folha em branco, juntar, separar e excluir. O arquivo de antes vai para o lixo e pode voltar */
+const Org = { l: [], src: [], sel: new Set(), feito: [], muda: false }, org = $('#org');
+function organiza() {
+  if (!A.doc || A.doc.tipo !== 'pdf') return; sairEdicao(); fechaNota(); mini(); cala(); Org.src = [{ doc: A.doc, blob: A.blob, tipo: 'pdf', m: A.m, tam: A.tam, nome: item(A.id).nome }]; Org.l = A.tam.map((t, i) => folhaO(0, i, t)); Org.sel.clear(); Org.feito = []; Org.muda = false; Org.id = A.id;
+  org.innerHTML = `<header><h2>Organizar páginas</h2><span class="fim"><button class="b" data-o="sai">Cancelar</button><button class="b cheio" data-o="salva">Salvar</button></span></header><div class="fo" role="toolbar" aria-label="O que fazer com as páginas">${[['gira', 'gira', 'Girar', 1], ['antes', 'vaiE', 'Mover antes', 1], ['depois', 'vaiD', 'Mover depois', 1], ['branco', 'branco', 'Folha em branco'], ['junta', 'junta', 'Juntar arquivo'], ['separa', 'separa', 'Separar em novo arquivo', 1], ['tira', 'lixo', 'Excluir', 1], ['volta', 'volta', 'Desfazer', 2]].map(([k, i, n, q]) => `<button class="fb" data-o="${k}" ${q ? `data-q="${q}"` : ''}>${ic(i, 23)}<span>${n}</span></button>`).join('')}</div><div class="go" tabindex="-1" role="listbox" aria-multiselectable="true" aria-label="Páginas"></div>`;
+  org.hidden = false; for (const s of ['#cima', '#barra', '#ler']) $(s).inert = true; Org.io = new IntersectionObserver(es => es.forEach(e => { const p = Org.l.find(x => x.el === e.target); if (p) { p.vis = e.isIntersecting; if (p.vis) pintaO(p); else if (p.c) { p.c.width = 0; p.c.remove(); p.c = null; } } }), { root: $('.go', org), rootMargin: '400px' }); poeO(); $('.pgo', org)?.focus({ preventScroll: true }); const at = Org.l[A.pag || 0]; if (at) at.el.scrollIntoView({ block: 'center' });
+}
+function folhaO(s, i, t) { const el = document.createElement('button'); el.className = 'pgo'; el.setAttribute('role', 'option'); el.innerHTML = `<i><u></u></i><b class="ck">${ic('visto', 15)}</b><span></span>`; return { s, i, tam: t, g: 0, el }; }
+function poeO() { const g = $('.go', org), foco = document.activeElement; if ([...g.children].some((e, i) => e !== Org.l[i]?.el) || g.children.length !== Org.l.length) g.replaceChildren(...Org.l.map(p => p.el)); Org.l.forEach((p, i) => { $('span', p.el).textContent = i + 1; p.el.setAttribute('aria-label', 'Página ' + (i + 1)); p.el.setAttribute('aria-selected', Org.sel.has(p)); giraO(p); if (!p.ob) { p.ob = 1; Org.io.observe(p.el); } }); botO(); if (foco && foco !== document.activeElement && org.contains(foco) && !foco.disabled) foco.focus({ preventScroll: true }); else if (document.activeElement === document.body || document.activeElement?.disabled) g.focus({ preventScroll: true }); }
+function giraO(p) { const u = $('u', p.el), [w, h] = p.tam, de = p.g % 180 !== 0, W = de ? h : w, H = de ? w : h, k = Math.min(1, W / H / .74); $('i', p.el).style.cssText = `aspect-ratio:${N(W)}/${N(H)};width:${N(Math.min(100, 100 * k))}%`; u.style.cssText = `width:${N(w / W * 100)}%;height:${N(h / H * 100)}%;transform:translate(-50%,-50%) rotate(${p.g}deg)`; }
+function botO() { const n = Org.sel.size; $$('[data-q]', org).forEach(b => b.disabled = b.dataset.q === '1' ? !n || b.dataset.o === 'tira' && n === Org.l.length : !Org.feito.length); $('[data-o=salva]', org).disabled = !Org.muda; }
+let _fo = Promise.resolve(); function pintaO(p) { if (p.c || p.s < 0) return; _fo = _fo.then(async () => { if (!p.vis || p.c || org.hidden) return; try { const c = await miniatura(p.i, 300, Org.src[p.s].doc); if (p.vis) { p.c = c; $('u', p.el).replaceChildren(c); } } catch (e) {} }); }
+const antesO = () => { Org.feito.push(Org.l.map(p => [p, p.g])); Org.muda = true; }, naOrdem = () => Org.l.filter(p => Org.sel.has(p));
+function sairO() { Org.io.disconnect(); Org.src.slice(1).forEach(s => s.doc.fecha()); Org.l.forEach(p => p.c && (p.c.width = 0)); Org.l = []; Org.src = []; Org.feito = []; org.hidden = true; org.classList.remove('ocupa'); org.innerHTML = ''; for (const s of ['#cima', '#barra', '#ler']) $(s).inert = false; mesa.focus({ preventScroll: true }); }
+org.addEventListener('click', async e => {
+  const pg = e.target.closest('.pgo'); if (pg) { if (Org.arr) return; const p = Org.l.find(x => x.el === pg), i = Org.l.indexOf(p); if (e.shiftKey && Org.ult !== undefined) { const [a, b] = [Org.ult, i].sort((x, y) => x - y); Org.l.slice(a, b + 1).forEach(x => Org.sel.add(x)); } else { Org.sel.has(p) ? Org.sel.delete(p) : Org.sel.add(p); Org.ult = i; } return poeO(); }
+  const b = e.target.closest('[data-o]'); if (!b) return; const k = b.dataset.o, s = naOrdem();
+  if (k === 'sai') { if (Org.muda && !await pergunta({ titulo: 'Sair sem salvar?', texto: 'As mudanças nas páginas serão descartadas.', sim: 'Sair sem salvar', nao: 'Continuar', perigo: 1 })) return; return sairO(); }
+  if (k === 'salva') return salvaO(b); if (k === 'separa') return separaO(s); if (k === 'junta') return juntaO();
+  if (k === 'volta') { const v = Org.feito.pop(); if (!v) return; Org.l = v.map(([p, g]) => (p.g = g, p)); Org.sel.forEach(p => Org.l.includes(p) || Org.sel.delete(p)); Org.muda = Org.feito.length > 0; return poeO(); }
+  antesO(); if (k === 'gira') s.forEach(p => p.g = (p.g + 90) % 360); else if (k === 'tira') { Org.l = Org.l.filter(p => !Org.sel.has(p)); Org.sel.clear(); Org.ult = undefined; }
+  else if (k === 'antes') { const i = Math.max(0, Org.l.indexOf(s[0]) - 1); leva(s, Org.l.filter(p => !Org.sel.has(p))[i === 0 && Org.sel.has(Org.l[0]) ? 0 : Org.l.slice(0, Org.l.indexOf(s[0])).filter(p => !Org.sel.has(p)).length - 1]); }
+  else if (k === 'depois') { const f = Org.l.indexOf(s[s.length - 1]), r = Org.l.filter(p => !Org.sel.has(p)), n = Org.l.slice(0, f).filter(p => !Org.sel.has(p)).length; leva(s, r[n + 1]); }
+  else if (k === 'branco') { const u = s[s.length - 1] || Org.l[Org.l.length - 1], i = Org.l.indexOf(u) + 1, t = u.g % 180 ? [u.tam[1], u.tam[0]] : [...u.tam], n = folhaO(-1, 0, t); Org.l.splice(i, 0, n); Org.sel = new Set([n]); }
+  poeO(); const v = naOrdem()[0]; if (v) v.el.scrollIntoView({ block: 'nearest' });
+});
+/* põe as escolhidas antes da página dada; sem página, vão para o fim */
+function leva(s, antes) { const r = Org.l.filter(p => !s.includes(p)), i = antes ? r.indexOf(antes) : r.length; r.splice(i < 0 ? r.length : i, 0, ...s); Org.l = r; }
+/* arrastar: com o mouse na hora; com o dedo, segurando um instante */
+org.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.pgo'); if (!el || e.button) return; const X = e.clientX, Y = e.clientY, g = $('.go', org), dedo = e.pointerType === 'touch'; let f = null, alvo1 = null, linha1 = null, x = X, y = Y, rolar = 0, segura = dedo ? setTimeout(() => { segura = null; comeca(); }, 380) : null; Org.arr = 0;
+  const comeca = () => { Org.arr = 1; const p = Org.l.find(q => q.el === el); if (!Org.sel.has(p)) { Org.sel = new Set([p]); poeO(); } f = document.createElement('div'); f.className = 'fano'; const c = $('canvas', el), i = $('i', el), r = i.getBoundingClientRect(); f.style.width = r.width * .7 + 'px'; f.style.height = r.height * .7 + 'px'; if (c) { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); k.style.transform = `rotate(${p.g}deg)`; f.append(k); } document.body.append(f); linha1 = document.createElement('div'); linha1.className = 'onde1'; g.append(linha1); Org.sel.forEach(q => q.el.classList.add('indo')); rolar = setInterval(() => { const r = g.getBoundingClientRect(); if (y < r.top + 50) g.scrollTop -= 14; else if (y > r.bottom - 50) g.scrollTop += 14; }, 16); anda(); };
+  const anda = () => { f.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`; const e2 = document.elementsFromPoint(x, y).find(q => q.classList?.contains('pgo')); if (!e2) return; const r = e2.getBoundingClientRect(), gr = g.getBoundingClientRect(), dep = x > r.left + r.width / 2, i = Org.l.findIndex(p => p.el === e2) + (dep ? 1 : 0); alvo1 = i; linha1.style.cssText = `left:${(dep ? r.right : r.left) - gr.left + g.scrollLeft + (dep ? 8 : -11)}px;top:${r.top - gr.top + g.scrollTop}px;height:${r.height - 26}px`; };
+  const m = v => { x = v.clientX; y = v.clientY; if (Org.arr) return anda(); if (Math.hypot(x - X, y - Y) > 7) { if (dedo) { clearTimeout(segura); fim(); } else comeca(); } }, tm = v => { if (Org.arr) v.preventDefault(); };
+  const fim = v => { clearTimeout(segura); clearInterval(rolar); removeEventListener('pointermove', m); removeEventListener('pointerup', fim); removeEventListener('pointercancel', cancela); g.removeEventListener('touchmove', tm); if (!Org.arr) return; f.remove(); linha1.remove(); Org.sel.forEach(q => q.el.classList.remove('indo')); if (v && v !== 'x' && alvo1 !== null) { const s = naOrdem(); let a = alvo1; while (a < Org.l.length && Org.sel.has(Org.l[a])) a++; const de = [...Org.l]; antesO(); leva(s, Org.l[a]); if (de.every((p, i) => p === Org.l[i])) { Org.feito.pop(); Org.muda = Org.feito.length > 0; } poeO(); } setTimeout(() => Org.arr = 0, 60); }, cancela = () => fim('x');
+  addEventListener('pointermove', m); addEventListener('pointerup', fim); addEventListener('pointercancel', cancela); g.addEventListener('touchmove', tm, { passive: false }); if (!dedo) e.preventDefault(), el.focus({ preventScroll: true });
+});
+org.addEventListener('contextmenu', e => { if (e.target.closest('.pgo')) e.preventDefault(); });
+document.addEventListener('keydown', e => { if (org.hidden || org.classList.contains('ocupa') || $('#janela').open) return; if (e.key === 'Escape') { e.preventDefault(); if (Org.sel.size) { Org.sel.clear(); poeO(); } else $('[data-o=sai]', org).click(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && Org.sel.size) { e.preventDefault(); $('[data-o=tira]', org).click(); } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('[data-o=volta]', org).click(); } });
+async function juntaO() {
+  const l = porUso().filter(i => i.id !== Org.id); if (!l.length) return aviso('Suba o outro arquivo no Início para poder juntar aqui.'); const id = await escolheArq('Juntar arquivo', 'Juntar', l); if (!id) return; const it = item(id); aviso('Trazendo as páginas…');
+  try { let blob = await Guarda.leArq(id); if (!blob && it.nuv) blob = await Guarda.desceArq(id, it.tipo, it.nuv); if (!blob) throw new Error(`Escolha "${it.nome}" de novo no aparelho para juntar.`);
+    const d = await motorDe(it.tipo, blob, () => pergunta({ titulo: 'Este PDF tem senha', campo: 'password', sim: 'Abrir' })), m = new Map(); for (const b of await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`)))) for (const a of b && b.a || []) { const t = m.get(a.id); if (!t || (t.em || 0) < (a.em || 0)) m.set(a.id, a); }
+    const s = Org.src.push({ doc: d, blob, tipo: it.tipo, m, nome: it.nome }) - 1, ns = []; for (let i = 0; i < d.n; i++) { const v = d.tipo === 'pdf' ? (await d.pag(i)).getViewport({ scale: 1 }) : null; ns.push(folhaO(s, i, v ? [v.width, v.height] : d.tipo === 'dom' ? [d.F[i].w, d.F[i].h] : [d.w, d.h])); }
+    antesO(); const u = naOrdem().pop(); Org.l.splice(u ? Org.l.indexOf(u) + 1 : Org.l.length, 0, ...ns); Org.sel = new Set(ns); poeO(); ns[0].el.scrollIntoView({ block: 'center' }); $('#aviso').className = ''; } catch (e) { console.error(e); aviso(/[.]$/.test(e.message || '') ? e.message : 'Não consegui juntar esse arquivo.', 1); }
+}
+/* a marcação acompanha a página: muda de número e gira junto; textos e post-its continuam em pé */
+function levaMarca(a0, p, t, g) {
+  let l = [copia(a0)], [W, H] = t; l[0].p = p; if (a0.t === 'salvo' && g) l[0].y = 0;
+  for (let v = 0; v < g / 90; v++) { const gp = (x, y) => [H - y, x], n = [];
+    for (const a of l) { if (a.r) { if (a.t === 'marca') { a.r = a.r.map(([x, y, w, h]) => [N(H - y - h), N(x), N(h), N(w)]); n.push(a); } else a.r.forEach((r, i) => { const y = a.t === 'sub' ? r[1] + r[3] + .4 + a.esp / 2 : r[1] + r[3] * .56, [x1, y1] = gp(r[0], y), [x2, y2] = gp(r[0] + r[2], y); n.push({ id: i ? novoId() + i : a.id, t: 'traco', p, x1: N(x1), y1: N(y1), x2: N(x2), y2: N(y2), cor: a.cor, esp: a.esp, estilo: 'sol', ini: false, fim: false, ponta: 'cheia', em: a.em, o: a.em }); }); }
+      else if (a.t === 'traco') { [a.x1, a.y1] = gp(a.x1, a.y1).map(N); [a.x2, a.y2] = gp(a.x2, a.y2).map(N); n.push(a); } else if (a.t === 'salvo') n.push(a); else { const [cx, cy] = gp(a.x + a.w / 2, a.y + a.h / 2); a.x = N(lim(cx - a.w / 2, 0, Math.max(0, H - a.w))); a.y = N(lim(cy - a.h / 2, 0, Math.max(0, W - a.h))); if (/^(fig|elem)$/.test(a.t)) a.r0 = ((a.r0 || 0) + 270) % 360 - 180; n.push(a); } }
+    l = n; [W, H] = [H, W]; }
+  return l;
+}
+async function geraO(l, novo) {
+  await lib('pdf'); const L = PDFLib, nm = k => L.PDFName.of(k), ds = []; for (const s of new Set(l.map(p => p.s).filter(s => s >= 0))) ds[s] = await pdfBase(L, Org.src[s].doc, Org.src[s].blob);
+  const D = novo || !ds[0] ? await L.PDFDocument.create() : ds[0], pgs = new Array(l.length);
+  if (D === ds[0]) { const de = D.getPages(); de.forEach(g => ['Resources', 'MediaBox', 'CropBox', 'Rotate'].forEach(k => { const v = g.node.getInheritableAttribute(nm(k)); if (v && !g.node.get(nm(k))) g.node.set(nm(k), v); })); const usa = new Set(l.filter(p => p.s === 0).map(p => p.i)); l.forEach((p, k) => { if (p.s === 0) pgs[k] = de[p.i]; }); for (let i = de.length - 1; i >= 0; i--) D.removePage(i); de.forEach((g, i) => { if (!usa.has(i)) D.context.assign(g.ref, L.PDFNull); }); }
+  for (let s = 0; s < ds.length; s++) { if (!ds[s] || ds[s] === D) continue; const ks = l.map((p, k) => p.s === s ? k : -1).filter(k => k >= 0), c = await D.copyPages(ds[s], ks.map(k => l[k].i)); ks.forEach((k, j) => pgs[k] = c[j]); }
+  l.forEach((p, k) => { if (p.s < 0) { const g = D.addPage(p.tam); if (p.g) g.setRotation(L.degrees(p.g)); return; } const g = D.addPage(pgs[k]); if (p.g) g.setRotation(L.degrees(((g.getRotation().angle + p.g) % 360 + 360) % 360)); });
+  /* página excluída sai mesmo do arquivo: o que ninguém mais usa não é gravado */
+  const C = D.context, vis = new Set(), fila = [C.trailerInfo.Root, C.trailerInfo.Info, C.trailerInfo.ID].filter(Boolean); await D.flush(); while (fila.length) { const o = fila.pop(); if (!o) continue; if (o instanceof L.PDFRef) { if (vis.has(o.tag)) continue; vis.add(o.tag); fila.push(C.lookup(o)); } else if (o instanceof L.PDFDict) o.entries().forEach(([, v]) => fila.push(v)); else if (o instanceof L.PDFArray) o.asArray().forEach(v => fila.push(v)); else if (o.dict instanceof L.PDFDict) fila.push(o.dict); } for (const [r] of C.enumerateIndirectObjects()) if (!vis.has(r.tag)) C.delete(r);
+  const blob = new Blob([await D.save()], { type: 'application/pdf' }), ms = l.flatMap((p, k) => p.s < 0 ? [] : [...Org.src[p.s].m.values()].filter(a => a.p === p.i).flatMap(a => levaMarca(a, k, p.tam, p.g))), v = new Map(); for (const a of ms) { if (v.has(a.id)) a.id = novoId() + v.size; v.set(a.id, a); } return { blob, ms: [...v.values()] };
+}
+async function nasceO({ blob, ms }, dados, n) {
+  const id = await digital(blob), bl = [...new Set(ms.map(a => a.p / 40 | 0))], em = agora(); if (!await Guarda.poeArq(id, blob)) aviso('O navegador não deixou guardar o arquivo neste aparelho. Ele fica aberto só até você fechar a página.', 1);
+  for (const b of bl) await Guarda.poe(`m-${id}-${b}`, { a: ms.filter(a => (a.p / 40 | 0) === b).map(a => ({ ...a, em })), x: {}, em }); A.itens = A.itens.filter(i => i.id !== id); delete A.xi[id]; const i = { id, nome: '', tam: blob.size, tipo: 'pdf', n, em: Date.now(), aberto: 0, pos: { p: 0, y: 0 }, blocos: bl, q: ms.length }; A.itens.unshift(i); mexe(i, dados); await capaDe(i, blob); mandaNuvem(i, blob); return i;
+}
+const ocupaO = v => { org.classList.toggle('ocupa', v); $$('button', org).forEach(b => b.disabled = v); if (!v) botO(); };
+async function salvaO() {
+  const it = item(Org.id), pos = Org.l.findIndex(p => p.s === 0 && p.i === (A.pag || 0)); ocupaO(true); aviso('Salvando as páginas…');
+  try { await grava(); const r = await geraO(Org.l), n = await nasceO(r, { nome: it.nome, pasta: it.pasta, tags: it.tags ? [...it.tags] : undefined, fav: it.fav }, Org.l.length), nome = it.nome, k = A.abas.indexOf(it.id); n.pos = { p: Math.max(0, pos), y: 0 }; sairO(); const era = { fav: it.fav };
+    if (k >= 0) A.abas[k] = n.id; await abre(n.id); mexe(it, { nome: `${nome} (antes de organizar)`, lixo: Date.now(), fav: false }); agenda('estante');
+    desfazer('Páginas salvas', async () => { mexe(it, { nome, lixo: '', ...era }); const j = A.abas.indexOf(n.id); if (j >= 0) A.abas[j] = it.id; const ab = A.id === n.id; if (ab) await abre(it.id); await apaga([n]); topo(); });
+  } catch (e) { console.error(e); if (!org.hidden) ocupaO(false); aviso(/[.]$/.test(e.message || '') ? e.message : 'Não consegui salvar as páginas. O arquivo continua como estava.', 1); }
+}
+async function separaO(s) {
+  const it = item(Org.id), nome = await pergunta({ titulo: 'Separar em novo arquivo', campo: 'text', rotulo: 'Título', valor: it.nome + ', parte', sim: 'Criar' }); if (!nome || !nome.trim()) return; ocupaO(true); aviso('Criando o arquivo…');
+  try { await grava(); await nasceO(await geraO(s, true), { nome: nome.trim(), pasta: it.pasta }, s.length); ocupaO(false); aviso(`“${nome.trim()}” está em ${naPasta(it) ? pasta(it.pasta).nome : 'Início'}`); } catch (e) { console.error(e); ocupaO(false); aviso(/[.]$/.test(e.message || '') ? e.message : 'Não consegui criar o arquivo.', 1); }
+}
+
 /* AS PDF · barra de ferramentas, painel da direita, atalhos e partida */
 const FERR = [['mao', 'Selecionar'], ['marca', 'Destacar'], ['sub', 'Sublinhar'], ['risca', 'Riscar'], ['texto', 'Texto'], ['traco', 'Traço'], ['fig', 'Figuras'], ['adesivo', 'Adesivos'], ['nota', 'Comentar']];
 function barra() {
@@ -1671,7 +2006,7 @@ function direita() {
   else if (f === 'fig') { t = 'Figuras'; const g = n => `<div class="pcs f">${Object.keys(FIGURAS).filter(k => FIGURAS[k].g === n).map(k => botPeca('fig', k)).join('')}</div>`; h = `` + g(0) + g(1) + g(2) + pFig(P.fig, 0); }
   else if (f === 'adesivo') { t = 'Adesivos'; const b = P.abaAd, tri = (l, x) => l.flatMap(k => Object.keys(PASTEL).map(c => botPeca('post', x + k + ':' + c))).join(''); h = `<div class="abas3">${[['post', 'Post-its'], ['tarja', 'Retângulos'], ['elem', 'Elementos']].map(([k, n]) => `<button data-abaad="${k}" aria-pressed="${b === k}">${n}</button>`).join('')}</div>` + (b === 'post' ? `<div class="pcs p">${tri(Object.keys(POSTITS), '')}</div>` : b === 'tarja' ? `<div class="pcs t">${tri(Object.keys(TARJAS), 't-')}</div>` : `<h3>Sinais</h3><div class="pcs e">${ORDEM_SINAIS.map(k => botPeca('elem', k)).join('')}</div><h3>Estudo e Direito</h3><div class="pcs e">${ORDEM_ESTUDO.map(k => botPeca('elem', k)).join('')}</div>`); }
   else if (f === 'nota') { t = 'Comentar'; h = `` + pNota(P.nota); }
-  else { t = 'Selecionar'; h = `` + (P.recentes.length ? `<h3>Usados há pouco</h3><div class="pcs e r">${P.recentes.map(tipoPeca).filter(([x, k]) => x === 'post' ? PECAS[partePost(k)[0]] : (x === 'elem' ? ELEMENTOS : FIGURAS)[k]).map(([x, k]) => botPeca(x, k)).join('')}</div>` : '') + `<h3>Atalhos</h3><dl class="at">${[['1 a 4', 'Destacar com a cor'], ['Cmd Z', 'Desfazer'], ['Cmd F', 'Buscar no arquivo'], ['Cmd D', 'Duplicar'], ['Delete', 'Excluir o selecionado'], ['Esc', 'Voltar para a seta']].map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl>`; }
+  else { t = 'Leitura'; h = pLeitura() + (P.recentes.length ? `<h3>Usados há pouco</h3><div class="pcs e r">${P.recentes.map(tipoPeca).filter(([x, k]) => x === 'post' ? PECAS[partePost(k)[0]] : (x === 'elem' ? ELEMENTOS : FIGURAS)[k]).map(([x, k]) => botPeca(x, k)).join('')}</div>` : ''); }
   const v = a ? a.t + a.id : f + (f === 'adesivo' ? P.abaAd : ''); $('#dirt').textContent = t; c.innerHTML = h; if ($('.aj')) pintaTon(A.pref.cores[A.pref.iCor]); c.dataset.v = v; c.scrollTop = era === v ? s : 0;
 }
 const pTraco = t => seg('estilo', 'Linha', t.estilo, ESTILOS) + seg('pontas', 'Pontas', t.ini && t.fim ? 'dupla' : t.fim ? 'uma' : 'nada', [['nada', { t: 'Sem seta', h: amostra('sol') }], ['uma', { t: 'Seta de um lado', h: amostra('sol', 0, 1, 'cheia') }], ['dupla', { t: 'Seta dos dois lados', h: amostra('sol', 1, 1, 'cheia') }]]) + (t.ini || t.fim ? `<section><h3>Forma da ponta</h3><div class="pts">${Object.entries(PONTAS).map(([k, n]) => `<button data-seg="ponta" data-v="${k}" aria-pressed="${t.ponta === k}" title="${n}" aria-label="${n}">${amostra('sol', 0, 1, k)}</button>`).join('')}</div></section>` : '') + cores('cor', 'Cor', t.cor) + faixa('esp', 'Espessura', t.esp, .5, 10, .5);
@@ -1696,6 +2031,7 @@ dir.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, a = alvo();
   if (d.tom !== undefined) { if (d.c || /fundo/.test(d.tom)) escolhe(d.tom, d.c); }
   else if (d.mais) { aberto = aberto === d.mais ? null : d.mais; direita(); }
+  else if (d.ler) acaoLer(d.ler, d.v);
   else if (d.seg) escolhe(d.seg, d.v); else if (d.liga) escolhe(d.liga, !(a || A.pref.texto)[d.liga]);
   else if (d.tam) escolhe('tam', lim((+(a || A.pref.texto).tam || 14) + +d.tam, 6, 96));
   else if (d.cor4) { const de = { ...ton }; A.pref.iCor = +d.cor4; gPref(); barra(); direita(); deslizaTon(de, corOk(A.pref.cores[A.pref.iCor], '#FFE45E')); }
@@ -1735,16 +2071,16 @@ $('#bcasasair').onclick = casa; $('#bbaixa').onclick = baixa; $('#bvolta').oncli
 $('#besq').onclick = () => { if (celular()) { A.pref.esq = true; esquerda(); document.body.classList.toggle('gesq'); return; } A.pref.esq = !A.pref.esq; gPref(); esquerda(); ajusta(); };
 $('#bdir').onclick = () => { if (celular()) return document.body.classList.toggle('gaveta'); A.pref.dir = !A.pref.dir; gPref(); direita(); ajusta(); };
 $('#zmenos').onclick = () => passoZoom(-1); $('#zmais').onclick = () => passoZoom(1); $('#nz').onclick = () => zoom(A.modo === 'larg' ? 'pag' : 'larg');
-$('#npag').onchange = e => { const n = parseInt(e.target.value, 10); e.target.blur(); if (n) irPara(n - 1); nums(); }; $('#npag').onfocus = e => e.target.select(); $('#pant').onclick = () => irPara(A.pag - 1); $('#pprox').onclick = () => irPara(A.pag + 1);
+$('#npag').onchange = e => { const n = parseInt(e.target.value, 10); e.target.blur(); if (n) irPara(n - 1); nums(); }; $('#npag').onfocus = e => e.target.select(); $('#pant').onclick = () => irPara(A.pag - passo()); $('#pprox').onclick = () => irPara(A.pag + passo());
 let _tb; $('#busca').oninput = e => { clearTimeout(_tb); $('#quais').textContent = ''; _tb = setTimeout(() => busca(e.target.value), 320); }; $('#busca').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (A.busca && A.busca.i >= 0) vaiAchado(A.busca.i + (e.shiftKey ? -1 : 1)); else { clearTimeout(_tb); busca(e.target.value); } } if (e.key === 'Escape') { e.stopPropagation(); e.target.value = ''; $('#quais').textContent = ''; busca(''); e.target.blur(); } };
 /* soltar arquivo em qualquer lugar */
 let _dg = 0; addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { _dg++; document.body.classList.add('solta'); } }); addEventListener('dragleave', () => { if (--_dg <= 0) { _dg = 0; document.body.classList.remove('solta'); } }); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); _dg = 0; document.body.classList.remove('solta'); const f = [...(e.dataTransfer?.files || [])]; if (f.length) recebe(f); });
 
 addEventListener('keydown', e => {
-  if (!A.doc || $('#janela').open) return; const c = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), dig = e.target.closest?.('input,textarea,[contenteditable=true]');
+  if (!A.doc || $('#janela').open || $('#menu') || !$('#org').hidden || e.target.closest?.('#par')) return; const c = e.metaKey || e.ctrlKey, k = e.key.toLowerCase(), dig = e.target.closest?.('input,textarea,[contenteditable=true]');
   if (c && k === 'f') { e.preventDefault(); $('#busca').focus(); $('#busca').select(); return; }
   if (c && (k === '=' || k === '+' || k === '-' || k === '0')) { e.preventDefault(); k === '0' ? zoom('larg') : passoZoom(k === '-' ? -1 : 1); return; }
-  if (k === 'escape') { if (A.edita) { const s = A.edita; sairEdicao(); A.sel = null; seleciona(s); return; } if (dig) e.target.blur(); fechaNota(); return ferramenta('mao'); }
+  if (k === 'escape') { if (A.edita) { const s = A.edita; sairEdicao(); A.sel = null; seleciona(s); return; } if (dig) e.target.blur(); if (document.body.classList.contains('foco')) return focoTela(0); fechaNota(); return ferramenta('mao'); }
   if (dig) return; const a = alvo();
   if (c && k === 'z') { e.preventDefault(); return desfaz(e.shiftKey); } if (c && k === 'y') { e.preventDefault(); return desfaz(1); }
   if (c && k === 'd' && a) { e.preventDefault(); return duplica(a); } if (c && k === 'c' && a) { A.copia = copia(a); return; } if (c && k === 'v' && A.copia) { e.preventDefault(); return duplica(A.copia); } if (c || e.altKey) return;
@@ -1752,7 +2088,7 @@ addEventListener('keydown', e => {
   if (/^[1-4]$/.test(k)) { A.pref.iCor = k - 1; gPref(); if (_pend) { const l = _pend.l || [_pend], id = _pend.id; if (id) { if (A.m.get(id).t === 'marca') muda(id, { cor: A.pref.cores[k - 1] }); } else l.forEach(x => novaMarca('marca', x.p, x.r, x.t)); getSelection().removeAllRanges(); mini(null); barra(); return; } return ferramenta('marca'); }
   if (a && /^arrow/.test(k)) { e.preventDefault(); const p = e.shiftKey ? 10 : 1, dx = k === 'arrowleft' ? -p : k === 'arrowright' ? p : 0, dy = k === 'arrowup' ? -p : k === 'arrowdown' ? p : 0; muda(a.id, a.t === 'traco' ? { x1: a.x1 + dx, x2: a.x2 + dx, y1: a.y1 + dy, y2: a.y2 + dy } : { x: a.x + dx, y: a.y + dy }); poeSel(); return; }
   if (a && k === 'enter') { e.preventDefault(); return a.t === 'nota' ? abreNota(a.id, true) : editar(a.id); }
-  if (e.target.closest?.('button')) return; if (k === 'arrowright' || k === 'pagedown' && !c) { e.preventDefault(); k === 'pagedown' ? mesa.scrollBy(0, mesa.clientHeight * .9) : irPara(A.pag + 1); } else if (k === 'arrowleft') { e.preventDefault(); irPara(A.pag - 1); } else if (k === 'arrowdown' || k === 'arrowup') { e.preventDefault(); mesa.scrollBy(0, k === 'arrowdown' ? 60 : -60); } else if (k === ' ') { e.preventDefault(); mesa.scrollBy(0, (e.shiftKey ? -1 : 1) * mesa.clientHeight * .9); } else if (k === 'pageup') { e.preventDefault(); mesa.scrollBy(0, -mesa.clientHeight * .9); }
+  if (e.target.closest?.('button')) return; if (k === 'arrowright' || k === 'pagedown' && !c) { e.preventDefault(); k === 'pagedown' ? mesa.scrollBy(0, mesa.clientHeight * .9) : irPara(A.pag + passo()); } else if (k === 'arrowleft') { e.preventDefault(); irPara(A.pag - passo()); } else if (k === 'arrowdown' || k === 'arrowup') { e.preventDefault(); mesa.scrollBy(0, k === 'arrowdown' ? 60 : -60); } else if (k === ' ') { e.preventDefault(); mesa.scrollBy(0, (e.shiftKey ? -1 : 1) * mesa.clientHeight * .9); } else if (k === 'pageup') { e.preventDefault(); mesa.scrollBy(0, -mesa.clientHeight * .9); }
 });
 /* só o Chrome do computador muda a largura da mesa sozinho: um observador cuida de tudo */
 let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc || Math.abs(w - _lw) < 2) return; _lw = w; ajusta(); }).observe(mesa);
@@ -1765,7 +2101,7 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
     if (ps) { const t = some('pastas', A.pastas, A.xp, ps, rem); A.pastas = velhos(A.pastas, t.itens); A.xp = t.x || {}; } if (et) { const t = some('etiquetas', A.etq, A.xe, et, rem); A.etq = velhos(A.etq, t.itens); A.xe = t.x || {}; }
     const at = gavetas(), it = [], x = {}; gs.forEach((g, n) => { const t = some('e-' + n, at[n].itens, at[n].x, g || { itens: [], x: {} }, rem); it.push(...t.itens); Object.assign(x, t.x); }); A.itens = velhos(A.itens, it); A.xi = x; gavetas().forEach((g, n) => { if (gs[n] && !A.sujos.has('estante')) _ult.set('e-' + n, JSON.stringify(g)); });
     if (!A.doc && !A.abas.length && ab) A.abas = (ab.v || []).filter(id => item(id) && !item(id).lixo); };
-  await junta1(false); if (innerWidth < 1180 && innerWidth >= 760) A.pref.esq = false; barra(); await casa(); prontoOk();
+  await junta1(false); papel(); if (innerWidth < 1180 && innerWidth >= 760) A.pref.esq = false; barra(); await casa(); prontoOk();
   const sinc = async () => { const v = A.vez; await junta1(true); if (!A.doc && v === A.vez && document.body.dataset.tela === 'casa') { barra(); sala(); } else await atualiza(); };
   let ult = Date.now(); if (await Guarda.liga()) { await sinc(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 45e3 && !$('#janela').open && !$('#menu')) { ult = Date.now(); sinc().catch(() => {}); } }); } await varre(); setInterval(varre, 36e5);
 })();

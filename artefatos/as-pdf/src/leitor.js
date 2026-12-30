@@ -5,7 +5,7 @@ const PADRAO = {
   texto: { fonte: 'arial', serifa: 'sans', tam: 14, neg: false, ita: false, sub: false, ris: false, al: 'justify', cor: '#1E2B4D', fundo: '' },
   traco: { cor: '#E0202B', esp: 2, estilo: 'sol', ini: false, fim: true, ponta: 'cheia' },
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
-  post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag'
+  post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, ver: 'uma', papel: 'branca', vel: 1, voz: '', recentes: [], esq: true, dir: true, abaEsq: 'pag'
 };
 const A = { itens: [], pastas: [], etq: [], xp: {}, xe: {}, abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
@@ -74,7 +74,7 @@ async function abre(id) {
 function recolhe(ns, bl) { const fs = new Set(); bl.forEach((b, i) => { if (!b) return; A.x[ns[i]] = { ...b.x, ...A.x[ns[i]] }; for (const a of b.a || []) { const t = A.m.get(a.id), m = A.x[a.p / 40 | 0]; if (t && (t.em || 0) >= (a.em || 0) || m && m[a.id] >= (a.em || 0)) continue; if (t) fs.add(t.p); A.m.set(a.id, a); fs.add(a.p); } }); return fs; }
 /* o banco respondeu depois de um arquivo já aberto: traz o que foi marcado em outro aparelho, sem tocar no que está sendo editado */
 async function atualiza() { const id = A.id, it = item(id); if (!A.doc || !it || A.edita || A.sel) return; const ns = [...it.blocos || []], bl = await Promise.all(ns.map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (A.id !== id || A.edita || A.sel) return; for (const p of recolhe(ns, bl)) { const F = A.f.get(p); if (F) { desenhaMarcas(F); desenhaObs(F); } } listaViva(); nums(); }
-function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.escuro = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
+function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (typeof cala === 'function') cala(); if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.escuro = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
 async function capa(it, d = A.doc) {
   if (it.capa) return; try { const c = await miniatura(0, 360, d), v = c.toDataURL('image/jpeg', .8); await Guarda.poe('capa-' + it.id, { v, em: Date.now() }); it.capa = 1; agenda('estante'); return v; } catch (e) {}
 }
@@ -92,15 +92,19 @@ async function medidas(vez) {
 function mede(i, pg) { A.certo[i] = 1; const v = pg.getViewport({ scale: 1 }), t = A.tam[i]; if (Math.abs(t[0] - v.width) < .5 && Math.abs(t[1] - v.height) < .5) return false; A.tam[i] = [v.width, v.height]; return true; }
 
 /* ---------- disposição e zoom ---------- */
-function zoomDe(m) { if (typeof m === 'number') return m; const p = A.pag || 0, [w, h] = A.tam[p] || A.tam[0], lw = mesa.clientWidth - (celular() ? 16 : 76); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
+/* duas páginas lado a lado, como livro aberto: cada par divide a mesma linha */
+const duas = () => A.doc && A.doc.n > 1 && A.pref.ver === 'duas' && !celular(), parDe = p => duas() ? p - p % 2 : p, passo = () => duas() ? 2 : 1;
+const linha = p => { const a = parDe(p), t = A.tam[a] || A.tam[0], u = duas() && (A.tam[a + 1] || t); return u ? [t[0] + u[0], Math.max(t[1], u[1])] : t; };
+function zoomDe(m) { if (typeof m === 'number') return m; const [w, h] = linha(A.pag || 0), lw = mesa.clientWidth - (celular() ? 16 : 76) - (duas() ? VAO : 0); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
 function arruma() {
-  const lado = A.larg ? mesa.scrollLeft + (A.cw - A.larg) / 2 : 0; let y = VAO; A.topo = A.tam.map(t => { const v = y; y += t[1] * A.z + VAO; return v; }); let mw = 0; for (const t of A.tam) if (t[0] > mw) mw = t[0];
-  A.larg = Math.max(mesa.clientWidth, mw * A.z + (celular() ? 16 : 24)); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
+  const lado = A.larg ? mesa.scrollLeft + (A.cw - A.larg) / 2 : 0; let y = VAO, mw = 0; const z = A.z, T = A.tam, n = T.length, k = passo(); A.topo = new Array(n); A.esqx = new Array(n);
+  for (let i = 0; i < n; i += k) { const t = T[i], u = k > 1 && (T[i + 1] || t), w = u ? (t[0] + u[0]) * z + VAO : t[0] * z; A.topo[i] = y; A.esqx[i] = -w / 2; if (k > 1 && i + 1 < n) { A.topo[i + 1] = y; A.esqx[i + 1] = -w / 2 + t[0] * z + VAO; } if (w > mw) mw = w; y += Math.max(t[1], u ? u[1] : 0) * z + VAO; }
+  A.larg = Math.max(mesa.clientWidth, mw + (celular() ? 16 : 24)); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
   A.cw = mesa.clientWidth; mesa.scrollLeft = (A.larg - A.cw) / 2 + lado; A.f.forEach(poeFolha);
 }
-function poeFolha(F) { const [w, h] = A.tam[F.i], s = F.el.style; s.width = w * A.z + 'px'; s.height = h * A.z + 'px'; s.transform = `translate(${Math.round((A.larg - w * A.z) / 2)}px,${Math.round(A.topo[F.i])}px)`; s.setProperty('--z', A.z); s.setProperty('--scale-factor', A.z); }
+function poeFolha(F) { const [w, h] = A.tam[F.i], s = F.el.style; s.width = w * A.z + 'px'; s.height = h * A.z + 'px'; s.transform = `translate(${Math.round(A.larg / 2 + A.esqx[F.i])}px,${Math.round(A.topo[F.i])}px)`; s.setProperty('--z', A.z); s.setProperty('--scale-factor', A.z); }
 const emY = y => { let a = 0, b = A.topo.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (A.topo[m] <= y) a = m; else b = m - 1; } return a; };
-function ancora(oy = 0) { const y = mesa.scrollTop + oy, p = emY(y); return { p, y: (y - (A.topo[p] || 0)) / A.z, oy }; }
+function ancora(oy = 0) { const y = mesa.scrollTop + oy, p = parDe(emY(y)); return { p, y: (y - (A.topo[p] || 0)) / A.z, oy }; }
 function refaz() { const a = ancora(); arruma(); mesa.scrollTop = A.topo[a.p] + a.y * A.z; janela(); }
 function zoom(m, cx, cy) {
   if (!A.doc) return; const r = mesa.getBoundingClientRect(), ox = cx === undefined ? mesa.clientWidth / 2 : cx - r.left, oy = cy === undefined ? mesa.clientHeight / 3 : cy - r.top;
@@ -113,17 +117,17 @@ function irPara(p, y = 0, folga = 0) { p = lim(p, 0, A.doc.n - 1); mesa.scrollTo
 /* ---------- folhas: só existem as que estão perto da tela ---------- */
 let _jr, _tr, _tp;
 function janela() {
-  if (!A.doc) return; const t = mesa.scrollTop, h = mesa.clientHeight, a = emY(t), b = emY(t + h), n = A.doc.n; A.pag = emY(t + h * .35);
-  for (let i = Math.max(0, a - 1); i <= Math.min(n - 1, b + 1); i++) if (!A.f.has(i)) novaFolha(i);
-  A.f.forEach((F, i) => { if ((i < a - 2 || i > b + 2) && !F.el.contains(document.activeElement) && !(A.arr && A.arr.p === i)) { tiraFolha(F); A.f.delete(i); } });
+  if (!A.doc) return; const t = mesa.scrollTop, h = mesa.clientHeight, a = parDe(emY(t)), b = emY(t + h), n = A.doc.n, k = passo(); A.pag = parDe(emY(t + h * .35));
+  for (let i = Math.max(0, a - k); i <= Math.min(n - 1, b + k); i++) if (!A.f.has(i)) novaFolha(i);
+  A.f.forEach((F, i) => { if ((i < a - 1 - k || i > b + 1 + k) && !F.el.contains(document.activeElement) && !(A.arr && A.arr.p === i)) { tiraFolha(F); A.f.delete(i); } });
   clearTimeout(_tr); _tr = setTimeout(() => { const o = [...A.f.values()].sort((x, y) => Math.abs(x.i - A.pag) - Math.abs(y.i - A.pag)); o.forEach(desenha); }, A.f.size && [...A.f.values()].some(F => F.i === A.pag && !F.z) ? 25 : 120);
   nums();
 }
 mesa.addEventListener('scroll', () => { cancelAnimationFrame(_jr); _jr = requestAnimationFrame(janela); clearTimeout(_tp); _tp = setTimeout(() => { if (A.doc) { guardaPos(); agenda('estante'); } }, 900); }, { passive: true });
 function novaFolha(i) {
   const el = document.createElement('div'); el.className = 'folha'; el.dataset.p = i;
-  el.innerHTML = `<div class="tela"></div><svg class="achados"></svg><svg class="marcas"></svg><div class="textLayer"></div><div class="obs"></div><div class="sobre"></div>`;
-  const F = { i, el, tela: el.children[0], ach: el.children[1], mar: el.children[2], tl: el.children[3], obs: el.children[4], sob: el.children[5], z: 0, sp: null };
+  el.innerHTML = `<div class="tela"></div><svg class="achados"></svg><svg class="achados lendo"></svg><svg class="marcas"></svg><div class="textLayer"></div><div class="obs"></div><div class="sobre"></div>`;
+  const F = { i, el, tela: el.children[0], ach: el.children[1], voz: el.children[2], mar: el.children[3], tl: el.children[4], obs: el.children[5], sob: el.children[6], z: 0, sp: null };
   A.f.set(i, F); rolo.append(el); poeFolha(F); desenhaMarcas(F); desenhaObs(F); if (A.sel && A.m.get(A.sel)?.p === i) poeSel(); if (A.nota && A.m.get(A.nota)?.p === i) abreNota(A.nota); return F;
 }
 function tiraFolha(F) { if (F.tarefa) F.tarefa.cancel(); if (F.tt) F.tt.cancel(); $$('canvas', F.el).forEach(c => c.width = c.height = 0); F.morta = 1; F.el.remove(); }
@@ -213,7 +217,7 @@ function listaBusca(c = $('#esqc')) {
     b.r.slice(0, 400).map((x, i) => `<button class="res ${i === b.i ? 'on' : ''}" data-achado="${i}"><b>Página ${x.p + 1}</b><span>${divide(x.a.replace(/^\S*\s/, ''))}<mark>${esc(x.m)}</mark>${divide(x.d.length < 60 ? x.d : x.d.replace(/\s\S*$/, '') + '…')}</span></button>`).join(''); c.scrollTop = s;
 }
 function trecho(F, a, b) { const rs = []; for (const s of F.sp || []) { if (s.off >= b || s.off + s.n <= a || s.vazio) continue; const r = pedaco(F, s, Math.max(0, a - s.off), Math.min(s.n, b - s.off)); if (r) rs.push(r); } return junta(rs); }
-function achadosNa(F) { if (!F.sp) return; const b = A.busca; F.ach.innerHTML = !b ? '' : b.r.map((x, i) => x.p !== F.i ? '' : trecho(F, x.o, x.o + b.q.length).map(r => `<rect class="${i === b.i ? 'on' : ''}" x="${N(r[0] * 1)}" y="${N(r[1])}" width="${N(r[2])}" height="${N(r[3])}" rx="1.500"/>`).join('')).join(''); caixa(F, F.ach); if (b && b.vai === F.i) { b.vai = -1; const o = $('.on', F.ach); if (o) { const y = +o.getAttribute('y'); irPara(F.i, y, mesa.clientHeight * .35); } } }
+function achadosNa(F) { if (!F.sp) return; vozNa(F); const b = A.busca; F.ach.innerHTML = !b ? '' : b.r.map((x, i) => x.p !== F.i ? '' : trecho(F, x.o, x.o + b.q.length).map(r => `<rect class="${i === b.i ? 'on' : ''}" x="${N(r[0] * 1)}" y="${N(r[1])}" width="${N(r[2])}" height="${N(r[3])}" rx="1.500"/>`).join('')).join(''); caixa(F, F.ach); if (b && b.vai === F.i) { b.vai = -1; const o = $('.on', F.ach); if (o) { const y = +o.getAttribute('y'); irPara(F.i, y, mesa.clientHeight * .35); } } }
 function vaiAchado(i) { const b = A.busca; if (!b || !b.r.length) return; b.i = (i + b.r.length) % b.r.length; const x = b.r[b.i], F = A.f.get(x.p); if (F && F.sp) { b.vai = F.i; A.f.forEach(achadosNa); } else { b.vai = x.p; irPara(x.p); A.f.forEach(achadosNa); } $$('.res').forEach((e, k) => e.classList.toggle('on', k === b.i)); const e = $('.res.on'); if (e) e.scrollIntoView({ block: 'nearest' }); $('#quais').textContent = `${b.i + 1} de ${b.r.length}`; }
 const caixa = (F, svg) => svg.setAttribute('viewBox', `0 0 ${A.tam[F.i][0]} ${A.tam[F.i][1]}`);
 

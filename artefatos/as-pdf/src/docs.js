@@ -126,7 +126,7 @@ async function pintaFolha(d, i, larg) { const O = oficina(d.css), no1 = d.F[i].n
 
 /* página de fundo escuro (slide): o destaque clareia por cima em vez de sumir no escuro */
 async function folhaEscura(p) { const e = A.escuro ||= new Map(); if (!e.has(p)) try { const c = await miniatura(p, 40), q = document.createElement('canvas'); q.width = q.height = 24; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; e.set(p, s / (d.length / 4) < 95); } catch (x) { e.set(p, false); } return e.get(p); }
-async function claroEscuro(F) { const d = A.doc, v = await folhaEscura(F.i); if (d === A.doc && !F.morta) { F.el.classList.toggle('escura', v); if (v) desenhaMarcas(F); } }
+async function claroEscuro(F) { const d = A.doc, v = await folhaEscura(F.i) !== (A.pref.papel === 'escura'); if (d === A.doc && !F.morta && F.el.classList.contains('escura') !== v) { F.el.classList.toggle('escura', v); desenhaMarcas(F); } }
 
 /* ---------- PDF com as marcações ---------- */
 const rgbDe = c => { const n = parseInt(corOk(c, '#000000').slice(1, 7), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => v / 255); };
@@ -141,11 +141,17 @@ function imagemPdf(D, c) {
   for (let i = 0; i < w * h; i++) { alfa[i] = p[i * 4 + 3]; let j = i; if (p[i * 4 + 3] < 200) { const x = i % w; let m = p[i * 4 + 3]; for (const dy of [-w, 0, w]) for (const dx of [-1, 0, 1]) { if (x + dx < 0 || x + dx >= w) continue; const k = i + dy + dx; if (k >= 0 && k < w * h && p[k * 4 + 3] > m) { m = p[k * 4 + 3]; j = k; } } } for (let k = 0; k < 3; k++) cor[i * 3 + k] = p[j * 4 + 3] ? p[j * 4 + k] : 255; }
   const o = { Type: 'XObject', Subtype: 'Image', Width: w, Height: h, BitsPerComponent: 8 }, s = D.context.register(D.context.flateStream(alfa, { ...o, ColorSpace: 'DeviceGray' })); return D.context.register(D.context.flateStream(cor, { ...o, ColorSpace: 'DeviceRGB', SMask: s }));
 }
-async function pdfMarcado(anda) {
-  await lib('pdf'); const L = PDFLib, dc = A.doc, its = [...A.m.values()].filter(a => a.t !== 'salvo'); let D, fonte;
-  if (dc.tipo === 'pdf') { try { D = await L.PDFDocument.load(await A.blob.arrayBuffer(), { updateMetadata: false }); } catch (e) { if (!/encrypt/i.test(String(e && e.message))) throw e; throw new Error('Este PDF é protegido por senha, então não dá para gerar a cópia marcada.'); } }
-  else { D = await L.PDFDocument.create(); if (dc.tipo === 'img') { const [w, h] = A.tam[0], g = D.addPage([w, h]), b = new Uint8Array(await A.blob.arrayBuffer()); let im; try { im = b[0] === 0xFF ? await D.embedJpg(b) : await D.embedPng(b); } catch (e) { const c = document.createElement('canvas'); c.width = dc.im.naturalWidth; c.height = dc.im.naturalHeight; c.getContext('2d').drawImage(dc.im, 0, 0); im = await D.embedPng(c.toDataURL('image/png')); } g.drawImage(im, { x: 0, y: 0, width: w, height: h }); }
+/* o arquivo como PDF, ainda sem as marcações */
+async function pdfBase(L, dc, blob, anda) {
+  let D, fonte;
+  if (dc.tipo === 'pdf') { try { D = await L.PDFDocument.load(await blob.arrayBuffer(), { updateMetadata: false }); } catch (e) { if (!/encrypt/i.test(String(e && e.message))) throw e; throw new Error('Este PDF é protegido por senha, então não dá para gerar a cópia marcada.'); } }
+  else { D = await L.PDFDocument.create(); if (dc.tipo === 'img') { const [w, h] = [dc.w, dc.h], g = D.addPage([w, h]), b = new Uint8Array(await blob.arrayBuffer()); let im; try { im = b[0] === 0xFF ? await D.embedJpg(b) : await D.embedPng(b); } catch (e) { const c = document.createElement('canvas'); c.width = dc.im.naturalWidth; c.height = dc.im.naturalHeight; c.getContext('2d').drawImage(dc.im, 0, 0); im = await D.embedPng(c.toDataURL('image/png')); } g.drawImage(im, { x: 0, y: 0, width: w, height: h }); }
     else { fonte = await D.embedFont(L.StandardFonts.Helvetica); for (let i = 0; i < dc.n; i++) { anda && anda(i, dc.n); const F = dc.F[i], g = D.addPage([F.w, F.h]), c = await pintaFolha(dc, i, Math.min(1800, F.w * 2.6)), im = await D.embedJpg(c.toDataURL('image/jpeg', .9)); g.drawImage(im, { x: 0, y: 0, width: F.w, height: F.h }); g.pushOperators(L.setTextRenderingMode(3)); for (const t of F.it) { const s = t.s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, ' '), tam = t.h * .78; if (s.trim()) try { const lw = fonte.widthOfTextAtSize(s, tam); g.drawText(s, { x: t.x, y: F.h - t.y - t.h * .8, size: lim(tam * t.w / (lw || 1), 1, 400), font: fonte }); } catch (e) {} } g.pushOperators(L.setTextRenderingMode(0)); await quadro(); } } }
+  return D;
+}
+async function pdfMarcado(anda) {
+  await lib('pdf'); const L = PDFLib, dc = A.doc, its = [...A.m.values()].filter(a => a.t !== 'salvo'); let D;
+  D = await pdfBase(L, dc, A.blob, anda);
   const pg = D.getPages(), por = new Map(); for (const a of its) (por.get(a.p) || por.set(a.p, []).get(a.p)).push(a); let feitas = 0;
   for (const [p, l] of por) {
     const g = pg[p]; if (!g) continue; anda && anda(feitas++, por.size); const [W, H] = A.tam[p]; let m = [1, 0, 0, -1, 0, H]; if (dc.tipo === 'pdf') m = (await dc.pag(p)).getViewport({ scale: 1 }).transform; const [a, b, c, d, e, f] = m, dt = a * d - b * c, inv = [d / dt, -b / dt, -c / dt, a / dt, (c * f - d * e) / dt, (b * e - a * f) / dt];
