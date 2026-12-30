@@ -1,11 +1,11 @@
 /* AS PDF · leitor: abrir, folhas na tela, zoom, busca, painel da esquerda e estante */
 const PADRAO = {
-  cores: ['#FFE45E', '#FFB8D2', '#A9D8FF', '#FFC59E'], nomes: ['', '', '', ''], iCor: 0,
+  cores: ['#FFE45E', '#FFB8D2', '#A9D8FF', '#FFC59E'], iCor: 0,
   sub: { cor: '#E0202B', esp: 1.6 }, risca: { cor: '#E0202B', esp: 1.6 },
   texto: { fonte: 'arial', serifa: 'sans', tam: 14, neg: false, ita: false, sub: false, ris: false, al: 'left', cor: '#1E2B4D', fundo: '' },
   traco: { cor: '#E0202B', esp: 2, estilo: 'sol', ini: false, fim: true, ponta: 'cheia' },
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
-  post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag', filtro: ''
+  post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, recentes: [], esq: true, dir: true, abaEsq: 'pag'
 };
 const A = { itens: [], abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
@@ -13,10 +13,10 @@ const VAO = 18, celular = () => innerWidth < 760;
 
 /* ---------- avisos e janelas próprias (a página não pode usar alert) ---------- */
 let _av; function aviso(t, erro) { const e = $('#aviso'); e.textContent = t; e.className = 'on' + (erro ? ' erro' : ''); clearTimeout(_av); _av = setTimeout(() => e.className = '', erro ? 7000 : 3200); }
-function pergunta({ titulo, texto = '', campo, sim = 'Confirmar', nao = 'Cancelar', perigo }) {
-  return new Promise(ok => { const j = $('#janela'); j.innerHTML = `<form><h2>${esc(titulo)}</h2>${texto ? `<p>${esc(texto)}</p>` : ''}${campo ? `<input id="jcampo" type="${campo}" autocomplete="off" aria-label="${esc(titulo)}">` : ''}<div class="fim"><button type="button" class="b" data-n>${esc(nao)}</button><button class="b ${perigo ? 'perigo' : 'cheio'}">${esc(sim)}</button></div></form>`;
+function pergunta({ titulo, texto = '', campo, rotulo, valor = '', sim = 'Confirmar', nao = 'Cancelar', perigo }) {
+  return new Promise(ok => { const j = $('#janela'); j.innerHTML = `<form><h2>${esc(titulo)}</h2>${texto ? `<p>${esc(texto)}</p>` : ''}${campo ? `${rotulo ? `<label for="jcampo">${esc(rotulo)}</label>` : ''}<input id="jcampo" type="${campo}" autocomplete="off" maxlength="200" value="${esc(valor)}" ${rotulo ? '' : `aria-label="${esc(titulo)}"`}>` : ''}<div class="fim"><button type="button" class="b" data-n>${esc(nao)}</button><button class="b ${perigo ? 'perigo' : 'cheio'}">${esc(sim)}</button></div></form>`;
     const fim = v => { j.close(); j.innerHTML = ''; ok(v); }; $('[data-n]', j).onclick = () => fim(null); j.oncancel = e => { e.preventDefault(); fim(null); };
-    $('form', j).onsubmit = e => { e.preventDefault(); fim(campo ? $('#jcampo').value : true); }; j.showModal(); });
+    $('form', j).onsubmit = e => { e.preventDefault(); fim(campo ? $('#jcampo').value : true); }; j.showModal(); if (campo) { $('#jcampo').focus(); $('#jcampo').select(); } });
 }
 
 /* ---------- guardar ---------- */
@@ -86,10 +86,10 @@ async function medidas(vez) {
 function mede(i, pg) { A.certo[i] = 1; const v = pg.getViewport({ scale: 1 }), t = A.tam[i]; if (Math.abs(t[0] - v.width) < .5 && Math.abs(t[1] - v.height) < .5) return false; A.tam[i] = [v.width, v.height]; return true; }
 
 /* ---------- disposição e zoom ---------- */
-function zoomDe(m) { if (typeof m === 'number') return m; const p = A.pag || 0, [w, h] = A.tam[p] || A.tam[0], lw = mesa.clientWidth - (celular() ? 16 : 48); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
+function zoomDe(m) { if (typeof m === 'number') return m; const p = A.pag || 0, [w, h] = A.tam[p] || A.tam[0], lw = mesa.clientWidth - (celular() ? 16 : 76); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
 function arruma() {
   let y = VAO; A.topo = A.tam.map(t => { const v = y; y += t[1] * A.z + VAO; return v; }); let mw = 0; for (const t of A.tam) if (t[0] > mw) mw = t[0];
-  A.larg = Math.max(mesa.clientWidth, mw * A.z + 24); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
+  A.larg = Math.max(mesa.clientWidth, mw * A.z + (celular() ? 16 : 24)); rolo.style.width = A.larg + 'px'; rolo.style.height = y + 'px';
   A.f.forEach(poeFolha);
 }
 function poeFolha(F) { const [w, h] = A.tam[F.i], s = F.el.style; s.width = w * A.z + 'px'; s.height = h * A.z + 'px'; s.transform = `translate(${Math.round((A.larg - w * A.z) / 2)}px,${Math.round(A.topo[F.i])}px)`; s.setProperty('--z', A.z); s.setProperty('--scale-factor', A.z); }
@@ -149,6 +149,7 @@ function topo() {
   $('#abas').innerHTML = A.abas.map(id => item(id)).filter(Boolean).map(i => `<div class="aba ${i.id === A.id ? 'on' : ''}"><button data-aba="${esc(i.id)}" title="${esc(i.nome)}">${esc(i.nome)}</button><button class="fx" data-fecha="${esc(i.id)}" aria-label="Fechar ${esc(i.nome)}">${ic('x', 16)}</button></div>`).join(''); nums();
 }
 function nums() { if (!A.doc) return; const c = $('#npag'); if (document.activeElement !== c) c.value = (A.pag || 0) + 1; $('#tpag').textContent = 'de ' + A.doc.n; $('#nz').textContent = Math.round(A.z * 100) + '%'; $('#nz').title = A.modo === 'larg' ? 'Na largura' : A.modo === 'pag' ? 'Folha inteira' : 'Zoom';
+  const e = $('#bsalva'), tem = [...A.m.values()].some(a => a.t === 'salvo' && a.p === A.pag); e.setAttribute('aria-pressed', tem);
   const v = $('.mini.on'); if (v && +v.dataset.p !== A.pag) { v.classList.remove('on'); } const m = $(`.mini[data-p="${A.pag}"]`); if (m && !m.classList.contains('on')) { m.classList.add('on'); const c = $('#esqc'), a = m.offsetTop, b = a + m.offsetHeight; if (a < c.scrollTop || b > c.scrollTop + c.clientHeight) c.scrollTop = a - c.clientHeight / 2 + m.offsetHeight / 2; } }
 
 /* ---------- painel da esquerda: páginas, sumário, marcações, busca ---------- */
@@ -172,13 +173,16 @@ function esquerda() {
 }
 const ROT = { marca: 'Destaque', sub: 'Sublinhado', risca: 'Riscado', texto: 'Texto', nota: 'Comentário', post: 'Post-it', traco: 'Traço', fig: 'Figura', elem: 'Elemento' };
 const puro = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<br>/g, ' '), 'text/html'); return d.body.textContent.trim(); };
+/* salvos: páginas com estrela e comentários, só página e título, da primeira à última página */
 function listaMarcas(c) {
-  const todas = [...A.m.values()], fs = A.pref.filtro, y = a => a.r ? a.r[0][1] : a.t === 'traco' ? Math.min(a.y1, a.y2) : a.y;
-  const cores = [...new Set(todas.filter(a => a.t === 'marca').map(a => a.cor))].slice(0, 8), tp = [['', 'Todas'], ['nota', 'Comentários'], ['txt', 'Textos e post-its'], ['linha', 'Sublinhados e riscados']];
-  const v = todas.filter(a => !fs || (fs[0] === '#' ? a.t === 'marca' && a.cor === fs : fs === 'nota' ? a.t === 'nota' : fs === 'txt' ? a.t === 'texto' || a.t === 'post' : a.t === 'sub' || a.t === 'risca')).sort((a, b) => a.p - b.p || y(a) - y(b));
-  let p = -1; c.innerHTML = `<div class="filtros">${tp.map(([k, n]) => `<button data-filtro="${k}" aria-pressed="${fs === k}">${n}</button>`).join('')}${cores.map(k => { const i = A.pref.cores.indexOf(k), n = i >= 0 && A.pref.nomes[i] || 'Destaques desta cor'; return `<button class="fc" data-filtro="${esc(k)}" aria-pressed="${fs === k}" title="${esc(n)}" aria-label="${esc(n)}"><i style="background:${corOk(k, '#fff')}"></i></button>`; }).join('')}</div>` +
-    (v.length ? v.slice(0, 600).map(a => { const t = a.txt || (a.t === 'nota' ? a.html || 'Comentário vazio' : puro(a.html)) || (a.t === 'elem' ? ELEMENTOS[a.k]?.[0] : a.t === 'fig' ? FIGURAS[a.k]?.nome : ''); const s = a.p !== p ? `<h3>Página ${(p = a.p) + 1}</h3>` : ''; return s + `<button class="mk" data-vai="${esc(a.id)}"><i style="background:${corOk(a.t === 'post' ? PASTEL[a.cor]?.m : a.cor, '#C9D0E4')}"></i><span><b>${ROT[a.t]}</b>${t ? esc(t.slice(0, 160)) : ''}</span></button>`; }).join('') : `<p class="vazio">${todas.length ? 'Nada com esse filtro.' : 'Tudo o que você destacar, escrever ou comentar aparece aqui, em ordem de página.'}</p>`);
+  const l = [...A.m.values()].filter(a => a.t === 'salvo' || a.t === 'nota').sort((a, b) => a.p - b.p || a.y - b.y || a.em - b.em);
+  c.innerHTML = `<button class="b salvar" data-salva>${ic('estrela', 18)}Salvar esta página</button>` + (l.length ? l.map(a => { const n = a.t === 'nota', t = a.titulo || (n ? 'Comentário sem título' : ''); return `<div class="sv"><button class="svv" data-vai="${esc(a.id)}">${n ? `<i class="nt" title="Comentário">${ic('nota', 18)}</i>` : `<i title="Página salva">${ic('estrela', 18)}</i>`}<span><b>Página ${a.p + 1}</b>${t ? `<span>${esc(t)}</span>` : ''}</span></button><span class="svb"><button class="ci" data-renomeia="${esc(a.id)}" title="Editar título" aria-label="Editar título">${ic('lapis', 16)}</button><button class="ci" data-tira="${esc(a.id)}" title="Excluir" aria-label="Excluir">${ic('lixo', 16)}</button></span></div>`; }).join('') : '<p class="vazio">Nada salvo neste arquivo. Clique na estrela para guardar a página com um título.</p>');
 }
+async function salvaPagina() {
+  if (!A.doc) return; const p = A.pag || 0, a = ancora(), id = A.id, t = await pergunta({ titulo: `Salvar página ${p + 1}`, campo: 'text', rotulo: 'Título', sim: 'Salvar' }); if (t === null || A.id !== id) return;
+  const s = { id: novoId(), t: 'salvo', p, y: a.p === p ? Math.max(0, Math.round(a.y)) : 0, titulo: t.trim().slice(0, 200), em: Date.now() }; faz([[s.id, null, s]]); nums(); aviso(`Página ${p + 1} salva`);
+}
+async function renomeia(id) { const a = A.m.get(id); if (!a) return; const t = await pergunta({ titulo: 'Editar título', campo: 'text', rotulo: 'Título', valor: a.titulo || '', sim: 'Guardar' }); if (t !== null && A.m.has(id)) { fechaNota(); muda(id, { titulo: t.trim().slice(0, 200) }); } }
 
 /* ---------- busca, sem diferenciar acento nem maiúscula ---------- */
 async function textoDe(i) { if (A.texto.has(i)) return A.texto.get(i); const tc = await (await A.doc.pag(i)).getTextContent(); const s = tc.items.filter(x => x.str !== undefined).map(x => x.str + (x.hasEOL ? '\n' : '')).join(''); const v = { s, c: chao(s) }; if (A.texto.size < 1500) A.texto.set(i, v); return v; }

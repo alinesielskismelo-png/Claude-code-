@@ -49,6 +49,22 @@ const POSTITS = {
     d: (w, h, c) => ret(0, 8, w, h - 8, 7, c.f) + ret(7, 16, w - 14, h - 23, 2, '#FFFDF5') + ret(w / 2 - 23, 4, 46, 14, 4, '#1E2B4D') + `<circle cx="${N(w / 2)}" cy="6" r="5.5" fill="#1E2B4D"/><circle cx="${N(w / 2)}" cy="6" r="2" fill="#FFFDF5"/>` },
   moldura: { nome: 'Moldura', w: 146, h: 146, t: () => [17, 16, 17, 14],
     d: (w, h, c) => ret(0, 0, w, h, 0, c.m) + ret(9, 9, w - 18, h - 18, 0, '#FFFDF5') },
+  quadros: { nome: 'Quadriculado', w: 150, h: 146, t: () => [13, 12, 13, 10],
+    d: (w, h, c) => { const nx = Math.max(3, Math.round(w / 14)), ny = Math.max(3, Math.round(h / 14)); let s = ''; for (let i = 1; i < nx; i++) s += `M${N(w * i / nx)} 0V${N(h)}`; for (let i = 1; i < ny; i++) s += `M0 ${N(h * i / ny)}H${N(w)}`; return ret(0, 0, w, h, 3, c.b) + `<path d="${s}" stroke="${c.l}" stroke-opacity=".7" stroke-width="1"/>`; } },
+  pontinhos: { nome: 'Pontilhado', w: 146, h: 146, t: () => [14, 13, 14, 11],
+    d: (w, h, c) => { const nx = Math.max(3, Math.round(w / 13)), ny = Math.max(3, Math.round(h / 13)); let s = ''; for (let i = 1; i < nx; i++) for (let j = 1; j < ny; j++) s += `M${N(w * i / nx)} ${N(h * j / ny)}v.01`; return ret(0, 0, w, h, 10, c.b) + `<path d="${s}" stroke="${c.f}" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`; } },
+  alfinete: { nome: 'Com alfinete', w: 142, h: 146, t: () => [14, 30, 14, 10],
+    d: (w, h, c) => ret(0, 8, w, h - 8, 3, c.m) + `<ellipse cx="${N(w / 2 + 2)}" cy="21" rx="7" ry="3" fill="#1E2B4D" fill-opacity=".16"/><circle cx="${N(w / 2)}" cy="12" r="8.500" fill="${c.f}"/><circle cx="${N(w / 2)}" cy="10.500" r="4.800" fill="${c.b}" fill-opacity=".75"/>` },
+  clipe:   { nome: 'Com clipe', w: 142, h: 150, t: () => [14, 28, 14, 10],
+    d: (w, h, c) => ret(0, 9, w, h - 9, 3, c.b) + `<path d="M22 30V11a6.500 6.500 0 0 1 13 0V34a4.200 4.200 0 0 1 -8.400 0V14" fill="none" stroke="${c.f}" stroke-width="2.400" stroke-linecap="round"/>` },
+  pilha:   { nome: 'Bloquinho', w: 148, h: 146, t: () => [13, 12, 21, 20],
+    d: (w, h, c) => ret(8, 8, w - 8, h - 8, 3, c.f, 'fill-opacity=".5"') + ret(4, 4, w - 8, h - 8, 3, c.m) + ret(0, 0, w - 8, h - 8, 3, c.b) },
+  rasgado: { nome: 'Papel rasgado', w: 150, h: 140, t: () => [14, 13, 14, 20],
+    d: (w, h, c) => { const n = Math.max(4, Math.round(w / 9)), a = [3, 8, 2, 6, 10, 4, 7, 1, 9, 5]; let s = `M0 0H${N(w)}V${N(h - 5)}`; for (let i = n - 1; i >= 0; i--) s += `L${N(w * i / n)} ${N(h - a[i % 10])}`; return `<path d="${s}Z" fill="${c.m}"/>`; } },
+  espiral: { nome: 'Caderninho', w: 140, h: 156, t: () => [14, 26, 12, 8], pauta: 1,
+    d: (w, h, c, p) => { const n = Math.max(3, Math.round((w - 14) / 14)), q = (w - 14) / n; let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${N(7 + q * (i + .5))}" cy="15" r="2.600" fill="#FFFDF5"/><path d="M${N(7 + q * (i + .5))} 15V3" stroke="${c.f}" stroke-width="2.200" stroke-linecap="round"/>`; return ret(0, 7, w, h - 7, 5, c.b) + linhas(12, w - 12, 26, h - 6, p, c.l) + s; } },
+  costura: { nome: 'Costurado', w: 146, h: 132, t: () => [16, 15, 16, 13],
+    d: (w, h, c) => ret(0, 0, w, h, 12, c.m) + `<rect x="6" y="6" width="${N(Math.max(1, w - 12))}" height="${N(Math.max(1, h - 12))}" rx="7" fill="none" stroke="#FFFDF5" stroke-width="2" stroke-dasharray="6 4.500" stroke-linecap="round"/>` },
   balao:   { nome: 'Balão', w: 160, h: 112, t: () => [14, 12, 14, 24],
     d: (w, h, c) => { const b = h - 14; return `<path d="M9 0H${N(w - 9)}a9 9 0 0 1 9 9V${N(b - 9)}a9 9 0 0 1 -9 9H42L24 ${N(h)}V${N(b)}H9a9 9 0 0 1 -9 -9V9a9 9 0 0 1 9 -9Z" fill="${c.m}"/>`; } }
 };
@@ -63,9 +79,15 @@ const TARJAS = {
   xadrez: { nome: 'Fita xadrez', w: 190, h: 28, t: () => [14, 4, 14, 4],
     d: (w, h, c, p, id) => { const k = 'x' + id; return `<defs><pattern id="${k}" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="${c.b}"/><path d="M0 0H9M0 0V9" stroke="${c.f}" stroke-opacity=".55" stroke-width="2"/></pattern></defs>` + fita(w / 2, h / 2, w, h, 0, `url(#${k})`).replace('.82', '1'); } },
   faixa:  { nome: 'Faixa', w: 190, h: 30, t: (w, h) => [h * .5 + 6, 5, h * .5 + 6, 4], d: (w, h, c) => { const e = Math.min(h * .45, w * .2); return `<path d="M0 0H${N(w)}L${N(w - e)} ${N(h / 2)}L${N(w)} ${N(h)}H0L${N(e)} ${N(h / 2)}Z" fill="${c.m}"/>`; } },
+  linha:  { nome: 'Tarja com margem', w: 190, h: 30, t: () => [15, 5, 10, 4], d: (w, h, c) => ret(0, 0, w, h, 0, c.b) + ret(0, 0, 5, h, 0, c.f) },
+  ponto:  { nome: 'Tarja costurada', w: 190, h: 32, t: () => [14, 6, 14, 5], d: (w, h, c) => ret(0, 0, w, h, 6, c.m) + `<rect x="4" y="4" width="${N(Math.max(1, w - 8))}" height="${N(Math.max(1, h - 8))}" rx="3" fill="none" stroke="#FFFDF5" stroke-width="1.600" stroke-dasharray="5 4" stroke-linecap="round"/>` },
+  bolas:  { nome: 'Fita de bolinhas', w: 190, h: 28, t: () => [14, 4, 14, 4],
+    d: (w, h, c, p, id) => { const k = 'o' + id; return `<defs><pattern id="${k}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${c.m}"/><circle cx="3" cy="3" r="1.900" fill="#FFFDF5"/><circle cx="9" cy="9" r="1.900" fill="#FFFDF5"/></pattern></defs>` + fita(w / 2, h / 2, w, h, 0, `url(#${k})`).replace('.82', '1'); } },
   seta:   { nome: 'Etiqueta', w: 190, h: 30, t: (w, h) => [11, 5, h * .5 + 6, 4], d: (w, h, c) => { const e = Math.min(h * .5, w * .3); return `<path d="M0 0H${N(w - e)}L${N(w)} ${N(h / 2)}L${N(w - e)} ${N(h)}H0Z" fill="${c.m}"/>`; } }
 };
 const PECAS = { ...POSTITS, ...Object.fromEntries(Object.entries(TARJAS).map(([k, v]) => ['t-' + k, v])) };
+
+const partePost = q => { const [k, c] = String(q).split(':'); return [k, PASTEL[c] ? c : 'rosa']; };
 
 /* figuras: linha e preenchimento à escolha, contorno sempre na espessura pedida */
 const FIGURAS = {

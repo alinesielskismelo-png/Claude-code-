@@ -11,13 +11,13 @@
 </head>
 <body data-tela="casa">
 <header id="cima">
-  <button id="besq" class="ci so-ler" data-ic="painel" aria-label="Mostrar ou esconder páginas" title="Páginas, sumário e marcações"></button>
+  <button id="besq" class="ci so-ler" data-ic="painel" aria-label="Mostrar ou esconder páginas" title="Páginas, sumário e salvos"></button>
   <button id="bcasasair" class="marca" title="Minha estante">AS <i>PDF</i></button>
   <nav id="abas" aria-label="Arquivos abertos"></nav>
   <button class="ci" data-arq data-ic="mais" aria-label="Abrir arquivo" title="Abrir arquivo"></button>
   <div class="vao"></div>
   <label class="bus so-ler"><span data-ic="busca" data-t="18"></span><input id="busca" type="search" placeholder="Buscar" autocomplete="off" aria-label="Buscar no arquivo"><output id="quais"></output></label>
-  <div class="num so-ler"><button id="pant" class="ci" data-ic="esq" data-t="18" aria-label="Página anterior"></button><input id="npag" inputmode="numeric" aria-label="Página"><span id="tpag"></span><button id="pprox" class="ci" data-ic="dir" data-t="18" aria-label="Próxima página"></button></div>
+  <div class="num so-ler"><button id="pant" class="ci" data-ic="esq" data-t="18" aria-label="Página anterior"></button><input id="npag" inputmode="numeric" aria-label="Página"><span id="tpag"></span><button id="pprox" class="ci" data-ic="dir" data-t="18" aria-label="Próxima página"></button><button id="bsalva" class="ci" data-ic="estrela" data-t="20" aria-label="Salvar esta página" title="Salvar esta página"></button></div>
   <div class="num zz so-ler"><button id="zmenos" class="ci" data-ic="menos" data-t="18" aria-label="Diminuir o zoom"></button><button id="nz"></button><button id="zmais" class="ci" data-ic="mais" data-t="18" aria-label="Aumentar o zoom"></button></div>
 </header>
 <div id="barra" class="so-ler">
@@ -25,7 +25,7 @@
   <div class="lado"><button id="bvolta" class="fb" data-ic="volta" disabled><span>Desfazer</span></button><button id="brefaz" class="fb" data-ic="refaz" disabled><span>Refazer</span></button><button id="bdir" class="fb" data-ic="painelD"><span>Opções</span></button></div>
 </div>
 <main id="ler" class="so-ler">
-  <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag">Páginas</button><button role="tab" data-esq="sum">Sumário</button><button role="tab" data-esq="mar">Marcas</button></div><div id="esqc"></div></aside>
+  <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag" data-ic="paginas"><span>Páginas</span></button><button role="tab" data-esq="sum" data-ic="sumario"><span>Sumário</span></button><button role="tab" data-esq="mar" data-ic="estrela"><span>Salvos</span></button></div><div id="esqc"></div></aside>
   <div id="mesa" tabindex="-1"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div>
   <aside id="dir"><header><h2 id="dirt"></h2><span id="sit" data-s="ok"><i></i><span>Guardado</span></span><button class="ci" data-dirfecha data-ic="x" data-t="18" aria-label="Fechar opções"></button></header><div id="dirc"></div></aside>
 </main>

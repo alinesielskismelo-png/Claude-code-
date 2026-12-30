@@ -16,6 +16,7 @@ const IC = {
   lapis: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', visto: '<path d="M5 12.500l4.500 4.500L19 7"/>', larg: '<path d="M3 5v14M21 5v14M7 12h10M9.500 9L7 12l2.500 3M14.500 9l2.500 3-2.500 3"/>', pag: '<path d="M6 3h12v18H6zM12 7v10M9.500 9.500L12 7l2.500 2.500M9.500 14.500L12 17l2.500-2.500"/>',
   ae: '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>', ac: '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>', ad: '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>', aj: '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>',
   frente: '<rect x="8" y="8" width="12" height="12" rx="1.500" fill="currentColor" fill-opacity=".25"/><path d="M8 14H4V4h10v4"/>', tras: '<path d="M14 8h6v12H8v-6"/><rect x="4" y="4" width="10" height="10" rx="1.500" fill="currentColor" fill-opacity=".25"/>',
+ estrela: '<path d="M12 3.200l2.700 5.600 6.100.8-4.500 4.200 1.200 6.100L12 16.900l-5.500 3 1.200-6.100-4.500-4.200 6.100-.8z"/>', paginas: '<path d="M8 3h11v14H8zM5 7v14h11"/>', sumario: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.1M4.500 12h.1M4.500 18h.1"/>',
   pasta: '<path d="M3 6h6l2 3h10v11H3z"/>', gira: '<path d="M20 11a8 8 0 1 0-1.500 5.500M20 4v7h-7"/>', vert: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>', hori: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>'
 };
 const ic = (k, t = 22) => `<svg class="ic" width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;

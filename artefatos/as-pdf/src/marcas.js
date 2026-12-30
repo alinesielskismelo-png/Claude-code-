@@ -11,23 +11,24 @@ const passoDe = a => Math.round((a.tam || 14) * 1.5), pastel = a => PASTEL[a.cor
 
 /* ---------- mudar, desfazer, refazer ---------- */
 function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; if (v) A.m.set(id, v); else A.m.delete(id); const p = (v || antes).p, b = p / 40 | 0; agenda('b' + b); const it = item(A.id); if (it) { it.q = A.m.size; if (!(it.blocos ||= []).includes(b)) { it.blocos.push(b); A.sujos.add('estante'); } } redesenha(p, id); }
-function faz(l) { l = l.filter(([, a, d]) => JSON.stringify(a) !== JSON.stringify(d)).map(x => copia(x).length ? [x[0], copia(x[1]), copia(x[2])] : x); if (!l.length) return; A.feito.push(l); if (A.feito.length > 200) A.feito.shift(); A.refeito = []; l.forEach(([id, , d]) => aplica(id, copia(d))); refazBt(); listaViva(); }
-function desfaz(volta) { sairEdicao(); mini(); const de = volta ? A.refeito : A.feito, l = de.pop(); if (!l) return; (volta ? A.feito : A.refeito).push(l); l.forEach(([id, a, d]) => aplica(id, copia(volta ? d : a))); if (A.sel && !A.m.has(A.sel)) A.sel = null; if (A.nota && !A.m.has(A.nota)) fechaNota(); if (!A.f.has(l[0][1]?.p ?? l[0][2]?.p)) irPara(l[0][1]?.p ?? l[0][2].p); poeSel(); direita(); refazBt(); listaViva(); }
+function faz(l) { l = l.filter(([, a, d]) => JSON.stringify(a) !== JSON.stringify(d)).map(x => copia(x).length ? [x[0], copia(x[1]), copia(x[2])] : x); if (!l.length) return; A.feito.push(l); if (A.feito.length > 200) A.feito.shift(); A.refeito = []; l.forEach(([id, , d]) => aplica(id, copia(d))); refazBt(); listaViva(); nums(); }
+function desfaz(volta) { sairEdicao(); mini(); const de = volta ? A.refeito : A.feito, l = de.pop(); if (!l) return; (volta ? A.feito : A.refeito).push(l); l.forEach(([id, a, d]) => aplica(id, copia(volta ? d : a))); if (A.sel && !A.m.has(A.sel)) A.sel = null; if (A.nota && !A.m.has(A.nota)) fechaNota(); if (!A.f.has(l[0][1]?.p ?? l[0][2]?.p)) irPara(l[0][1]?.p ?? l[0][2].p); poeSel(); direita(); refazBt(); listaViva(); nums(); }
 function refazBt() { $('#bvolta').disabled = !A.feito.length; $('#brefaz').disabled = !A.refeito.length; }
 let _lv; function listaViva() { clearTimeout(_lv); _lv = setTimeout(() => { if (A.doc && A.pref.esq && !A.busca && A.pref.abaEsq === 'mar') { const c = $('#esqc'), s = c.scrollTop; listaMarcas(c); c.scrollTop = s; } }, 150); }
 const muda = (id, m) => { const a = A.m.get(id); if (a) faz([[id, a, { ...a, ...m }]]); };
 function exclui(id) { const a = A.m.get(id); if (!a) return; if (A.edita === id) A.edita = null; if (A.sel === id) A.sel = null; if (A.nota === id) fechaNota(); mini(); faz([[id, a, null]]); poeSel(); direita(); }
-function duplica(a0) { if (!a0 || a0.r) return; const a = copia(a0), p = a.p = A.pag, [W, H] = A.tam[p]; a.id = novoId(); a.o = Date.now(); if (a.t === 'traco') { a.x1 += 14; a.x2 += 14; a.y1 += 14; a.y2 += 14; } else { a.x = lim(a.x + 14, 0, W - 10); a.y = lim(a.y + 14, 0, H - 10); } faz([[a.id, null, a]]); seleciona(a.id); }
+function duplica(a0) { if (!a0 || !solto(a0)) return; const a = copia(a0), p = a.p = A.pag, [W, H] = A.tam[p]; a.id = novoId(); a.o = Date.now(); if (a.t === 'traco') { a.x1 += 14; a.x2 += 14; a.y1 += 14; a.y2 += 14; } else { a.x = lim(a.x + 14, 0, W - 10); a.y = lim(a.y + 14, 0, H - 10); } faz([[a.id, null, a]]); seleciona(a.id); }
 
+const solto = a => !a.r && a.t !== 'salvo';
 /* ---------- desenho na folha ---------- */
-function redesenha(p, id) { const F = A.f.get(p); if (!F) return; const a = A.m.get(id); if (!a || a.r) desenhaMarcas(F); if (!a || !a.r) { const v = $(`[data-id="${id}"]`, F.obs); if (a) { const n = objeto(a); v ? v.replaceWith(n) : F.obs.append(n); } else if (v) v.remove(); } }
+function redesenha(p, id) { const F = A.f.get(p); if (!F) return; const a = A.m.get(id); if (a && a.t === 'salvo') return; if (!a || a.r) desenhaMarcas(F); if (!a || !a.r) { const v = $(`[data-id="${id}"]`, F.obs); if (a) { const n = objeto(a); v ? v.replaceWith(n) : F.obs.append(n); } else if (v) v.remove(); } }
 function desenhaMarcas(F) {
   let d = '', l = ''; for (const a of A.m.values()) { if (a.p !== F.i || !a.r) continue; const c = corOk(a.cor, '#FFE45E'), on = a.id === A.mini ? ' class="on"' : '';
     if (a.t === 'marca') d += a.r.map(r => `<rect${on} x="${N(r[0] - 1)}" y="${N(r[1] - .5)}" width="${N(r[2] + 2)}" height="${N(r[3] + 1)}" rx="1.800" fill="${c}"/>`).join('');
     else l += a.r.map(r => { const y = a.t === 'sub' ? r[1] + r[3] + .4 + a.esp / 2 : r[1] + r[3] * .56; return `<path${on} d="M${N(r[0])} ${N(y)}h${N(r[2])}" stroke="${c}" stroke-width="${a.esp}"/>`; }).join(''); }
   F.mar.innerHTML = d + l; caixa(F, F.mar);
 }
-function desenhaObs(F) { F.obs.replaceChildren(...[...A.m.values()].filter(a => a.p === F.i && !a.r).sort((a, b) => (a.o || 0) - (b.o || 0)).map(objeto)); }
+function desenhaObs(F) { F.obs.replaceChildren(...[...A.m.values()].filter(a => a.p === F.i && solto(a)).sort((a, b) => (a.o || 0) - (b.o || 0)).map(objeto)); }
 /* só entram negrito, itálico, sublinhado, riscado e quebra de linha */
 const MARC = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's' };
 function limpa(no) { let s = ''; for (const n of no.childNodes) { if (n.nodeType === 3) s += esc(n.data).replace(/\n/g, '<br>'); else if (n.nodeName === 'BR') s += '<br>'; else if (n.nodeType === 1) { const t = MARC[n.nodeName], d = limpa(n); if (/^(DIV|P)$/.test(n.nodeName)) s += (s && !s.endsWith('<br>') ? '<br>' : '') + (d === '<br>' ? '<br>' : d); else s += t && d ? `<${t}>${d}</${t}>` : d; } } return s; }
@@ -44,7 +45,7 @@ function objeto(a) {
     else if (a.t === 'post') { const P = PECAS[a.k] || PECAS.fitas, i = P.t(a.w, a.h), k = passoDe(a); h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${P.d(a.w, a.h, pastel(a), k, a.id)}</svg><div class="tx" style="${estTexto(a)}line-height:${P.pauta ? k + 'px' : 1.35};left:${i[0]}px;top:${i[1]}px;right:${i[2]}px;bottom:${i[3]}px">${seguro(a.html)}</div>`; }
     else if (a.t === 'fig') h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${figuraSVG({ ...a, cor: corOk(a.cor, '#E0202B'), fundo: a.fundo ? corOk(a.fundo, '') : '' })}</svg>`;
     else if (a.t === 'elem') h = ELEMENTOS[a.k] ? elementoSVG(a.k, a.w, a.h) : '';
-    else if (a.t === 'nota') { h = `<svg width="${a.w}" height="${a.h}" viewBox="0 0 26 26" overflow="visible">${(NOTAS[a.k] || NOTAS.balao)[1](corOk(a.cor, '#FFD257'))}</svg>`; e.title = a.html ? a.html.slice(0, 300) : 'Comentário vazio'; }
+    else if (a.t === 'nota') { h = `<svg width="${a.w}" height="${a.h}" viewBox="0 0 26 26" overflow="visible">${(NOTAS[a.k] || NOTAS.balao)[1](corOk(a.cor, '#FFD257'))}</svg>`; e.title = a.titulo || 'Comentário sem título'; }
   }
   e.innerHTML = h; return e;
 }
@@ -129,12 +130,12 @@ function acaoMini(e) {
 }
 
 /* ---------- comentários ---------- */
-function poeNota(p, x, y, cita) { const n = A.pref.nota, a = { id: novoId(), t: 'nota', p, x: N(x), y: N(y), w: 24, h: 24, k: n.icone, cor: n.cor, html: '', em: Date.now(), o: Date.now() }; if (cita) a.cita = cita.slice(0, 300); faz([[a.id, null, a]]); seleciona(a.id); abreNota(a.id, true); }
+function poeNota(p, x, y, cita) { const n = A.pref.nota, a = { id: novoId(), t: 'nota', p, x: N(x), y: N(y), w: 24, h: 24, k: n.icone, cor: n.cor, titulo: '', html: '', em: Date.now(), o: Date.now() }; if (cita) a.cita = cita.slice(0, 300); faz([[a.id, null, a]]); seleciona(a.id); abreNota(a.id, true); }
 function abreNota(id, foco) {
   const a = A.m.get(id), F = a && A.f.get(a.p); if (!F) return; if (A.nota && A.nota !== id) fechaNota(); $$('.cnota').forEach(e => e.remove()); A.nota = id; const d = document.createElement('div'); d.className = 'cnota'; d.style.setProperty('--c', corOk(a.cor, '#FFD257'));
-  d.innerHTML = `<header><b>Comentário</b><span>${esc(new Date(a.em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span></header>${a.cita ? `<blockquote>${esc(a.cita)}</blockquote>` : ''}<textarea id="tnota" placeholder="Escreva aqui" aria-label="Comentário"></textarea><footer><button class="b" data-nx>${ic('lixo', 18)}Excluir</button><button class="b cheio" data-nf>Pronto</button></footer>`;
-  const t = $('textarea', d); t.value = a.html; let antes = copia(a); t.oninput = () => { const k = A.m.get(id); if (!k) return; k.html = t.value; agenda('b' + (k.p / 40 | 0)); listaViva(); }; A.gnota = () => { const k = A.m.get(id); if (!k || k.html === antes.html) return; const dep = copia(k); A.m.set(id, { ...k, html: antes.html }); faz([[id, { ...dep, html: antes.html }, dep]]); antes = dep; };
-  F.sob.append(d); $('[data-nx]', d).onclick = () => exclui(id); $('[data-nf]', d).onclick = () => { fechaNota(); seleciona(null); }; reposNota(); if (foco) t.focus({ preventScroll: true });
+  d.innerHTML = `<header><b>Comentário</b><span>${esc(new Date(a.em).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span></header>${a.cita ? `<blockquote>${esc(a.cita)}</blockquote>` : ''}<input id="tinota" maxlength="200" placeholder="Título" aria-label="Título do comentário" autocomplete="off"><textarea id="tnota" placeholder="Escreva aqui" aria-label="Comentário"></textarea><footer><button class="b" data-nx>${ic('lixo', 18)}Excluir</button><button class="b cheio" data-nf>Pronto</button></footer>`;
+  const t = $('textarea', d); i = $('input', d); t.value = a.html; i.value = a.titulo || ''; let antes = copia(a); i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.focus(); } }; i.oninput = t.oninput = () => { const k = A.m.get(id); if (!k) return; k.html = t.value; k.titulo = i.value; agenda('b' + (k.p / 40 | 0)); listaViva(); }; A.gnota = () => { const k = A.m.get(id); if (!k || k.html === antes.html && (k.titulo || '') === (antes.titulo || '')) return; const dep = copia(k), v = { ...dep, html: antes.html, titulo: antes.titulo || '' }; A.m.set(id, v); faz([[id, copia(v), dep]]); antes = dep; };
+  F.sob.append(d); $('[data-nx]', d).onclick = () => exclui(id); $('[data-nf]', d).onclick = () => { fechaNota(); seleciona(null); }; reposNota(); if (foco) (a.titulo ? t : i).focus({ preventScroll: true });
 }
 function reposNota() { const d = $('.cnota'), a = A.m.get(A.nota), F = a && A.f.get(a.p); if (!d || !F) return; const z = A.z, f = F.el.getBoundingClientRect(), m = mesa.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight; let x = (a.x + a.w) * z + 12, y = a.y * z; if (f.left + x + w > m.right - 18) x = a.x * z - w - 12; if (f.left + x < m.left + 6) { x = m.left - f.left + 8; y = (a.y + a.h) * z + 12; } if (f.top + y + h > m.bottom - 8 && f.top + a.y * z - h > m.top) y = Math.max(m.top - f.top + 8, m.bottom - f.top - h - 12); d.style.left = x + 'px'; d.style.top = y + 'px'; }
 function fechaNota() { if (!A.nota) return; if (A.gnota) A.gnota(); A.gnota = null; A.nota = null; $$('.cnota').forEach(e => e.remove()); }
@@ -143,7 +144,7 @@ function fechaNota() { if (!A.nota) return; if (A.gnota) A.gnota(); A.gnota = nu
 const estiloTx = () => { const { cor, fundo, ...r } = A.pref.texto; return r; };
 function peca(tipo, k) {
   const b = { id: novoId(), t: tipo, k, em: Date.now(), o: Date.now(), r0: 0 };
-  if (tipo === 'post') { const P = PECAS[k], tr = k.startsWith('t-'); return { ...b, w: P.w, h: P.h, cor: A.pref.post, html: '', ...estiloTx(), tam: tr && k !== 't-titulo' ? Math.min(14, A.pref.texto.tam) : A.pref.texto.tam }; }
+  if (tipo === 'post') { const [m, cor] = partePost(k), P = PECAS[m], tr = m.startsWith('t-'); k = b.k = m; return { ...b, w: P.w, h: P.h, cor, html: '', ...estiloTx(), tam: tr && k !== 't-titulo' ? Math.min(14, A.pref.texto.tam) : A.pref.texto.tam }; }
   if (tipo === 'elem') return { ...b, w: 62, h: 62 };
   const f = FIGURAS[k], q = A.pref.fig; return { ...b, w: f.w, h: f.h, cor: q.cor, esp: q.esp, estilo: q.estilo, fundo: f.g === 2 ? '' : f.cheia && !q.fundo ? q.cor : q.fundo };
 }
@@ -189,7 +190,7 @@ function caixaNova(e, q) { const F = q.F, W = A.tam[q.p][0], d = document.create
 
 function arrasta(e, id) {
   const a0 = copia(A.m.get(id)), F = A.f.get(a0.p), ja = A.sel === id, X = e.clientX, Y = e.clientY, [W, H] = A.tam[a0.p]; let foi = false; sairEdicao(); if (!ja) { fechaNota(); seleciona(id); } A.arr = { p: a0.p };
-  const n0 = noDe(id), h0 = a0.t === 'texto' && n0 ? n0.offsetHeight : a0.h, outros = [...A.m.values()].filter(b => b.p === a0.p && b.id !== id && !b.r && b.t !== 'traco' && !b.r0);
+  const n0 = noDe(id), h0 = a0.t === 'texto' && n0 ? n0.offsetHeight : a0.h, outros = [...A.m.values()].filter(b => b.p === a0.p && b.id !== id && solto(b) && b.t !== 'traco' && !b.r0);
   segue(e, v => {
     let dx = (v.clientX - X) / A.z, dy = (v.clientY - Y) / A.z; if (!foi && Math.hypot(dx, dy) * A.z < 4) return; if (!foi) { foi = true; $$('.cnota').forEach(c => c.style.visibility = 'hidden'); } const a = A.m.get(id);
     if (a0.t === 'traco') { a.x1 = N(a0.x1 + dx); a.x2 = N(a0.x2 + dx); a.y1 = N(a0.y1 + dy); a.y2 = N(a0.y2 + dy); }
