@@ -910,7 +910,7 @@ function soma(k, a, b) {
 /* resumo de uma lista: se o do banco for diferente do somado, falta mandar alguma coisa */
 const resumo = (k, v) => !v ? '' : JSON.stringify([(v[campo(k)] || []).map(i => [i.id, i.em || 0, i.aberto || 0, i.mod || 0, (i.blocos || []).length].join(':')).sort(), Object.keys(v.x || {}).sort()]);
 const Guarda = (() => {
-  let idb = null, nuvem = null, indo = null, espera = 4000, _tn; const mem = new Map(), arqs = new Map(), fila = new Set();
+  let idb = null, nuvem = null, indo = null, espera = 4000, _tn, aoSomar = null; const mem = new Map(), arqs = new Map(), fila = new Set();
   const abre = new Promise(ok => { try { const r = indexedDB.open('as-pdf', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('arq'); };
     r.onsuccess = () => { idb = r.result; ok(); }; r.onerror = () => ok(); r.onblocked = () => ok(); } catch (e) { ok(); } });
   const tx = (loja, modo, f) => new Promise((ok, no) => { const t = idb.transaction(loja, modo), q = f(t.objectStore(loja)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); });
@@ -919,11 +919,15 @@ const Guarda = (() => {
     await abre;
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     try { nuvem = window.claude && claude.use ? await claude.use('db') : null; } catch (e) { nuvem = null; }
+    /* no site: gravar por cima do que outro aparelho mudou é recusado. Chegam os dois lados; soma e manda de novo */
+    if (nuvem && nuvem.somar) nuvem.somar(caminho(''), async (c, meu, atual) => { const k = c.slice(caminho('').length); await local(k, meu); if (atual) await local(k, atual); fila.add(k); anota(); envia(); if (aoSomar) aoSomar(); });
     if (nuvem) { try { if (idb) (await tx('kv', 'readonly', s => s.get('fila')) || []).forEach(k => fila.add(k)); } catch (e) {} addEventListener('online', () => envia()); envia(); }
     return !!nuvem;
   }
   async function le(k) { await abre; if (idb) try { const v = await tx('kv', 'readonly', s => s.get(k)); if (v !== undefined) return v; } catch (e) {} return copia(mem.get(k)); }
   async function leNuvem(k, certa) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); if (certa && s.metadata && s.metadata.fromCache) throw new Error('sem resposta do banco'); return s.exists ? copia(s.data()) : undefined; }
+  /* no site a página trabalha sobre uma cópia: busca o que mudou nos outros aparelhos. Sem internet, segue com a que tem */
+  async function renova() { if (nuvem && nuvem.renovar) try { await nuvem.renovar(caminho('')); } catch (e) {} }
   async function leMelhor(k) { const a = await le(k); let b, leu = false; try { b = await leNuvem(k, true); leu = !!nuvem; } catch (e) { try { b = await leNuvem(k); } catch (e) {} }
     const t = soma(k, a, b); if (leu && a && emLista(k) && resumo(k, t) !== resumo(k, b)) { fila.add(k); anota(); envia(); } return t; }
   /* o banco não tem transação: se dois aparelhos gravarem no mesmo instante, um passa por cima do outro. Pouco depois confere e manda o que faltou */
@@ -953,12 +957,12 @@ const Guarda = (() => {
   async function leUm(c, id) { if (c && c.read) { const r = await c.read(id); return r instanceof Blob ? r : r && new Blob([r.data || r.bytes || r]); } const r = await fetch('/_blob/' + id); return r.ok ? r.blob() : null; }
   async function sobeArq(tipo, f) { const c = await caixaArq(); if (!c || !c.upload) return null; const P = c.maxBytes || 0; let b = f, t = f.type; if (tipo === 'pdf') t = 'application/pdf'; else if (tipo !== 'img') { if (f.size > (P ? TOTAL : TETO) * .74) return null; b = new Blob([JSON.stringify({ aspdf: 1, tipo, dados: await b64(f) })], { type: t = 'application/json' }); }
     if (b.size > (P ? TOTAL : TETO)) return null; if (!P || b.size <= P) return sobeUm(c, b, t);
-    const l = []; for (let i = 0; i < b.size; i += P) { const id = await sobeUm(c, b.slice(i, i + P), 'application/octet-stream'); if (!id) return null; l.push(id); } return l.join('.'); }
+    const l = []; for (let i = 0; i < b.size; i += P) { const id = await sobeUm(c, b.slice(i, i + P), 'application/octet-stream').catch(e => { tiraNuv(l.join('.')); throw e; }); if (!id) { tiraNuv(l.join('.')); return null; } l.push(id); } return l.join('.'); }
   async function desceArq(id, tipo, nuv) { if (!NUV.test(nuv || '')) return; const c = await caixaArq(), l = []; for (const n of nuv.split('.')) { const x = await leUm(c, n); if (!x) return; l.push(x); } let b = l.length > 1 || tipo === 'pdf' ? new Blob(l, { type: tipo === 'pdf' ? 'application/pdf' : '' }) : l[0];
     if (tipo !== 'pdf' && tipo !== 'img') { const j = JSON.parse(await b.text()), s = atob(j.dados), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); b = new Blob([u]); } await poeArq(id, b); return b; }
   async function tiraNuv(nuv) { try { const c = await caixaArq(); if (c && c.delete && nuv) for (const n of nuv.split('.')) await c.delete(n); } catch (e) {} }
   async function tiraArq(id) { arqs.delete(id); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.delete(id)); } catch (e) {} }
-  return { liga, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, desceArq, tiraNuv };
+  return { liga, renova, somou: f => { aoSomar = f; }, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, desceArq, tiraNuv };
 })();
 
 /* identidade do arquivo: tamanho + começo, meio e fim. Reabrir o mesmo arquivo devolve as marcações. */
@@ -1919,7 +1923,7 @@ function desfazer(t, f) { aviso(t); const e = $('#aviso'), b = document.createEl
 /* ---------- lixo ---------- */
 function praLixo(l) { const h = Date.now(); l.forEach(i => mexe(i, { lixo: h })); A.abas = A.abas.filter(x => !l.some(i => i.id === x)); A.marc = null; sala(); desfazer(l.length === 1 ? 'Foi para o lixo' : 'Foram para o lixo', () => l.forEach(i => mexe(i, { lixo: '' }))); }
 function volta(id) { const i = item(id); mexe(i, { lixo: '' }); sala(); aviso(`Voltou para ${naPasta(i) ? pasta(i.pasta).nome : 'Arquivos'}`); }
-async function apaga(l) { const fts = new Map(); for (const i of l) for (const k of i.blocos || []) for (const a of (await Guarda.le(`m-${i.id}-${k}`))?.a || []) if (a.t === 'foto') fts.set(a.k, a.nuv || fts.get(a.k)); for (const i of l) { A.xi[i.id] = agora(); A.itens = A.itens.filter(x => x.id !== i.id); A.abas = A.abas.filter(x => x !== i.id); _capa.delete(i.id); _prop.delete(i.id); _quad.delete(i.id); for (const k of i.blocos || []) await Guarda.tira(`m-${i.id}-${k}`); await Guarda.tira('capa-' + i.id); await Guarda.tiraArq(i.id); if (i.nuv) Guarda.tiraNuv(i.nuv); } agenda('estante'); varreFt(fts).catch(() => {}); }
+async function apaga(l) { const fts = new Map(); for (const i of l) for (const k of i.blocos || []) for (const a of (await Guarda.leMelhor(`m-${i.id}-${k}`))?.a || []) if (a.t === 'foto') fts.set(a.k, a.nuv || fts.get(a.k)); for (const i of l) { A.xi[i.id] = agora(); A.itens = A.itens.filter(x => x.id !== i.id); A.abas = A.abas.filter(x => x !== i.id); _capa.delete(i.id); _prop.delete(i.id); _quad.delete(i.id); for (const k of i.blocos || []) await Guarda.tira(`m-${i.id}-${k}`); await Guarda.tira('capa-' + i.id); await Guarda.tiraArq(i.id); if (i.nuv) Guarda.tiraNuv(i.nuv); } agenda('estante'); varreFt(fts).catch(() => {}); }
 async function some1(id) { const i = item(id); if (await pergunta({ titulo: 'Excluir de vez?', texto: `“${i.nome}” e as marcações dele não poderão ser recuperados.`, sim: 'Excluir', perigo: 1 })) { await apaga([i]); sala(); } }
 async function esvazia() { if (await pergunta({ titulo: 'Esvaziar o lixo?', texto: 'Os arquivos e as marcações não poderão ser recuperados.', sim: 'Esvaziar', perigo: 1 })) { await apaga(A.itens.filter(i => i.lixo)); sala(); } }
 async function varre() { const l = A.itens.filter(i => i.lixo && diasLixo(i.lixo) <= 0); if (!l.length) return; await apaga(l); if (document.body.dataset.tela === 'casa') sala(); }
@@ -1959,7 +1963,7 @@ async function fazCapa(tipo, f) { const d = await motorDe(tipo, f, () => Promise
 async function capaDe(i, f) { if (i.capa) return; try { const v = await fazCapa(i.tipo, f); await Guarda.poe('capa-' + i.id, { v, em: Date.now() }); _capa.set(i.id, v); _quad.delete(i.id); i.capa = 1; agenda('estante'); } catch (e) {} }
 /* cópia do arquivo na nuvem da página: em segundo plano, sem atrapalhar */
 let _fn = Promise.resolve(); const _indo = new Map(); function mandaNuvem(i, f) { if (i.nuv) return Promise.resolve(true); if (_indo.has(i.id)) return _indo.get(i.id);
-  const p = _fn.then(async () => { try { const n = await Guarda.sobeArq(i.tipo, f); if (n && item(i.id)) mexe(i, { nuv: n }); return !!n; } catch (e) { console.warn('cópia na nuvem', e); return false; } finally { _indo.delete(i.id); } }); _indo.set(i.id, p); _fn = p; return p; }
+  const p = _fn.then(async () => { try { const n = await Guarda.sobeArq(i.tipo, f); if (n && item(i.id)) mexe(i, { nuv: n }); else if (n) Guarda.tiraNuv(n); return !!n; } catch (e) { console.warn('cópia na nuvem', e); return false; } finally { _indo.delete(i.id); } }); _indo.set(i.id, p); _fn = p; return p; }
 /* dentro do site o navegador não guarda nada no aparelho: a cópia que vale é a da nuvem, e só há o que avisar se ela falhar */
 const _soAqui = new Set(), naoSubiu = i => `"${i.nome}" não subiu. O arquivo fica só até você fechar a página.`; function semCopia(id, subiu, oque) { _soAqui.add(id); subiu.then(ok => { _soAqui.delete(id); if (!ok) aviso(oque, 1); }); }
 addEventListener('beforeunload', e => { if (_soAqui.size) e.preventDefault(); });
@@ -2459,8 +2463,8 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
     const at = gavetas(), it = [], x = {}; gs.forEach((g, n) => { const t = some('e-' + n, at[n].itens, at[n].x, g || { itens: [], x: {} }, rem); it.push(...t.itens); Object.assign(x, t.x); }); A.itens = velhos(A.itens, it); A.xi = x; gavetas().forEach((g, n) => { if (gs[n] && !A.sujos.has('estante')) _ult.set('e-' + n, JSON.stringify(g)); });
     if (!A.doc && !A.abas.length && ab) A.abas = (ab.v || []).filter(id => item(id) && !item(id).lixo); };
   await junta1(false); papel(); if (innerWidth < 1180 && innerWidth >= 760) A.pref.esq = false; barra(); await casa(); prontoOk();
-  const sinc = async () => { const v = A.vez; await junta1(true); if (!A.doc && v === A.vez && document.body.dataset.tela === 'casa') { barra(); sala(); } else await atualiza(); };
-  let ult = Date.now(); if (await Guarda.liga()) { await sinc(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 45e3 && !$('#janela').open && !$('#menu')) { ult = Date.now(); sinc().catch(() => {}); } }); } await varre(); setInterval(varre, 36e5);
+  const sinc = async () => { const v = A.vez; await Guarda.renova(); await junta1(true); if (!A.doc && v === A.vez && document.body.dataset.tela === 'casa') { barra(); sala(); } else await atualiza(); };
+  let ult = Date.now(), _ts; Guarda.somou(() => { clearTimeout(_ts); _ts = setTimeout(() => { if (!$('#janela').open && !$('#menu')) sinc().catch(() => {}); }, 900); }); if (await Guarda.liga()) { await sinc(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 45e3 && !$('#janela').open && !$('#menu')) { ult = Date.now(); sinc().catch(() => {}); } }); } await varre(); setInterval(varre, 36e5);
 })();
 
 /* AS PDF · imagens na folha: do computador, coladas (Fotos, Google, Pinterest) e da Fototeca do site.

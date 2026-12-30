@@ -8,7 +8,7 @@ import type {
   Version,
   VersionWithCode,
 } from "../types";
-import { conferirBase } from "./conflito";
+import { conferirBase, versaoDe } from "./conflito";
 import { countTags, matches } from "./filter";
 import type { ListQuery, Store } from "./types";
 
@@ -184,6 +184,22 @@ export class SupabaseStore implements Store {
     return { keys: keys.map((r) => r.key as string), changed };
   }
 
+  async setKvSe(artifactId: string, key: string, value: { _v: string }, se: string[]) {
+    if (!UUID_RE.test(artifactId)) return false;
+    const linha = { value, updated_at: new Date().toISOString() };
+    const nova = await this.db.from("artifact_kv").upsert({ artifact_id: artifactId, key, ...linha }, { onConflict: "artifact_id,key", ignoreDuplicates: true }).select("key");
+    check(nova);
+    if (nova.data?.length) return true;
+    // Uma alteração por versão aceita: a conferência e a gravação ficam no mesmo comando do banco.
+    for (const v of new Set([...se, versaoDe(value)])) {
+      const q = this.db.from("artifact_kv").update(linha).eq("artifact_id", artifactId).eq("key", key);
+      const r = await (v ? q.eq("value->>_v", v) : q.is("value->>_v", null)).select("key");
+      check(r);
+      if (r.data?.length) return true;
+    }
+    return false;
+  }
+
   async setKv(artifactId: string, key: string, value: unknown) {
     if (!UUID_RE.test(artifactId)) return;
     if (value === null || value === undefined) {
@@ -241,6 +257,11 @@ export class SupabaseStore implements Store {
   async putAsset(id: string, data: Uint8Array, contentType: string) {
     await this.ensureBucket();
     const r = await this.db.storage.from(ASSET_BUCKET).upload(id, data, { contentType, upsert: false });
+    if (r.error) throw new Error(`Supabase: ${r.error.message}`);
+  }
+
+  async deleteAsset(id: string) {
+    const r = await this.db.storage.from(ASSET_BUCKET).remove([id]);
     if (r.error) throw new Error(`Supabase: ${r.error.message}`);
   }
 

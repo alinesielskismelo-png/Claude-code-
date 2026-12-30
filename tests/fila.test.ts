@@ -130,3 +130,72 @@ test("navegador que não deixa guardar: avisa que há risco e ainda envia", asyn
   assert.deepEqual(s.kv, { nota: "x" });
   assert.equal(f.emRisco, false);
 });
+
+/** Servidor que confere a versão, como a rota /kv. */
+function comVersao() {
+  const s = { kv: {} as Record<string, any>, semResposta: false, fora: false };
+  const pedir = async (_u: string, init: RequestInit) => {
+    if (s.fora) throw new TypeError("sem rede");
+    const conflitos: unknown[] = [];
+    for (const e of JSON.parse(String(init.body)).entries) {
+      const v = s.kv[e.key]?._v ?? "";
+      if (e.value === null) delete s.kv[e.key];
+      else if (!e.se || !(e.key in s.kv) || [...e.se, e.value._v].includes(v)) s.kv[e.key] = e.value;
+      else conflitos.push({ key: e.key, value: s.kv[e.key] });
+    }
+    if (s.semResposta) throw new TypeError("caiu depois de gravar");
+    return Response.json({ ok: true, at: new Date().toISOString(), conflitos });
+  };
+  return { s, pedir };
+}
+
+test("dois aparelhos: o segundo recebe os dois lados e nada se perde", async () => {
+  const { s, pedir } = comVersao();
+  const mac = new Fila("a", aparelho().d, pedir), ap = aparelho(), fone = new Fila("a", ap.d, pedir);
+  const vistos: any[] = [];
+  fone.aoConflitar = (c) => vistos.push(c);
+  s.fora = true;
+  fone.mudar("e", { _v: "f1", l: ["fone"] }, "");
+  fone.mudar("e", { _v: "f2", l: ["fone", "fone2"] }, "f1");
+  await fone.tentarAgora();
+  s.fora = false;
+  mac.mudar("e", { _v: "m1", l: ["mac"] }, "");
+  await mac.tentarAgora();
+  await fone.tentarAgora();
+  assert.deepEqual(s.kv.e.l, ["mac"], "a volta da internet não passa por cima");
+  assert.deepEqual(vistos.map((c) => [c.meu.l, c.atual.l]), [[["fone", "fone2"], ["mac"]]]);
+  assert.equal(ap.m.size, 1, "continua guardado até somar");
+  assert.equal(fone.estado, "salvando");
+  fone.mudar("e", { _v: "f3", l: ["mac", "fone", "fone2"] }, "m1");
+  await fone.tentarAgora();
+  assert.deepEqual(s.kv.e.l, ["mac", "fone", "fone2"]);
+  assert.equal(fone.estado, "salvo");
+});
+
+test("a resposta se perdeu depois de gravar: não vira conflito consigo mesmo", async () => {
+  const { s, pedir } = comVersao();
+  const f = new Fila("a", aparelho().d, pedir);
+  f.aoConflitar = () => assert.fail("conflito falso");
+  s.semResposta = true;
+  f.mudar("e", { _v: "1" }, "");
+  await f.tentarAgora();
+  f.mudar("e", { _v: "2" }, "1");
+  s.semResposta = false;
+  await f.tentarAgora();
+  assert.equal(s.kv.e._v, "2");
+});
+
+test("página fechada em conflito: ao reabrir, os dois lados chegam de novo", async () => {
+  const { s, pedir } = comVersao();
+  const ap = aparelho(), f = new Fila("a", ap.d, pedir);
+  s.kv.e = { _v: "m1" };
+  f.mudar("e", { _v: "f1" }, "");
+  await f.tentarAgora();
+  const g = new Fila("a", ap.d, pedir), vistos: unknown[] = [];
+  g.retomarGuardados(await g.guardados());
+  await g.tentarAgora();
+  g.aoConflitar = (c) => vistos.push(c);
+  g.retomarConflitos();
+  await g.tentarAgora();
+  assert.equal(vistos.length, 1);
+});

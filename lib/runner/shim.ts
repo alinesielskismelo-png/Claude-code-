@@ -22,6 +22,7 @@ function err(code, message){ var e = new Error(message || code); e.code = code; 
 if (port) {
   port.onmessage = function(ev){
     var m = ev.data || {};
+    if (m.type === "kv:conflito") { conflitos.push(m); entregaConflitos(); return; }
     if (m.type === "rpc:result" && pending[m.id]) {
       var p = pending[m.id]; delete pending[m.id];
       if (m.error) { var e = err(m.error.code || "error", m.error.message); p.reject(e); }
@@ -77,10 +78,32 @@ window.storage = {
 };
 
 /* ---------- db (documentos no estilo Firestore) ---------- */
+/*
+ * Dois aparelhos no mesmo documento: quem chama db.somar(prefixo, aoConflitar) passa a gravar com versão.
+ * Cada gravação diz sobre qual versão foi feita ("_v" dentro do valor, que o artefato não vê); se outro
+ * aparelho gravou antes, o servidor recusa e aoConflitar(caminho, meu, atual) recebe os dois lados para somar.
+ */
+var soma = null, conflitos = [];
+function semVersao(v){ v = clone(v); if (v && typeof v === "object") delete v._v; return v; }
+function grava(k, v){
+  if (!soma || v === null || k.indexOf(soma.pre) !== 0) { persist(k, v); return; }
+  var se = kv[k] && kv[k]._v || "";
+  v = Object.assign({}, v, { _v: Date.now().toString(36) + Math.random().toString(36).slice(2, 12) });
+  kv[k] = v;
+  send({ type: "kv:set", key: k, value: v, se: se });
+}
+function entregaConflitos(){
+  if (!soma) return;
+  conflitos.splice(0).forEach(function(c){
+    if (c.key.indexOf(soma.pre) !== 0) return;
+    kv[c.key] = c.atual;
+    try { soma.cb(c.key.slice(3), semVersao(c.meu), semVersao(c.atual)); } catch (e) { console.error(e); }
+  });
+}
 var listeners = Object.create(null), colListeners = Object.create(null);
 function snap(path){
   var k = "db:" + path;
-  return { id: path.split("/").pop(), ref: docRef(path), exists: k in kv, data: function(){ return clone(kv[k]); },
+  return { id: path.split("/").pop(), ref: docRef(path), exists: k in kv, data: function(){ return semVersao(kv[k]); },
            metadata: { fromCache: false, hasPendingWrites: false } };
 }
 function parentOf(path){ var i = path.lastIndexOf("/"); return i > 0 ? path.slice(0, i) : ""; }
@@ -104,9 +127,9 @@ function docRef(path){
     get: function(){ return Promise.resolve(snap(path)); },
     set: function(data, opts){
       var v = opts && opts.merge ? Object.assign({}, kv[k] || {}, clone(data)) : clone(data);
-      persist(k, v); emit(path); return Promise.resolve();
+      grava(k, v); emit(path); return Promise.resolve();
     },
-    update: function(data){ persist(k, Object.assign({}, kv[k] || {}, clone(data))); emit(path); return Promise.resolve(); },
+    update: function(data){ grava(k, Object.assign({}, kv[k] || {}, clone(data))); emit(path); return Promise.resolve(); },
     delete: function(){ persist(k, null); emit(path); return Promise.resolve(); },
     onSnapshot: function(cb){
       (listeners[path] = listeners[path] || []).push(cb);
@@ -129,7 +152,22 @@ function collectionRef(path){
     }
   };
 }
-var dbApi = { doc: docRef, collection: collectionRef };
+var dbApi = {
+  doc: docRef, collection: collectionRef,
+  somar: function(prefixo, aoConflitar){ soma = { pre: "db:" + prefixo, cb: aoConflitar }; entregaConflitos(); },
+  /* Traz do servidor o que outros aparelhos mudaram desde a última leitura. Rejeita se não houver resposta. */
+  renovar: function(prefixo){
+    var pre = "db:" + prefixo;
+    return rpc("db:renovar", [pre]).then(function(r){
+      var tem = Object.create(null), mudaram = [];
+      r.chaves.forEach(function(k){ tem[k] = true; });
+      Object.keys(r.kv).forEach(function(k){ if (JSON.stringify(kv[k]) !== JSON.stringify(r.kv[k])) { kv[k] = r.kv[k]; mudaram.push(k); } });
+      Object.keys(kv).forEach(function(k){ if (k.indexOf(pre) === 0 && !tem[k]) { delete kv[k]; mudaram.push(k); } });
+      mudaram.forEach(function(k){ emit(k.slice(3)); });
+      return mudaram.length;
+    });
+  }
+};
 
 /* ---------- IA ---------- */
 function complete(prompt){
@@ -246,6 +284,8 @@ var assetsApi = {
   read: function(id){
     return rpc("asset:read", [String(id)]).then(function(r){ return new Blob([r.dados], { type: r.tipo || "application/octet-stream" }); });
   },
+  /* Apaga de vez um arquivo que este artefato enviou. O pedido entra na fila de salvar: sem internet, vai depois. */
+  delete: function(id){ persist("arq:" + id, null); return Promise.resolve(); },
   url: function(id){ return "/_blob/" + id; },
   /* Maior envio aceito de uma vez; arquivo maior vai em partes. */
   maxBytes: 4 * 1024 * 1024

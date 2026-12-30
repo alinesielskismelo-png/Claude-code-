@@ -131,3 +131,16 @@ test("dados: só um pedaço, pelo começo da chave", async () => {
   assert.equal(Object.keys(kv).length, 250);
   assert.ok(Object.keys(kv).every((k) => k.startsWith("db:fotos/")));
 });
+
+test("gravação com versão: só passa por cima da versão que o aparelho conhecia", async () => {
+  const s = new D1Store(banco());
+  const id = crypto.randomUUID();
+  assert.ok(await s.setKvSe(id, "k", { _v: "a1" }, [""]));
+  const [mac, fone] = await Promise.all([s.setKvSe(id, "k", { _v: "m1" }, ["a1"]), s.setKvSe(id, "k", { _v: "f1" }, ["a1"])]);
+  assert.deepEqual([mac, fone], [true, false], "dois aparelhos sobre a mesma versão: um só entra");
+  assert.ok(await s.setKvSe(id, "k", { _v: "m1" }, ["a1"]), "a mesma gravação repetida não vira conflito");
+  assert.deepEqual((await s.getKv(id)).k, { _v: "m1" });
+  await s.setKv(id, "velho", { x: 1 });
+  assert.ok(!(await s.setKvSe(id, "velho", { _v: "z" }, ["a1"])));
+  assert.ok(await s.setKvSe(id, "velho", { _v: "z" }, [""]), "dado sem versão conta como vazio");
+});

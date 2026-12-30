@@ -33,7 +33,7 @@ function soma(k, a, b) {
 /* resumo de uma lista: se o do banco for diferente do somado, falta mandar alguma coisa */
 const resumo = (k, v) => !v ? '' : JSON.stringify([(v[campo(k)] || []).map(i => [i.id, i.em || 0, i.aberto || 0, i.mod || 0, (i.blocos || []).length].join(':')).sort(), Object.keys(v.x || {}).sort()]);
 const Guarda = (() => {
-  let idb = null, nuvem = null, indo = null, espera = 4000, _tn; const mem = new Map(), arqs = new Map(), fila = new Set();
+  let idb = null, nuvem = null, indo = null, espera = 4000, _tn, aoSomar = null; const mem = new Map(), arqs = new Map(), fila = new Set();
   const abre = new Promise(ok => { try { const r = indexedDB.open('as-pdf', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('arq'); };
     r.onsuccess = () => { idb = r.result; ok(); }; r.onerror = () => ok(); r.onblocked = () => ok(); } catch (e) { ok(); } });
   const tx = (loja, modo, f) => new Promise((ok, no) => { const t = idb.transaction(loja, modo), q = f(t.objectStore(loja)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); });
@@ -42,11 +42,15 @@ const Guarda = (() => {
     await abre;
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
     try { nuvem = window.claude && claude.use ? await claude.use('db') : null; } catch (e) { nuvem = null; }
+    /* no site: gravar por cima do que outro aparelho mudou é recusado. Chegam os dois lados; soma e manda de novo */
+    if (nuvem && nuvem.somar) nuvem.somar(caminho(''), async (c, meu, atual) => { const k = c.slice(caminho('').length); await local(k, meu); if (atual) await local(k, atual); fila.add(k); anota(); envia(); if (aoSomar) aoSomar(); });
     if (nuvem) { try { if (idb) (await tx('kv', 'readonly', s => s.get('fila')) || []).forEach(k => fila.add(k)); } catch (e) {} addEventListener('online', () => envia()); envia(); }
     return !!nuvem;
   }
   async function le(k) { await abre; if (idb) try { const v = await tx('kv', 'readonly', s => s.get(k)); if (v !== undefined) return v; } catch (e) {} return copia(mem.get(k)); }
   async function leNuvem(k, certa) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); if (certa && s.metadata && s.metadata.fromCache) throw new Error('sem resposta do banco'); return s.exists ? copia(s.data()) : undefined; }
+  /* no site a página trabalha sobre uma cópia: busca o que mudou nos outros aparelhos. Sem internet, segue com a que tem */
+  async function renova() { if (nuvem && nuvem.renovar) try { await nuvem.renovar(caminho('')); } catch (e) {} }
   async function leMelhor(k) { const a = await le(k); let b, leu = false; try { b = await leNuvem(k, true); leu = !!nuvem; } catch (e) { try { b = await leNuvem(k); } catch (e) {} }
     const t = soma(k, a, b); if (leu && a && emLista(k) && resumo(k, t) !== resumo(k, b)) { fila.add(k); anota(); envia(); } return t; }
   /* o banco não tem transação: se dois aparelhos gravarem no mesmo instante, um passa por cima do outro. Pouco depois confere e manda o que faltou */
@@ -76,12 +80,12 @@ const Guarda = (() => {
   async function leUm(c, id) { if (c && c.read) { const r = await c.read(id); return r instanceof Blob ? r : r && new Blob([r.data || r.bytes || r]); } const r = await fetch('/_blob/' + id); return r.ok ? r.blob() : null; }
   async function sobeArq(tipo, f) { const c = await caixaArq(); if (!c || !c.upload) return null; const P = c.maxBytes || 0; let b = f, t = f.type; if (tipo === 'pdf') t = 'application/pdf'; else if (tipo !== 'img') { if (f.size > (P ? TOTAL : TETO) * .74) return null; b = new Blob([JSON.stringify({ aspdf: 1, tipo, dados: await b64(f) })], { type: t = 'application/json' }); }
     if (b.size > (P ? TOTAL : TETO)) return null; if (!P || b.size <= P) return sobeUm(c, b, t);
-    const l = []; for (let i = 0; i < b.size; i += P) { const id = await sobeUm(c, b.slice(i, i + P), 'application/octet-stream'); if (!id) return null; l.push(id); } return l.join('.'); }
+    const l = []; for (let i = 0; i < b.size; i += P) { const id = await sobeUm(c, b.slice(i, i + P), 'application/octet-stream').catch(e => { tiraNuv(l.join('.')); throw e; }); if (!id) { tiraNuv(l.join('.')); return null; } l.push(id); } return l.join('.'); }
   async function desceArq(id, tipo, nuv) { if (!NUV.test(nuv || '')) return; const c = await caixaArq(), l = []; for (const n of nuv.split('.')) { const x = await leUm(c, n); if (!x) return; l.push(x); } let b = l.length > 1 || tipo === 'pdf' ? new Blob(l, { type: tipo === 'pdf' ? 'application/pdf' : '' }) : l[0];
     if (tipo !== 'pdf' && tipo !== 'img') { const j = JSON.parse(await b.text()), s = atob(j.dados), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); b = new Blob([u]); } await poeArq(id, b); return b; }
   async function tiraNuv(nuv) { try { const c = await caixaArq(); if (c && c.delete && nuv) for (const n of nuv.split('.')) await c.delete(n); } catch (e) {} }
   async function tiraArq(id) { arqs.delete(id); await abre; if (idb) try { await tx('arq', 'readwrite', s => s.delete(id)); } catch (e) {} }
-  return { liga, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, desceArq, tiraNuv };
+  return { liga, renova, somou: f => { aoSomar = f; }, le, leMelhor, poe, tira, poeArq, leArq, tiraArq, sobeArq, desceArq, tiraNuv };
 })();
 
 /* identidade do arquivo: tamanho + começo, meio e fim. Reabrir o mesmo arquivo devolve as marcações. */

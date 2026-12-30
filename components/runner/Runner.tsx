@@ -7,8 +7,8 @@ import type { FotoDaFototeca } from "@/lib/fototeca";
 import type { ArtifactKind, KvMap } from "@/lib/types";
 import { SESSAO_ABERTA, SESSAO_VENCIDA } from "@/components/Guarda";
 import { getRunnerOrigin } from "./runnerOrigin";
-import { ErroDeLeitura, loadKv, mudouDesde } from "@/lib/client/kvCache";
-import { filaDe, type Estado, type Item } from "@/lib/client/fila";
+import { ErroDeLeitura, loadKv, mudouDesde, novidades } from "@/lib/client/kvCache";
+import { filaDe, type Conflito, type Estado, type Item } from "@/lib/client/fila";
 import Salvamento from "./Salvamento";
 
 /** Mude quando a página do runner (/run/shell) mudar, para o navegador não usar a cópia antiga. */
@@ -98,6 +98,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     let disposed = false;
     let port: MessagePort | null = null;
     let iniciando = false;
+    /** Hora do servidor na última leitura entregue ao artefato. */
+    let lidoEm: string | undefined;
     setStatus("loading");
 
     /** Espera a pessoa clicar em "Tentar de novo" ou, com a sessão vencida, entrar outra vez. */
@@ -116,8 +118,11 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
     /** Dados do servidor, com o que ficou guardado neste aparelho sem enviar por cima. */
     const lerDados = async (): Promise<KvMap> => {
       const { kv, at } = await loadKv(artifactId);
-      const guardados = await fila.guardados();
-      const meus: Item[] = [];
+      lidoEm = at;
+      const todos = await fila.guardados();
+      // Gravação com versão não precisa de pergunta: se outro aparelho mudou, o próprio artefato soma os dois lados.
+      const meus: Item[] = todos.filter((i) => i.se);
+      const guardados = todos.filter((i) => !i.se);
       const choques: Item[] = [];
       for (const base of new Set(guardados.map((i) => i.base))) {
         const mudou = await mudouDesde(artifactId, base);
@@ -138,6 +143,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       fila.retomarGuardados(meus);
       return fila.aplicar(kv) as KvMap;
     };
+
+    const entregarConflito = (c: Conflito) => port?.postMessage({ type: "kv:conflito", ...c });
 
     const answer = (id: number, result?: unknown, error?: { code: string; message: string }) =>
       port?.postMessage({ type: "rpc:result", id, result, error });
@@ -226,7 +233,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
         try {
           const r = await fetch("/api/assets", {
             method: "POST",
-            headers: { "content-type": blob.type || "application/octet-stream" },
+            headers: { "content-type": blob.type || "application/octet-stream", "x-artefato": artifactId },
             body: blob,
           });
           const j = await r.json().catch(() => ({}));
@@ -235,6 +242,16 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
           return answer(id, j);
         } catch {
           return answer(id, undefined, { code: "upload_failed", message: "Sem conexão com o site." });
+        }
+      }
+      if (method === "db:renovar" && Array.isArray(args)) {
+        try {
+          const r = await novidades(artifactId, lidoEm, String(args[0]));
+          lidoEm = r.at;
+          // O que mudou aqui e ainda não foi confirmado fica como está: a gravação com versão resolve.
+          return answer(id, { kv: Object.fromEntries(Object.entries(r.kv).filter(([k]) => !fila.pendente(k))), chaves: [...r.chaves, ...fila.chavesPendentes()] });
+        } catch {
+          return answer(id, undefined, { code: "server_unavailable", message: "Sem conexão com o site." });
         }
       }
       if (method === "asset:read" && Array.isArray(args)) {
@@ -315,7 +332,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       port.onmessage = (ev) => {
         const m = ev.data || {};
         if (m.type === "kv:set" && typeof m.key === "string") {
-          fila.mudar(m.key, m.value ?? null);
+          fila.mudar(m.key, m.value ?? null, typeof m.se === "string" ? m.se : undefined);
         } else if (m.type === "rpc") {
           handleRpc(m.id, String(m.method), m.args);
         } else if (m.type === "open" && typeof m.ref === "string" && /^[A-Za-z0-9-]{1,64}$/.test(m.ref)) {
@@ -328,6 +345,8 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       };
       // O iframe tem origem opaca ("null"), então o alvo precisa ser "*"; a checagem é pela fonte acima.
       frame.current.contentWindow.postMessage({ type: "load", html: doc, kv }, "*", [channel.port2]);
+      fila.aoConflitar = entregarConflito;
+      fila.retomarConflitos();
       setStatus("running");
     };
 
@@ -361,6 +380,7 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
       window.removeEventListener("online", voltou);
       window.removeEventListener(SESSAO_ABERTA, entrou);
       largar();
+      if (fila.aoConflitar === entregarConflito) fila.aoConflitar = null;
       setSemDados(null);
       setEscolha(null);
       port?.close();

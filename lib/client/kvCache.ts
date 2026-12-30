@@ -70,3 +70,10 @@ export async function loadKv(id: string): Promise<{ kv: KvMap; at?: string }> {
 export async function mudouDesde(id: string, base: string | null): Promise<KvMap> {
   return (await fetchKv(id, base ?? undefined)).kv || {};
 }
+
+/** O que outros aparelhos mudaram em `prefixo` depois de `at`, com todas as chaves que existem agora nele. */
+export async function novidades(id: string, at: string | undefined, prefixo: string): Promise<{ kv: KvMap; chaves: string[]; at?: string }> {
+  const r = await fetchKv(id, nextSince(at) ?? undefined);
+  const kv = Object.fromEntries(Object.entries(r.kv || {}).filter(([k]) => k.startsWith(prefixo)));
+  return { kv, chaves: (r.keys ?? Object.keys(r.kv || {})).filter((k) => k.startsWith(prefixo)), at: r.at };
+}

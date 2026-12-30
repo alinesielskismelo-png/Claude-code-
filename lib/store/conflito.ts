@@ -11,3 +11,6 @@ export class VersaoMudou extends Error {
 export function conferirBase(base: number | undefined, atual: number) {
   if (base !== undefined && base !== atual) throw new VersaoMudou(atual);
 }
+
+/** Versão gravada dentro de um dado (`_v`); "" para os que não têm. */
+export const versaoDe = (v: unknown) => String((v as { _v?: unknown } | null)?._v ?? "");

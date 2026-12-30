@@ -42,6 +42,11 @@ export interface Store {
   getKvPrefix?(artifactId: string, prefix: string): Promise<KvMap>;
   /** value === null apaga a chave. */
   setKv(artifactId: string, key: string, value: unknown): Promise<void>;
+  /**
+   * Grava só se a chave não existir ou se a versão atual (`_v` dentro do valor) for uma de `se` ou a do próprio valor.
+   * A conferência e a gravação são um passo só. false: outro aparelho gravou antes, nada mudou.
+   */
+  setKvSe(artifactId: string, key: string, value: { _v: string }, se: string[]): Promise<boolean>;
   /** Configurações do site (ex.: conexão com o Google). value === null apaga. */
   getSetting(key: string): Promise<string | null>;
   setSetting(key: string, value: string | null): Promise<void>;
@@ -51,6 +56,8 @@ export interface Store {
   /** Arquivos enviados pelos artefatos (fotos, PDFs). id é aleatório e longo. */
   putAsset(id: string, data: Uint8Array, contentType: string): Promise<void>;
   getAsset(id: string): Promise<{ data: Uint8Array; contentType: string } | null>;
+  /** Apaga o arquivo de vez. Não dá erro se ele já não existir. */
+  deleteAsset(id: string): Promise<void>;
   /** Quais arquivos existem, sem o conteúdo (cópia de segurança). */
   listAssets?(): Promise<AssetInfo[]>;
 }

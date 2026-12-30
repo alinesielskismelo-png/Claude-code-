@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStore } from "@/lib/store";
+import { ARQUIVO, excluirArquivo, umKv } from "@/lib/arquivos";
 import { HttpError, assertSameOrigin, fail, readJson } from "@/lib/api";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -35,7 +36,17 @@ function validSince(s: string): boolean {
   return /^\d{4}-\d\d-\d\dT/.test(s) && !Number.isNaN(t) && t <= Date.now() + 60_000;
 }
 
-/** {key, value}; value null apaga. Aceita também {entries: [{key, value}, ...]}. */
+type Entrada = { key: string; value: unknown; se?: string[] };
+const texto = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9]{0,64}$/.test(v);
+/** Versões aceitas: até 40 textos curtos, e o valor traz a própria versão em `_v`. */
+const seValido = (e: { value: unknown; se?: unknown }) =>
+  Array.isArray(e.se) && e.se.length <= 40 && e.se.every(texto) && !!e.value && texto((e.value as { _v?: unknown })._v);
+
+/**
+ * {key, value}; value null apaga. Aceita também {entries: [{key, value, se?}, ...]}.
+ * Com `se`, só grava se a versão atual for uma da lista; senão volta em `conflitos` com o valor que está aqui.
+ * Chaves "arq:<id>" são escritas pelo site quando o leitor de PDF envia um arquivo; apagar a chave apaga o arquivo.
+ */
 export async function PUT(req: Request, { params }: Ctx) {
   try {
     assertSameOrigin(req);
@@ -46,13 +57,20 @@ export async function PUT(req: Request, { params }: Ctx) {
     const entries = Array.isArray(body.entries) ? body.entries : [{ key: body.key, value: body.value }];
     for (const e of entries as { key: unknown; value: unknown }[]) {
       if (typeof e.key !== "string" || !e.key || e.key.length > 500) throw new HttpError(400, "Chave inválida.");
+      if (e.key.startsWith(ARQUIVO) && e.value !== null) throw new HttpError(400, "Chave reservada.");
+      if ((e as Entrada).se !== undefined && !seValido(e as Entrada)) throw new HttpError(400, "Versão inválida.");
       if (e.value !== null && JSON.stringify(e.value ?? null).length > MAX_VALUE_BYTES) {
         throw new HttpError(413, "Valor maior que 1 MB.");
       }
     }
-    for (const e of entries as { key: string; value: unknown }[]) await store.setKv(id, e.key, e.value ?? null);
+    const conflitos: { key: string; value: unknown }[] = [];
+    for (const e of entries as Entrada[]) {
+      if (e.key.startsWith(ARQUIVO)) await excluirArquivo(store, id, e.key);
+      else if (!e.se) await store.setKv(id, e.key, e.value ?? null);
+      else if (!(await store.setKvSe(id, e.key, e.value as { _v: string }, e.se))) conflitos.push({ key: e.key, value: (await umKv(store, id, e.key)) ?? null });
+    }
     // Hora do servidor depois da gravação: a fila do navegador usa para saber se outro aparelho mudou o mesmo item.
-    return NextResponse.json({ ok: true, at: new Date().toISOString() });
+    return NextResponse.json({ ok: true, at: new Date().toISOString(), ...(conflitos.length && { conflitos }) });
   } catch (e) {
     return fail(e);
   }

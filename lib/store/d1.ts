@@ -263,6 +263,16 @@ export class D1Store implements Store {
     );
   }
 
+  async setKvSe(artifactId: string, key: string, value: { _v: string }, se: string[]) {
+    const mudou = await this.run(
+      `insert into artifact_kv (artifact_id, key, value, updated_at) values (?, ?, ?, ?)
+       on conflict (artifact_id, key) do update set value = excluded.value, updated_at = excluded.updated_at
+       where coalesce(json_extract(artifact_kv.value, '$._v'), '') in (select value from json_each(?))`,
+      artifactId, key, JSON.stringify(value), new Date().toISOString(), JSON.stringify([...se, value._v]),
+    );
+    return mudou > 0;
+  }
+
   async getSetting(key: string) {
     const r = (await this.q("select value from app_settings where key = ?", key))[0];
     return r ? String(r.value) : null;
@@ -296,6 +306,11 @@ export class D1Store implements Store {
       "insert or replace into assets (id, content_type, size, created_at) values (?, ?, ?, ?)",
       id, contentType, data.length, new Date().toISOString(),
     );
+  }
+
+  async deleteAsset(id: string) {
+    await this.run("delete from pedacos where dono = ?", `a:${id}`);
+    await this.run("delete from assets where id = ?", id);
   }
 
   async listAssets() {
