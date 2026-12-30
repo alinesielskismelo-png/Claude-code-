@@ -410,10 +410,17 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
 
 /* ---------- miolo: um arquivo ou dois ---------- */
 #meio{flex:1 1 0;min-width:0;min-height:0;position:relative;display:flex}
-#par{flex:0 0 calc(var(--parte,.5)*100%);min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--mesa);border-left:6px solid var(--barra)}
-#par header{display:flex;align-items:center;gap:2px;height:46px;padding:0 8px 0 6px;background:var(--barra);border-bottom:1px solid var(--bor);flex:none}
-#par .qual{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:36px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:650;color:var(--tit);text-align:left}#par .qual span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#par .ci:hover,#par .qual:hover{background:var(--hov)}#par .num{gap:6px;margin-right:4px}#par .num input{background:var(--card);box-shadow:inset 0 0 0 1px var(--campo);color:var(--txt)}
+#par{flex:0 0 calc(var(--parte,.5)*100% + 3px);min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--mesa);border-left:6px solid var(--barra)}
+.blado{display:flex;align-items:center;gap:2px;height:46px;padding:0 8px 0 6px;background:var(--barra);border-bottom:1px solid var(--bor);flex:none}
+
+.blado .qual{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:36px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:650;color:var(--tit);text-align:left}
+.blado .qual span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blado .ci:hover,
+.blado .qual:hover{background:var(--hov)}
+.blado .num{gap:6px;margin-right:4px}
+.blado .num input{background:var(--card);box-shadow:inset 0 0 0 1px var(--campo);color:var(--txt)}
+#topoa{position:absolute;left:0;top:0;z-index:5;width:calc(100% - var(--parte,.5)*100% - 3px)}.blado[hidden]{display:none}.dois #mesa{margin-top:46px}
+.dois #cima :is(#pant,#npag,#tpag,#pprox,.zz){display:none}
 #mesab{flex:1;min-height:0;position:relative;overflow:auto;outline:0;overscroll-behavior:contain;scrollbar-color:#6675A8 transparent}#mesab:focus-visible{outline:3px solid #FFC6DC;outline-offset:-3px}#rolob{position:relative;min-width:100%}
 .folhab{position:absolute;left:0;top:0;background:#fff;box-shadow:0 4px 22px rgba(6,11,30,.42);isolation:isolate}.folhab .ob{cursor:default;pointer-events:none}.folhab.escura .marcas rect{opacity:.45}
 #risco{position:absolute;left:-12px;top:0;bottom:0;width:18px;z-index:6;cursor:col-resize;touch-action:none}#risco::after{content:"";position:absolute;left:7px;top:50%;width:4px;height:38px;margin-top:-19px;border-radius:2px;background:var(--campo)}#risco:hover::after,#risco:focus-visible::after{background:var(--sel)}
@@ -444,7 +451,8 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
 
 @media(max-width:759px){
  .lbs{grid-template-columns:1fr 1fr;gap:8px}.lb{padding:0 12px;gap:10px;min-height:50px;line-height:1.2}
- #meio{flex-direction:column}#par{border-left:0;border-top:8px solid var(--barra)}#par .num>span{display:none}#par [data-b=menos],#par [data-b=mais]{display:none}#par header{height:44px}#par .ci{width:40px;height:40px}
+ #meio{flex-direction:column}#topoa{display:none}.dois #mesa{margin-top:0}.dois #cima :is(#npag,#tpag){display:block}#par{border-left:0;border-top:8px solid var(--barra)}
+.blado .num>span{display:none}#par [data-b=menos],#par [data-b=mais]{display:none}#par>header{height:44px}#par .ci{width:40px;height:40px}
  #risco{left:0;right:0;top:-14px;bottom:auto;width:auto;height:22px;cursor:row-resize}#risco::after{left:50%;top:9px;width:44px;height:4px;margin:0 0 0 -22px}
  #voz,.dois #voz{left:50%;bottom:12px}#voz hr{margin:0 2px}.dois #voz{bottom:calc(var(--parte,.5)*100% + 12px)}#sairtela{right:12px;bottom:14px}#voz:not([hidden])~#sairtela{bottom:88px}
  #org>header{padding:10px 14px}#org h2{font-size:17px}#org .b{min-height:42px}.fo .fb{min-width:82px;height:54px;font-size:14px}.go{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px;padding:18px 14px 32px}.ck{right:8px;top:8px}
@@ -473,7 +481,7 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
 </div>
 <main id="ler" class="so-ler">
   <aside id="esq"><div id="esqt" role="tablist"><button role="tab" data-esq="pag" data-ic="paginas"><span>Páginas</span></button><button role="tab" data-esq="sum" data-ic="sumario"><span>Sumário</span></button><button role="tab" data-esq="mar" data-ic="estrela"><span>Salvos</span></button></div><div id="esqc"></div></aside>
-  <div id="meio"><div id="mesa" tabindex="0" aria-label="Páginas do documento" role="region"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div><section id="par" aria-label="Segundo arquivo" hidden></section><div id="voz" role="group" aria-label="Leitura em voz alta" hidden></div><button id="sairtela" data-ic="sai" data-t="20" aria-label="Sair da tela cheia" title="Sair da tela cheia"></button></div>
+  <div id="meio"><header id="topoa" class="blado" aria-label="Primeiro arquivo" hidden></header><div id="mesa" tabindex="0" aria-label="Páginas do documento" role="region"><div id="rolo"></div><div id="abrindo" hidden><span class="roda"></span><b></b></div></div><section id="par" aria-label="Segundo arquivo" hidden></section><div id="voz" role="group" aria-label="Leitura em voz alta" hidden></div><button id="sairtela" data-ic="sai" data-t="20" aria-label="Sair da tela cheia" title="Sair da tela cheia"></button></div>
   <aside id="dir"><header><h2 id="dirt"></h2><span id="sit" data-s="ok" role="alert"><i></i><span></span></span><button class="ci" data-dirfecha data-ic="x" data-t="18" aria-label="Fechar opções"></button></header><div id="dirc"></div></aside>
 </main>
 <div id="casa">
@@ -972,7 +980,7 @@ function mede(i, pg) { A.certo[i] = 1; const v = pg.getViewport({ scale: 1 }), t
 /* duas páginas lado a lado, como livro aberto: cada par divide a mesma linha */
 const duas = () => A.doc && A.doc.n > 1 && A.pref.ver === 'duas' && !celular(), parDe = p => duas() ? p - p % 2 : p, passo = () => duas() ? 2 : 1;
 const linha = p => { const a = parDe(p), t = A.tam[a] || A.tam[0], u = duas() && (A.tam[a + 1] || t); return u ? [t[0] + u[0], Math.max(t[1], u[1])] : t; };
-function zoomDe(m) { if (typeof m === 'number') return m; const [w, h] = linha(A.pag || 0), lw = mesa.clientWidth - (celular() ? 16 : 76) - (duas() ? VAO : 0); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
+function zoomDe(m) { if (typeof m === 'number') return m; const [w, h] = linha(A.pag || 0), lw = mesa.clientWidth - (celular() ? 16 : B.id ? FOLGA : 76) - (duas() ? VAO : 0); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
 function arruma() {
   const lado = A.larg ? mesa.scrollLeft + (A.cw - A.larg) / 2 : 0; let y = VAO, mw = 0; const z = A.z, T = A.tam, n = T.length, k = passo(); A.topo = new Array(n); A.esqx = new Array(n);
   for (let i = 0; i < n; i += k) { const t = T[i], u = k > 1 && (T[i + 1] || t), w = u ? (t[0] + u[0]) * z + VAO : t[0] * z; A.topo[i] = y; A.esqx[i] = -w / 2; if (k > 1 && i + 1 < n) { A.topo[i + 1] = y; A.esqx[i + 1] = -w / 2 + t[0] * z + VAO; } if (w > mw) mw = w; y += Math.max(t[1], u ? u[1] : 0) * z + VAO; }
@@ -1044,7 +1052,7 @@ async function letras(F, pg) {
 function topo() {
   $('#abas').innerHTML = A.abas.map(id => item(id)).filter(Boolean).map(i => `<div class="aba ${i.id === A.id ? 'on' : ''}"><button data-aba="${esc(i.id)}" title="${esc(i.nome)}">${esc(i.nome)}</button><button class="fx" data-fecha="${esc(i.id)}" aria-label="Fechar ${esc(i.nome)}">${ic('x', 16)}</button></div>`).join(''); nums();
 }
-function nums() { if (!A.doc) return; const c = $('#npag'); if (document.activeElement !== c) c.value = (A.pag || 0) + 1; $('#tpag').textContent = 'de ' + A.doc.n; $('#nz').textContent = Math.round(A.z * 100) + '%'; $('#nz').title = A.modo === 'larg' ? 'Na largura' : A.modo === 'pag' ? 'Folha inteira' : 'Zoom';
+function nums() { if (!A.doc) return; barraA(); const c = $('#npag'); if (document.activeElement !== c) c.value = (A.pag || 0) + 1; $('#tpag').textContent = 'de ' + A.doc.n; $('#nz').textContent = Math.round(A.z * 100) + '%'; $('#nz').title = A.modo === 'larg' ? 'Na largura' : A.modo === 'pag' ? 'Folha inteira' : 'Zoom';
   const e = $('#bsalva'), tem = [...A.m.values()].some(a => a.t === 'salvo' && a.p === A.pag); e.setAttribute('aria-pressed', tem);
   const v = $('.mini.on'); if (v && +v.dataset.p !== A.pag) { v.classList.remove('on'); } const m = $(`.mini[data-p="${A.pag}"]`); if (m && !m.classList.contains('on')) { m.classList.add('on'); const c = $('#esqc'), a = m.offsetTop, b = a + m.offsetHeight; if (a < c.scrollTop || b > c.scrollTop + c.clientHeight) c.scrollTop = a - c.clientHeight / 2 + m.offsetHeight / 2; } }
 
@@ -1807,7 +1815,18 @@ mesa.addEventListener('click', e => { if (!V.on || A.ferr !== 'mao' || !getSelec
 
 /* AS PDF · segundo arquivo ao lado: para consultar a lei e o resumo, ou duas partes do mesmo arquivo, sem trocar de aba */
 const B = { id: null, doc: null, f: new Map(), m: new Map(), tam: [], topo: [], z: 1, vez: 0, parte: .5 };
-const parte = $('#par');
+const parte = $('#par'), FOLGA = 48, topoa = $('#topoa');
+/* a barra do primeiro arquivo, igual à do segundo, para as duas folhas começarem na mesma altura */
+function barraA() {
+  topoa.hidden = B.id === null || !A.doc; if (topoa.hidden) return; const c = $('#apag'); if (c && topoa.dataset.id === A.id) { if (document.activeElement !== c) c.value = (A.pag || 0) + 1; return; }
+  topoa.dataset.id = A.id; topoa.innerHTML = `<button class="qual" data-a="outro" title="Trocar o arquivo deste lado"><span>${esc(item(A.id).nome)}</span>${ic('baixo', 17)}</button><span class="num"><input inputmode="numeric" id="apag" aria-label="Página do primeiro arquivo" value="${(A.pag || 0) + 1}"><span>de ${A.doc.n}</span></span><button class="ci" data-a="menos" aria-label="Diminuir o zoom do primeiro arquivo" title="Diminuir">${ic('menos', 18)}</button><button class="ci" data-a="mais" aria-label="Aumentar o zoom do primeiro arquivo" title="Aumentar">${ic('mais', 18)}</button><button class="ci" data-a="x" aria-label="Fechar este lado" title="Fechar">${ic('x', 18)}</button>`;
+  $('#apag').onfocus = e => e.target.select(); $('#apag').onchange = e => { const n = parseInt(e.target.value, 10); e.target.blur(); if (n) irPara(n - 1); nums(); };
+}
+topoa.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const k = b.dataset.a; if (k === 'menos' || k === 'mais') return passoZoom(k === 'mais' ? 1 : -1);
+  if (k === 'x') { const id = B.id, p = onB(); fechaLado(); if (id !== A.id) await abre(id); if (A.id === id) irPara(p.p, p.y); return; }
+  const l = porUso().filter(i => i.id !== A.id); if (!l.length) return aviso('Suba outro arquivo no Início para poder trocar.'); const id = await escolheArq('Trocar o arquivo', 'Abrir', l); if (id) abre(id);
+});
 /* escolher um arquivo da biblioteca */
 async function escolheArq(titulo, sim, l, extra = '') {
   return janelinha(`<h2>${titulo}</h2><div class="dest arqd">${l.length > 6 ? `<label class="bdest">${ic('busca', 18)}<input type="search" placeholder="Buscar" aria-label="Buscar arquivo"></label>` : ''}<div class="ldest" role="radiogroup" aria-label="Arquivos">${extra}${l.map(i => `<label><input type="radio" name="p" value="${esc(i.id)}"><i class="cpq" data-capa="${esc(i.id)}"></i><span>${esc(i.nome)}</span>${ic('visto', 20)}</label>`).join('')}<p class="vazio" hidden>Nenhum arquivo com esse nome</p></div></div>${fimJ(sim)}`, {
@@ -1822,18 +1841,18 @@ async function aoLado(id, pos) {
   const v0 = await primeira(d), bl = id === A.id ? [] : await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (vez !== B.vez || !A.doc) return d.fecha();
   limpaLado(); if (B.id === null) { B.ant = [A.pref.esq, A.pref.dir]; if (innerWidth < 1700) A.pref.esq = A.pref.dir = false; }
   Object.assign(B, { id, doc: d, m: new Map(), tam: Array.from({ length: d.n }, (_, i) => d.tipo === 'dom' ? [d.F[i].w, d.F[i].h] : [...v0]), larg: true, esc: new Map() }); bl.forEach(b => (b && b.a || []).forEach(a => { const t = B.m.get(a.id); if (!t || (t.em || 0) < (a.em || 0)) B.m.set(a.id, a); }));
-  document.body.classList.add('dois'); luzes(); parte.hidden = false; parte.style.setProperty('--parte', B.parte);
-  parte.innerHTML = `<div id="risco" role="separator" tabindex="0" aria-valuemin="25" aria-valuemax="75" aria-valuenow="${Math.round(B.parte * 100)}" aria-label="Largura dos dois arquivos" aria-orientation="${celular() ? 'horizontal' : 'vertical'}"></div><header><button class="qual" data-b="outro" title="Trocar o arquivo deste lado"><span>${esc(it.nome)}</span>${ic('baixo', 17)}</button><span class="num"><input inputmode="numeric" id="bpag" aria-label="Página do segundo arquivo" value="1"><span>de ${d.n}</span></span><button class="ci" data-b="menos" aria-label="Diminuir o zoom do segundo arquivo" title="Diminuir">${ic('menos', 18)}</button><button class="ci" data-b="mais" aria-label="Aumentar o zoom do segundo arquivo" title="Aumentar">${ic('mais', 18)}</button><button class="ci" data-b="troca" aria-label="Inverter os lados" title="Inverter os lados">${ic('troca', 18)}</button><button class="ci" data-b="x" aria-label="Fechar este lado" title="Fechar">${ic('x', 18)}</button></header><div id="mesab" tabindex="0" role="region" aria-label="Páginas do segundo arquivo"><div id="rolob"></div></div>`;
+  document.body.classList.add('dois'); luzes(); parte.hidden = false; $('#meio').style.setProperty('--parte', B.parte);
+  parte.innerHTML = `<div id="risco" role="separator" tabindex="0" aria-valuemin="25" aria-valuemax="75" aria-valuenow="${Math.round(B.parte * 100)}" aria-label="Largura dos dois arquivos" aria-orientation="${celular() ? 'horizontal' : 'vertical'}"></div><header class="blado"><button class="qual" data-b="outro" title="Trocar o arquivo deste lado"><span>${esc(it.nome)}</span>${ic('baixo', 17)}</button><span class="num"><input inputmode="numeric" id="bpag" aria-label="Página do segundo arquivo" value="1"><span>de ${d.n}</span></span><button class="ci" data-b="menos" aria-label="Diminuir o zoom do segundo arquivo" title="Diminuir">${ic('menos', 18)}</button><button class="ci" data-b="mais" aria-label="Aumentar o zoom do segundo arquivo" title="Aumentar">${ic('mais', 18)}</button><button class="ci" data-b="troca" aria-label="Inverter os lados" title="Inverter os lados">${ic('troca', 18)}</button><button class="ci" data-b="x" aria-label="Fechar este lado" title="Fechar">${ic('x', 18)}</button></header><div id="mesab" tabindex="0" role="region" aria-label="Páginas do segundo arquivo"><div id="rolob"></div></div>`;
   B.mesa = $('#mesab'); B.rolo = $('#rolob'); B.mesa.onscroll = () => { cancelAnimationFrame(B.jr); B.jr = requestAnimationFrame(janelaB); }; $('#bpag').onfocus = e => e.target.select(); $('#bpag').onchange = e => { const n = parseInt(e.target.value, 10); if (n) vaiB(n - 1); e.target.blur(); janelaB(); };
   B.mesa.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomB(B.z * Math.exp(-lim(e.deltaY, -40, 40) * .01)); }, { passive: false });
   if (B.ob) B.ob.disconnect(); let lw = 0; B.ob = new ResizeObserver(() => { const w = B.mesa.clientWidth; if (Math.abs(w - lw) < 2) return; lw = w; B.larg ? zoomB() : arrumaB(); }); B.ob.observe(B.mesa);
-  esquerda(); direita(); ajusta(); zoomB(); const p = pos || (id === A.id ? { p: Math.min((A.pag || 0) + 1, d.n - 1), y: 0 } : it.pos || { p: 0, y: 0 }); vaiB(p.p, p.y); medeB(vez);
+  barraA(); esquerda(); direita(); ajusta(); zoomB(); const p = pos || (id === A.id ? { p: Math.min((A.pag || 0) + 1, d.n - 1), y: 0 } : it.pos || { p: 0, y: 0 }); vaiB(p.p, p.y); const a = ancora(); if (a.y <= 0) irPara(a.p); medeB(vez);
 }
 async function medeB(vez) { const d = B.doc; if (d.tipo !== 'pdf') return; let mu = false; for (let i = 0; i < d.n; i++) { if (vez !== B.vez) return; try { const v = (await d.pag(i)).getViewport({ scale: 1 }), t = B.tam[i]; if (Math.abs(t[0] - v.width) > .5 || Math.abs(t[1] - v.height) > .5) { B.tam[i] = [v.width, v.height]; mu = true; } } catch (e) {} if ((i % 40 === 39 || i === d.n - 1) && vez === B.vez) { if (mu) { B.larg ? zoomB() : arrumaB(); mu = false; } await new Promise(r => setTimeout(r, 30)); } } }
 const onB = () => { const y = B.mesa.scrollTop; let a = 0, b = B.topo.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (B.topo[m] <= y) a = m; else b = m - 1; } return { p: a, y: (y - (B.topo[a] || 0)) / B.z }; };
-function vaiB(p, y = 0) { p = lim(p, 0, B.doc.n - 1); B.mesa.scrollTop = B.topo[p] + y * B.z - (y ? 0 : 12); janelaB(); }
-function zoomB(z) { if (!B.doc) return; const mw = Math.max(...B.tam.slice(0, 400).map(t => t[0])); B.larg = z === undefined; B.z = lim(z === undefined ? (B.mesa.clientWidth - (celular() ? 14 : 36)) / mw : z, .2, 5); arrumaB(); }
-function arrumaB() { const a = B.topo.length ? onB() : { p: 0, y: 0 }; let y = 14, mw = 0; B.topo = B.tam.map(t => { const v = y; y += t[1] * B.z + 14; if (t[0] > mw) mw = t[0]; return v; }); B.lar = Math.max(B.mesa.clientWidth, mw * B.z + 14); B.rolo.style.cssText = `width:${B.lar}px;height:${y}px`; B.f.forEach(poeB); B.mesa.scrollTop = B.topo[a.p] + a.y * B.z; B.mesa.scrollLeft = (B.lar - B.mesa.clientWidth) / 2; janelaB(); }
+function vaiB(p, y = 0) { y = Math.max(0, y); p = lim(p, 0, B.doc.n - 1); B.mesa.scrollTop = B.topo[p] + y * B.z - (y ? 0 : 12); janelaB(); }
+function zoomB(z) { if (!B.doc) return; const mw = Math.max(...B.tam.slice(0, 400).map(t => t[0])); B.larg = z === undefined; B.z = lim(z === undefined ? (B.mesa.clientWidth - (celular() ? 14 : FOLGA)) / mw : z, .2, 5); arrumaB(); }
+function arrumaB() { const a = B.topo.length ? onB() : { p: 0, y: 0 }; let y = VAO, mw = 0; B.topo = B.tam.map(t => { const v = y; y += t[1] * B.z + VAO; if (t[0] > mw) mw = t[0]; return v; }); B.lar = Math.max(B.mesa.clientWidth, mw * B.z + VAO); B.rolo.style.cssText = `width:${B.lar}px;height:${y}px`; B.f.forEach(poeB); B.mesa.scrollTop = B.topo[a.p] + a.y * B.z; B.mesa.scrollLeft = (B.lar - B.mesa.clientWidth) / 2; janelaB(); }
 function poeB(F) { const [w, h] = B.tam[F.i], s = F.el.style; s.width = w * B.z + 'px'; s.height = h * B.z + 'px'; s.transform = `translate(${Math.round((B.lar - w * B.z) / 2)}px,${Math.round(B.topo[F.i])}px)`; s.setProperty('--z', B.z); s.setProperty('--scale-factor', B.z); }
 function janelaB() {
   if (!B.doc) return; const h = B.mesa.clientHeight, a = onB().p; let b = a; while (b < B.doc.n - 1 && B.topo[b + 1] < B.mesa.scrollTop + h) b++; const c = $('#bpag'); let p = a; while (p < B.doc.n - 1 && B.topo[p + 1] <= B.mesa.scrollTop + h * .35) p++; if (document.activeElement !== c) c.value = p + 1;
@@ -1855,11 +1874,11 @@ function marcasB(F) {
 }
 let _eco; function ecoLado() { if (B.doc && B.id === A.id) { clearTimeout(_eco); _eco = setTimeout(() => B.doc && B.f.forEach(marcasB), 120); } }
 function limpaLado() { B.f.forEach(F => { F.morta = 1; if (F.t) F.t.cancel(); $$('canvas', F.el).forEach(k => k.width = k.height = 0); }); B.f.clear(); B.topo = []; if (B.ob) B.ob.disconnect(); if (B.doc) B.doc.fecha(); B.doc = null; parte.innerHTML = ''; }
-function fechaLado() { if (B.id === null) return; ++B.vez; limpaLado(); B.id = null; parte.hidden = true; document.body.classList.remove('dois'); luzes(); if (B.ant) { [A.pref.esq, A.pref.dir] = B.ant; B.ant = null; } if (A.doc) { esquerda(); direita(); ajusta(); } }
+function fechaLado() { if (B.id === null) return; ++B.vez; limpaLado(); B.id = null; parte.hidden = true; document.body.classList.remove('dois'); barraA(); luzes(); if (B.ant) { [A.pref.esq, A.pref.dir] = B.ant; B.ant = null; } if (A.doc) { esquerda(); direita(); ajusta(); } }
 async function inverte() { const a = A.id, b = B.id, pa = ancora(), pb = onB(); if (a === b) { vaiB(pa.p, pa.y); irPara(pb.p, pb.y); return; } await abre(b); if (A.id !== b) return; irPara(pb.p, pb.y); await aoLado(a, pa); }
 parte.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; const k = b.dataset.b; if (k === 'x') fechaLado(); else if (k === 'outro') escolheLado(); else if (k === 'troca') inverte(); else zoomB(B.z * (k === 'mais' ? 1.2 : 1 / 1.2)); });
 /* a divisa se arrasta */
-const poeParte = v => { B.parte = lim(v, .25, .75); parte.style.setProperty('--parte', B.parte); $('#risco').setAttribute('aria-valuenow', Math.round(B.parte * 100)); };
+const poeParte = v => { B.parte = lim(v, .25, .75); $('#meio').style.setProperty('--parte', B.parte); $('#risco').setAttribute('aria-valuenow', Math.round(B.parte * 100)); };
 parte.addEventListener('pointerdown', e => { const r = e.target.closest('#risco'); if (!r) return; e.preventDefault(); r.setPointerCapture(e.pointerId); const m = $('#meio').getBoundingClientRect(), v = celular(), a = x => poeParte(v ? (m.bottom - x.clientY) / m.height : (m.right - x.clientX) / m.width), f = () => { r.removeEventListener('pointermove', a); }; r.addEventListener('pointermove', a); r.addEventListener('pointerup', f, { once: true }); r.addEventListener('pointercancel', f, { once: true }); });
 parte.addEventListener('keydown', e => { if (e.target.id !== 'risco' || !/^Arrow/.test(e.key)) return; e.preventDefault(); poeParte(B.parte + (/Left|Up/.test(e.key) ? .05 : -.05)); });
 

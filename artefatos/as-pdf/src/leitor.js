@@ -95,7 +95,7 @@ function mede(i, pg) { A.certo[i] = 1; const v = pg.getViewport({ scale: 1 }), t
 /* duas páginas lado a lado, como livro aberto: cada par divide a mesma linha */
 const duas = () => A.doc && A.doc.n > 1 && A.pref.ver === 'duas' && !celular(), parDe = p => duas() ? p - p % 2 : p, passo = () => duas() ? 2 : 1;
 const linha = p => { const a = parDe(p), t = A.tam[a] || A.tam[0], u = duas() && (A.tam[a + 1] || t); return u ? [t[0] + u[0], Math.max(t[1], u[1])] : t; };
-function zoomDe(m) { if (typeof m === 'number') return m; const [w, h] = linha(A.pag || 0), lw = mesa.clientWidth - (celular() ? 16 : 76) - (duas() ? VAO : 0); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
+function zoomDe(m) { if (typeof m === 'number') return m; const [w, h] = linha(A.pag || 0), lw = mesa.clientWidth - (celular() ? 16 : B.id ? FOLGA : 76) - (duas() ? VAO : 0); return m === 'larg' ? lim(lw / w, .2, 1.9) : lim(Math.min(lw / w, (mesa.clientHeight - 24) / h), .2, 4); }
 function arruma() {
   const lado = A.larg ? mesa.scrollLeft + (A.cw - A.larg) / 2 : 0; let y = VAO, mw = 0; const z = A.z, T = A.tam, n = T.length, k = passo(); A.topo = new Array(n); A.esqx = new Array(n);
   for (let i = 0; i < n; i += k) { const t = T[i], u = k > 1 && (T[i + 1] || t), w = u ? (t[0] + u[0]) * z + VAO : t[0] * z; A.topo[i] = y; A.esqx[i] = -w / 2; if (k > 1 && i + 1 < n) { A.topo[i + 1] = y; A.esqx[i + 1] = -w / 2 + t[0] * z + VAO; } if (w > mw) mw = w; y += Math.max(t[1], u ? u[1] : 0) * z + VAO; }
@@ -167,7 +167,7 @@ async function letras(F, pg) {
 function topo() {
   $('#abas').innerHTML = A.abas.map(id => item(id)).filter(Boolean).map(i => `<div class="aba ${i.id === A.id ? 'on' : ''}"><button data-aba="${esc(i.id)}" title="${esc(i.nome)}">${esc(i.nome)}</button><button class="fx" data-fecha="${esc(i.id)}" aria-label="Fechar ${esc(i.nome)}">${ic('x', 16)}</button></div>`).join(''); nums();
 }
-function nums() { if (!A.doc) return; const c = $('#npag'); if (document.activeElement !== c) c.value = (A.pag || 0) + 1; $('#tpag').textContent = 'de ' + A.doc.n; $('#nz').textContent = Math.round(A.z * 100) + '%'; $('#nz').title = A.modo === 'larg' ? 'Na largura' : A.modo === 'pag' ? 'Folha inteira' : 'Zoom';
+function nums() { if (!A.doc) return; barraA(); const c = $('#npag'); if (document.activeElement !== c) c.value = (A.pag || 0) + 1; $('#tpag').textContent = 'de ' + A.doc.n; $('#nz').textContent = Math.round(A.z * 100) + '%'; $('#nz').title = A.modo === 'larg' ? 'Na largura' : A.modo === 'pag' ? 'Folha inteira' : 'Zoom';
   const e = $('#bsalva'), tem = [...A.m.values()].some(a => a.t === 'salvo' && a.p === A.pag); e.setAttribute('aria-pressed', tem);
   const v = $('.mini.on'); if (v && +v.dataset.p !== A.pag) { v.classList.remove('on'); } const m = $(`.mini[data-p="${A.pag}"]`); if (m && !m.classList.contains('on')) { m.classList.add('on'); const c = $('#esqc'), a = m.offsetTop, b = a + m.offsetHeight; if (a < c.scrollTop || b > c.scrollTop + c.clientHeight) c.scrollTop = a - c.clientHeight / 2 + m.offsetHeight / 2; } }
 

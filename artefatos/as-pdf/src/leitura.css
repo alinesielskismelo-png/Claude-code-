@@ -20,10 +20,17 @@
 
 /* ---------- miolo: um arquivo ou dois ---------- */
 #meio{flex:1 1 0;min-width:0;min-height:0;position:relative;display:flex}
-#par{flex:0 0 calc(var(--parte,.5)*100%);min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--mesa);border-left:6px solid var(--barra)}
-#par header{display:flex;align-items:center;gap:2px;height:46px;padding:0 8px 0 6px;background:var(--barra);border-bottom:1px solid var(--bor);flex:none}
-#par .qual{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:36px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:650;color:var(--tit);text-align:left}#par .qual span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#par .ci:hover,#par .qual:hover{background:var(--hov)}#par .num{gap:6px;margin-right:4px}#par .num input{background:var(--card);box-shadow:inset 0 0 0 1px var(--campo);color:var(--txt)}
+#par{flex:0 0 calc(var(--parte,.5)*100% + 3px);min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;background:var(--mesa);border-left:6px solid var(--barra)}
+.blado{display:flex;align-items:center;gap:2px;height:46px;padding:0 8px 0 6px;background:var(--barra);border-bottom:1px solid var(--bor);flex:none}
+
+.blado .qual{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:36px;padding:0 10px;border-radius:9px;font-size:15px;font-weight:650;color:var(--tit);text-align:left}
+.blado .qual span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blado .ci:hover,
+.blado .qual:hover{background:var(--hov)}
+.blado .num{gap:6px;margin-right:4px}
+.blado .num input{background:var(--card);box-shadow:inset 0 0 0 1px var(--campo);color:var(--txt)}
+#topoa{position:absolute;left:0;top:0;z-index:5;width:calc(100% - var(--parte,.5)*100% - 3px)}.blado[hidden]{display:none}.dois #mesa{margin-top:46px}
+.dois #cima :is(#pant,#npag,#tpag,#pprox,.zz){display:none}
 #mesab{flex:1;min-height:0;position:relative;overflow:auto;outline:0;overscroll-behavior:contain;scrollbar-color:#6675A8 transparent}#mesab:focus-visible{outline:3px solid #FFC6DC;outline-offset:-3px}#rolob{position:relative;min-width:100%}
 .folhab{position:absolute;left:0;top:0;background:#fff;box-shadow:0 4px 22px rgba(6,11,30,.42);isolation:isolate}.folhab .ob{cursor:default;pointer-events:none}.folhab.escura .marcas rect{opacity:.45}
 #risco{position:absolute;left:-12px;top:0;bottom:0;width:18px;z-index:6;cursor:col-resize;touch-action:none}#risco::after{content:"";position:absolute;left:7px;top:50%;width:4px;height:38px;margin-top:-19px;border-radius:2px;background:var(--campo)}#risco:hover::after,#risco:focus-visible::after{background:var(--sel)}
@@ -54,7 +61,8 @@
 
 @media(max-width:759px){
  .lbs{grid-template-columns:1fr 1fr;gap:8px}.lb{padding:0 12px;gap:10px;min-height:50px;line-height:1.2}
- #meio{flex-direction:column}#par{border-left:0;border-top:8px solid var(--barra)}#par .num>span{display:none}#par [data-b=menos],#par [data-b=mais]{display:none}#par header{height:44px}#par .ci{width:40px;height:40px}
+ #meio{flex-direction:column}#topoa{display:none}.dois #mesa{margin-top:0}.dois #cima :is(#npag,#tpag){display:block}#par{border-left:0;border-top:8px solid var(--barra)}
+.blado .num>span{display:none}#par [data-b=menos],#par [data-b=mais]{display:none}#par>header{height:44px}#par .ci{width:40px;height:40px}
  #risco{left:0;right:0;top:-14px;bottom:auto;width:auto;height:22px;cursor:row-resize}#risco::after{left:50%;top:9px;width:44px;height:4px;margin:0 0 0 -22px}
  #voz,.dois #voz{left:50%;bottom:12px}#voz hr{margin:0 2px}.dois #voz{bottom:calc(var(--parte,.5)*100% + 12px)}#sairtela{right:12px;bottom:14px}#voz:not([hidden])~#sairtela{bottom:88px}
  #org>header{padding:10px 14px}#org h2{font-size:17px}#org .b{min-height:42px}.fo .fb{min-width:82px;height:54px;font-size:14px}.go{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 12px;padding:18px 14px 32px}.ck{right:8px;top:8px}
