@@ -2170,20 +2170,20 @@
 .wx :is(.wx-esv,.wx-mnm) i svg{width:15px;height:15px;stroke-width:3}
 .wx :is(.wx-esv,.wx-mnm) [aria-checked="true"] i{background:var(--b);border-color:var(--b);color:#fff}
 .wx .wx-esv [aria-checked="true"]{border-color:var(--b)}
-.wx .wx-mo{display:grid;gap:8px;max-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#C9A7AE transparent}
-.wx .wx-mo>li[data-vd]{display:grid;grid-template-columns:24px 52px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid #EBD5D9;border-radius:12px;padding:7px 8px}
-.wx .wx-mo .wx-em{border-color:var(--b)!important;box-shadow:0 0 0 1px var(--b)}
-.wx .wx-mo .wx-vn{background:#E7E1E3;color:#1A0A10;font-weight:700;width:52px;height:40px;border-radius:10px;font-size:15px}
-.wx .wx-mo input{width:100%;height:42px;border:0;background:none;font-size:15px;color:var(--tit);padding:0 6px;border-radius:8px}
-.wx .wx-mo input::placeholder{color:#75595F}
-.wx .wx-mo input:hover{background:#FDF7F6}
-.wx .wx-pg{cursor:grab;display:grid;place-items:center;height:42px;color:#94707A}
-.wx .wx-pg svg{width:18px;height:18px}
+.wx .wx-vmo{display:grid;gap:8px;max-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#C9A7AE transparent}
+.wx .wx-vmo>li[data-vd]{display:grid;grid-template-columns:24px 52px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid #EBD5D9;border-radius:12px;padding:7px 8px}
+.wx .wx-vmo .wx-vem{border-color:var(--b)!important;box-shadow:0 0 0 1px var(--b)}
+.wx .wx-vmo .wx-vn{background:#E7E1E3;color:#1A0A10;font-weight:700;width:52px;height:40px;border-radius:10px;font-size:15px}
+.wx .wx-vmo input{width:100%;height:42px;border:0;background:none;font-size:15px;color:var(--tit);padding:0 6px;border-radius:8px}
+.wx .wx-vmo input::placeholder{color:#75595F}
+.wx .wx-vmo input:hover{background:#FDF7F6}
+.wx .wx-arr{cursor:grab;display:grid;place-items:center;height:42px;color:#94707A}
+.wx .wx-arr svg{width:18px;height:18px}
 .wx .wx-mv{display:flex}
 .wx .wx-mv button{width:36px;height:42px;display:grid;place-items:center;color:var(--b);border-radius:8px}
 .wx .wx-mv button:disabled{opacity:.3}
 .wx .wx-mv button:not(:disabled):hover{background:var(--rs)}
-.wx .wx-mo .wx-cv{grid-column:1/-1;padding:6px 4px}
+.wx .wx-vmo .wx-cv{grid-column:1/-1;padding:6px 4px}
 .wx .wx-mn3{border-top:1px solid #EBD5D9;padding-top:14px;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
 .wx .wx-mn3>span{font-weight:700;color:var(--tit)}
 .wx .wx-mnm{display:flex;flex-wrap:wrap;gap:4px 22px}
@@ -2212,7 +2212,7 @@
 .wx .wx-va .wx-rga{margin:0 0 0 -10px;flex:1 1 100%}
 .wx .wx-esv{grid-template-columns:1fr}
 .wx .wx-mnt{padding:8px 12px 14px;margin-inline:-6px}
-.wx .wx-mo>li[data-vd]{grid-template-columns:52px minmax(0,1fr) auto}.wx .wx-pg{display:none}
+.wx .wx-vmo>li[data-vd]{grid-template-columns:52px minmax(0,1fr) auto}.wx .wx-arr{display:none}
 .wx .wx-rfi>*{flex:1 1 140px}
 }
 /* Comparações */
@@ -2376,7 +2376,7 @@
 .tz .m-art .tr-ps .tr-pa{position:absolute;right:6px;top:3px;display:flex;gap:0}
 .tz .m-art .tr-ps .tr-pa .tr-i{position:static;width:36px;height:36px;border-radius:9px;border:0;background:none;color:#5A1026}
 .tz .m-art .tr-ps .tr-pa .tr-i:hover{background:#FBD3E1}
-.tz .m-art .tr-ps textarea{position:relative;padding:8px 18px 10px;font:500 16px/30px Inter,system-ui,sans-serif;color:#4A0E22;background:repeating-linear-gradient(to bottom,transparent 0 28.500px,#F3A9C4 28.500px 30px) 0 6px/100% 30px local;background-origin:padding-box;margin:0 0 32px}
+.tz .m-art .tr-ps textarea{position:relative;padding:2px 18px 10px;font:500 16px/30px Inter,system-ui,sans-serif;color:#4A0E22;background:repeating-linear-gradient(to bottom,transparent 0 28.500px,#F3A9C4 28.500px 30px) 0 0/100% 30px local;background-origin:padding-box;margin:0 0 32px}
 .tz .m-art .tr-ps textarea::placeholder{color:#7A2844}
 /* apoio recolhido: vira uma coluna de símbolos e a folha ganha o espaço */
 @media(min-width:821px){.tz .m-art .tw-g.k-l{grid-template-columns:minmax(0,1fr) 60px}
@@ -2399,6 +2399,7 @@
 .wx.wx .wx-cls:has(>.wx-cl){grid-template-columns:minmax(0,1fr)}
 @media(max-width:760px){.wx.wx .wx-ls>.wx-cb{flex-wrap:wrap}.wx.wx .wx-ls>.wx-cb>div:first-child{flex:1 1 100%}.wx.wx .wx-ls>.wx-cb .wx-gp{flex:1 1 100%}.wx.wx .wx-rga:has(button[aria-pressed="true"]:first-child){margin-left:0}}
 .tz.tz .m-art .tr-ps textarea:is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}
+.tz.tz .m-art .tw-cp textarea.in{scrollbar-width:none}.tz.tz .m-art .tw-cp textarea.in::-webkit-scrollbar{display:none}
 /* ---------- alinhamento, igual em todas as telas ---------- */
 .wx :is(.wx-lo2 button,.wx-vrh,.wx-au a)>svg.wx-i:last-child{justify-self:end;margin-right:-6px}.wx .wx-mais svg.wx-i{margin-right:-5px}
 .wx .wx-ab button>span,.wx .wx-ab em{line-height:24px}.wx .wx-ab em{font-variant-numeric:tabular-nums}
