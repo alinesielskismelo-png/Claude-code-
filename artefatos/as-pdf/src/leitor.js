@@ -64,7 +64,7 @@ async function abre(id) {
     const bl = await Promise.all((it.blocos || []).map(b => Guarda.leMelhor(`m-${id}-${b}`)));
     if (vez !== A.vez) return d.fecha();
     A.id = id; A.doc = d; A.blob = blob; A.tam = Array.from({ length: d.n }, (_, i) => d.tipo === 'dom' ? [d.F[i].w, d.F[i].h] : [...v0]); A.certo = new Uint8Array(d.n);
-    A.m = new Map(); A.x = {}; recolhe(it.blocos || [], bl); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
+    A.m = new Map(); A.x = {}; recolhe(it.blocos || [], bl); faltaSubir(); A.feito = []; A.refeito = []; A.texto = new Map(); A.sel = null;
     it.n = d.n; it.aberto = agora(); if (!A.abas.includes(id)) A.abas.push(id); if (A.abas.length > 8) A.abas.shift(); agenda('estante');
     A.modo = 'larg'; A.z = zoomDe('larg'); A.larg = 0; arruma(); irPara(it.pos ? it.pos.p : 0, it.pos ? it.pos.y : 0);
     $('#abrindo').hidden = true; topo(); esquerda(); direita(); refazBt(); medidas(vez); capa(it);
@@ -193,7 +193,7 @@ function esquerda() {
       c.innerHTML = s && s.length ? li(s, 0) : '<p class="vazio">Este arquivo veio sem sumário. Use a busca ou as páginas para se localizar.</p>'; });
   } else if (aba === 'mar') listaMarcas(c); else listaBusca(c);
 }
-const ROT = { marca: 'Destaque', sub: 'Sublinhado', risca: 'Riscado', texto: 'Texto', nota: 'Comentário', post: 'Post-it', traco: 'Traço', fig: 'Figura', elem: 'Elemento' };
+const ROT = { marca: 'Destaque', sub: 'Sublinhado', risca: 'Riscado', texto: 'Texto', nota: 'Comentário', post: 'Post-it', traco: 'Traço', fig: 'Figura', foto: 'Imagem', elem: 'Elemento' };
 const puro = h => { const d = new DOMParser().parseFromString(String(h || '').replace(/<br>/g, ' '), 'text/html'); return d.body.textContent.trim(); };
 /* salvos: páginas com estrela e comentários, só página e título, da primeira à última página */
 function listaMarcas(c) {

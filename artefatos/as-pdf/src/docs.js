@@ -152,7 +152,7 @@ async function pdfBase(L, dc, blob, anda) {
 async function pdfMarcado(anda) {
   await lib('pdf'); const L = PDFLib, dc = A.doc, its = [...A.m.values()].filter(a => a.t !== 'salvo'); let D;
   D = await pdfBase(L, dc, A.blob, anda);
-  const pg = D.getPages(), por = new Map(); for (const a of its) (por.get(a.p) || por.set(a.p, []).get(a.p)).push(a); let feitas = 0;
+  const pg = D.getPages(), por = new Map(); for (const a of its) (por.get(a.p) || por.set(a.p, []).get(a.p)).push(a); let feitas = 0, semFt = 0; const tem = new Map();
   for (const [p, l] of por) {
     const g = pg[p]; if (!g) continue; anda && anda(feitas++, por.size); const [W, H] = A.tam[p]; let m = [1, 0, 0, -1, 0, H]; if (dc.tipo === 'pdf') m = (await dc.pag(p)).getViewport({ scale: 1 }).transform; const [a, b, c, d, e, f] = m, dt = a * d - b * c, inv = [d / dt, -b / dt, -c / dt, a / dt, (c * f - d * e) / dt, (b * e - a * f) / dt];
     /* fecha o que o arquivo deixou aberto antes de desenhar por cima */
@@ -161,12 +161,13 @@ async function pdfMarcado(anda) {
     const esc = await folhaEscura(p); op(L.pushGraphicsState());
     if (esc && l.some(t => t.t === 'marca')) for (const [BM, k] of [['Saturation', .5], ['Difference', 1], ['ColorDodge', .15]]) { op(L.setGraphicsState(g.node.newExtGState(BM, D.context.obj({ Type: 'ExtGState', BM }))), L.setFillingRgbColor(k, k, k)); for (const t of l) if (t.t === 'marca') for (const q of t.r) op(L.rectangle(q[0] - 1, q[1] - .5, q[2] + 2, q[3] + 1)); op(L.fill()); }
     const nor = esc && g.node.newExtGState('Nor', D.context.obj({ Type: 'ExtGState', BM: 'Normal' })); op(L.setGraphicsState(mult)); for (const t of l) if (t.r) { const [r1, g1, b1] = rgbDe(t.cor); if (t.t === 'marca') { op(L.setFillingRgbColor(r1, g1, b1)); for (const q of t.r) op(L.rectangle(q[0] - 1, q[1] - .5, q[2] + 2, q[3] + 1), L.fill()); } else { if (esc) op(L.setGraphicsState(nor)); op(L.setStrokingRgbColor(r1, g1, b1), L.setLineWidth(t.esp)); for (const q of t.r) { const y = t.t === 'sub' ? q[1] + q[3] + .4 + t.esp / 2 : q[1] + q[3] * .56; op(L.moveTo(q[0], y), L.lineTo(q[0] + q[2], y), L.stroke()); } if (esc) op(L.setGraphicsState(mult)); } } op(L.popGraphicsState());
-    for (const t of l.filter(t => !t.r && t.t !== 'nota').sort((u, v) => (u.o || 0) - (v.o || 0))) { const q = await pngDe(t), im = { ref: imagemPdf(D, q.c) }, n = g.node.newXObject('Obj', im.ref); op(L.pushGraphicsState(), L.concatTransformationMatrix(q.w, 0, 0, -q.h, q.x, q.y + q.h), L.drawObject(n), L.popGraphicsState()); }
+    for (const t of l.filter(t => !t.r && t.t !== 'nota').sort((u, v) => (u.o || 0) - (v.o || 0))) { if (t.t === 'foto') { if (!await fotoPdf(D, L, g, op, t, tem)) semFt++; continue; } const q = await pngDe(t), im = { ref: imagemPdf(D, q.c) }, n = g.node.newXObject('Obj', im.ref); op(L.pushGraphicsState(), L.concatTransformationMatrix(q.w, 0, 0, -q.h, q.x, q.y + q.h), L.drawObject(n), L.popGraphicsState()); }
     op(L.popGraphicsState());
     /* comentários entram como comentários de verdade: qualquer leitor abre título e texto */
     for (const t of l.filter(t => t.t === 'nota')) { const u = (x, y) => [inv[0] * x + inv[2] * y + inv[4], inv[1] * x + inv[3] * y + inv[5]], [xa, ya] = u(t.x, t.y), [xb, yb] = u(t.x + t.w, t.y + t.h), S = s => L.PDFHexString.fromText(s), q = await pngDe(t), im = { ref: imagemPdf(D, q.c) }, ap = D.context.register(D.context.formXObject([L.pushGraphicsState(), L.concatTransformationMatrix(q.w, 0, 0, q.h, q.x - t.x, t.y + t.h - q.y - q.h), L.drawObject('Im'), L.popGraphicsState()], { BBox: [0, 0, t.w, t.h], Resources: { XObject: { Im: im.ref } } })); g.node.addAnnot(D.context.register(D.context.obj({ Type: 'Annot', Subtype: 'Text', Rect: [Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb)], Contents: S([t.titulo, t.html].filter(Boolean).join('\n\n') || 'Comentário'), T: S(t.titulo || 'Comentário'), Name: 'Comment', C: rgbDe(t.cor), F: 4, AP: { N: ap }, Open: false }))); }
     await quadro();
   }
+  if (semFt) throw new Error('Uma imagem ainda não chegou a este aparelho. Baixe o PDF no aparelho em que você colocou a imagem.');
   return new Blob([await D.save()], { type: 'application/pdf' });
 }
 let _bx = 0; async function baixa() {

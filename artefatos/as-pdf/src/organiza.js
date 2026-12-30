@@ -53,7 +53,7 @@ function levaMarca(a0, p, t, g) {
   let l = [copia(a0)], [W, H] = t; l[0].p = p; if (a0.t === 'salvo' && g) l[0].y = 0;
   for (let v = 0; v < g / 90; v++) { const gp = (x, y) => [H - y, x], n = [];
     for (const a of l) { if (a.r) { if (a.t === 'marca') { a.r = a.r.map(([x, y, w, h]) => [N(H - y - h), N(x), N(h), N(w)]); n.push(a); } else a.r.forEach((r, i) => { const y = a.t === 'sub' ? r[1] + r[3] + .4 + a.esp / 2 : r[1] + r[3] * .56, [x1, y1] = gp(r[0], y), [x2, y2] = gp(r[0] + r[2], y); n.push({ id: i ? novoId() + i : a.id, t: 'traco', p, x1: N(x1), y1: N(y1), x2: N(x2), y2: N(y2), cor: a.cor, esp: a.esp, estilo: 'sol', ini: false, fim: false, ponta: 'cheia', em: a.em, o: a.em }); }); }
-      else if (a.t === 'traco') { [a.x1, a.y1] = gp(a.x1, a.y1).map(N); [a.x2, a.y2] = gp(a.x2, a.y2).map(N); n.push(a); } else if (a.t === 'salvo') n.push(a); else { const [cx, cy] = gp(a.x + a.w / 2, a.y + a.h / 2); a.x = N(lim(cx - a.w / 2, 0, Math.max(0, H - a.w))); a.y = N(lim(cy - a.h / 2, 0, Math.max(0, W - a.h))); if (/^(fig|elem)$/.test(a.t)) a.r0 = ((a.r0 || 0) + 270) % 360 - 180; n.push(a); } }
+      else if (a.t === 'traco') { [a.x1, a.y1] = gp(a.x1, a.y1).map(N); [a.x2, a.y2] = gp(a.x2, a.y2).map(N); n.push(a); } else if (a.t === 'salvo') n.push(a); else { const [cx, cy] = gp(a.x + a.w / 2, a.y + a.h / 2); const so = a.t === 'foto'; a.x = N(so ? cx - a.w / 2 : lim(cx - a.w / 2, 0, Math.max(0, H - a.w))); a.y = N(so ? cy - a.h / 2 : lim(cy - a.h / 2, 0, Math.max(0, W - a.h))); if (/^(fig|elem|foto)$/.test(a.t)) a.r0 = ((a.r0 || 0) + 270) % 360 - 180; n.push(a); } }
     l = n; [W, H] = [H, W]; }
   return l;
 }

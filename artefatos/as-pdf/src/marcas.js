@@ -12,7 +12,7 @@ const passoDe = a => Math.round((a.tam || 14) * 1.5), pastel = a => PASTEL[a.cor
 /* ---------- mudar, desfazer, refazer ---------- */
 function aplica(id, v) { const antes = A.m.get(id); if (!antes && !v) return; const p = (v || antes).p, b = p / 40 | 0, h = agora(), o = antes ? antes.p / 40 | 0 : b;
   if (antes && (!v || o !== b)) { (A.x[o] ||= {})[id] = h; if (o !== b) agenda('b' + o); }
-  if (v) { v.em = agora(); A.m.set(id, v); if (A.x[b]) delete A.x[b][id]; } else A.m.delete(id); agenda('b' + b); const it = item(A.id); if (it) { it.q = A.m.size; if (!(it.blocos ||= []).includes(b)) { it.blocos.push(b); A.sujos.add('estante'); } } redesenha(p, id); }
+  if (v) { if (v.t === 'foto' && !v.nuv && _ftNuv.get(v.k)) v.nuv = _ftNuv.get(v.k); v.em = agora(); A.m.set(id, v); if (A.x[b]) delete A.x[b][id]; } else A.m.delete(id); agenda('b' + b); const it = item(A.id); if (it) { it.q = A.m.size; if (!(it.blocos ||= []).includes(b)) { it.blocos.push(b); A.sujos.add('estante'); } } redesenha(p, id); }
 function faz(l) { l = l.filter(([, a, d]) => JSON.stringify(a) !== JSON.stringify(d)).map(x => copia(x).length ? [x[0], copia(x[1]), copia(x[2])] : x); if (!l.length) return; A.feito.push(l); if (A.feito.length > 200) A.feito.shift(); A.refeito = []; l.forEach(([id, , d]) => aplica(id, copia(d))); refazBt(); listaViva(); nums(); }
 function desfaz(volta) { sairEdicao(); mini(); const de = volta ? A.refeito : A.feito, l = de.pop(); if (!l) return; (volta ? A.feito : A.refeito).push(l); l.forEach(([id, a, d]) => aplica(id, copia(volta ? d : a))); if (A.sel && !A.m.has(A.sel)) A.sel = null; if (A.nota && !A.m.has(A.nota)) fechaNota(); if (!A.f.has(l[0][1]?.p ?? l[0][2]?.p)) irPara(l[0][1]?.p ?? l[0][2].p); poeSel(); direita(); refazBt(); listaViva(); nums(); }
 function refazBt() { $('#bvolta').disabled = !A.feito.length; $('#brefaz').disabled = !A.refeito.length; }
@@ -23,7 +23,7 @@ function duplica(a0) { if (!a0 || !solto(a0)) return; const a = copia(a0), p = a
 
 const solto = a => !a.r && a.t !== 'salvo';
 /* ---------- desenho na folha ---------- */
-function redesenha(p, id) { const F = A.f.get(p); if (!F) return; const a = A.m.get(id); if (a && a.t === 'salvo') return; if (!a || a.r) desenhaMarcas(F); if (!a || !a.r) { const v = $(`[data-id="${id}"]`, F.obs); if (a) { const n = objeto(a); v ? v.replaceWith(n) : F.obs.append(n); } else if (v) v.remove(); } }
+function redesenha(p, id) { const F = A.f.get(p); if (!F) return; const a = A.m.get(id); if (a && a.t === 'salvo') return; if (!a || a.r) desenhaMarcas(F); if (!a || !a.r) { const v = $(`[data-id="${id}"]`, F.obs); if (a) { if (v && a.t === 'foto' && v.dataset.k === a.k) { v.style.cssText = estFt(a); return; } const n = objeto(a); v ? v.replaceWith(n) : F.obs.append(n); } else if (v) v.remove(); } }
 function desenhaMarcas(F) {
   let d = '', l = ''; for (const a of A.m.values()) { if (a.p !== F.i || !a.r) continue; const c = corOk(a.cor, '#FFE45E'), on = a.id === A.mini ? ' class="on"' : '';
     if (a.t === 'marca') d += a.r.map(r => `<rect${on} x="${N(r[0] - 1)}" y="${N(r[1] - .5)}" width="${N(r[2] + 2)}" height="${N(r[3] + 1)}" rx="1.800" fill="${c}"/>`).join('');
@@ -53,6 +53,7 @@ function objeto(a) {
     if (a.t === 'texto') { s.minHeight = a.h + 'px'; h = `<div class="tx" style="${estTexto(a)}line-height:${Math.round(a.tam * 1.35)}px;min-height:${a.h}px;${a.fundo ? `background:${corOk(a.fundo, 'none')};` : ''}">${mostra(a.html)}</div>`; }
     else if (a.t === 'post') { const P = PECAS[a.k] || PECAS.fitas, i = P.t(a.w, a.h), k = passoDe(a); h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${P.d(a.w, a.h, pastel(a), k, a.id)}</svg><div class="tx" style="${estTexto(a)}line-height:${P.pauta ? k : Math.round((a.tam || 12) * 1.35)}px;left:${i[0]}px;top:${i[1]}px;right:${i[2]}px;bottom:${i[3]}px">${mostra(a.html)}</div>`; }
     else if (a.t === 'fig') h = `<svg width="${a.w}" height="${a.h}" overflow="visible">${figuraSVG({ ...a, cor: corOk(a.cor, '#E0202B'), fundo: a.fundo ? corOk(a.fundo, '') : '' })}</svg>`;
+    else if (a.t === 'foto') { e.dataset.k = a.k; h = miolo(a); if (!h) e.classList.add('espera'); }
     else if (a.t === 'elem') h = ELEMENTOS[a.k] ? elementoSVG(a.k, a.w, a.h) : '';
     else if (a.t === 'nota') { h = `<svg width="${a.w}" height="${a.h}" viewBox="0 0 26 26" overflow="visible">${(NOTAS[a.k] || NOTAS.balao)[1](corOk(a.cor, '#FFD257'))}</svg>`; e.title = a.titulo || 'Comentário sem título'; }
   }
@@ -66,7 +67,7 @@ function poeSel() {
   $$('.sel').forEach(e => e.remove()); const a = A.m.get(A.sel), F = a && A.f.get(a.p); if (!F) return; const z = A.z, s = document.createElement('div'); s.className = 'sel sel-' + a.t;
   if (a.t === 'traco') { s.innerHTML = `<b class="al pt" data-h="p1" style="left:${a.x1 * z}px;top:${a.y1 * z}px"></b><b class="al pt" data-h="p2" style="left:${a.x2 * z}px;top:${a.y2 * z}px"></b><button class="al ex" data-h="x" aria-label="Excluir" style="left:${(a.x1 + a.x2) / 2 * z}px;top:${(a.y1 + a.y2) / 2 * z - 28}px">${ic('x', 14)}</button>`; }
   else { const n = noDe(a.id), h = a.t === 'texto' && n ? n.offsetHeight : a.h, m = a.t === 'nota' ? 5 : 0; s.style.cssText = `left:${a.x * z - m}px;top:${a.y * z - m}px;width:${a.w * z + 2 * m}px;height:${h * z + 2 * m}px;transform:rotate(${a.r0 || 0}deg)`;
-    const peq = Math.min(a.w, h) * z < 46; s.innerHTML = `<i></i><button class="al ex" data-h="x" aria-label="Excluir">${ic('x', 14)}</button>` + (a.t === 'nota' ? '' : `${peq ? '' : `<b class="al pv" data-h="v">${ic('vert', 14)}</b><b class="al ph" data-h="h">${ic('hori', 14)}</b>`}<b class="al pc" data-h="c" title="${a.t === 'texto' ? 'Tamanho da caixa' : 'Tamanho e giro'}">${a.t === 'texto' ? ic('hori', 14) : ic('gira', 14)}</b>`); if (a.t === 'texto') s.classList.add('cx'); }
+    const peq = Math.min(a.w, h) * z < 46; s.innerHTML = `<i></i><button class="al ex" data-h="x" aria-label="Excluir">${ic('x', 14)}</button>` + (a.t === 'nota' ? '' : `${peq || a.t === 'foto' ? '' : `<b class="al pv" data-h="v">${ic('vert', 14)}</b><b class="al ph" data-h="h">${ic('hori', 14)}</b>`}<b class="al pc" data-h="c" title="${a.t === 'texto' ? 'Tamanho da caixa' : 'Tamanho e giro'}">${a.t === 'texto' ? ic('hori', 14) : ic('gira', 14)}</b>`); if (a.t === 'texto') s.classList.add('cx'); }
   F.sob.append(s);
 }
 
@@ -159,10 +160,15 @@ function peca(tipo, k) {
   const f = FIGURAS[k], q = A.pref.fig; return { ...b, w: f.w, h: f.h, cor: q.cor, esp: q.esp, estilo: q.estilo, fundo: f.g === 2 ? '' : f.cheia && !q.fundo ? q.cor : q.fundo };
 }
 function poe(tipo, k, cx, cy) {
-  if (!A.doc) return; const m = mesa.getBoundingClientRect(); let p, x, y; const a = peca(tipo, k);
-  if (cx !== undefined) { const q = ponto(cx, cy); if (!q) return; ({ p, x, y } = q); } else { const c = ancora(mesa.clientHeight / 2); p = c.p; y = c.y; if (duas() && p + 1 < A.doc.n && mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 >= A.esqx[p + 1]) p++; x = lim((mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 - A.esqx[p]) / A.z, 0, A.tam[p][0]); if (y > A.tam[p][1]) y = A.tam[p][1]; }
-  const [W, H] = A.tam[p], esc1 = Math.min(1, W * .8 / a.w, H * .8 / a.h); a.w *= esc1; a.h *= esc1; a.p = p; a.x = N(lim(x - a.w / 2, 0, W - a.w)); a.y = N(lim(y - a.h / 2, 0, H - a.h)); if (cx === undefined) while ([...A.m.values()].some(b => b.p === p && !b.r && Math.abs(b.x - a.x) < 3 && Math.abs(b.y - a.y) < 3)) { a.x += 16; a.y += 16; }
-  const q = tipo + ':' + k; A.pref.recentes = [q, ...A.pref.recentes.filter(v => v !== q)].slice(0, 10); gPref(); faz([[a.id, null, a]]); seleciona(a.id); if (celular()) document.body.classList.remove('gaveta');
+  if (!A.doc || !poeNa(peca(tipo, k), cx, cy)) return;
+  const q = tipo + ':' + k; A.pref.recentes = [q, ...A.pref.recentes.filter(v => v !== q)].slice(0, 10); gPref();
+}
+/* no ponto em que soltou ou no meio do que está na tela; nunca exatamente em cima de outra peça */
+function poeNa(a, cx, cy, passo1 = 0) {
+  const m = mesa.getBoundingClientRect(); let p, x, y;
+  if (cx !== undefined) { const q = ponto(cx, cy); if (!q) return false; ({ p, x, y } = q); } else { const c = ancora(mesa.clientHeight / 2); p = c.p; y = c.y; if (duas() && p + 1 < A.doc.n && mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 >= A.esqx[p + 1]) p++; x = lim((mesa.scrollLeft + mesa.clientWidth / 2 - A.larg / 2 - A.esqx[p]) / A.z, 0, A.tam[p][0]); if (y > A.tam[p][1]) y = A.tam[p][1]; }
+  const [W, H] = A.tam[p], esc1 = Math.min(1, W * .8 / a.w, H * .8 / a.h); a.w *= esc1; a.h *= esc1; a.p = p; a.x = N(lim(x - a.w / 2, 0, W - a.w)); a.y = N(lim(y - a.h / 2, 0, H - a.h)); if (passo1 && cx === undefined) { a.x = N(lim(a.x + passo1 * 22, 0, W - a.w)); a.y = N(lim(a.y + passo1 * 22, 0, H - a.h)); } if (cx === undefined) while ([...A.m.values()].some(b => b.p === p && !b.r && Math.abs(b.x - a.x) < 3 && Math.abs(b.y - a.y) < 3)) { a.x += 16; a.y += 16; }
+  faz([[a.id, null, a]]); seleciona(a.id); if (celular()) document.body.classList.remove('gaveta'); return true;
 }
 function ponto(cx, cy) { const e = document.elementsFromPoint(cx, cy).find(e => e.classList.contains('folha')); if (!e) return null; const r = e.getBoundingClientRect(); return { F: A.f.get(+e.dataset.p), p: +e.dataset.p, x: (cx - r.left) / A.z, y: (cy - r.top) / A.z }; }
 
