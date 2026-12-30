@@ -38,6 +38,7 @@ const seguro = h => limpa(new DOMParser().parseFromString(String(h || ''), 'text
 /* texto justificado sem buracos: as palavras longas ganham pontos de divisão por sílaba, só na hora de mostrar (nunca vão para o que fica guardado) */
 const VOG = 'aeiouáâãàéêíóôõúü';
 const silabas = w => w.length < 4 ? w : w.replace(new RegExp(`([${VOG}])([^${VOG}\\u00AD]+)(?=[${VOG}])`, 'gi'), (x, v, c, i) => { const k = /([bcdfgkptv][lr]|[cln]h|[qg]u)$/i.test(c) ? c.length - 2 : c.length - 1, j = i + 1 + k; return j < 2 || w.length - j < 2 ? x : v + c.slice(0, k) + '\u00AD' + c.slice(k); });
+const divide = t => esc(t.replace(/\p{L}+/gu, silabas));
 const mostra = h => seguro(h).replace(/<[^>]*>|&[a-z#0-9]+;|\p{L}+/giu, w => /^[<&]/.test(w) ? w : silabas(w));
 const estTexto = a => `font-family:${fonteDe(a).replace(/"/g, "'")};font-size:${+a.tam || 14}px;font-weight:${a.neg ? 700 : 400};font-style:${a.ita ? 'italic' : 'normal'};text-decoration:${[a.sub && 'underline', a.ris && 'line-through'].filter(Boolean).join(' ') || 'none'};text-align:${/^(left|center|right|justify)$/.test(a.al) ? a.al : 'justify'};color:${corOk(a.corT || (a.t === 'texto' ? a.cor : ''), '#1E2B4D')};`;
 function objeto(a) {

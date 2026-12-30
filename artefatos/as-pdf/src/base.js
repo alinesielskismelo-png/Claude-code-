@@ -22,6 +22,8 @@ function soma(k, a, b) {
   for (const id in x) { const i = m.get(id); if (i && h(i) <= x[id]) m.delete(id); else if (i) delete x[id]; }
   return { ...novo, [c]: [...m.values()], x };
 }
+/* resumo de uma lista: se o do banco for diferente do somado, falta mandar alguma coisa */
+const resumo = (k, v) => { const e = k === 'estante'; return !v ? '' : JSON.stringify([(v[e ? 'itens' : 'a'] || []).map(i => [i.id, (e ? i.aberto : i.em) || 0, e ? (i.blocos || []).length : 0].join(':')).sort(), Object.keys(v.x || {}).sort()]); };
 const Guarda = (() => {
   let idb = null, nuvem = null, indo = null, espera = 4000, _tn; const mem = new Map(), arqs = new Map(), fila = new Set();
   const abre = new Promise(ok => { try { const r = indexedDB.open('as-pdf', 1); r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('arq'); };
@@ -37,7 +39,12 @@ const Guarda = (() => {
   }
   async function le(k) { await abre; if (idb) try { const v = await tx('kv', 'readonly', s => s.get(k)); if (v !== undefined) return v; } catch (e) {} return copia(mem.get(k)); }
   async function leNuvem(k, certa) { if (!nuvem) return; const s = await nuvem.doc(caminho(k)).get(); if (certa && s.metadata && s.metadata.fromCache) throw new Error('sem resposta do banco'); return s.exists ? copia(s.data()) : undefined; }
-  async function leMelhor(k) { const a = await le(k); let b; try { b = await leNuvem(k); } catch (e) {} return soma(k, a, b); }
+  async function leMelhor(k) { const a = await le(k); let b, leu = false; try { b = await leNuvem(k, true); leu = !!nuvem; } catch (e) { try { b = await leNuvem(k); } catch (e) {} }
+    const t = soma(k, a, b); if (leu && a && emLista(k) && resumo(k, t) !== resumo(k, b)) { fila.add(k); anota(); envia(); } return t; }
+  const emLista = k => k === 'estante' || k.startsWith('m-');
+  /* o banco não tem transação: se dois aparelhos gravarem no mesmo instante, um passa por cima do outro. Pouco depois confere e manda o que faltou */
+  const _cf = new Map(); function confere(k) { if (!emLista(k)) return; clearTimeout(_cf.get(k)); _cf.set(k, setTimeout(async () => { _cf.delete(k); if (fila.has(k)) return;
+    try { const v = await le(k), r = await leNuvem(k, true); if (v && resumo(k, soma(k, v, r)) !== resumo(k, r)) { fila.add(k); anota(); envia(); } } catch (e) { fila.add(k); anota(); clearTimeout(_tn); _tn = setTimeout(envia, espera); } }, 700 + Math.random() * 700)); }
   /* lê, soma e grava na mesma transação: outra aba não entra no meio */
   async function local(k, v) { mem.set(k, soma(k, v, mem.get(k))); await abre; if (!idb) return false;
     try { await tx('kv', 'readwrite', s => { const q = s.get(k); q.onsuccess = () => s.put(soma(k, v, q.result), k); }); return true; } catch (e) { return false; } }
@@ -46,7 +53,7 @@ const Guarda = (() => {
   function envia() {
     if (!nuvem) return Promise.resolve(false); clearTimeout(_tn);
     return indo ||= (async () => { let ok = true;
-      for (const k of [...fila]) { fila.delete(k); try { const v = await le(k); if (v === undefined) await nuvem.doc(caminho(k)).delete(); else { const r = await leNuvem(k, true), t = soma(k, v, r); await nuvem.doc(caminho(k)).set(copia(t)); if (r) await local(k, t); } } catch (e) { fila.add(k); ok = false; } }
+      for (const k of [...fila]) { fila.delete(k); try { const v = await le(k); if (v === undefined) await nuvem.doc(caminho(k)).delete(); else { const r = await leNuvem(k, true), t = soma(k, v, r); await nuvem.doc(caminho(k)).set(copia(t)); confere(k); if (r) await local(k, t); } } catch (e) { fila.add(k); ok = false; } }
       anota(); return ok; })().finally(() => { indo = null; }).then(ok => { espera = ok ? 4000 : Math.min(espera * 2, 120000); if (fila.size) _tn = setTimeout(envia, ok ? 0 : espera); return ok; });
   }
   async function poe(k, v) { v = copia(v); const ok = await local(k, v); if (nuvem) { fila.add(k); anota(); const e = envia(); if (!ok) { await e; if (fila.has(k)) await envia(); if (fila.has(k)) throw new Error('não guardou'); return true; } }

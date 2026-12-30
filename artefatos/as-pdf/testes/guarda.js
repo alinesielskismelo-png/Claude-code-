@@ -17,9 +17,13 @@ const novo = async semIdb => { const a = await abre(); await nuvem(a.c, a.p, sem
   await fone.leva(PDF); await fone.p.waitForTimeout(300); await fone.p.waitForTimeout(700); await reabre(fone); ok('o celular recebe o que foi marcado no Mac', (await ids(fone.p)) === 'm1', await ids(fone.p));
   await Promise.all([poe(mac.p, 'm2'), poe(fone.p, 'f1')]); await mac.p.waitForTimeout(1300); await Promise.all([reabre(mac), reabre(fone)]);
   ok('os dois abertos ao mesmo tempo, nada se perde', (await ids(mac.p)) === 'f1,m1,m2' && (await ids(fone.p)) === 'f1,m1,m2', await ids(mac.p) + ' / ' + await ids(fone.p));
-  await mac.p.evaluate(() => exclui('m1')); await poe(fone.p, 'f2'); await mac.p.waitForTimeout(1300); await Promise.all([reabre(mac), reabre(fone)]);
+  await mac.p.evaluate(() => exclui('m1')); await poe(fone.p, 'f2'); await mac.p.waitForTimeout(3500); await Promise.all([reabre(mac), reabre(fone)]);
   ok('o que foi apagado não volta', (await ids(mac.p)) === 'f1,f2,m2' && (await ids(fone.p)) === 'f1,f2,m2', await ids(mac.p) + ' / ' + await ids(fone.p));
   await mac.p.evaluate(() => desfaz()); await mac.p.evaluate(() => exclui('m2')); await mac.p.evaluate(() => desfaz()); await mac.p.waitForTimeout(1200); await reabre(fone); ok('desfazer a exclusão devolve', (await ids(fone.p)).includes('m2'));
+  /* colisão forçada: um aparelho passou por cima do outro */
+  const kB = Object.keys(kv).find(k => k.includes('/m-') && k.endsWith('-0')), tiraB = id => { kv[kB] = { ...kv[kB], a: kv[kB].a.filter(i => i.id !== id) }; }, tem = id => kv[kB].a.some(i => i.id === id);
+  tiraB('f2'); await reabre(fone); await fone.p.waitForTimeout(500); ok('colisão: ao abrir, o aparelho devolve o que faltava no banco', tem('f2'));
+  await poe(mac.p, 'c1'); for (let i = 0; i < 100 && !tem('c1'); i++) await mac.p.waitForTimeout(20); tiraB('c1'); await mac.p.waitForTimeout(2200); ok('colisão: sem fechar, confere sozinho e manda de novo', tem('c1'));
   rede.cai = true; await poe(mac.p, 'm3'); await mac.p.waitForTimeout(1200); ok('banco fora do ar: guardou no aparelho', !Object.values(kv).some(v => JSON.stringify(v).includes('"m3"')) && (await mac.p.evaluate(() => Guarda.le('fila'))).length > 0); await mac.p.reload(); await mac.p.waitForTimeout(400); rede.cai = false; await mac.p.reload(); await mac.p.waitForTimeout(900);
   ok('banco voltou: a pendência foi enviada sozinha', Object.values(kv).some(v => JSON.stringify(v).includes('"m3"')));
   rede.atraso = 900; const novoAp = await abre(); await nuvem(novoAp.c, novoAp.p); await novoAp.leva('Processo gigante.pdf').catch(() => novoAp.leva(PDF)); await novoAp.p.waitForTimeout(6000); rede.atraso = 0; await novoAp.p.waitForTimeout(800);

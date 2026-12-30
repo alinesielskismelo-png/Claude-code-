@@ -10,7 +10,7 @@ function arteCapa() {
 /* céu: pontinhos, estrelas de quatro pontas e órbitas finas, só na faixa do topo e na marca; em volta da folha o marinho é liso */
 function ceu() {
   let n = 7; const r = () => (n = n * 16807 % 2147483647) / 2147483647, W = 460, H = 420; let s = '';
-  for (let i = 0; i < 46; i++) { const g = r(); s += `<circle cx="${N(6 + r() * (W - 12))}" cy="${N(6 + r() * (H - 12))}" r="${N(g > .86 ? 1.5 : g > .5 ? 1 : .7)}" fill="${g > .78 ? '#FFC4D8' : '#E9ECF8'}" fill-opacity="${N(.3 + r() * .5)}"/>`; }
+  for (let i = 0; i < 46; i++) { const g = r(), x = 6 + r() * (W - 12), y = 6 + r() * (H - 12), t = r(); if (y > 47 && y < 57) continue; /* a faixa do topo acaba em 52: nada cortado na borda */ s += `<circle cx="${N(x)}" cy="${N(y)}" r="${N(g > .86 ? 1.5 : g > .5 ? 1 : .7)}" fill="${g > .78 ? '#FFC4D8' : '#E9ECF8'}" fill-opacity="${N(.3 + t * .5)}"/>`; }
   const br = (x, y, t, c, o) => `<path d="M${x} ${y - t}Q${x + t * .12} ${y - t * .12} ${x + t} ${y}Q${x + t * .12} ${y + t * .12} ${x} ${y + t}Q${x - t * .12} ${y + t * .12} ${x - t} ${y}Q${x - t * .12} ${y - t * .12} ${x} ${y - t}Z" fill="${c}" fill-opacity="${o}"/>`;
   const u = (w, h, m, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${m}>${d}</svg>`)}")`;
   const o = [[0, 90, [120, 230, 360]], [1440, 760, [150, 270, 410, 560]]].map(([x, y, l]) => l.map(q => `<circle cx="${x}" cy="${y}" r="${q}" fill="none" stroke="#AEBBEA" stroke-opacity=".2" stroke-width="1.200"/>`).join('')).join('');

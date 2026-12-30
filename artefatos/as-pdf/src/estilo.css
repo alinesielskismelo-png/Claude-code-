@@ -11,7 +11,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 h1,h2,h3,p,dl,dd{margin:0}
 .ic{display:block;flex:none}
 :focus-visible{outline:3px solid var(--mag);outline-offset:2px;border-radius:8px}
-body[data-tela=ler] #cima{background:var(--mar)}body[data-tela=ler] .vao{align-self:stretch;background:var(--brilhoT) center/190px 52px repeat-x,var(--estrelas)}
+body[data-tela=ler] #cima{background:var(--mar)}body[data-tela=ler] .vao{align-self:stretch;background:var(--brilhoT) center/190px 52px space no-repeat,var(--estrelas)}
 body[data-tela=casa] .so-ler,body[data-tela=ler] #casa{display:none!important}
 .vazio{padding:16px 14px;color:var(--sub);font-size:15px}
 
@@ -72,9 +72,9 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 .mini.on{color:var(--sel);font-weight:700}.mini.on i{box-shadow:0 0 0 2.500px var(--sel)}
 .cap{display:block;width:100%;text-align:left;padding:9px 10px 9px 12px;border-radius:10px;font-size:15px;line-height:1.35}
 .cap:hover,.res:hover{background:var(--nv2)}
-.res b{display:block;color:var(--tit)}
+.res b{display:block;text-align:left;color:var(--tit)}
 .achou{display:flex;flex-wrap:wrap;justify-content:space-between;padding:6px 6px 10px;font-size:15px;border-bottom:1px solid var(--bor)}
-.res{display:block;width:100%;text-align:left;padding:9px 8px;border-radius:10px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.res{display:block;width:100%;text-align:justify;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:4 2 2;padding:9px 8px;border-radius:10px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .res.on{background:var(--sel2)}
 mark{background:#FFE45E;color:inherit;border-radius:3px;padding:0 1px}
 
