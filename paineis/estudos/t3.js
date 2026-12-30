@@ -1,5 +1,6 @@
 // rolagem no lugar, digitação sem perder letra, zoom do Painel, vazio total
-const{chromium}=require('playwright'),D=__dirname,O='/tmp/claude-0/-home-claude/51793834-08f0-5ae2-8f2b-3d7e91371692/scratchpad/n';(async()=>{const b=await chromium.launch();
+const{chromium}=require('playwright'),D=__dirname,O='/tmp/claude-0/-home-claude/51793834-08f0-5ae2-8f2b-3d7e91371692/scratchpad/n';require('fs').writeFileSync(O+'/t.html',require('fs').readFileSync(D+'/teste.html','utf8').replace('<!--BLOCO-->',()=>require('fs').readFileSync(D+'/bloco.html','utf8')));
+(async()=>{const b=await chromium.launch();
 for(const w of[1093,390]){const c=await b.newContext({viewport:{width:w,height:w==390?780:517}}),p=await c.newPage();p.setDefaultTimeout(4000);p.on('pageerror',e=>console.log('ERRO',e.stack.slice(0,300)));await p.clock.install({time:new Date('2026-12-11T09:20:00')});await p.addInitScript(d=>{if(!sessionStorage.D)sessionStorage.setItem('D',d)},JSON.stringify(require('./teste-dados.js')()));await p.goto('file://'+O+'/t.html#estudos');await p.waitForTimeout(400);
 const Y=()=>p.evaluate(()=>scrollY),t=(m=250)=>p.waitForTimeout(m),chk=async(n,f)=>{const a=await Y();await f();await t(400);const z=await Y();if(Math.abs(a-z)>2)console.log(w,'ROLOU',n,a,'>',z)};
 await p.evaluate(()=>scrollTo(0,99999));await t();await chk('post-it x',()=>p.evaluate(()=>document.querySelector('#es-view').shadowRoot.querySelector('[data-a=pexc]').click()));await chk('desfaz',()=>p.evaluate(()=>document.querySelector('#es-view').shadowRoot.querySelector('[data-a=desfaz]').click()));
