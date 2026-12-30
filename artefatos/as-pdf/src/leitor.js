@@ -214,19 +214,6 @@ async function busca(q) {
   let com = 0; for (let i = 0; i < A.doc.n; i++) { if (A.busca !== b || vez !== A.vez) return; let t; try { t = await textoDe(i); } catch (e) { continue; } if (t.c.trim()) com++; let p = -1; while ((p = t.c.indexOf(q, p + 1)) >= 0 && b.r.length < 3000) b.r.push({ p: i, o: p, a: t.s.slice(Math.max(0, p - 34), p), m: t.s.slice(p, p + q.length), d: t.s.slice(p + q.length, p + q.length + 60) }); b.lidas = i + 1; if (i % 25 === 24) { listaBusca(); A.f.forEach(achadosNa); await new Promise(r => setTimeout(r)); } }
   b.fim = true; b.semTexto = !com; listaBusca(); A.f.forEach(achadosNa); if (b.r.length && b.i < 0) vaiAchado(Math.max(0, b.r.findIndex(x => x.p >= A.pag)));
 }
-/* ir ao artigo: vale o título do artigo, no começo da linha; só se não houver nenhum é que vale a citação no meio do texto */
-const milhar = n => n.replace(/\B(?=(\d{3})+$)/g, '.');
-function lerArt(t) { const m = /(\d[\d.]*)\s*(?:[ºª°]|o(?![a-z]))?\s*[-–]?\s*([a-z])?(?![a-z])/i.exec(t || ''); if (!m) return null; const n = String(+m[1].replace(/\D/g, '')), l = (m[2] || '').toUpperCase(); return n === '0' ? null : { n, l, rot: milhar(n) + (+n < 10 ? 'º' : '') + (l ? '-' + l : '') }; }
-async function achaArt(q) {
-  const num = milhar(q.n).replace(/\./g, '\\.?') + '(?!\\d|\\.\\d)' + (q.l ? `\\s?[ºª°oO]?\\s?[-–]\\s?${q.l}(?![\\wÀ-ú])` : '(?!\\s?[ºª°oO]?[-–][A-Z](?![\\wÀ-ú]))\\s?[ºª°oO]?(?![a-zà-ú])'), tit = new RegExp(`(^|\\n|[.;:)\\]”"]\\s*|\\s{2,})(A(?:rt|RT)(?:igo|IGO)?\\.?\\s*${num})`, 'g'), cit = new RegExp(`(^|[^\\wÀ-ú])(art(?:igo)?\\.?\\s*${num})`, 'gi');
-  const b = A.busca = { q: 'art. ' + q.rot, r: [], i: -1, lidas: 0, fim: false }, vez = A.vez, soltas = []; $('#busca').value = 'Art. ' + q.rot; esquerda(); let com = 0;
-  const pega = (t, i, re, r) => { re.lastIndex = 0; let m; while ((m = re.exec(t.s))) { const p = m.index + m[1].length; r.push({ p: i, o: p, a: t.s.slice(Math.max(0, p - 34), p), m: m[2], d: t.s.slice(p + m[2].length, p + m[2].length + 60) }); } };
-  for (let i = 0; i < A.doc.n; i++) {
-    let t; try { t = await textoDe(i); } catch (e) { continue; } if (A.busca !== b || vez !== A.vez) return; if (t.c.trim()) com++; const n0 = b.r.length; pega(t, i, tit, b.r); pega(t, i, cit, soltas); b.lidas = i + 1;
-    if (!n0 && b.r.length) { listaBusca(); vaiAchado(0); } else if (b.r.length !== n0) { listaBusca(); $('#quais').textContent = `${b.i + 1} de ${b.r.length}`; }
-    if (i % 25 === 24) { listaBusca(); await new Promise(r => setTimeout(r)); if (A.busca !== b || vez !== A.vez) return; } }
-  b.fim = true; b.semTexto = !com; if (!b.r.length) b.r = soltas; listaBusca(); if (b.r.length) { if (b.i < 0) vaiAchado(0); else A.f.forEach(achadosNa); } else aviso(com ? `O art. ${q.rot} não está neste arquivo` : 'Este arquivo é digitalizado, só imagem, então não há texto para buscar.', !com);
-}
 function listaBusca(c = $('#esqc')) {
   const b = A.busca; if (!b || !A.pref.esq) return; const s = c.scrollTop; const n = b.r.length;
   c.innerHTML = `<div class="achou"><b>${n ? `${n} ${n === 1 ? 'resultado' : 'resultados'}` : b.fim ? 'Nada encontrado' : 'Procurando…'}</b>${b.fim ? '' : `<span>página ${b.lidas} de ${A.doc.n}</span>`}</div>` + (b.fim && !n ? `<p class="vazio">${b.semTexto || A.doc.tipo === 'img' ? 'Este arquivo é digitalizado, só imagem, então não há texto para buscar.' : 'Tente uma palavra só, ou um pedaço dela.'}</p>` : '') +
