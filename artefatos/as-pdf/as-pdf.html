@@ -1848,19 +1848,21 @@ function sala() {
       const sub = v === 'tag' ? `<div class="ecab"><div class="etit">${pais.length ? `<p>${pais.map(p => `<button data-ir="tag:${esc(p.id)}">${esc(p.nome)}</button>${ic('dir', 15)}`).join('')}</p>` : ''}<h3>${e ? bola(e.cor) : ''}<span title="${esc(e ? e.nome : 'Sem etiqueta')}">${e ? esc(e.nome) : 'Sem etiqueta'}</span></h3></div><div class="bts">${tira(l)}${e ? `${opc('tag:' + esc(id))}<button class="b" data-porna="tag:${esc(id)}" aria-label="Etiquetar arquivos" title="Etiquetar arquivos">${ic('mais', 18)}<span>Etiquetar arquivos</span></button>` : ''}</div></div>` : '';
       h = topo1((celular() && v === 'tag' ? sobe('tags', 'Etiquetas', 1) : '') + 'Etiquetas', bTag('cheio')) + `<div class="duas" data-so="${v}">${lado}<div class="ear">${sub}${l.length ? grade1(l) : vazio('etiqueta', e ? 'Nenhum arquivo com esta etiqueta' : 'Todos os arquivos têm etiqueta')}</div></div>`; } }
   else { A.v = v = 'inicio'; h = inicio(); }
-  s.innerHTML = h; $('#palco').dataset.v = s.dataset.v = q ? 'busca' : v; const ar = $('.arv', s); if (ar) ar.scrollTop = bar; capas(s); cabeFila(); setaFav(); corta(s); fila1(); barraSel(); sombra(); if (A.ceu) A.ceu();
+  s.innerHTML = h; $('#palco').dataset.v = s.dataset.v = q ? 'busca' : v; const ar = $('.arv', s); if (ar) ar.scrollTop = bar; capas(s); cabeFila(); setaFav(); corta(s); fila1(); barraSel(); sombra(); olhaCeu.disconnect(); [s, $('.ceu1', s)].forEach(e => e && olhaCeu.observe(e, { box: 'border-box' })); if (A.ceu) A.ceu();
 }
 /* selecionar vários: a barra de baixo faz com todos o que o menu faz com um */
 function barraSel() { let b = $('#sele'); const n = A.marc ? A.marc.size : 0; if (!A.marc) { b?.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'sele'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', 'Arquivos selecionados'); $('#palco').append(b); }
   const bt = (k, i, t) => `<button data-lote="${k}" ${n ? '' : 'disabled'}>${ic(i, 20)}<span>${t}</span></button>`, fv = n && [...A.marc].every(x => item(x)?.fav); b.innerHTML = `<b>${n ? n === 1 ? '1 selecionado' : n + ' selecionados' : 'Toque nos arquivos'}</b>${A.pastas.length ? bt('mover', 'mover', 'Mover') : ''}${bt('tags', 'etiqueta', 'Etiquetas')}${bt('fav', 'coracao', fv ? 'Desfavoritar' : 'Favoritar')}${bt('lixo', 'lixo', 'Lixo')}`; }
 function marcaUm(id) { if (!A.marc) { A.marc = new Set([id]); sala(); return; } const on = !A.marc.has(id); on ? A.marc.add(id) : A.marc.delete(id); const a = $(`#sala .arq[data-id="${CSS.escape(id)}"]`); if (a) { a.classList.toggle('on', on); $('.cp', a).setAttribute('aria-pressed', on); } barraSel(); }
 async function lote(k) { const l = [...A.marc].map(item).filter(Boolean); if (!l.length) return; if (k === 'mover') { if (!await move(l)) return; } else if (k === 'tags') { if (!await etiqueta(l)) return; } else if (k === 'fav') { const v = !l.every(i => i.fav); l.forEach(i => mexe(i, { fav: v })); } else return praLixo(l); A.marc = null; sala(); }
+/* a faixa do céu cresce quando as capas chegam: a curva ao lado da barra de rolagem acompanha */
+const olhaCeu = new ResizeObserver(() => sombra());
 function sombra() { const p = $('#palco'), c = $('.ceu1 .curva'), r = c && c.getBoundingClientRect(); p.classList.toggle('desceu', $('#sala').scrollTop > 4);
   /* a curva do Início subiu inteira: a faixa ganha o mesmo canto e a mesma linha colorida das outras abas */
   p.classList.toggle('passou', !!r && r.height > 0 && r.top + r.height / 2 <= p.getBoundingClientRect().top);
   /* Mac com barra de rolagem sempre à vista: a curva continua por baixo dela, sem deixar uma tira de céu */
   const s = $('#sala'), g = r && r.height ? s.offsetWidth - s.clientWidth : 0; p.style.setProperty('--gut', g + 'px'); if (g) { p.style.setProperty('--cu', r.top - p.getBoundingClientRect().top + 'px'); p.style.setProperty('--inc', -Math.atan(2 * r.height / r.width) + 'rad'); } }
-$('#sala').addEventListener('scroll', sombra, { passive: true }); new ResizeObserver(sombra).observe($('#sala'));
+$('#sala').addEventListener('scroll', sombra, { passive: true }); olhaCeu.observe($('#sala'));
 const QFER = [['junta', 'Juntar arquivos'], ['separa', 'Separar páginas'], ['fotos', 'Fotos em um PDF'], ['word', 'Word em PDF']];
 /* desenhos do quadro Ferramentas: cor lisa em dois tons e sem contorno, como as pastas; .a peça de trás e dobra, .b peça da frente, .v vão entre as duas, .s sinal, .m detalhe em magenta */
 const DFER = {
