@@ -3565,6 +3565,23 @@
 /* o botão de fechar o painel do leitor cabia cortado na tela da Aline (1093) */
 .tl-s.tl-s.tl-s .tl-ab [role=tab]{padding:0 4px!important}.tl-s.tl-s.tl-s .tl-ab [aria-selected="true"]{padding:0 7px!important}.tl-s.tl-s.tl-s .tl-ab .tl-b{margin-right:-4px}
 
+/* capa do documento: folha A4 inteira, em escala */
+.tz .tc-pp.tc-pp.tc-pp,.tz .wx .wx-pa0.wx-pa0.wx-pa0{aspect-ratio:595.3/841.9;background:#fff;padding:0;overflow:hidden}
+.tz .tc-comp .tc-pp.tc-pp.tc-pp{width:min(80%,228px)}
+.tz .wx .wx-pa0.wx-pa0.wx-pa0{width:160px}
+.tz .tc-a4{display:block;width:100%;height:100%;fill:#1A0A10;stroke:none}
+#view-tcc#view-tcc .tc-a4 text{font:700 17.4px "Times New Roman",Times,serif!important;letter-spacing:0;text-anchor:middle;fill:#1A0A10;stroke:none}
+
+/* miniaturas do Evernote: a primeira folha inteira, em pé, sobre a cor do cartão */
+.tz .wx .wx-nt3 .wx-mi0.wx-mi0,.tz .wx .wx-mi0.wx-mi0 .tv-mi{height:246px;padding:0;border:0}
+.tz .wx .wx-mi0.wx-mi0 .tv-mi,.tz .wx .wx-mi0.wx-mi0 .tv-mi.k-i{background:var(--k)}
+.tz .wx .wx-mi0.wx-mi0 .tv-mi>.tv-fo{left:50%;top:17px;width:300px;height:424px;box-sizing:border-box;overflow:hidden;padding:30px 28px 0;border-bottom:30px solid #fff;background:#fff;transform:translateX(-75px) scale(.5);transform-origin:0 0;font-size:16px}
+.tz .wx .wx-mi0.wx-mi0 .tv-mi>.tv-fo :is(p,div,li,h1,h2,h3,h4,ul,ol){margin-block:0;padding-block:0;line-height:26px}
+.tz .wx .wx-mi0.wx-mi0 .tv-mi>.tv-fo :is(h1,h2,h3,h4){font-size:18px}
+.tz .wx .wx-mi0.wx-mi0 .tv-mi>.tv-fo hr{height:0;border:0;border-top:2px solid #E3D3D6;margin:12px 0}
+.tz .wx .wx-mi0.wx-mi0 .tv-mi.k-i img{position:absolute;left:50%;top:17px;width:150px;height:212px;object-fit:contain;object-position:top;background:#fff;transform:translateX(-50%)}
+.tz .wx .wx-nt3 .wx-mi0.wx-mi0~:is(.wx-mt0,.wx-m,.wx-mk0){padding-inline:14px}.tz .wx .wx-nt3 .wx-mi0.wx-mi0~.wx-f{margin-inline:14px}
+
 /* leitor */
 html.tl-on{overflow:hidden}
 .tl{position:fixed;inset:0;z-index:9000;background:#EFE6E0;color:#22080F;font:500 15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template:62px 66px 46px minmax(0,1fr)/minmax(0,1fr) 0;outline:0}

@@ -80,7 +80,9 @@ function novaCor(o){var x=Object.assign({id:uid(),o:'minha',g:'Texto'},o);S.cn.u
 function contaF(a){var l=fontes().filter(function(f){return !a||f.a===a}),c={v11:0,apud:0,nao:0};l.forEach(function(f){c[f.uso]++});c.t=l.length;return c}
 
 /* ---------- folha de rosto ---------- */
-function folha(d,n){var c=B.capa,x='<span class="tc-flh"><span>'+c[0].map(h).join('<br>')+'</span><span>'+h(c[1])+'</span><b>'+h(B.titulo)+'</b><span>'+c[2].map(h).join('<br>')+'</span></span>';return d?'<button class="tc-pp" data-t="ler" data-v="'+d.id+'|" aria-label="Abrir a '+h(n)+' no leitor">'+x+'</button>':'<div class="tc-pp">'+x+'</div>'}
+/* a capa é a folha A4 do documento em escala: com a distribuição dele. Em svg, a letra mínima do navegador não mexe na proporção */
+function folhaF(){return '<svg class="tc-a4" viewBox="0 0 595.3 841.9" aria-hidden="true" focusable="false">'+B.capaF.map(function(l){return '<text x="311.8" y="'+l[0]+'">'+h(l[1])+'</text>'}).join('')+'</svg>'}
+function folha(d,n){return d?'<button class="tc-pp" data-t="ler" data-v="'+d.id+'|" aria-label="Abrir a '+h(n)+' no leitor">'+folhaF()+'</button>':'<div class="tc-pp">'+folhaF()+'</div>'}
 
 /* ---------- peças ---------- */
 /* cor de cada etiqueta: a que a pessoa escolheu ou a clara menos repetida, sempre a mesma em todas as abas */
@@ -263,7 +265,7 @@ function parecer(x){var cj=correcoes(),n=x.l.length,ok=x.l.filter(function(_,i){
  '<ul class="wx-o6'+(n>6?' wx-lon':'')+'" data-sc="pt'+x.id+'">'+x.l.map(function(p,i){var k=x.id+':'+i,on=S.ex[k],ja=S.ex[k+'c']||(x.id==='x1'&&cj.some(function(c){return c.x===x.id})),a=ptW(p,i);return '<li class="wx-k'+a[0]+(on?' wx-ok':'')+(i===ab?' wx-abr':'')+'"><div class="wx-to">'+W.ar(a[1])+W.bx('exk',k,on,(on?'Atendido: ':'Marcar como atendido: ')+p[0])+'</div><h3><button data-t="opt" data-v="'+k+'" aria-expanded="'+(i===ab)+'">'+t(p[0])+'</button></h3>'+(p[1]?'<p>'+t(p[1])+'</p>':'')+(ja?'<button class="wx-ir1" data-t="sub" data-v="cor">Ver nas correções'+W.i('dir')+'</button>':'<button class="wx-ir1" data-t="exc" data-v="'+k+'">Virar correção'+W.i('dir')+'</button>')+'</li>'}).join('')+'</ul></section>'}
 
 /* ---------- Versões ---------- */
-function rosto(d,n){var c=B.capa,x='<span class="wx-pz"><span>'+c[0].map(h).join('<br>')+'</span><span>'+h(c[1])+'</span><b>'+h(B.titulo)+'</b><span>'+c[2].map(h).join('<br>')+'</span></span>';return d?'<button class="wx-pa0" data-t="ler" data-v="'+d.id+'|" aria-label="Abrir a '+h(n)+' no leitor">'+x+'</button>':'<div class="wx-pa0">'+x+'</div>'}
+function rosto(d,n){return d?'<button class="wx-pa0" data-t="ler" data-v="'+d.id+'|" aria-label="Abrir a '+h(n)+' no leitor">'+folhaF()+'</button>':'<div class="wx-pa0">'+folhaF()+'</div>'}
 function capaV(){var v=atual(),d=docV(v.id);return W.capa('vrs',{eb:'Versão atual, '+curta(v.d),h:h(v.n)+', '+t(min1(v.t)),p:t(v.x||''),bt:(d?W.bt('ler',d.id+'|','liv','Ler a '+v.n,'p'):'')+W.bt('vnv','',U.vnv?'x':'mais',U.vnv?'Fechar':'Nova versão',d?'':'p'),pn:'<div class="wx-pn wx-fo">'+rosto(d,v.n)+'</div>'})}
 /* S.vl = versões que a pessoa escolhe deixar à vista: {ids: na ordem dela; m: o que aparece em cada uma} */
 function rgs(){return S.rg||(S.rg=[])}
