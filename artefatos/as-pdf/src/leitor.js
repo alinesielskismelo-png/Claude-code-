@@ -76,8 +76,10 @@ function recolhe(ns, bl) { const fs = new Set(); bl.forEach((b, i) => { if (!b) 
 /* o banco respondeu depois de um arquivo já aberto: traz o que foi marcado em outro aparelho, sem tocar no que está sendo editado */
 async function atualiza() { const id = A.id, it = item(id); if (!A.doc || !it || A.edita || A.sel) return; const ns = [...it.blocos || []], bl = await Promise.all(ns.map(b => Guarda.leMelhor(`m-${id}-${b}`))); if (A.id !== id || A.edita || A.sel) return; for (const p of recolhe(ns, bl)) { const F = A.f.get(p); if (F) { desenhaMarcas(F); desenhaObs(F); } } listaViva(); nums(); }
 function fechaDoc() { if (typeof sairEdicao === 'function') { sairEdicao(); fechaNota(); mini(); } A.f.forEach(tiraFolha); A.f.clear(); rolo.innerHTML = ''; if (typeof cala === 'function') cala(); if (A.doc) A.doc.fecha(); if (_io) _io.disconnect(); A.doc = null; A.escuro = null; A.id = null; A.sel = null; A.m = new Map(); A.x = {}; A.busca = null; $('#busca').value = ''; $('#quais').textContent = ''; }
+/* página deitada aparece maior que a em pé: a capa dela nasce com mais definição */
+async function capaCv(d) { const c = await miniatura(0, 360, d); return c.width > c.height * 1.15 ? miniatura(0, 720, d) : c; }
 async function capa(it, d = A.doc) {
-  if (it.capa) return; try { const c = await miniatura(0, 360, d), v = c.toDataURL('image/jpeg', .8); await Guarda.poe('capa-' + it.id, { v, em: Date.now() }); it.capa = 1; agenda('estante'); return v; } catch (e) {}
+  if (it.capa) return; try { const c = await capaCv(d), v = c.toDataURL('image/jpeg', .8); await Guarda.poe('capa-' + it.id, { v, em: Date.now() }); it.capa = 1; agenda('estante'); return v; } catch (e) {}
 }
 function guardaPos() { const it = A.doc && item(A.id); if (!it) return; const a = ancora(); it.pos = { p: a.p, y: Math.round(a.y) }; it.pg = A.pag || 0; it.q = A.m.size; it.mk = resumoMk(); A.sujos.add('estante'); }
 /* o que o Início mostra deste arquivo: páginas salvas e post-its escritos */
