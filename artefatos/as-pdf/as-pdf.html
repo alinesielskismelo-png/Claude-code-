@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..800;1,400..800&family=Roboto+Slab:wght@400;700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400;1,700&family=Gelasio:ital,wght@0,400;0,700;1,400;1,700&display=swap">
-<style>:root{color-scheme:light;--mar:#1E2B4D;--mar2:#2B3C6B;--mag:#D6246E;--vin:#9E1F55;--tit:#17224A;--txt:#2A3052;--sub:#4D5475;--fundo:#FBF7EA;--card:#FFFDF5;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#C3CAE0;--bor:#EFE6D2;--rosa:#FCE3EC;--err:#B3261E;--ok:#1E7F62;--mesa:#1E2B4D;--hov:#DDE1F0;--sel:#5B2F5E;--sel2:#F0E4F0;--barra:#FFFDF5;--campo:#8B8799}
+<style>:root{color-scheme:light;--mar:#1E2B4D;--ceu:#16215E;--ceu2:#2A3779;--mar2:#2B3C6B;--mag:#D6246E;--vin:#9E1F55;--tit:#17224A;--txt:#2A3052;--sub:#4D5475;--fundo:#FBF7EA;--card:#FFFDF5;--nv1:#F3F4FA;--nv2:#E9EBF5;--nv3:#C3CAE0;--bor:#EFE6D2;--rosa:#FCE3EC;--err:#B3261E;--ok:#1E7F62;--mesa:#16215E;--hov:#DDE1F0;--sel:#5B2F5E;--sel2:#F0E4F0;--barra:#FFFDF5;--campo:#8B8799}
 /* leitor: topo e fundo marinho, barra e painéis em bege claro, um só tom fechado para o que está selecionado */
 body[data-tela=ler]{--card:#F7F2EB;--barra:#EEE6DB;--bor:#DED5C8;--nv1:#F1EBE2;--nv2:#EAE2D6;--nv3:#C9C1B5;--hov:#DED7CC}
 
@@ -20,14 +20,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 h1,h2,h3,p,dl,dd{margin:0}
 .ic{display:block;flex:none}
 :focus-visible{outline:3px solid var(--mag);outline-offset:2px;border-radius:8px}
-body[data-tela=ler] #cima{background:var(--mar)}body[data-tela=ler] .vao{align-self:stretch;background:var(--brilhoT) center/190px 52px space no-repeat,var(--estrelas)}
+#ceu{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#cima>:not(#ceu){position:relative}
 body[data-tela=casa] .so-ler,body[data-tela=ler] #casa{display:none!important}
 .vazio{padding:16px 14px;color:var(--sub);font-size:15px}
 
 /* faixa marinho */
-#cima{display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;background:var(--mar);color:#FFFDF5;flex:none}
+#cima{display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;position:relative;overflow:hidden;background:var(--ceu);color:#FFFDF5;flex:none}
 .ci{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;flex:none}
-#cima .ci:hover,#cima .num button:hover{background:var(--mar2)}
+#cima .ci:hover,#cima .num button:hover{background:var(--ceu2)}
 #cima :focus-visible{outline-color:#FFB8D2}
 .marca{font-weight:800;font-size:18px;letter-spacing:-.02em;padding:6px 8px;border-radius:10px;white-space:nowrap}
 .marca i{color:#FF9DC2}
@@ -35,18 +35,18 @@ body[data-tela=casa] .so-ler,body[data-tela=ler] #casa{display:none!important}
 .aba{display:flex;align-items:center;height:42px;border-radius:12px 12px 0 0;flex:0 1 190px;min-width:92px;color:#D5DAEB}
 .aba>button:first-child{flex:1;padding:0 2px 0 14px;height:100%;text-align:left;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aba .fx{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;margin-right:6px;flex:none}
-.aba:not(.on):hover{background:var(--mar2)}
+.aba:not(.on):hover{background:var(--ceu2)}
 .aba.on{background:var(--barra);color:var(--tit)}.aba.on>button:first-child{font-weight:700}
 .aba.on .fx:hover{background:var(--nv2)}
 .vao{flex:1}
-.bus{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;background:var(--mar2);width:210px;flex:0 1 210px}
+.bus{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;background:var(--ceu2);width:210px;flex:0 1 210px}
 .bus:focus-within{box-shadow:0 0 0 2px #FFB8D2}
 .bus input,.bus2 input{border:0;background:none;outline:0;width:100%;flex:1}
 .bus input::placeholder{color:#C3CAE0}
 .bus output{white-space:nowrap;font-size:14px;color:#D5DAEB}
 input[type=search]::-webkit-search-cancel-button{display:none}
 .num{display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.num input{width:48px;height:32px;text-align:center;border:0;border-radius:8px;background:var(--mar2)}
+.num input{width:48px;height:32px;text-align:center;border:0;border-radius:8px;background:var(--ceu2)}
 .num #tpag{padding:0 2px 0 6px}
 #nz{width:56px;height:32px;border-radius:8px;font-weight:600}
 
@@ -275,7 +275,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 </style>
 </head>
 <body data-tela="casa">
-<header id="cima">
+<header id="cima"><svg id="ceu" aria-hidden="true"></svg>
   <button id="besq" class="ci so-ler" data-ic="painel" aria-label="Mostrar ou esconder páginas" title="Páginas, sumário e salvos"></button>
   <button id="bcasasair" class="marca" title="Minha estante">AS <i>PDF</i></button>
   <nav id="abas" aria-label="Arquivos abertos"></nav>
@@ -1085,17 +1085,23 @@ function arteCapa() {
   ${post('fitas', 'rosa', 352, 34, 126, 112, 4)}${post('pautado', 'amarelo', 40, 120, 118, 124, -5)}${post('t-washi', 'azul', 352, 196, 150, 24, -4)}${e('balanca', 416, 90, 66, 4)}${e('martelo', 498, 200, 84, 8)}${e('alfinete', 160, 44, 52, -8)}${e('estrela', 522, 78, 44, 12)}${e('lupa', 60, 74, 58, -8)}${e('marcador', 330, 262, 78, 6)}</svg>`;
 }
 
-/* céu: pontinhos, estrelas de quatro pontas e órbitas finas, só na faixa do topo e na marca; em volta da folha o marinho é liso */
+/* céu da faixa do topo: o mesmo desenho do rodapé da página de senha do site (ceuRodape), na escala de lá; a faixa é uma janela sobre ele.
+   Desvia do que está escrito, como lá. Em volta da folha o marinho é liso */
+function ceuRodape(W, H, ev, corte = -9) {
+  const livre = (x, y, m = 8) => !ev.some(r => x > r.l - m && x < r.r + m && y > r.t - m && y < r.b + m), mob = W < 600; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const star = (x, y, sz, c, o) => livre(x, y, 12) ? `<path opacity="${o}" transform="translate(${x - sz / 2} ${y - sz / 2}) scale(${sz / 24})" d="M12 2c.6 4.8 2.2 6.9 7 7.6v.8c-4.8.7-6.4 2.8-7 7.6h-.8c-.6-4.8-2.2-6.9-7-7.6v-.8c4.8-.7 6.4-2.8 7-7.6Z" fill="${c}"/>` : '';
+  let st = '', ar = '', ar2 = ''; const cx = mob ? W * 1.02 : W * .97, cy = H + (mob ? 40 : 60), bx = mob ? -30 : W * .02, by = mob ? -20 : -40;
+  for (let i = 0; i < (mob ? 45 : 110); i++) { const x = rnd() * W, y = rnd() * H, r = rnd() < .85 ? .9 + rnd() * .6 : 1.6 + rnd() * .6, o = (.18 + rnd() * .5).toFixed(2); if (livre(x, y) && Math.abs(y - corte) > 4) st += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${o}"/>`; }
+  for (let k = 0; k < (mob ? 5 : 7); k++) ar += `<circle cx="${cx}" cy="${cy}" r="${(mob ? 90 : 150) + k * (mob ? 46 : 70)}" fill="none" stroke="rgba(255,255,255,${k % 2 ? .07 : .13})" stroke-width="1.1"${k == 2 ? ' stroke-dasharray="2 8"' : ''}/>`;
+  for (let k = 0; k < 4; k++) ar2 += `<circle cx="${bx}" cy="${by}" r="${(mob ? 70 : 110) + k * (mob ? 40 : 60)}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1"/>`;
+  return ar2 + ar + st + (mob ? star(W * .88, H * .05, 11, '#F7A8C8', .75) + star(W * .08, H * .6, 9, '#C9CFEA', .6) : star(W * .47, H * .16, 15, '#F7A8C8', 1) + star(W * .36, H * .11, 10, '#BFA8F0', 1) + star(W * .535, H * .25, 9, '#fff', .9) + star(W * .93, H * .2, 10, '#C9CFEA', .6) + star(W * .035, H * .62, 9, '#BFA8F0', .6) + star(W * .62, H * .9, 8, '#fff', .45));
+}
 function ceu() {
-  let n = 7; const r = () => (n = n * 16807 % 2147483647) / 2147483647, W = 460, H = 420; let s = '';
-  for (let i = 0; i < 46; i++) { const g = r(), x = 6 + r() * (W - 12), y = 6 + r() * (H - 12), t = r(); if (y > 47 && y < 57) continue; /* a faixa do topo acaba em 52: nada cortado na borda */ s += `<circle cx="${N(x)}" cy="${N(y)}" r="${N(g > .86 ? 1.5 : g > .5 ? 1 : .7)}" fill="${g > .78 ? '#FFC4D8' : '#E9ECF8'}" fill-opacity="${N(.3 + t * .5)}"/>`; }
-  const br = (x, y, t, c, o) => `<path d="M${x} ${y - t}Q${x + t * .12} ${y - t * .12} ${x + t} ${y}Q${x + t * .12} ${y + t * .12} ${x} ${y + t}Q${x - t * .12} ${y + t * .12} ${x - t} ${y}Q${x - t * .12} ${y - t * .12} ${x} ${y - t}Z" fill="${c}" fill-opacity="${o}"/>`;
-  const u = (w, h, m, d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${m}>${d}</svg>`)}")`;
-  const o = [[0, 90, [120, 230, 360]], [1440, 760, [150, 270, 410, 560]]].map(([x, y, l]) => l.map(q => `<circle cx="${x}" cy="${y}" r="${q}" fill="none" stroke="#AEBBEA" stroke-opacity=".2" stroke-width="1.200"/>`).join('')).join('');
-  const e = document.documentElement.style, R = '#FFB8D2', B = '#FFFDF5';
-  e.setProperty('--estrelas', u(W, H, '', s)); e.setProperty('--orbitas', u(1440, 860, 'preserveAspectRatio="xMidYMid slice"', o + br(330, 190, 9, R, .9) + br(1090, 300, 7, B, .85) + br(420, 640, 7, B, .85) + br(1010, 700, 10, R, .9) + br(720, 90, 6, B, .8)));
-  /* brilhos no meio das margens, onde a folha não corta */
-  e.setProperty('--brilhoT', u(190, 52, '', br(44, 18, 5, B, .85) + br(112, 34, 7, R, .95) + br(166, 14, 4, R, .8)));
+  const c = $('#cima'), g = $('#ceu'), H = 150, Y = 0; let ult = '';
+  const des = () => { const b = c.getBoundingClientRect(), W = Math.round(b.width); if (!W) return;
+    const ev = [...c.children].filter(e => e !== g && !e.classList.contains('vao')).map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => ({ l: r.left - b.left, r: r.right - b.left, t: r.top - b.top + Y, b: r.bottom - b.top + Y })), k = W + JSON.stringify(ev.map(r => [r.l | 0, r.r | 0])); if (k === ult) return; ult = k;
+    g.setAttribute('viewBox', `0 ${Y} ${W} ${b.height}`); g.innerHTML = ceuRodape(W, H, ev, b.height); };
+  const ro = new ResizeObserver(des); ro.observe(c); ro.observe($('#abas')); ro.observe($('.vao')); des();
 }
 
 /* AS PDF · barra de ferramentas, painel da direita, atalhos e partida */
