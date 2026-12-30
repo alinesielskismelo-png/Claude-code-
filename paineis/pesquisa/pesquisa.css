@@ -1847,3 +1847,5 @@ main:has(#view-pesquisa:not([hidden]) #pz[data-e="cg"]){background:#F7F0E9}
 .pz .conta:has(>b:only-child:empty){display:none}
 .pz .evc small{text-align:start!important;text-wrap:wrap}
 .pz :is(.nada,.vz){text-wrap:balance}
+.pz .ql.fo b{text-align:start!important;text-wrap:balance;hyphens:manual}
+.pz .trio .esp p{text-align:start!important;text-wrap:balance;hyphens:manual}
