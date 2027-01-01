@@ -1013,7 +1013,7 @@ async function digital(f) {
 const PJS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', 'https://unpkg.com/pdfjs-dist@3.11.174/build/'];
 let _pdfjs, _worker;
 /* no app do computador, a biblioteca vem da cópia guardada no aparelho; no site e no claude.ai, do endereço de sempre */
-let _cop; const fonte = async u => { try { _cop ||= window.claude && claude.use ? claude.use('bibliotecas') : Promise.reject(); return await (await _cop).url(u) || u; } catch (e) { return u; } };
+let _cop; const fonte = async u => { try { _cop ||= window.claude && claude.use ? Promise.race([claude.use('bibliotecas'), new Promise((_, no) => setTimeout(no, 2000))]) : Promise.reject(); return await (await _cop).url(u) || u; } catch (e) { return u; } };
 const script = async u => { const src = await fonte(u); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); }); };
 function motor() {
   return _pdfjs ||= (async () => {
@@ -2531,7 +2531,7 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
 (async () => { let app; try { app = window.claude && claude.use ? await claude.use('app') : null; } catch (e) {} if (!app?.ouvir) return;
   const EST = { ok: ['nuvok', 'Sincronizado'], indo: ['nuvai', 'Sincronizando'], sem: ['nuvsem', 'Sem internet'], senha: ['chave', 'Entrar'] }, b = document.createElement('button'); b.id = 'bapp'; b.onclick = () => app.abrir(); $('#lbusca').before(b); document.body.classList.add('noapp');
   let antes = '', devo = 0; const busca1 = () => { if (!devo || !A.sinc) return; if ($('#janela').open || $('#menu')) return void setTimeout(busca1, 3000); devo = 0; A.sinc().catch(() => { devo = 1; }); };
-  app.ouvir(({ estado, novas }) => { const [i, t] = EST[estado] || EST.ok; if (estado !== antes) { b.dataset.s = estado; b.innerHTML = ic(i, 21) + `<span>${t}</span>`; b.title = estado === 'senha' ? 'Entrar para sincronizar' : t; b.setAttribute('aria-label', b.title + '. Abrir os detalhes'); if (estado === 'sem' && antes) aviso('Sem internet. O que você marcar fica guardado neste Mac.'); antes = estado; } if (novas) { devo = 1; busca1(); } }); })();
+  app.ouvir(({ estado, novas }) => { const [i, t] = EST[estado] || EST.ok; if (estado !== antes) { b.dataset.s = estado; b.innerHTML = ic(i, 21) + `<span>${t}</span>`; b.title = estado === 'senha' ? 'Entrar para sincronizar' : t; b.setAttribute('aria-label', b.title + '. Abrir os detalhes'); if (estado === 'sem' && antes) aviso('Sem internet. Suas marcações sobem quando ela voltar.'); antes = estado; } if (novas) { devo = 1; busca1(); } }); })();
 /* no site, avisa que o AS PDF dispensa a faixa de cima (Biblioteca, Segurança, Editar); fora do site nada acontece */
 (async () => { try { const s = window.claude && claude.use ? await claude.use('site') : null; await s?.menu?.(); } catch (e) {} })();
 

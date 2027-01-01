@@ -112,7 +112,7 @@ async function digital(f) {
 const PJS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', 'https://unpkg.com/pdfjs-dist@3.11.174/build/'];
 let _pdfjs, _worker;
 /* no app do computador, a biblioteca vem da cópia guardada no aparelho; no site e no claude.ai, do endereço de sempre */
-let _cop; const fonte = async u => { try { _cop ||= window.claude && claude.use ? claude.use('bibliotecas') : Promise.reject(); return await (await _cop).url(u) || u; } catch (e) { return u; } };
+let _cop; const fonte = async u => { try { _cop ||= window.claude && claude.use ? Promise.race([claude.use('bibliotecas'), new Promise((_, no) => setTimeout(no, 2000))]) : Promise.reject(); return await (await _cop).url(u) || u; } catch (e) { return u; } };
 const script = async u => { const src = await fonte(u); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); }); };
 function motor() {
   return _pdfjs ||= (async () => {
