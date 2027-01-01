@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import LoginForm from "@/app/login/LoginForm";
 import "@/app/login/login.css";
-import { CADEADO, SAIDA, continuaAberto } from "@/components/Guarda";
 import { ASSET_ID_RE } from "@/lib/assets";
 import { AppPdf, type Situacao } from "@/lib/client/appPdf";
 import { noNavegador } from "@/lib/client/aparelho";
@@ -25,6 +24,12 @@ const PISCA_MS = 1_500;
 
 type Fase = "abrindo" | "instalar" | "outra" | "senha" | "primeira" | "falhou" | "leitor";
 type Resposta = (id: number, result?: unknown, error?: { code: string; message: string }) => void;
+/** Só recarregar a janela não pede a senha; fechar e abrir de novo pede, como no site (Guarda.tsx). */
+const SAIDA = "as-pdf-saida";
+const RECARGA_MS = 30_000;
+const soRecarregou = () =>
+  sessionStorage.getItem(SAIDA) !== null &&
+  ((document as Document & { wasDiscarded?: boolean }).wasDiscarded || Date.now() - Number(sessionStorage.getItem(SAIDA)) < RECARGA_MS);
 const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const estadoDe = (s: Situacao) => (s.rede === "sem-internet" ? "sem" : s.rede === "sem-senha" ? "senha" : s.enviando || s.baixando ? "indo" : "ok");
 
@@ -80,7 +85,6 @@ function Leitor({ id }: { id: string }) {
     let fim = false;
     let continua = false;
     let expira = 0;
-    let soltarCadeado: (() => void) | null = null;
     let atualizou = false;
     let revendo: Promise<void> | null = null;
 
@@ -92,22 +96,16 @@ function Leitor({ id }: { id: string }) {
     lerSemEntrar.current = mostrar;
 
     const ligou = async () => {
-      if (!soltarCadeado) {
-        // Com a sessão aberta, o app conta como uma aba do site: outra aba aberta agora não pede a senha de novo.
-        soltarCadeado = () => {};
-        void navigator.locks.request(CADEADO, { mode: "shared" }, () => new Promise<void>((r) => { if (fim) r(); else soltarCadeado = r; }));
-      }
       await a.ligar();
       if (!atualizou && a.situacao.rede === "ligado") atualizou = await atualizarPrograma();
     };
-    const desligou = () => { soltarCadeado?.(); soltarCadeado = null; };
 
     /** Confere internet e sessão, e age: liga, pede a senha ou segue só com o que está aqui. */
     rever.current = () => (revendo ??= (async () => {
       let r = await a.conferir();
       if (r.rede === "ligado" && !continua) {
-        // O site fecha quando é fechado (Guarda.tsx). Abrir o app de novo pede a senha, igual a abrir o site.
-        await fetch("/api/logout", { method: "POST" }).catch(() => null);
+        // Sobrou da vez passada: abrir o app de novo pede a senha e o código. A sessão do site não é mexida.
+        await fetch("/api/login/app", { method: "DELETE" }).catch(() => null);
         r = { rede: "sem-senha" };
       }
       if (fim) return;
@@ -115,14 +113,12 @@ function Leitor({ id }: { id: string }) {
       if (r.rede === "ligado") {
         if (a.situacao.rede !== "ligado") await ligou();
       } else {
-        desligou();
         a.mudarRede(r.rede);
       }
     })().finally(() => { revendo = null; }));
 
     entrou.current = async () => {
       continua = true;
-      document.cookie = "art_entrou=; path=/; max-age=0";
       setEntrando(false);
       if (!porta.current) setFase("abrindo");
       await rever.current();
@@ -149,8 +145,8 @@ function Leitor({ id }: { id: string }) {
       }
       void navigator.storage?.persist?.();
       setTemCopia(copia);
-      continua = await continuaAberto();
       if (fim) return;
+      continua = soRecarregou();
       sessionStorage.setItem(SAIDA, "0");
       const conferido = (async () => {
         const r = rever.current();
@@ -183,7 +179,6 @@ function Leitor({ id }: { id: string }) {
       fim = true;
       clearInterval(t);
       largar();
-      desligou();
       a.fechar();
       porta.current?.close();
       porta.current = null;
@@ -261,7 +256,7 @@ function Leitor({ id }: { id: string }) {
     return (
       <div className="lg guarda ap-senha">
         <LetrasDaSenha />
-        <LoginForm google={false} password next="" pendente={false} initialError="" entrou={() => entrou.current()} pausa="Entre para sincronizar com o site."
+        <LoginForm app google={false} password next="" pendente={false} initialError="" entrou={() => entrou.current()} pausa="Entre para sincronizar com o site."
           depois={temCopia ? { texto: "Ler sem sincronizar", ir: () => lerSemEntrar.current() } : undefined} />
       </div>
     );
@@ -292,7 +287,7 @@ function Leitor({ id }: { id: string }) {
       {entrando && (
         <div className="lg guarda ap-senha" role="dialog" aria-modal="true" aria-label="Entrar para sincronizar">
           <LetrasDaSenha />
-          <LoginForm google={false} password next="" pendente={false} initialError="" entrou={() => entrou.current()} pausa="Entre para sincronizar com o site."
+          <LoginForm app google={false} password next="" pendente={false} initialError="" entrou={() => entrou.current()} pausa="Entre para sincronizar com o site."
             depois={{ texto: "Voltar ao leitor", ir: () => setEntrando(false) }} />
         </div>
       )}

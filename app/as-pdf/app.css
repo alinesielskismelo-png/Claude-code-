@@ -26,6 +26,13 @@
 .ap-passos b { color: var(--card); font-weight: 600; }
 .ap-passos li::marker { color: #f7a8c8; font-weight: 700; }
 
+.lg.ap-codigo { width: min(400px, 100%); min-height: 0; margin-top: 12px; padding: 26px 28px 28px; border-radius: 18px; background: var(--card); text-align: left; }
+.ap-codigo .lt-form { gap: 14px; }
+.ap-codigo .lt-erro { color: #b0164f; font-size: 15px; }
+.ap-codigo .lt-dig span { background: #fffdf7; }
+.ap-codigo .lt-btn { width: 100%; height: 50px; margin-top: 6px; }
+.ap-codigo .lt-btn:disabled { cursor: default; }
+
 .ap-bt { height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--ceu); color: var(--card); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .ap-bt:hover { background: #1d2968; }
 .ap-bt.claro { background: var(--bege); color: var(--tit); font-size: 16px; }
@@ -58,6 +65,9 @@
 .ap-aviso p { margin: 0; color: var(--tit); font-weight: 500; }
 .ap-aviso > p:last-child { padding: 10px 10px 10px 0; }
 .ap-aviso .ap-bt { height: 42px; }
+
+.ap-senha .lt-links { justify-content: center; }
+.ap-senha .lt-dig span { background: #fbf7ea; }
 
 /* A tela de senha do site dentro do app: cabe inteira na altura do MacBook Air. */
 @media (max-height: 760px) {

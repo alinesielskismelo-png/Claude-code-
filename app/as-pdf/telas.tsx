@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Situacao } from "@/lib/client/appPdf";
+import CodigoNovo from "./CodigoNovo";
 
 interface Botao { texto: string; ir: () => void }
 
@@ -46,6 +47,8 @@ export function Instalar({ abrirAqui }: { abrirAqui: () => void }) {
   const [oferta, setOferta] = useState(!!convite);
   const [demorou, setDemorou] = useState(false);
   const [instalado, setInstalado] = useState(false);
+  /** Sem o código o app instalado não teria como entrar: ele é criado aqui, antes de instalar. */
+  const [codigo, setCodigo] = useState<"vendo" | "falta" | "tem">("vendo");
 
   const preparar = () => {
     setFalhou(false);
@@ -68,6 +71,9 @@ export function Instalar({ abrirAqui }: { abrirAqui: () => void }) {
     addEventListener("appinstalled", g);
     const t = setTimeout(() => setDemorou(true), 6_000);
     preparar();
+    fetch("/api/app/codigo", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setCodigo(j?.tem === false ? "falta" : "tem"), () => setCodigo("tem"));
     return () => { avisados.delete(f); removeEventListener("appinstalled", g); clearTimeout(t); };
   }, []);
 
@@ -84,7 +90,14 @@ export function Instalar({ abrirAqui }: { abrirAqui: () => void }) {
 
   if (instalado) return <Tela titulo="O AS PDF está no seu Mac" texto="Abra pelo Launchpad. Na primeira vez, deixe a internet ligada até os arquivos chegarem." />;
   if (falhou) return <Tela titulo="O app não terminou de baixar" texto="Confira a internet e tente de novo." botao={{ texto: "Tentar de novo", ir: preparar }} />;
-  const manual = pronto && !oferta && demorou;
+  if (codigo === "falta")
+    return (
+      <Tela titulo="Crie o código do app" texto="O AS PDF vai pedir a senha do site e este código.">
+        <div className="lg ap-codigo"><CodigoNovo criado={() => setCodigo("tem")} /></div>
+      </Tela>
+    );
+  const pode = pronto && codigo === "tem";
+  const manual = pode && !oferta && demorou;
   return (
     <Tela titulo="AS PDF no seu Mac">
       {manual ? (
@@ -94,11 +107,11 @@ export function Instalar({ abrirAqui }: { abrirAqui: () => void }) {
           <li>Clique em <b>Instalar página como app</b></li>
         </ol>
       ) : (
-        <button type="button" className="ap-bt claro" disabled={!pronto || !oferta} onClick={() => void instalar()}>
-          {pronto && oferta ? "Instalar" : "Preparando"}
+        <button type="button" className="ap-bt claro" disabled={!pode || !oferta} onClick={() => void instalar()}>
+          {pode && oferta ? "Instalar" : "Preparando"}
         </button>
       )}
-      <button type="button" className="ap-link" onClick={abrirAqui} disabled={!pronto}>Abrir nesta aba</button>
+      <button type="button" className="ap-link" onClick={abrirAqui} disabled={!pode}>Abrir nesta aba</button>
     </Tela>
   );
 }

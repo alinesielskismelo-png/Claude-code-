@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Digitos from "./Digitos";
 
-/** Segunda etapa da entrada: código do Google Authenticator ou um código de reserva. */
-export default function CodigoForm({ next, entrou, voltar }: { next: string; entrou?: () => void; voltar: (motivo?: string) => void }) {
+/** Segunda etapa da entrada: código do Google Authenticator ou um código de reserva. No app do AS PDF, o código fixo dela. */
+export default function CodigoForm({ next, app, entrou, voltar }: { next: string; app?: boolean; entrou?: () => void; voltar: (motivo?: string) => void }) {
   const [codigo, setCodigo] = useState("");
   const [reserva, setReserva] = useState(false);
   const [confiar, setConfiar] = useState(false);
@@ -15,7 +15,7 @@ export default function CodigoForm({ next, entrou, voltar }: { next: string; ent
     if (busy || !valor.trim()) return;
     setBusy(true);
     setError("");
-    const r = await fetch("/api/login/codigo", {
+    const r = await fetch(app ? "/api/login/app" : "/api/login/codigo", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ codigo: valor, confiar }),
@@ -41,7 +41,7 @@ export default function CodigoForm({ next, entrou, voltar }: { next: string; ent
       }}
     >
       <label className="lt-rot" htmlFor="lt-codigo">
-        {reserva ? "Código de reserva" : "Código do Google Authenticator"}
+        {app ? "Código do app" : reserva ? "Código de reserva" : "Código do Google Authenticator"}
       </label>
       {reserva ? (
         <div className={`lt-in${error ? " erro" : ""}`}>
@@ -65,10 +65,12 @@ export default function CodigoForm({ next, entrou, voltar }: { next: string; ent
           {error}
         </p>
       )}
-      <label className="lt-conf">
-        <input type="checkbox" checked={confiar} onChange={(e) => setConfiar(e.target.checked)} />
-        <span>Não pedir o código neste aparelho por 30 dias</span>
-      </label>
+      {!app && (
+        <label className="lt-conf">
+          <input type="checkbox" checked={confiar} onChange={(e) => setConfiar(e.target.checked)} />
+          <span>Não pedir o código neste aparelho por 30 dias</span>
+        </label>
+      )}
       <button className="lt-btn" disabled={busy} type="submit">
         {busy ? "Conferindo…" : "Confirmar"}
       </button>
@@ -76,16 +78,18 @@ export default function CodigoForm({ next, entrou, voltar }: { next: string; ent
         <button type="button" onClick={() => voltar()}>
           Voltar
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            setReserva((v) => !v);
-            setCodigo("");
-            setError("");
-          }}
-        >
-          {reserva ? "Usar o aplicativo" : "Usar código de reserva"}
-        </button>
+        {!app && (
+          <button
+            type="button"
+            onClick={() => {
+              setReserva((v) => !v);
+              setCodigo("");
+              setError("");
+            }}
+          >
+            {reserva ? "Usar o aplicativo" : "Usar código de reserva"}
+          </button>
+        )}
       </div>
     </form>
   );

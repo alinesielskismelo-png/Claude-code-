@@ -111,6 +111,16 @@ export function sessionExpiry(token: string | undefined): number | null {
  * (momento em que ela usou "Sair dos outros aparelhos"; ver lib/sessoes.ts).
  */
 export async function readSession(token: string | undefined, desde = 0): Promise<string | null> {
+  const who = await quemAssinou(token, desde);
+  if (who === null) return null;
+  // Se o e-mail saiu da lista, a sessão deixa de valer na hora. A sessão do app ("app:…") também para aqui: ela não abre o site.
+  if (who !== "senha" && !isAllowedEmail(who)) return null;
+  if (who === "senha" && !passwordConfigured()) return null;
+  return who;
+}
+
+/** Assinatura, validade e momento da sessão. Não diz o que ela pode abrir. */
+async function quemAssinou(token: string | undefined, desde: number): Promise<string | null> {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 5 || parts[0] !== "v3") return null;
@@ -118,16 +128,24 @@ export async function readSession(token: string | undefined, desde = 0): Promise
   if (!Number.isFinite(exp) || exp < Date.now() / 1000) return null;
   if (!safeEqual(parts[4], await hmac(parts.slice(0, 4).join(".")))) return null;
   if (!(Number(parts[2]) >= desde)) return null;
-  let who: string;
   try {
-    who = fromB64urlText(parts[3]);
+    return fromB64urlText(parts[3]);
   } catch {
     return null;
   }
-  // Se o e-mail saiu da lista, a sessão deixa de valer na hora.
-  if (who !== "senha" && !isAllowedEmail(who)) return null;
-  if (who === "senha" && !passwordConfigured()) return null;
-  return who;
+}
+
+/** Sessão do app do AS PDF: qual código a abriu e qual é o leitor (lib/codigoApp.ts). */
+export interface SessaoDoApp {
+  codigo: string;
+  leitor: string;
+}
+
+export const createSessaoDoApp = (s: SessaoDoApp, now?: Date) => createSessionToken(`app:${s.codigo}:${s.leitor}`, now);
+
+export async function readSessaoDoApp(token: string | undefined, desde = 0): Promise<SessaoDoApp | null> {
+  const p = (await quemAssinou(token, desde))?.split(":");
+  return p?.length === 3 && p[0] === "app" && p[1] && p[2] && passwordConfigured() ? { codigo: p[1], leitor: p[2] } : null;
 }
 
 export async function verifySessionToken(token: string | undefined, desde = 0): Promise<boolean> {
@@ -148,12 +166,12 @@ export function randomToken(bytes = 24): string {
   return b64url(a);
 }
 
-type Comprovante = "pendente" | "aparelho" | "conhecido";
+type Comprovante = "pendente" | "aparelho" | "conhecido" | "app";
 
 /**
  * Comprovante assinado de curta ou longa duração (não é sessão): "pendente" = senha certa, falta o código
  * do aplicativo; "aparelho" = aparelho confiável (30 dias sem código); "conhecido" = aparelho que já entrou alguma vez,
- * com contagem própria de tentativas. O tipo entra na assinatura, então um não vale pelo outro.
+ * com contagem própria de tentativas; "app" = senha certa no app do AS PDF, falta o código dele. O tipo entra na assinatura, então um não vale pelo outro.
  */
 export async function criarComprovante(tipo: Comprovante, dado: string, segundos: number): Promise<string> {
   const corpo = `${tipo}.${Math.floor(Date.now() / 1000) + segundos}.${b64urlText(dado)}`;

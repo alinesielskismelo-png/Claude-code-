@@ -1,10 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, authDisabled, authProblem, verifySessionToken } from "@/lib/auth";
+import { COOKIE_APP, podeNoApp, sessaoDoApp } from "@/lib/codigoApp";
 import { regrasDaBancada, regrasDaPagina, regrasDoApp } from "@/lib/firewall";
 import { runnerHost } from "@/lib/origins";
 import { sessoesDesde } from "@/lib/sessoes";
+import { getStore } from "@/lib/store";
 
-const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/login/codigo", "/api/contato", "/api/auth/google", "/api/auth/google/callback"]);
+const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/login/codigo", "/api/login/app", "/api/contato", "/api/auth/google", "/api/auth/google/callback"]);
 
 /** Segue para a página com as regras de segurança dela (cada pedido tem o seu `nonce`; o Next o põe nos scripts). */
 function seguir(req: NextRequest) {
@@ -51,6 +53,11 @@ export async function proxy(req: NextRequest) {
   const cookie = req.cookies.get(SESSION_COOKIE)?.value;
   // Só consulta o banco quando o cookie já passou na assinatura: visitante sem sessão não gera leitura.
   if ((await verifySessionToken(cookie)) && (await verifySessionToken(cookie, await sessoesDesde()))) return seguir(req);
+
+  // O app do AS PDF tem entrada própria, que só abre o leitor.
+  const doApp = req.cookies.get(COOKIE_APP)?.value;
+  const app = doApp ? await sessaoDoApp(await getStore(), doApp, sessoesDesde).catch(() => null) : null;
+  if (app && podeNoApp(app, req.method, pathname, req.headers.get("x-artefato"))) return seguir(req);
 
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "Faça login." }, { status: 401 });

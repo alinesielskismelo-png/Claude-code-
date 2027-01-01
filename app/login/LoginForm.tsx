@@ -17,6 +17,7 @@ export default function LoginForm({
   entrou,
   pausa = "O site fechou por segurança. Sua página continua aqui, como você deixou.",
   depois,
+  app,
 }: {
   google: boolean;
   password: boolean;
@@ -29,6 +30,8 @@ export default function LoginForm({
   pausa?: string;
   /** Saída sem senha (só no app do AS PDF, que também funciona sem entrar). */
   depois?: { texto: string; ir: () => void };
+  /** Entrada do app do AS PDF: senha e o código fixo dela, numa sessão que só abre o leitor. */
+  app?: boolean;
 }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
@@ -48,7 +51,7 @@ export default function LoginForm({
     }
     setBusy(true);
     setError("");
-    const r = await fetch("/api/login", {
+    const r = await fetch(app ? "/api/login/app" : "/api/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ password: senha }),
@@ -92,6 +95,7 @@ export default function LoginForm({
             {etapaCodigo && (
               <CodigoForm
                 next={next}
+                app={app}
                 entrou={entrou}
                 voltar={(motivo) => {
                   setError(motivo || "");

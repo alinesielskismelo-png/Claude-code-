@@ -150,7 +150,7 @@ export class AppPdf {
   /** Confere a conexão e a sessão. Quem chama decide o que fazer com a resposta. */
   async conferir(conectado = typeof navigator === "undefined" || navigator.onLine): Promise<{ rede: Rede; expira?: number }> {
     if (!conectado) return { rede: "sem-internet" };
-    const r = await this.pedirRede("/api/sessao", { cache: "no-store", signal: AbortSignal.timeout(6_000) }).catch(() => null);
+    const r = await this.pedirRede("/api/login/app", { cache: "no-store", signal: AbortSignal.timeout(6_000) }).catch(() => null);
     if (r?.status === 401) return { rede: "sem-senha" };
     if (!r?.ok) return { rede: "sem-internet" };
     const j = (await r.json().catch(() => null)) as { expira?: number } | null;

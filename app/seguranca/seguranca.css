@@ -382,6 +382,9 @@
 .sg-reg time {
   white-space: nowrap;
 }
+.sg-codigo-app {
+  margin-top: 22px;
+}
 .sg-acessos > .sg-acoes {
   margin-top: 20px;
 }
