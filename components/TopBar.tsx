@@ -1,14 +1,9 @@
 "use client";
 
-import { esvaziarFilas } from "@/lib/client/fila";
+import { sair } from "@/lib/client/sair";
 import Link from "next/link";
 
 export default function TopBar({ children }: { children?: React.ReactNode }) {
-  async function logout() {
-    await esvaziarFilas();
-    await fetch("/api/logout", { method: "POST" });
-    window.location.href = "/login";
-  }
   return (
     <header className="topbar">
       <Link href="/biblioteca" className="brand">
@@ -22,7 +17,7 @@ export default function TopBar({ children }: { children?: React.ReactNode }) {
       <Link className="btn sm" href="/seguranca">
         Segurança
       </Link>
-      <button className="btn sm" type="button" onClick={logout}>
+      <button className="btn sm" type="button" onClick={() => void sair()}>
         Sair
       </button>
     </header>

@@ -309,11 +309,12 @@ var notifyApi = {
   }
 };
 
-/* ---------- site: atalhos do site (Biblioteca, Segurança, Editar) dentro do menu do artefato ---------- */
+/* ---------- site: atalhos do site (Biblioteca, Segurança, Editar, Sair) dentro do menu do artefato ---------- */
 var siteApi = {
   /* Avisa que o artefato mostra os atalhos; a página tira a barra de cima e devolve { versao }. */
   menu: function(){ return rpc("site:menu", []); },
-  abrir: function(destino){ return rpc("site:abrir", [String(destino)]); }
+  abrir: function(destino){ return rpc("site:abrir", [String(destino)]); },
+  sair: function(){ return rpc("site:sair", []); }
 };
 
 window.claude = {
