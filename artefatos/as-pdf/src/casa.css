@@ -10,6 +10,9 @@ body[data-tela=casa] #cima{display:none}
 .lg{display:block;height:100%;width:auto}
 #logocasa{height:48px;line-height:0;flex:none}@media(min-width:1021px){#logocasa{margin-left:12px}}
 #lbusca{display:flex;align-items:center;gap:10px;height:46px;width:340px;flex:0 1 340px;padding:0 16px;border-radius:12px;background:#EEE6DB;color:#C01A60}
+/* só dentro do app do computador (painel.js) */
+.noapp #faixa{gap:14px}.noapp #logocasa{margin-right:auto}
+#bapp{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;min-width:46px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;white-space:nowrap;color:#EEE6DB;background:var(--ceu);box-shadow:inset 0 0 0 1.5px #6B78B4}#bapp .ic{color:#F7A8C8}#bapp:hover{background:var(--ceu2)}#bapp[data-s=ok]{padding:0}#bapp[data-s=ok] span{display:none}#bapp[data-s=senha]{background:#EEE6DB;color:var(--tit);box-shadow:none}#bapp[data-s=senha] .ic{color:#C01A60}
 #lbusca:focus-within{background:#FBF6EC;box-shadow:0 0 0 3px #F29BC0}
 #lbusca input{border:0;background:none;outline:0;width:100%;font-size:16px;font-weight:500;color:#141B4D}#lbusca input::placeholder{color:#4B5478;opacity:1}
 #predio{position:relative;flex:1;display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}

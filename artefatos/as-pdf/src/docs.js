@@ -6,7 +6,7 @@ const LIBS = {
   pptx: ['https://cdn.jsdelivr.net/npm/@aiden0z/pptx-renderer@1.4.0/dist/aiden0z-pptx-renderer.browser.es.js', 'https://unpkg.com/@aiden0z/pptx-renderer@1.4.0/dist/aiden0z-pptx-renderer.browser.es.js']
 };
 const _lib = {}; const SEMREDE = 'O leitor precisa de internet para abrir este tipo de arquivo pela primeira vez. Confira a conexão e tente de novo.';
-const lib = k => _lib[k] ||= (async () => { for (const u of LIBS[k]) try { if (k === 'pptx') return await import(u); await script(u); return true; } catch (e) {} _lib[k] = null; throw new Error(SEMREDE); })();
+const lib = k => _lib[k] ||= (async () => { for (const u of LIBS[k]) try { if (k === 'pptx') return await import(await fonte(u)); await script(u); return true; } catch (e) {} _lib[k] = null; throw new Error(SEMREDE); })();
 const porTela = async u => { const m = new Image(); m.src = u; await m.decode(); const c = document.createElement('canvas'); c.width = m.naturalWidth || 800; c.height = m.naturalHeight || 600; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/png'); };
 const paraData = async u => { try { return await porRede(u); } catch (e) { return porTela(u); } };
 const porRede = async u => { const b = await (await fetch(u)).blob(); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); };

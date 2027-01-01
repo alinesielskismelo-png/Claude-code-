@@ -1,0 +1,23 @@
+{
+  "id": "/as-pdf",
+  "name": "AS PDF",
+  "short_name": "AS PDF",
+  "description": "Leitor de PDF que funciona sem internet e sincroniza com o Sielskis Workspace.",
+  "lang": "pt-BR",
+  "start_url": "/as-pdf",
+  "scope": "/as-pdf",
+  "display": "standalone",
+  "background_color": "#0C1650",
+  "theme_color": "#0C1650",
+  "launch_handler": { "client_mode": "focus-existing" },
+  "icons": [
+    { "src": "/as-pdf-app/icone-128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+    { "src": "/as-pdf-app/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/as-pdf-app/icone-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "/as-pdf-app/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/as-pdf-app/icone-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "/as-pdf-app/icone-cheio-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/as-pdf-app/icone-cheio-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/as-pdf-app/icone-cheio-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -22,6 +22,7 @@ function err(code, message){ var e = new Error(message || code); e.code = code; 
 if (port) {
   port.onmessage = function(ev){
     var m = ev.data || {};
+    if (m.type === "app:estado") { estadoApp = m.estado; ouvintesApp.forEach(avisaApp); return; }
     if (m.type === "kv:conflito") { conflitos.push(m); entregaConflitos(); return; }
     if (m.type === "rpc:result" && pending[m.id]) {
       var p = pending[m.id]; delete pending[m.id];
@@ -30,6 +31,8 @@ if (port) {
     }
   };
 }
+var estadoApp = null, ouvintesApp = [];
+function avisaApp(f){ if (estadoApp) try { f(estadoApp); } catch (e) { console.error(e); } }
 function rpc(method, args){
   return new Promise(function(resolve, reject){
     if (!port) { reject(err("unavailable", "Sem conexão com a plataforma")); return; }
@@ -286,7 +289,8 @@ var assetsApi = {
   },
   /* Apaga de vez um arquivo que este artefato enviou. O pedido entra na fila de salvar: sem internet, vai depois. */
   delete: function(id){ persist("arq:" + id, null); return Promise.resolve(); },
-  url: function(id){ return "/_blob/" + id; },
+  /* No app do computador, o endereço é o da cópia guardada no aparelho. */
+  url: function(id){ return BOOT.app ? assetsApi.read(id).then(function(b){ return URL.createObjectURL(b); }) : "/_blob/" + id; },
   /* Maior envio aceito de uma vez; arquivo maior vai em partes. */
   maxBytes: 4 * 1024 * 1024
 };
@@ -316,6 +320,22 @@ var siteApi = {
   abrir: function(destino){ return rpc("site:abrir", [String(destino)]); }
 };
 
+/* ---------- app instalado no computador (app/as-pdf): só existe lá ---------- */
+var appApi = {
+  /* f({ estado: "ok" | "indo" | "sem" | "senha", novas }) agora e a cada mudança; novas: há o que buscar com db.renovar. */
+  ouvir: function(f){ ouvintesApp.push(f); avisaApp(f); return function(){ ouvintesApp = ouvintesApp.filter(function(x){ return x !== f; }); }; },
+  abrir: function(){ return rpc("app:abrir", []); }
+};
+/* Cópia no aparelho de uma biblioteca de fora: devolve um endereço local, ou null se ela não está guardada. */
+var copias = Object.create(null);
+var bibliotecasApi = {
+  url: function(u){
+    return copias[u] || (copias[u] = rpc("biblioteca", [String(u)]).then(function(t){
+      return t ? URL.createObjectURL(new Blob([t], { type: "text/javascript" })) : null;
+    }, function(e){ delete copias[u]; throw e; }));
+  }
+};
+
 window.claude = {
   complete: complete,
   use: function(name){
@@ -325,6 +345,8 @@ window.claude = {
     if (name === "assets") return Promise.resolve(assetsApi);
     if (name === "notify") return Promise.resolve(notifyApi);
     if (name === "site") return Promise.resolve(siteApi);
+    if (name === "app" && BOOT.app) return Promise.resolve(appApi);
+    if (name === "bibliotecas" && BOOT.app) return Promise.resolve(bibliotecasApi);
     if (name === "fototeca") return Promise.resolve(fototecaApi);
     return Promise.reject(err("not_granted", "Recurso \"" + name + "\" ainda não existe nesta plataforma"));
   }

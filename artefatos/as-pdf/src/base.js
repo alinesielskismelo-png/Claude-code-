@@ -111,12 +111,14 @@ async function digital(f) {
 /* ---------- motor ---------- */
 const PJS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', 'https://unpkg.com/pdfjs-dist@3.11.174/build/'];
 let _pdfjs, _worker;
-const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); });
+/* no app do computador, a biblioteca vem da cópia guardada no aparelho; no site e no claude.ai, do endereço de sempre */
+let _cop; const fonte = async u => { try { _cop ||= window.claude && claude.use ? claude.use('bibliotecas') : Promise.reject(); return await (await _cop).url(u) || u; } catch (e) { return u; } };
+const script = async u => { const src = await fonte(u); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); }); };
 function motor() {
   return _pdfjs ||= (async () => {
     let base; for (const b of PJS) try { await script(b + 'pdf.min.js'); base = b; break; } catch (e) {}
     if (!base) { _pdfjs = null; throw new Error('O leitor precisa de internet para abrir o primeiro PDF. Confira a conexão e tente de novo.'); }
-    const w = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(base + 'pdf.worker.min.js')})`], { type: 'text/javascript' })));
+    const w = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(await fonte(base + 'pdf.worker.min.js'))})`], { type: 'text/javascript' })));
     _worker = new pdfjsLib.PDFWorker({ port: w }); return pdfjsLib;
   })();
 }

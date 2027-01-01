@@ -9,8 +9,8 @@ import { esvaziarFilas } from "@/lib/client/fila";
 /** Avisos na janela. Vencida: um salvamento recebeu 401. Aberta: a sessão voltou e o que ficou esperando pode ser gravado. */
 export const SESSAO_VENCIDA = "sessao-vencida";
 export const SESSAO_ABERTA = "sessao-aberta";
-const CADEADO = "site-aberto";
-const SAIDA = "site-saida";
+export const CADEADO = "site-aberto";
+export const SAIDA = "site-saida";
 const RECARGA_MS = 30_000;
 /** Pouco antes de a sessão vencer, envia o que ainda não foi salvo. */
 const ANTES_MS = 20_000;
@@ -19,7 +19,7 @@ const ANTES_MS = 20_000;
  * Esta aba continua uma visita aberta? Vale se outra aba do site está aberta, se acabou de entrar com a senha
  * ou se a própria aba só recarregou. Aba fechada e aberta de novo não passa.
  */
-async function continuaAberto(): Promise<boolean> {
+export async function continuaAberto(): Promise<boolean> {
   if (/(^|; )art_entrou=1/.test(document.cookie)) {
     document.cookie = "art_entrou=; path=/; max-age=0";
     return true;
@@ -40,8 +40,9 @@ async function continuaAberto(): Promise<boolean> {
  * `expira` (ms) é null quando não há sessão, como na tela de entrada.
  */
 export default function Guarda({ expira, children }: { expira: number | null; children: React.ReactNode }) {
-  const naEntrada = usePathname() === "/login";
-  const ativa = expira !== null && !naEntrada;
+  const caminho = usePathname();
+  // O app do AS PDF (/as-pdf) cuida da própria sessão: sem internet ele abre só com o que está no computador.
+  const ativa = expira !== null && caminho !== "/login" && caminho !== "/as-pdf";
   const [estado, setEstado] = useState<"conferindo" | "aberto" | "trancado">("conferindo");
   const ate = useRef(expira ?? 0);
 

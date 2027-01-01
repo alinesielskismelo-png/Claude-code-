@@ -280,6 +280,9 @@ body[data-tela=casa] #cima{display:none}
 .lg{display:block;height:100%;width:auto}
 #logocasa{height:48px;line-height:0;flex:none}@media(min-width:1021px){#logocasa{margin-left:12px}}
 #lbusca{display:flex;align-items:center;gap:10px;height:46px;width:340px;flex:0 1 340px;padding:0 16px;border-radius:12px;background:#EEE6DB;color:#C01A60}
+/* só dentro do app do computador (painel.js) */
+.noapp #faixa{gap:14px}.noapp #logocasa{margin-right:auto}
+#bapp{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;min-width:46px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;white-space:nowrap;color:#EEE6DB;background:var(--ceu);box-shadow:inset 0 0 0 1.5px #6B78B4}#bapp .ic{color:#F7A8C8}#bapp:hover{background:var(--ceu2)}#bapp[data-s=ok]{padding:0}#bapp[data-s=ok] span{display:none}#bapp[data-s=senha]{background:#EEE6DB;color:var(--tit);box-shadow:none}#bapp[data-s=senha] .ic{color:#C01A60}
 #lbusca:focus-within{background:#FBF6EC;box-shadow:0 0 0 3px #F29BC0}
 #lbusca input{border:0;background:none;outline:0;width:100%;font-size:16px;font-weight:500;color:#141B4D}#lbusca input::placeholder{color:#4B5478;opacity:1}
 #predio{position:relative;flex:1;display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0}
@@ -620,6 +623,10 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{padding:0;font-size:15px;colo
 <script>
 /* ícones da interface: 24x24, traço de 1,8. Desenhos do Lucide (licença ISC, Lucide Contributors; partes de Cole Bemis, licença MIT) */
 const IC = {
+  nuvok: '<path d="m17 15-5.5 5.5L9 18"/><path d="M5 17.743A7 7 0 1 1 15.71 10h1.79a4.5 4.5 0 0 1 1.5 8.742"/>',
+  nuvai: '<path d="m17 18-1.535 1.605a5 5 0 0 1-8-1.5"/><path d="M17 22v-4h-4"/><path d="M20.996 15.251A4.5 4.5 0 0 0 17.495 8h-1.79a7 7 0 1 0-12.709 5.607"/><path d="M7 10v4h4"/><path d="m7 14 1.535-1.605a5 5 0 0 1 8 1.5"/>',
+  nuvsem: '<path d="M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057"/><path d="M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78"/><path d="m2 2 20 20"/>',
+  chave: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   mao: '<path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/>',
   marca: '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
   sub: '<path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" x2="20" y1="20" y2="20"/>',
@@ -1005,12 +1012,14 @@ async function digital(f) {
 /* ---------- motor ---------- */
 const PJS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', 'https://unpkg.com/pdfjs-dist@3.11.174/build/'];
 let _pdfjs, _worker;
-const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); });
+/* no app do computador, a biblioteca vem da cópia guardada no aparelho; no site e no claude.ai, do endereço de sempre */
+let _cop; const fonte = async u => { try { _cop ||= window.claude && claude.use ? claude.use('bibliotecas') : Promise.reject(); return await (await _cop).url(u) || u; } catch (e) { return u; } };
+const script = async u => { const src = await fonte(u); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); }); };
 function motor() {
   return _pdfjs ||= (async () => {
     let base; for (const b of PJS) try { await script(b + 'pdf.min.js'); base = b; break; } catch (e) {}
     if (!base) { _pdfjs = null; throw new Error('O leitor precisa de internet para abrir o primeiro PDF. Confira a conexão e tente de novo.'); }
-    const w = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(base + 'pdf.worker.min.js')})`], { type: 'text/javascript' })));
+    const w = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(await fonte(base + 'pdf.worker.min.js'))})`], { type: 'text/javascript' })));
     _worker = new pdfjsLib.PDFWorker({ port: w }); return pdfjsLib;
   })();
 }
@@ -1278,7 +1287,7 @@ const LIBS = {
   pptx: ['https://cdn.jsdelivr.net/npm/@aiden0z/pptx-renderer@1.4.0/dist/aiden0z-pptx-renderer.browser.es.js', 'https://unpkg.com/@aiden0z/pptx-renderer@1.4.0/dist/aiden0z-pptx-renderer.browser.es.js']
 };
 const _lib = {}; const SEMREDE = 'O leitor precisa de internet para abrir este tipo de arquivo pela primeira vez. Confira a conexão e tente de novo.';
-const lib = k => _lib[k] ||= (async () => { for (const u of LIBS[k]) try { if (k === 'pptx') return await import(u); await script(u); return true; } catch (e) {} _lib[k] = null; throw new Error(SEMREDE); })();
+const lib = k => _lib[k] ||= (async () => { for (const u of LIBS[k]) try { if (k === 'pptx') return await import(await fonte(u)); await script(u); return true; } catch (e) {} _lib[k] = null; throw new Error(SEMREDE); })();
 const porTela = async u => { const m = new Image(); m.src = u; await m.decode(); const c = document.createElement('canvas'); c.width = m.naturalWidth || 800; c.height = m.naturalHeight || 600; c.getContext('2d').drawImage(m, 0, 0); return c.toDataURL('image/png'); };
 const paraData = async u => { try { return await porRede(u); } catch (e) { return porTela(u); } };
 const porRede = async u => { const b = await (await fetch(u)).blob(); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); };
@@ -2518,6 +2527,11 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
   const sinc = async () => { const v = A.vez; await Guarda.renova(); await junta1(true); if (!A.doc && v === A.vez && document.body.dataset.tela === 'casa') { barra(); sala(); } else await atualiza(); };
   A.sinc = sinc; let ult = Date.now(), _ts; Guarda.somou(() => { clearTimeout(_ts); _ts = setTimeout(() => { if (!$('#janela').open && !$('#menu')) sinc().catch(() => {}); }, 900); }); if (await Guarda.liga()) { await sinc(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 45e3 && !$('#janela').open && !$('#menu')) { ult = Date.now(); sinc().catch(() => {}); } }); } await varre(); setInterval(varre, 36e5);
 })();
+/* dentro do app do computador: estado da sincronização ao lado da busca; quando a internet volta, busca o que mudou nos outros aparelhos */
+(async () => { let app; try { app = window.claude && claude.use ? await claude.use('app') : null; } catch (e) {} if (!app?.ouvir) return;
+  const EST = { ok: ['nuvok', 'Sincronizado'], indo: ['nuvai', 'Sincronizando'], sem: ['nuvsem', 'Sem internet'], senha: ['chave', 'Entrar'] }, b = document.createElement('button'); b.id = 'bapp'; b.onclick = () => app.abrir(); $('#lbusca').before(b); document.body.classList.add('noapp');
+  let antes = '', devo = 0; const busca1 = () => { if (!devo || !A.sinc) return; if ($('#janela').open || $('#menu')) return void setTimeout(busca1, 3000); devo = 0; A.sinc().catch(() => { devo = 1; }); };
+  app.ouvir(({ estado, novas }) => { const [i, t] = EST[estado] || EST.ok; if (estado !== antes) { b.dataset.s = estado; b.innerHTML = ic(i, 21) + `<span>${t}</span>`; b.title = estado === 'senha' ? 'Entrar para sincronizar' : t; b.setAttribute('aria-label', b.title + '. Abrir os detalhes'); if (estado === 'sem' && antes) aviso('Sem internet. O que você marcar fica guardado neste Mac.'); antes = estado; } if (novas) { devo = 1; busca1(); } }); })();
 /* no site, avisa que o AS PDF dispensa a faixa de cima (Biblioteca, Segurança, Editar); fora do site nada acontece */
 (async () => { try { const s = window.claude && claude.use ? await claude.use('site') : null; await s?.menu?.(); } catch (e) {} })();
 
