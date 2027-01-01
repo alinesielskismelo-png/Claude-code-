@@ -668,8 +668,9 @@ function pgUS(B){var e0='us',d=D.US,pz=usPrazo(),alvo=alvoU(),n=dias(alvo),o='';
    O texto já nasce justificado pelo CSS. Onde a linha é curta demais para isso, a conta abaixo acha a largura em que as linhas
    ficam do mesmo tamanho e estreita só aquele texto. Texto corrido (três linhas ou mais) não estreita: fica na largura toda, para
    a margem direita ser a mesma em todos, e a palavra comprida se divide em sílabas no fim da linha. */
+/* com o menu lateral recolhido o Painel amplia a página (zoom no CSS): a medida vem ampliada e a largura das caixas não, por isso divide */
 function palavras(ns){var m=[],r=document.createRange();
- ns.forEach(function(n){n.data.replace(/[^ \n\t\r]+/g,function(p,i){r.setStart(n,i);r.setEnd(n,i+p.length);[].forEach.call(r.getClientRects(),function(q){if(q.width)m.push({y:q.top+q.height/2,l:q.left,r:q.right,w:q.width})})})});return m}
+ ns.forEach(function(n){var z=n.parentElement&&n.parentElement.currentCSSZoom||1;n.data.replace(/[^ \n\t\r]+/g,function(p,i){r.setStart(n,i);r.setEnd(n,i+p.length);[].forEach.call(r.getClientRects(),function(q){if(q.width)m.push({y:(q.top+q.height/2)/z,l:q.left/z,r:q.right/z,w:q.width/z})})})});return m}
 function buraco(m){var g=0,u=m[m.length-1].y;m.forEach(function(a,i){var b=m[i+1];if(b&&Math.abs(a.y-b.y)<6&&Math.abs(a.y-u)>6)g=Math.max(g,b.l-a.r)});return g}
 function quebra(m,W,sp){var L=[],x=0,k=0;m.forEach(function(p){var n=x?x+sp+p.w:p.w;if(x&&n>W+.5){L.push([x,k]);x=p.w;k=0}else{x=n;if(x!==p.w)k++}});L.push([x,k]);return L}
 function iguala(R){[].forEach.call(R.querySelectorAll('.g2,.g3,.g64'),function(g){var L={};[].forEach.call(g.children,function(c){var p=c.firstElementChild;if(p&&p.matches('.pzcb')){p.style.minHeight='';var y=Math.round(c.getBoundingClientRect().top);(L[y]=L[y]||[]).push(p)}});
