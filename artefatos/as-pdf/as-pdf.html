@@ -2518,6 +2518,8 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
   const sinc = async () => { const v = A.vez; await Guarda.renova(); await junta1(true); if (!A.doc && v === A.vez && document.body.dataset.tela === 'casa') { barra(); sala(); } else await atualiza(); };
   A.sinc = sinc; let ult = Date.now(), _ts; Guarda.somou(() => { clearTimeout(_ts); _ts = setTimeout(() => { if (!$('#janela').open && !$('#menu')) sinc().catch(() => {}); }, 900); }); if (await Guarda.liga()) { await sinc(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 45e3 && !$('#janela').open && !$('#menu')) { ult = Date.now(); sinc().catch(() => {}); } }); } await varre(); setInterval(varre, 36e5);
 })();
+/* no site, avisa que o AS PDF dispensa a faixa de cima (Biblioteca, Segurança, Editar); fora do site nada acontece */
+(async () => { try { const s = window.claude && claude.use ? await claude.use('site') : null; await s?.menu?.(); } catch (e) {} })();
 
 /* AS PDF · imagens na folha: do computador, coladas (Fotos, Google, Pinterest) e da Fototeca do site.
    A marcação guarda só o endereço da imagem (k); os bytes ficam com os arquivos, uma vez só, mesmo se ela aparecer em dez páginas */
