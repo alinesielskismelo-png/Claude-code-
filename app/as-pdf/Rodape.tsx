@@ -5,6 +5,8 @@ import { PONTOS } from "@/app/login/ceu";
 
 /** Registro próprio do app no Copyrighted, separado dos registros do site (app/login/Rodape.tsx). */
 const REGISTRO: string | null = null;
+/** Sem o registro próprio, vale o do site, que inclui este endereço: o selo nunca aponta para um número que não existe. */
+const SELO = REGISTRO ? `https://app.copyrighted.com/work/${REGISTRO}/` : "https://app.copyrighted.com/website/Q6gRm2FPjH9tH4bc/";
 
 /** Rodapé da entrada do app: uma faixa fina, e o resto aparece ao rolar um pouco. */
 export default function Rodape() {
@@ -26,18 +28,16 @@ export default function Rodape() {
             <span className="lr-sep">·</span>
             <span>Todos os direitos reservados</span>
           </span>
-          {REGISTRO && (
-            <span className="lr-selo">
-              <span>Registro <b>{REGISTRO}</b></span>
-              <span className="lr-placa">
-                {/* Selo oficial do Copyrighted (imagem e link do serviço, sem alteração e sem o script deles). */}
-                <a className="copyrighted-badge" title="Copyrighted.com Registered &amp; Protected" target="_blank" rel="noopener noreferrer" href={`https://app.copyrighted.com/work/${REGISTRO}/`}>
-                  <img alt="Copyrighted.com Registered &amp; Protected" width="125" height="25"
-                    srcSet="https://static.copyrighted.com/badges/125x25/01_1_2x.png 2x" src="https://static.copyrighted.com/badges/125x25/01_1.png" />
-                </a>
-              </span>
+          <span className="lr-selo">
+            {REGISTRO ? <span>Registro <b>{REGISTRO}</b></span> : <span>Site registrado</span>}
+            <span className="lr-placa">
+              {/* Selo oficial do Copyrighted (imagem e link do serviço, sem alteração e sem o script deles). */}
+              <a className="copyrighted-badge" title="Copyrighted.com Registered &amp; Protected" target="_blank" rel="noopener noreferrer" href={SELO}>
+                <img alt="Copyrighted.com Registered &amp; Protected" width="125" height="25"
+                  srcSet="https://static.copyrighted.com/badges/125x25/01_1_2x.png 2x" src="https://static.copyrighted.com/badges/125x25/01_1.png" />
+              </a>
             </span>
-          )}
+          </span>
         </div>
       </div>
     </footer>
