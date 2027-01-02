@@ -1860,14 +1860,14 @@ function quadroR(pi) {
   const l = [...A.rec].sort((a, b) => b.em - a.em), usa = [...l.map(r => corR(r.cor)), ...pi.map(({ x }) => x[2])].slice(0, 3), bc = [];
   /* até três papéis à vista: os que faltam ficam em branco, nas cores que ainda não aparecem */
   for (const c of [...ORDEMR.filter(c => !usa.includes(c)), ...ORDEMR]) if (usa.length + bc.length < 3) bc.push(c);
-  return `<section class="qd qmenta"><div class="cab">${tit('pos', 'Post-its')}<button class="b liso" data-recnovo="">${ic('mais', 18)}Novo post-it</button></div><div class="mural">${bc.map(papelB).join('')}${l.map(papelR).join('')}${pi.map(({ i, x }) => `<button data-salto="${esc(i.id)}" data-m="${esc(x[0])}" style="--p:${(PASTEL[x[2]] || PASTEL.rosa).m}" title="${esc(i.nome)}, página ${x[1] + 1}"><span>${esc(x[3])}</span><small>${esc(i.nome)}</small></button>`).join('')}</div></section>`;
+  return `<section class="qd qmenta"><div class="cab">${tit('pos', 'Post-its')}<button class="b liso" data-recnovo="">${ic('mais', 18)}Novo post-it</button></div><div class="mural">${l.map(papelR).join('')}${pi.map(({ i, x }) => `<button data-salto="${esc(i.id)}" data-m="${esc(x[0])}" style="--p:${(PASTEL[x[2]] || PASTEL.rosa).m}" title="${esc(i.nome)}, página ${x[1] + 1}"><span>${esc(x[3])}</span><small>${esc(i.nome)}</small></button>`).join('')}${bc.map(papelB).join('')}</div></section>`;
 }
 let _esc = null; /* o papel que ela está escrevendo agora: { el, id, cor, adia } */
 function escreve(el, r, cor) {
   fechaR(); const m = $('.mural'); if (!m) return; if (!r && A.rec.length >= MAXR) return aviso('O quadro está cheio. Exclua um post-it para escrever outro.');
   const d = document.createElement('div'); d.className = 'rce'; cor = corR(r ? r.cor : cor); d.style.setProperty('--p', PASTEL[cor].m);
   d.innerHTML = `<textarea maxlength="${TAMR}" aria-label="Anotação"></textarea><div class="pr">${ORDEMR.map(c => `<button type="button" data-reccor="${c}" aria-pressed="${c === cor}" style="--c:${PASTEL[c].m}" title="${PASTEL[c].nome}" aria-label="${PASTEL[c].nome}"></button>`).join('')}<button type="button" class="rx" data-recx aria-label="Excluir post-it" title="Excluir">${ic('lixo', 19)}</button></div>`;
-  const t = $('textarea', d); t.value = r ? r.txt : ''; if (el) el.replaceWith(d); else m.prepend(d);
+  const t = $('textarea', d); t.value = r ? r.txt : ''; if (el) el.replaceWith(d); else { m.prepend(d); $$('.bco', m).pop()?.remove(); }
   const E = _esc = { el: d, id: r ? r.id : novoId(), cor, em: r ? r.em : agora(), adia: 0 };
   t.oninput = () => salvaR(E);
   t.onkeydown = e => { if (e.key === 'Escape' || e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); const n = fechaR(); n?.focus({ preventScroll: true }); } };
@@ -1890,7 +1890,7 @@ function linhasR() { const m = $('.mural'), b = m && $('.rcd', m); if (!b) retur
 function cliqueR(b) { const d = b.dataset;
   if (d.rec) escreve(b, recado(d.rec)); else if (d.reccor) { const E = _esc; if (!E) return; E.cor = d.reccor; E.el.style.setProperty('--p', PASTEL[E.cor].m); $$('[data-reccor]', E.el).forEach(x => x.setAttribute('aria-pressed', x === b)); salvaR(E); }
   else if (d.recx !== undefined) { const E = _esc; if (!E) return; _esc = null; const r = tiraR(E.id); sala(); voltaR(r); }
-  else { const v = $('.mural .bco'), c = d.recnovo; if (c) escreve(b, null, c); else escreve(v, null, v ? v.dataset.recnovo : ORDEMR[(ORDEMR.indexOf($('.mural .rcd') ? corR(recado($('.mural .rcd').dataset.rec)?.cor) : '') + 1) % 3]); } }
+  else { const v = $('.mural .bco'), c = d.recnovo; if (c) escreve(b, null, c); else escreve(null, null, v ? v.dataset.recnovo : ORDEMR[(ORDEMR.indexOf($('.mural .rcd') ? corR(recado($('.mural .rcd').dataset.rec)?.cor) : '') + 1) % 3]); } }
 const chipE = e => `<button class="chip" data-ir="tag:${esc(e.id)}">${bola(e.cor)}<span>${esc(e.nome)}</span></button>`;
 const quadroP = ps => `<section class="qpas">${ps.length ? cab('pas', 'Pastas', 'pastas', 'Ver todas') : cab('pas', 'Pastas')}<div class="pastas">${ps.length ? ps.map(cartaoP).join('') : pastaVaga}</div></section>`;
 /* sem nenhuma pasta: o lugar dela, com o sinal de mais */
