@@ -103,7 +103,7 @@ function escreve(el, r, cor) {
   fechaR(); const m = $('.mural'); if (!m) return; if (!r && A.rec.length >= MAXR) return aviso('O quadro está cheio. Exclua um post-it para escrever outro.');
   const d = document.createElement('div'); d.className = 'rce'; cor = corR(r ? r.cor : cor); d.style.setProperty('--p', PASTEL[cor].m);
   d.innerHTML = `<textarea maxlength="${TAMR}" aria-label="Anotação"></textarea><div class="pr">${ORDEMR.map(c => `<button type="button" data-reccor="${c}" aria-pressed="${c === cor}" style="--c:${PASTEL[c].m}" title="${PASTEL[c].nome}" aria-label="${PASTEL[c].nome}"></button>`).join('')}<button type="button" class="rx" data-recx aria-label="Excluir post-it" title="Excluir">${ic('lixo', 19)}</button></div>`;
-  const t = $('textarea', d); t.value = r ? r.txt : ''; if (el) el.replaceWith(d); else { m.prepend(d); $$('.bco', m).pop()?.remove(); }
+  const t = $('textarea', d); t.value = r ? r.txt : ''; if (el) el.replaceWith(d); else { $('.bco', m)?.remove(); m.prepend(d); }
   const E = _esc = { el: d, id: r ? r.id : novoId(), cor, em: r ? r.em : agora(), adia: 0 };
   t.oninput = () => salvaR(E);
   t.onkeydown = e => { if (e.key === 'Escape' || e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); e.stopPropagation(); const n = fechaR(); n?.focus({ preventScroll: true }); } };
