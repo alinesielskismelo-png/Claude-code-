@@ -7,7 +7,7 @@ const PADRAO = {
   fig: { cor: '#E0202B', fundo: '', esp: 2, estilo: 'sol' },
   post: 'rosa', abaAd: 'post', nota: { icone: 'balao', cor: '#FFD257' }, ver: 'uma', papel: 'branca', vel: 1, voz: '', recentes: [], esq: true, dir: true, abaEsq: 'pag'
 };
-const A = { itens: [], pastas: [], etq: [], xp: {}, xe: {}, abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
+const A = { itens: [], pastas: [], etq: [], rec: [], xp: {}, xe: {}, xr: {}, abas: [], id: null, doc: null, m: new Map(), ferr: 'mao', pref: copia(PADRAO), z: 1, modo: 'larg', tam: [], topo: [], f: new Map(), sel: null, texto: new Map(), sujos: new Set(), x: {}, xi: {}, vez: 0 };
 const mesa = $('#mesa'), rolo = $('#rolo');
 const VAO = 18, celular = () => innerWidth < 760;
 /* escala da interface em vigor: o que é medido na tela vira medida de estilo dividindo por ela */
@@ -36,7 +36,7 @@ const cabe = v => { if (JSON.stringify(v).length > 8e5) for (const a of v.a) if 
 function grava() {
   clearTimeout(_tg); const s = [...A.sujos], id = A.id; A.sujos.clear(); if (!s.length && !_falta.size) return _gravando;
   for (const o of s) { const em = agora();
-    if (o === 'pref') _falta.set(o, copia({ v: A.pref, em })); else if (o === 'pastas') _falta.set(o, copia({ itens: A.pastas, x: A.xp, em })); else if (o === 'etiquetas') _falta.set(o, copia({ itens: A.etq, x: A.xe, em }));
+    if (o === 'pref') _falta.set(o, copia({ v: A.pref, em })); else if (o === 'pastas') _falta.set(o, copia({ itens: A.pastas, x: A.xp, em })); else if (o === 'etiquetas') _falta.set(o, copia({ itens: A.etq, x: A.xe, em })); else if (o === 'recados') _falta.set(o, copia({ itens: A.rec, x: A.xr, em }));
     else if (o === 'estante') { _falta.set('abas', { v: [...A.abas], em }); gavetas().forEach((g, n) => { const k = 'e-' + n, j = JSON.stringify(g); if ((_ult.get(k) || '{"itens":[],"x":{}}') === j) return; _ult.set(k, j); _falta.set(k, { ...JSON.parse(j), em }); }); }
     else if (id) { const b = +o.slice(1); _falta.set(`m-${id}-${b}`, cabe(copia({ a: [...A.m.values()].filter(x => (x.p / 40 | 0) === b), x: A.x[b] || {}, em }))); } }
   return _gravando = _gravando.then(() => Promise.all([..._falta].map(([k, v]) => Guarda.poe(k, v).then(() => { if (_falta.get(k) === v) _falta.delete(k); })))).then(() => { if (!A.sujos.size && !_falta.size) situacao('ok'); }, () => { situacao('erro'); aviso('Não consegui guardar a última mudança. Vou tentar de novo em instantes.', 1); clearTimeout(_tg); _tg = setTimeout(grava, 5000); });

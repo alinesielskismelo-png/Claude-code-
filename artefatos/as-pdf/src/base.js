@@ -16,8 +16,8 @@ let _hora = 0; const agora = () => _hora = Math.max(Date.now(), _hora + 1);
    Duas abas ou dois aparelhos podem gravar o mesmo bloco: as listas são somadas por item, nunca trocadas inteiras.
    Vale a versão mais nova de cada item (em); o que foi apagado fica anotado em x, para não voltar. */
 const LAPIDE = 180 * 864e5;
-/* listas de marcações (m-…) guardam em a; as de arquivos (e-…), pastas e etiquetas, em itens */
-const emLista = k => /^(m-|e-|pastas$|etiquetas$)/.test(k), campo = k => k.startsWith('m-') ? 'a' : 'itens';
+/* listas de marcações (m-…) guardam em a; as de arquivos (e-…), pastas, etiquetas e anotações do Início, em itens */
+const emLista = k => /^(m-|e-|pastas$|etiquetas$|recados$)/.test(k), campo = k => k.startsWith('m-') ? 'a' : 'itens';
 const versao = i => Math.max(i.em || 0, i.aberto || 0, i.mod || 0);
 /* num arquivo, onde parou e o que ela organizou são duas histórias: abrir num aparelho não desfaz a pasta escolhida no outro */
 const ORG = ['nome', 'pasta', 'tags', 'fav', 'lixo', 'nuv', 'mod'];
