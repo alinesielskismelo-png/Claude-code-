@@ -1,0 +1,37 @@
+import { render } from 'preact';
+import { useState, useEffect } from 'preact/hooks';
+import LOGO from 'virtual:logo';
+import { useS, S, muda, inicia, rota, vai, janela, jan, fecha, filhos, avisa, cad, nota, trilha, salvaJa } from './loja.js';
+import { Ic, B, Menu, Aviso } from './ui.jsx';
+import { Inicio } from './inicio.jsx';
+import { Calendario, JanEvento, JanAgenda } from './calendario.jsx';
+import { TelaNota, TelaCaderno, Adesivos } from './editor.jsx';
+import { Cadernos, Espaco, Tarefas, Etiquetas, Gravacoes, Lixo, Busca, Certeza, JanNota, JanCaderno, JanHeader, JanPerfil, JanInicio, JanEspaco, JanEtiqueta, JanLink, JanMover } from './telas.jsx';
+import { gravando, comeca, pausa, encerra, tempo } from './gravador.js';
+
+const NAV = [['inicio', 'inicio', 'Início'], ['calendario', 'cal', 'Calendário'], ['cadernos', 'cad', 'Cadernos'], ['tarefas', 'tar', 'Tarefas'], ['etiquetas', 'etq', 'Etiquetas'], ['gravacoes', 'mic', 'Gravações']];
+const NOVO = [{ t: 'Anotação', ic: 'nota', f: () => janela('nota') }, { t: 'Caderno', ic: 'cad', f: () => janela('caderno') }, { t: 'Compromisso', ic: 'cal', f: () => janela('evento') }, { t: 'Link', ic: 'link', f: () => janela('link') }, { t: 'Espaço', ic: 'pasta', f: () => janela('espaco') }, '-', { t: 'Gravação', ic: 'mic', f: () => comeca() }];
+const Logo = () => <a class="logo" href="#inicio" aria-label="AS PDF Writer" dangerouslySetInnerHTML={{ __html: LOGO }} />;
+function No({ e, d, at }) {
+  const F = filhos(S.espacos, e.id), o = S.ui.abertos.includes(e.id); return <><div class={'no' + (at === e.id ? ' on' : '')} style={{ '--d': d }}><button type="button" class="nn" onClick={() => vai('espaco/' + e.id)}>{d ? null : <Ic n={e.ic || 'pasta'} t={17} />}<span>{e.nome}</span></button>{F.length > 0 && <button type="button" class="ch" aria-label={(o ? 'Fechar ' : 'Abrir ') + e.nome} aria-expanded={o} onClick={() => muda(s => { s.ui.abertos = o ? s.ui.abertos.filter(x => x !== e.id) : [...s.ui.abertos, e.id]; })}><Ic n={o ? 'baixo' : 'dir'} t={15} /></button>}</div>{o && F.map(x => <No key={x.id} e={x} d={d + 1} at={at} />)}</>;
+}
+function Lateral({ r, min }) {
+  const at = r.a === 'espaco' ? r.r[0] : ''; return <aside class={'lat' + (min ? ' min' : '')}>{min ? <a class="mk" href="#inicio" aria-label="Início" dangerouslySetInnerHTML={{ __html: LOGO.replace(/viewBox="[^"]*"/, 'viewBox="-4 -8 128 122"') }} /> : <Logo />}
+    <div class="lt"><Menu c={min ? 'mg bi' : 'mg nv'} lado="esq" dica="Novo" itens={NOVO}>{min ? <Ic n="mais" t={20} /> : <><Ic n="mais" t={18} /><span>Novo</span><Ic n="baixo" t={15} /></>}</Menu><button type="button" class="b lb" data-dica={min ? 'Buscar' : undefined} aria-label="Buscar" onClick={() => janela('busca')}><Ic n="busca" t={18} />{!min && <span>Buscar</span>}</button></div>
+    <nav>{NAV.map(([h, ic, t]) => <a key={h} href={'#' + h} data-dica={min ? t : undefined} aria-label={t} class={r.a === h ? 'on' : ''}><Ic n={ic} />{!min && <span>{t}</span>}</a>)}</nav>
+    {!min && <div class="lesp"><h3>Espaços<B ic="mais" t={16} c="bi pq" dica="Novo espaço" onClick={() => janela('espaco')} /></h3>{filhos(S.espacos, null).map(e => <No key={e.id} e={e} d={0} at={at} />)}</div>}
+    <nav class="lf"><a href="#lixo" data-dica={min ? 'Lixo' : undefined} aria-label="Lixo" class={r.a === 'lixo' ? 'on' : ''}><Ic n="lixo" />{!min && <span>Lixo</span>}</a></nav></aside>;
+}
+function Gravando() { const g = gravando.v; if (!g) return null; const P = g.picos.slice(-34); return <div class="grv" role="status"><i class={g.pausa ? 'p' : ''} /><b>{tempo(g.ms / 1000)}</b><span class="gon">{Array.from({ length: 34 }, (_, i) => <u key={i} style={{ height: Math.max(8, (P[P.length - 34 + i] || 0) * 100) + '%' }} />)}</span><B ic={g.pausa ? 'toca' : 'pausa'} c="bi" dica={g.pausa ? 'Continuar' : 'Pausar'} onClick={pausa} /><B c="mg" onClick={encerra}>Encerrar</B></div>; }
+const JAN = { nota: JanNota, caderno: JanCaderno, evento: JanEvento, agenda: JanAgenda, header: JanHeader, perfil: JanPerfil, inicio: JanInicio, espaco: JanEspaco, etiqueta: JanEtiqueta, link: JanLink, mover: JanMover, busca: Busca, adesivos: Adesivos, certeza: Certeza };
+/* dica dos botões de ícone */
+function Dica() { const [d, sd] = useState(null); useEffect(() => { let t; const a = e => { const b = e.target.closest?.('[data-dica]'); clearTimeout(t); if (!b) return sd(null); t = setTimeout(() => { if (!b.isConnected) return; const r = b.getBoundingClientRect(); sd({ t: b.dataset.dica, x: r.left + r.width / 2, y: r.bottom + 8, c: r.bottom > innerHeight - 50, l: r.left < 70 && r.width < 60, r, }); }, 450); }, f = () => { clearTimeout(t); sd(null); }; addEventListener('pointerover', a); addEventListener('pointerdown', f, true); addEventListener('keydown', f, true); addEventListener('scroll', f, true); return () => { removeEventListener('pointerover', a); removeEventListener('pointerdown', f, true); removeEventListener('keydown', f, true); removeEventListener('scroll', f, true); }; }, []); return d && <div class="dica" ref={e => { if (!e) return; const w = e.offsetWidth, x = d.l ? d.r.right + 8 : Math.max(6, Math.min(innerWidth - w - 6, d.x - w / 2)); e.style.left = x + 'px'; e.style.top = (d.l ? d.r.top + d.r.height / 2 - e.offsetHeight / 2 : d.c ? d.r.top - e.offsetHeight - 8 : d.y) + 'px'; }}>{d.t}</div>; }
+function App() {
+  useS(); const [, p] = useState(0); useEffect(() => { const f = () => { if (jan.v) jan.v = null; p(x => x + 1); document.querySelector('.corpo')?.scrollTo(0, 0); }; addEventListener('hashchange', f); const k = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !document.activeElement?.closest?.('.pm')) { e.preventDefault(); janela('busca'); } if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); salvaJa(); } }; addEventListener('keydown', k); return () => { removeEventListener('hashchange', f); removeEventListener('keydown', k); }; }, []);
+  if (!S.pronto) return <div class="abre"><Logo /></div>;
+  const r = rota(), x = r.r[0], ed = r.a === 'nota' || r.a === 'caderno', J = jan.v && JAN[jan.v.n], T = { inicio: <Inicio />, calendario: <Calendario />, cadernos: <Cadernos />, tarefas: <Tarefas />, etiquetas: <Etiquetas i={x} />, gravacoes: <Gravacoes />, lixo: <Lixo />, espaco: <Espaco i={x} />, nota: <TelaNota key={x} i={x} />, caderno: <TelaCaderno key={x} i={x} /> }[r.a] || <Inicio />;
+  return <div class={'app' + (ed ? ' aed' : '')}><Lateral r={r} min={ed} /><div class="tcel"><Logo /><B ic="busca" t={20} c="bi" aria-label="Buscar" onClick={() => janela('busca')} /></div><div class="corpo" key={r.a}>{T}</div>
+    <nav class="bcel">{[NAV[0], NAV[1]].map(([h, ic, t]) => <a key={h} href={'#' + h} class={r.a === h ? 'on' : ''}><Ic n={ic} t={21} /><span>{t}</span></a>)}<Menu c="mg bi nvc" lado="dir" dica="Novo" itens={NOVO}><Ic n="mais" t={24} /></Menu>{[NAV[2]].map(([h, ic, t]) => <a key={h} href={'#' + h} class={r.a === h ? 'on' : ''}><Ic n={ic} t={21} /><span>{t}</span></a>)}<Menu c="mcel" dica="Mais" itens={[...NAV.slice(3).map(([h, ic, t]) => ({ ic, t, f: () => vai(h) })), '-', { tt: 'Espaços' }, ...filhos(S.espacos, null).map(e => ({ ic: e.ic || 'pasta', t: e.nome, f: () => vai('espaco/' + e.id) })), '-', { ic: 'lixo', t: 'Lixo', f: () => vai('lixo') }]}><Ic n="tres" t={21} /><span>Mais</span></Menu></nav>
+    <Gravando />{J && <J {...jan.v.p} />}<Aviso /><Dica /></div>;
+}
+render(<App />, document.getElementById('app')); inicia();
