@@ -7,7 +7,7 @@ export function usaLarg(r, dep) { const [w, sw] = useState(0); useLayoutEffect((
 export const usaJanela = () => { const [w, sw] = useState(innerWidth); useLayoutEffect(() => { const f = () => sw(innerWidth); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []); return w; };
 export const LAT = [200, 340], CADM = 290, NOTAM = 430;
 /* quem cabe onde: a nota nunca fica menor que o mínimo; primeiro cede o caderno, depois a barra */
-export function medidas(W, lat, cad) { const U = S.ui; let l = lat ? entre(LAT[0], U.wl || 236, LAT[1]) : 0, c = cad ? Math.max(CADM, U.wc || Math.round(Math.min(360, W * .29))) : 0, s = W - l - c - NOTAM; if (s < 0 && c) { const d = Math.min(-s, c - CADM); c -= d; s += d; } if (s < 0 && l) l = Math.max(LAT[0], l + s); return { l, c }; }
+export function medidas(W, lat, cad) { const U = S.ui; let l = lat ? entre(LAT[0], U.wl || 248, LAT[1]) : 0, c = cad ? Math.max(CADM, U.wc || Math.round(Math.min(360, W * .29))) : 0, s = W - l - c - NOTAM; if (s < 0 && c) { const d = Math.min(-s, c - CADM); c -= d; s += d; } if (s < 0 && l) l = Math.max(LAT[0], l + s); return { l, c }; }
 /* arrastar regula; passar do limite fecha; dois cliques voltam ao tamanho de fábrica */
 export function Divisor({ rot, v, min, max, muda: poe, fim, volta, fecha, c = '' }) {
   const r = useRef(), pega = e => { if (e.button) return; e.preventDefault(); const x0 = e.clientX, el = r.current; let n = v, some = ''; el.setPointerCapture(e.pointerId); document.body.classList.add('arr'); el.classList.add('on');
