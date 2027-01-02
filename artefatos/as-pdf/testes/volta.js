@@ -1,0 +1,13 @@
+/* arquivo escaneado grande: rolar rápido para longe e voltar, várias vezes, sem nenhuma folha em branco. Mesmo preparo de app.js. node testes/volta.js */
+const { erros, corta, abreMac, leitor, abre, prepara, fim } = require('./apoio-app.js');
+(async () => {
+  await prepara(['Autos digitalizados.pdf']); await corta(); const { c, p } = await abreMac(), q = await leitor(p); await abre(q, 'Autos'); let ruins = 0, vistas = 0;
+  /* folha desenhada tem tinta: o desvio dos pixels do meio não é zero */
+  const confere = async onde => { await q.waitForFunction(() => { const r = document.querySelector('#mesa').getBoundingClientRect(), l = [...A.f.values()].filter(F => { const b = F.el.getBoundingClientRect(); return b.bottom > r.top && b.top < r.bottom; }); return l.length && l.every(F => F.z && Math.abs(F.z - A.z) < 1e-6); }, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(150);
+    const r = await q.evaluate(() => { const m = document.querySelector('#mesa').getBoundingClientRect(); return [...A.f].filter(([, F]) => { const b = F.el.getBoundingClientRect(); return b.bottom > m.top && b.top < m.bottom; }).map(([i, F]) => { const c = F.el.querySelector('canvas'); if (!c || !c.width) return [i, 0]; const t = document.createElement('canvas'); t.width = t.height = 60; const x = t.getContext('2d'); x.drawImage(c, c.width * .3, c.height * .3, 200, 200, 0, 0, 60, 60); const d = x.getImageData(0, 0, 60, 60).data; let a = 255, b = 0; for (let k = 0; k < d.length; k += 4) { a = Math.min(a, d[k]); b = Math.max(b, d[k]); } return [i, b - a]; }); });
+    vistas += r.length; for (const [i, v] of r) if (v < 30) { ruins++; console.log('ERRADO folha em branco', onde, i + 1, v); } if (!r.length) { ruins++; console.log('ERRADO nada na tela', onde); } };
+  const rola = (d, n) => q.evaluate(([d, n]) => new Promise(ok => { const m = document.querySelector('#mesa'); let k = 0; (function v() { m.scrollTop += d; ++k < n ? requestAnimationFrame(v) : ok(); })(); }), [d, n]);
+  for (const espera of [0, 300, 1100, 1300, 2500, 5200]) { await q.evaluate(() => irPara(0)); await confere('começo'); await rola(900, 60); await p.waitForTimeout(espera); await confere('longe, ' + espera); await rola(-900, 60); await confere('de volta, ' + espera); }
+  for (const i of [100, 2, 60, 1, 119, 0]) { await q.evaluate(i => irPara(i), i); await confere('salto ' + (i + 1)); } await p.waitForTimeout(6000); await confere('parada, depois da limpeza');
+  for (const e of erros) console.log('ERRADO', e); await c.close(); fim(); console.log(ruins || erros.length ? 'com falhas' : `tudo certo, ${vistas} folhas vistas`); process.exit(ruins || erros.length ? 1 : 0);
+})().catch(e => { console.error(String(e.stack || e).slice(0, 900)); process.exit(1); });
