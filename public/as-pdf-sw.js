@@ -4,6 +4,8 @@
  */
 const CAIXA = "as-pdf-app";
 const PAGINA = "/as-pdf";
+/** Uma resposta que nunca chega não pode prender a atualização: a próxima tentativa começa do que já veio. */
+const PRAZO = 60_000;
 /** Muda o nome do arquivo quando a biblioteca muda de versão (scripts/as-pdf-app/pecas.py). */
 const PECAS = [
   "letras-1.css", "pdf-3.11.174.js", "pdf.worker-3.11.174.js", "jszip-3.10.1.js", "docx-preview-0.4.1.js",
@@ -13,7 +15,7 @@ const PECAS = [
 /** Baixa a versão nova inteira e só então troca a página. Se algo falhar no meio, a versão que já estava continua valendo. */
 async function atualizar() {
   const c = await caches.open(CAIXA);
-  const r = await fetch(PAGINA, { cache: "no-store", credentials: "same-origin" });
+  const r = await fetch(PAGINA, { cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(PRAZO) });
   // Sem sessão o site responde com a tela de senha: isso não é o app.
   if (!r.ok || r.redirected) throw new Error("sem acesso");
   const html = await r.clone().text();
@@ -36,7 +38,7 @@ async function atualizar() {
 
 async function guardar(c, p) {
   if (await c.match(p)) return;
-  const r = await fetch(p, { credentials: "same-origin" });
+  const r = await fetch(p, { credentials: "same-origin", signal: AbortSignal.timeout(PRAZO) });
   if (!r.ok || r.redirected) throw new Error("não veio " + p);
   await c.put(p, r);
 }

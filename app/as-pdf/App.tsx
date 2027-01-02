@@ -11,6 +11,7 @@ import { noApp } from "@/lib/client/fila";
 import { documento, moldura } from "@/lib/client/quadro";
 import { passoDeTamanho, useTamanho } from "@/lib/client/tamanho";
 import type { FotoDaFototeca } from "@/lib/fototeca";
+import Rodape from "./Rodape";
 import { Aviso, Instalar, Painel, PedidoDaFototeca, Tela } from "./telas";
 
 const SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads";
@@ -87,7 +88,9 @@ function Leitor({ id, tamanho }: { id: string; tamanho: number }) {
     let fim = false;
     let continua = false;
     let expira = 0;
+    let copia = false;
     let atualizou = false;
+    let atualizando = false;
     let revendo: Promise<void> | null = null;
 
     const mostrar = () => {
@@ -99,7 +102,10 @@ function Leitor({ id, tamanho }: { id: string; tamanho: number }) {
 
     const ligou = async () => {
       await a.ligar();
-      if (!atualizou && a.situacao.rede === "ligado") atualizou = await atualizarPrograma();
+      if (atualizou || atualizando || a.situacao.rede !== "ligado") return;
+      // Por trás: a versão nova só vale na próxima abertura, então nada na tela espera por ela.
+      atualizando = true;
+      void atualizarPrograma().then((ok) => { atualizou = ok; }).finally(() => { atualizando = false; });
     };
 
     /** Confere internet e sessão, e age: liga, pede a senha ou segue só com o que está aqui. */
@@ -123,12 +129,18 @@ function Leitor({ id, tamanho }: { id: string; tamanho: number }) {
       continua = true;
       setEntrando(false);
       if (!porta.current) setFase("abrindo");
-      await rever.current();
+      await conferido();
       resolver();
     };
 
+    /** Com cópia no computador, não espera a sincronização inteira (um arquivo grande a subir leva minutos): só saber se há sessão. */
+    const conferido = async () => {
+      const r = rever.current();
+      const antes = a.situacao.rede;
+      await (copia ? Promise.race([r, ate(() => a.situacao.rede !== "conferindo" && a.situacao.rede !== antes)]) : r);
+    };
+
     /** O que mostrar depois de conferir, enquanto o leitor ainda não abriu. */
-    let copia = false;
     const resolver = () => {
       if (fim || porta.current) return;
       if (a.situacao.rede === "sem-senha") return setFase("senha");
@@ -150,13 +162,7 @@ function Leitor({ id, tamanho }: { id: string; tamanho: number }) {
       if (fim) return;
       continua = soRecarregou();
       sessionStorage.setItem(SAIDA, "0");
-      const conferido = (async () => {
-        const r = rever.current();
-        // Com cópia no computador, não espera a sincronização inteira: só saber se há sessão.
-        if (copia) await Promise.race([r, ate(() => a.situacao.rede !== "conferindo")]);
-        else await r;
-      })();
-      await (copia ? Promise.race([conferido, esperar(PACIENCIA_MS)]) : conferido);
+      await (copia ? Promise.race([conferido(), esperar(PACIENCIA_MS)]) : conferido());
       if (a.situacao.rede === "conferindo" && copia) return mostrar();
       resolver();
     })();
@@ -263,6 +269,7 @@ function Leitor({ id, tamanho }: { id: string; tamanho: number }) {
         <LetrasDaSenha />
         <LoginForm app google={false} password next="" pendente={false} initialError="" entrou={() => entrou.current()} pausa="Entre para sincronizar com o site."
           depois={temCopia ? { texto: "Ler sem sincronizar", ir: () => lerSemEntrar.current() } : undefined} />
+        <Rodape />
       </div>
     );
   if (fase === "primeira")
@@ -294,6 +301,7 @@ function Leitor({ id, tamanho }: { id: string; tamanho: number }) {
           <LetrasDaSenha />
           <LoginForm app google={false} password next="" pendente={false} initialError="" entrou={() => entrou.current()} pausa="Entre para sincronizar com o site."
             depois={{ texto: "Voltar ao leitor", ir: () => setEntrando(false) }} />
+          <Rodape />
         </div>
       )}
     </div>
@@ -307,8 +315,9 @@ const LetrasDaSenha = () => (
 
 const nonce = () => document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce ?? "";
 
-async function ate(pronto: () => boolean) {
-  while (!pronto()) await esperar(40);
+/** Desiste depois de um tempo para não ficar girando por trás quando a outra espera já terminou. */
+async function ate(pronto: () => boolean, limite = 60_000) {
+  for (const fim = Date.now() + limite; !pronto() && Date.now() < fim; ) await esperar(40);
 }
 
 /* O macOS entrega os arquivos antes de o leitor estar pronto: esperam aqui. */

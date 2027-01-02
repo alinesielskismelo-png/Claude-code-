@@ -11,7 +11,7 @@
 /* --f: o zoom do app, já descontado o do Chrome (lib/client/tamanho.ts) */
 html:has(.ap, .ap-tela, .ap-senha), html:has(.ap, .ap-tela, .ap-senha) body { overscroll-behavior: none; }
 .ap iframe, .ap-aviso, .ap .runner-pedido, .ap-painel, .ap-tela { zoom: var(--f, 1); }
-.ap-senha { zoom: var(--fs, 1); }
+.ap-senha { zoom: var(--fs, 1); min-height: 0; }
 
 .ap-tela { min-height: calc(100dvh / var(--f, 1)); display: grid; place-items: center; padding: 32px 24px; background: linear-gradient(#1d2968, var(--ceu) 62%); color: var(--card); }
 .ap-meio { display: grid; justify-items: center; gap: 12px; width: min(430px, 100%); text-align: center; }
@@ -83,7 +83,17 @@ html:has(.ap, .ap-tela, .ap-senha), html:has(.ap, .ap-tela, .ap-senha) body { ov
 .ap-senha .lt-dig span { background: #fbf7ea; }
 
 /* A tela de senha do site dentro do app: cabe inteira na altura do MacBook Air. */
-.ap-senha .lt, .ap-senha .lt-centro { min-height: calc(100dvh / var(--fs, 1)); }
+.ap-senha .lt, .ap-senha .lt-centro { min-height: calc(100dvh / var(--fs, 1) - 40px); }
+/* Rodapé curto: a faixa de 40px fecha a primeira tela, e o resto aparece ao rolar um pouco. */
+.ap-rodape { background: var(--ceu, #0c1650); }
+/* O céu é desenhado na medida da tela: aqui acompanha o zoom. O primeiro brilho cairia em cima da alça. */
+.ap-rodape .lr-ceu svg { width: 100%; height: 100%; }
+.ap-rodape .lr-ceu path:first-of-type { display: none; }
+.ap-rodape .lr-in { max-width: none; padding: 0 40px; }
+.ap-rodape .lr-topo { padding: 16px 0 14px; }
+.ap-rodape .lr-base { height: 56px; margin-bottom: 8px; border: 0; }
+.ap-rodape .lr-wm svg { width: auto; height: 30px; }
+.ap-rodape .lr-selo b { font-weight: 600; letter-spacing: .04em; color: #e3e6f5; }
 [data-alt]:not([data-alt=""]) .ap-senha .lt-centro { padding-block: 12px; }
 [data-alt]:not([data-alt=""]) .ap-senha .lt-card { padding: 24px 48px 14px; }
 [data-alt]:not([data-alt=""]) .ap-senha .lt-foto { width: 96px; height: 96px; }
@@ -95,6 +105,11 @@ html:has(.ap, .ap-tela, .ap-senha), html:has(.ap, .ap-tela, .ap-senha) body { ov
 [data-alt="mini"] .ap-senha .lt-foto { width: 64px; height: 64px; }
 [data-alt="mini"] .ap-senha .lt-wm { margin-top: 10px; font-size: 32px; }
 [data-alt="mini"] .ap-senha .lt-fio { margin: 10px 0 8px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-card:not(:has(.lt-depois, .lt-links)) { padding-bottom: 28px; }
+/* A linha de erro cabe no mesmo quadro: os respiros acima cedem o lugar dela. */
+[data-alt="mini"] .ap-senha .lt-centro:has(.lt-erro) { padding-block: 6px; }
+[data-alt="mini"] .ap-senha :has(> .lt-wm):has(.lt-erro) .lt-wm { margin-top: 6px; }
+[data-alt="mini"] .ap-senha :has(> .lt-fio):has(.lt-erro) .lt-fio { margin: 6px 0 4px; }
 
 /* Até o tamanho ser medido, a marca não aparece: assim ela não muda de tamanho na frente dela. */
 html:not([data-alt]) .ap-meio { visibility: hidden; }

@@ -47,10 +47,10 @@ export function useTamanho(): number {
       const f = t / 100 / chrome;
       raiz.style.setProperty("--f", String(Number(f.toFixed(4))));
       // A tela da senha precisa caber inteira: numa janela baixa ela cresce menos que o resto.
-      const fs = Math.min(f, Math.max(0.8, innerHeight / 506));
+      const fs = Math.min(f, Math.max(0.8, innerHeight / 546));
       raiz.style.setProperty("--fs", String(Number(fs.toFixed(4))));
-      const alt = innerHeight / fs;
-      raiz.dataset.alt = alt <= 540 ? "mini" : alt <= 760 ? "baixa" : "";
+      const alt = innerHeight / fs - 40; // a faixa do rodapé
+      raiz.dataset.alt = alt <= 520 ? "mini" : alt <= 760 ? "baixa" : "";
       setTamanho(t);
     };
     const guardar = (n: number) => {

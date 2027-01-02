@@ -29,6 +29,8 @@ export interface Situacao {
 
 type Pedir = (url: string, init?: RequestInit) => Promise<Response>;
 const ARQ = "arq:";
+/** Um pedido que nunca termina não pode segurar a sincronização; arquivo grande em internet lenta tem mais tempo. */
+const ARQUIVO = /^\/(api\/assets|_blob\/)/;
 const ID = /^[A-Za-z0-9_-]{32}$/;
 /** Sobra mínima para continuar guardando arquivos sozinho. */
 const FOLGA = 500 * 1024 * 1024;
@@ -73,7 +75,7 @@ export class AppPdf {
   constructor(id: string, aparelho: Aparelho, deposito: Deposito, pedir: Pedir = (u, i) => fetch(u, i), espaco = sobraNoNavegador) {
     this.id = id;
     this.aparelho = aparelho;
-    this.pedirRede = pedir;
+    this.pedirRede = (u, i) => pedir(u, { ...i, signal: i?.signal ?? AbortSignal.timeout(ARQUIVO.test(u) ? 300_000 : 60_000) });
     this.espaco = espaco;
     this.fila = new Fila(id, deposito, (u, i) => this.portao(u, i));
     this.fila.ouvir((e) => {
