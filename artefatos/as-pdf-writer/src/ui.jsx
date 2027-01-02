@@ -6,6 +6,7 @@ import { img, av, avisa, D, iso, hoje, soma, mesAno, longa, perto, segunda, fech
 import { PECAS, PASTEL } from 'virtual:adesivos';
 import { ceuLogin } from 'virtual:ceu';
 import LOGO from 'virtual:logo';
+import { ponto } from './fluidez.jsx';
 
 export const Logo = () => <a class="logo" href="#inicio" aria-label="AS Writer" dangerouslySetInnerHTML={{ __html: LOGO }} />;
 
@@ -17,12 +18,12 @@ export const B = ({ ic, t, c = '', dica, children, ...p }) => <button type="butt
 /* menu que abre junto do botão e nunca sai da tela */
 export function Pop({ alvo, fim, c = '', lado = 'esq', children }) {
   const r = useRef(), an = useRef(document.activeElement); const [p, sp] = useState(null);
-  const poe = () => { const e = r.current; if (!e || !alvo) return; const a = alvo.getBoundingClientRect ? alvo.getBoundingClientRect() : alvo, w = e.offsetWidth, h = e.offsetHeight, H = innerHeight, W = innerWidth; let x = lado === 'dir' ? a.right - w : a.left, y = a.bottom + 6; if (y + h > H - 8) y = a.top - h - 6 >= 8 ? a.top - h - 6 : Math.max(8, H - h - 8); x = Math.max(8, Math.min(x, W - w - 8)); sp(q => q && q.x === x && q.y === y ? q : { x, y }); };
+  const poe = () => { const e = r.current; if (!e || !alvo) return; const a = alvo.getBoundingClientRect ? alvo.getBoundingClientRect() : alvo, w = e.offsetWidth, h = e.offsetHeight, H = innerHeight, W = innerWidth; let x = lado === 'dir' && !alvo.solto ? a.right - w : a.left, y = a.bottom + (alvo.solto ? 2 : 6); if (y + h > H - 8) y = a.top - h - 6 >= 8 ? a.top - h - 6 : Math.max(8, H - h - 8); x = Math.max(8, Math.min(x, W - w - 8)); sp(q => q && q.x === x && q.y === y ? q : { x, y }); };
   useLayoutEffect(poe);
   useEffect(() => { const f = e => { if (!r.current?.contains(e.target) && !alvo?.contains?.(e.target) && !e.target.closest?.('.pop')) fim(); }, k = e => { if (e.key === 'Escape') { e.stopPropagation(); fim(); (an.current?.isContentEditable ? an.current : alvo)?.focus?.(); } }; addEventListener('pointerdown', f, true); addEventListener('keydown', k, true); addEventListener('resize', fim); return () => { removeEventListener('pointerdown', f, true); removeEventListener('keydown', k, true); removeEventListener('resize', fim); }; }, []);
   return createPortal(<div ref={r} class={'pop ' + c} style={p ? { left: p.x, top: p.y } : { left: 0, top: 0, visibility: 'hidden' }} onMouseDown={e => { if (!e.target.closest('input,textarea')) e.preventDefault(); }}>{children}</div>, document.body);
 }
-export function usePop() { const [a, s] = useState(null); return { a, abre: e => { const t = e.currentTarget; s(v => v ? null : t); }, fim: () => s(null) }; }
+export function usePop() { const [a, s] = useState(null); return { a, abre: e => { const b = e.currentTarget, q = ponto.v, t = q ? { solto: 1, left: q.x, right: q.x, top: q.y, bottom: q.y, focus: () => b.focus() } : b; s(v => v && !q ? null : t); }, fim: () => s(null) }; }
 export const It = ({ ic, children, on, c = '', cor, ...p }) => <button type="button" role="menuitem" class={'it ' + c} {...p}>{cor ? <i class="bol" style={{ background: cor }} /> : ic && <Ic n={ic} t={17} />}<span>{children}</span>{on && <Ic n="ok" t={16} c="ok" class="okk" />}</button>;
 export function Menu({ ic = 'tres', dica = 'Mais opções', c = 'bi', lado = 'dir', itens, children, pc }) {
   const m = usePop(); return <><button type="button" class={'b ' + c + (m.a ? ' on' : '')} data-dica={m.a ? undefined : dica} aria-label={children && !/(^| )(bi|tn|sel)/.test(c) ? undefined : dica} aria-haspopup="menu" aria-expanded={!!m.a} onClick={e => { e.stopPropagation(); e.preventDefault(); m.abre(e); }}>{children || <Ic n={ic} />}</button>
