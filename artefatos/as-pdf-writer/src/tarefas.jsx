@@ -1,9 +1,9 @@
 /* tarefas: do dia, da semana ou do mês. Em listas, ou em quadros: o espaço é o quadro, o caderno é a coluna.
    per: 'dia' | 'sem' | 'mes'. Em semana e mês, "dia" guarda o primeiro dia do período. */
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useRef, useEffect } from 'preact/hooks';
 import { useS, S, muda, id, esp, cad, cadernos, notas, some, vai, hoje, soma, segunda, semAno, mesAno, perto, curta, hora, D, iso, janela, aviso } from './loja.js';
 import { Ic, B, Menu, Sel, Pop, usePop, MiniMes, Caixinha, Vazio } from './ui.jsx';
-import { Tsec, Ver, Topo } from './casa.jsx';
+import { Tsec, Ver, Topo, Setas } from './casa.jsx';
 import { espEv } from './prazos.jsx';
 import { doDia } from './calendario.jsx';
 
@@ -37,9 +37,9 @@ function Lista({ p, f }) {
 }
 function Cartao({ t, pega }) { const [ed, se] = useState(0); return <article class={'qct' + (t.ok ? ' ok' : '')} data-t={t.id} draggable={!ed} onDragStart={e => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; pega(t); }} onDragEnd={() => pega(null)}><div><Caixinha v={t.ok} rot={'Concluir ' + t.t} muda={v => conclui(t, v)} /><Nome t={t} ed={ed} se={se} /><Menu c="bi pq mais" pc="alto" itens={menuT(t, () => se(1))} /></div><Quando t={t} /></article>; }
 function Quadro({ e }) {
-  const [pg, spg] = useState(null), [al, sal] = useState(null), [ver, sver] = useState(0), C = [...cadernos().filter(c => c.esp === e), null], T = S.lembretes.filter(t => t.esp === e);
+  const [pg, spg] = useState(null), [al, sal] = useState(null), [ver, sver] = useState(0), r = useRef(), C = [...cadernos().filter(c => c.esp === e), null], T = S.lembretes.filter(t => t.esp === e);
   const solta = (v, c) => { v.preventDefault(); const t = pg; sal(null); spg(null); if (!t) return; const a = v.target.closest('[data-t]')?.dataset.t; if (a === t.id) return; muda(s => { t.cad = c?.id || ''; t.esp = e; const L = s.lembretes.filter(x => x !== t), i = a ? L.findIndex(x => x.id === a) : L.length; L.splice(i, 0, t); s.lembretes = L; }); };
-  return <div class="qbd">{C.map(c => { const k = c?.id || '', L = T.filter(t => (t.cad || '') === k || (!c && !C.some(x => x?.id === t.cad))), A = L.filter(t => !t.ok), F = L.filter(t => t.ok); return <section key={k} class={'qco' + (al === k ? ' alvo' : '')} onDragOver={v => { if (!pg) return; v.preventDefault(); al !== k && sal(k); }} onDragLeave={v => !v.currentTarget.contains(v.relatedTarget) && sal(null)} onDrop={v => solta(v, c)}><header>{c ? <button type="button" onClick={() => vai('caderno/' + c.id)}><b>{c.nome}</b></button> : <b>Sem caderno</b>}</header><div class="qcs">{A.map(t => <Cartao key={t.id} t={t} pega={spg} />)}{F.length > 0 && <><button type="button" class="abr" aria-expanded={ver === k} onClick={() => sver(ver === k ? 0 : k)}><Ic n={ver === k ? 'baixo' : 'dir'} t={16} />Concluídas</button>{ver === k && F.map(t => <Cartao key={t.id} t={t} pega={spg} />)}</>}</div><Nova e={e} c={k} dia="" /></section>; })}</div>;
+  return <><div class="qst"><Setas r={r} /></div><div class="qbd" ref={r}>{C.map(c => { const k = c?.id || '', L = T.filter(t => (t.cad || '') === k || (!c && !C.some(x => x?.id === t.cad))), A = L.filter(t => !t.ok), F = L.filter(t => t.ok); return <section key={k} class={'qco' + (al === k ? ' alvo' : '')} onDragOver={v => { if (!pg) return; v.preventDefault(); al !== k && sal(k); }} onDragLeave={v => !v.currentTarget.contains(v.relatedTarget) && sal(null)} onDrop={v => solta(v, c)}><header>{c ? <button type="button" onClick={() => vai('caderno/' + c.id)}><b>{c.nome}</b></button> : <b>Sem caderno</b>}</header><div class="qcs">{A.map(t => <Cartao key={t.id} t={t} pega={spg} />)}{F.length > 0 && <><button type="button" class="abr" aria-expanded={ver === k} onClick={() => sver(ver === k ? 0 : k)}><Ic n={ver === k ? 'baixo' : 'dir'} t={16} />Concluídas</button>{ver === k && F.map(t => <Cartao key={t.id} t={t} pega={spg} />)}</>}</div><Nova e={e} c={k} dia="" /></section>; })}</div></>;
 }
 export function Tarefas() {
   useS(); const v = S.ui.vtar || 'listas', [f, sf] = useState(''), eq = S.espacos.some(e => e.id === S.ui.quadro) ? S.ui.quadro : S.espacos[0]?.id, sol = S.lembretes.filter(t => !t.dia && !t.ok && (!f || t.esp === f)), muV = k => muda(s => { s.ui.vtar = k; });
