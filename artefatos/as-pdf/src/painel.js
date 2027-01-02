@@ -164,6 +164,9 @@ let _lw = 0; new ResizeObserver(() => { const w = mesa.clientWidth; if (!A.doc |
 /* dentro do app do computador: estado da sincronização ao lado da busca; quando a internet volta, busca o que mudou nos outros aparelhos */
 (async () => { let app; try { app = window.claude && claude.use ? await claude.use('app') : null; } catch (e) {} if (!app?.ouvir) return;
   const EST = { ok: ['nuvok', 'Sincronizado'], indo: ['nuvai', 'Sincronizando'], sem: ['nuvsem', 'Sem internet'], senha: ['chave', 'Entrar'] }, b = document.createElement('button'); b.id = 'bapp'; b.onclick = () => app.abrir(); $('#lbusca').before(b); document.body.classList.add('noapp');
+  app.receber?.(l => recebe(l));
+  addEventListener('keydown', e => { if (!(e.metaKey || e.ctrlKey) || e.altKey || $('#janela').open) return; const k = e.key.toLowerCase(), p = { '=': 1, '+': 1, '-': -1, 0: 0 }[k];
+    if (p !== undefined && !A.doc) { e.preventDefault(); app.tamanho?.(p); } else if (k === 'o') { e.preventDefault(); $('#arq').click(); } else if (k === 's') e.preventDefault(); else if (k === 'f' && !A.doc) { const b = $('#lbusca input'); if (b) { e.preventDefault(); b.focus(); b.select(); } } });
   let antes = '', devo = 0; const busca1 = () => { if (!devo || !A.sinc) return; if ($('#janela').open || $('#menu')) return void setTimeout(busca1, 3000); devo = 0; A.sinc().catch(() => { devo = 1; }); };
   app.ouvir(({ estado, novas }) => { const [i, t] = EST[estado] || EST.ok; if (estado !== antes) { b.dataset.s = estado; b.innerHTML = ic(i, 21) + `<span>${t}</span>`; b.title = estado === 'senha' ? 'Entrar para sincronizar' : t; b.setAttribute('aria-label', b.title + '. Abrir os detalhes'); if (estado === 'sem' && antes) aviso('Sem internet. Suas marcações sobem quando ela voltar.'); antes = estado; } if (novas) { devo = 1; busca1(); } }); })();
 /* no site, avisa que o AS PDF dispensa a faixa de cima (Biblioteca, Segurança, Editar); fora do site nada acontece */

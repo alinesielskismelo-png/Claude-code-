@@ -147,14 +147,19 @@ function novaFolha(i) {
   const F = { i, el, tela: el.children[0], ach: el.children[1], voz: el.children[2], mar: el.children[3], tl: el.children[4], obs: el.children[5], sob: el.children[6], z: 0, sp: null };
   A.f.set(i, F); rolo.append(el); poeFolha(F); desenhaMarcas(F); desenhaObs(F); if (A.sel && A.m.get(A.sel)?.p === i) poeSel(); if (A.nota && A.m.get(A.nota)?.p === i) abreNota(A.nota); return F;
 }
-function tiraFolha(F) { if (F.tarefa) F.tarefa.cancel(); if (F.tt) F.tt.cancel(); $$('canvas', F.el).forEach(c => c.width = c.height = 0); F.morta = 1; F.el.remove(); }
+/* solta as imagens que a biblioteca guarda de cada folha: num arquivo escaneado são uns 15 MB por página.
+   Elas ainda chegam depois de a folha sair da tela, por isso a limpeza passa mais de uma vez. */
+function tiraFolha(F) { if (F.tarefa) F.tarefa.cancel(); if (F.tt) F.tt.cancel(); $$('canvas', F.el).forEach(c => c.width = c.height = 0); F.morta = 1; F.el.remove(); solta(F.pg); }
+const saidas = new Map(); let _soltaT = 0;
+function solta(pg) { if (pg) saidas.set(pg, 4); if (saidas.size && !_soltaT) _soltaT = setTimeout(soltaJa, 1200); }
+function soltaJa() { _soltaT = 0; const usa = new Set([...A.f.values(), ...B.f.values()].map(F => F.pg)); saidas.forEach((n, pg) => { if (usa.has(pg)) return saidas.delete(pg); let ok = true; try { ok = pg.cleanup() !== false; } catch (e) {} if (ok) n > 1 ? saidas.set(pg, n - 1) : saidas.delete(pg); }); solta(); }
 async function desenha(F) {
   if (F.morta || F.z === A.z || F.fazendo === A.z) return; const z = F.fazendo = A.z, doc = A.doc;
   if (doc.tipo === 'dom') { if (!F.z) { F.tela.replaceChildren(folhaDom(doc, F.i)); F.el.classList.add('pronta'); letrasDom(F, doc.F[F.i].it); claroEscuro(F); } F.z = z; F.fazendo = 0; return; }
   if (doc.tipo === 'img') { if (!F.z) { const im = doc.im.cloneNode(); F.tela.replaceChildren(im); F.sp = []; claroEscuro(F); } F.z = z; F.fazendo = 0; return; }
   if (F.tarefa) F.tarefa.cancel();
   try {
-    const pg = await doc.pag(F.i); if (F.morta || z !== A.z) return;
+    const pg = await doc.pag(F.i); if (F.morta || z !== A.z) return; F.pg = pg;
     if (mede(F.i, pg)) refaz();
     let k = Math.min(devicePixelRatio || 1, 3); const [w, h] = A.tam[F.i], teto = celular() || FONE ? 9e6 : 18e6; if (w * h * z * z * k * k > teto) k = Math.sqrt(teto / (w * h * z * z));
     const c = document.createElement('canvas'); c.width = Math.round(w * z * k); c.height = Math.round(h * z * k);
@@ -192,7 +197,7 @@ function nums() { if (!A.doc) return; barraA(); const c = $('#npag'); if (docume
 let _io;
 async function miniatura(i, larg, d = A.doc) {
   if (d.tipo === 'dom') return pintaFolha(d, i, larg); const [w, h] = d === A.doc ? A.tam[i] : await primeira(d); const c = document.createElement('canvas'), k = larg / w; c.width = larg; c.height = Math.round(h * k); const x = c.getContext('2d', { alpha: false });
-  if (d.tipo === 'img') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(d.im, 0, 0, c.width, c.height); } else { const pg = await d.pag(i); await pg.render({ canvasContext: x, viewport: pg.getViewport({ scale: larg / pg.getViewport({ scale: 1 }).width }) }).promise; } return c;
+  if (d.tipo === 'img') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(d.im, 0, 0, c.width, c.height); } else { const pg = await d.pag(i); await pg.render({ canvasContext: x, viewport: pg.getViewport({ scale: larg / pg.getViewport({ scale: 1 }).width }) }).promise; solta(pg); } return c;
 }
 let _fila = Promise.resolve();
 function esquerda() {

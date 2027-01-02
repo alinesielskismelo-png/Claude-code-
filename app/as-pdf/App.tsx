@@ -9,6 +9,7 @@ import { noNavegador } from "@/lib/client/aparelho";
 import { pecaDe } from "@/lib/client/bibliotecas";
 import { noApp } from "@/lib/client/fila";
 import { documento, moldura } from "@/lib/client/quadro";
+import { passoDeTamanho, useTamanho } from "@/lib/client/tamanho";
 import type { FotoDaFototeca } from "@/lib/fototeca";
 import { Aviso, Instalar, Painel, PedidoDaFototeca, Tela } from "./telas";
 
@@ -37,6 +38,7 @@ export default function App({ id }: { id: string | null }) {
   const [fase, setFase] = useState<Fase>("abrindo");
   const [naAba, setNaAba] = useState(false);
   const [vez, setVez] = useState(0);
+  const tamanho = useTamanho();
 
   useEffect(() => {
     if (id && !naAba && !matchMedia("(display-mode: standalone)").matches) return setFase("instalar");
@@ -61,10 +63,10 @@ export default function App({ id }: { id: string | null }) {
   if (fase === "outra") return <Tela titulo="O AS PDF já está aberto" texto="Ele está em outra janela deste Mac." botao={{ texto: "Tentar de novo", ir: () => location.reload() }} />;
   if (fase === "falhou") return <Tela titulo="O leitor não foi encontrado" texto="O AS PDF precisa existir na Biblioteca do site com este nome." />;
   if (!vez || !id) return <Tela />;
-  return <Leitor key={vez} id={id} />;
+  return <Leitor key={vez} id={id} tamanho={tamanho} />;
 }
 
-function Leitor({ id }: { id: string }) {
+function Leitor({ id, tamanho }: { id: string; tamanho: number }) {
   const [fase, setFase] = useState<"abrindo" | "senha" | "primeira" | "falhou" | "leitor">("abrindo");
   const [sit, setSit] = useState<Situacao | null>(null);
   const [quadro, setQuadro] = useState<string | null>(null);
@@ -217,7 +219,10 @@ function Leitor({ id }: { id: string }) {
       a.fila.retomarConflitos();
       frame.current.focus();
       contar(a.situacao);
+      // PDF aberto pelo Finder ("Abrir com" ou arrastado até o ícone no Dock): entra como um arquivo subido.
+      largarArquivos = doFinder((l) => canal.port1.postMessage({ type: "app:arquivos", arquivos: l }));
     };
+    let largarArquivos = () => {};
     let ultimo = "";
     let espera: ReturnType<typeof setTimeout> | null = null;
     const contar = (s: Situacao, ja = false) => {
@@ -235,7 +240,7 @@ function Leitor({ id }: { id: string }) {
     };
     addEventListener("message", chegou);
     const largar = a.ouvir((s) => contar(s));
-    return () => { removeEventListener("message", chegou); largar(); if (espera) clearTimeout(espera); };
+    return () => { removeEventListener("message", chegou); largar(); largarArquivos(); if (espera) clearTimeout(espera); };
   }, [quadro, id]);
 
   useEffect(() => { if (sit?.rede !== "sem-senha") { setDispensou(false); setEntrando(false); } }, [sit?.rede]);
@@ -281,7 +286,7 @@ function Leitor({ id }: { id: string }) {
         )}
       </div>
       {painel && (
-        <Painel s={s} fechar={() => setPainel(false)} entrar={() => { setPainel(false); setEntrando(true); }}
+        <Painel s={s} tamanho={tamanho} fechar={() => setPainel(false)} entrar={() => { setPainel(false); setEntrando(true); }}
           sincronizar={() => (s.rede === "ligado" ? app.current!.sincronizar() : rever.current())} />
       )}
       {entrando && (
@@ -304,6 +309,24 @@ const nonce = () => document.querySelector<HTMLScriptElement>("script[nonce]")?.
 
 async function ate(pronto: () => boolean) {
   while (!pronto()) await esperar(40);
+}
+
+/* O macOS entrega os arquivos antes de o leitor estar pronto: esperam aqui. */
+interface FilaDoSistema { setConsumer: (f: (p: { files?: readonly { getFile(): Promise<File> }[] }) => void) => void }
+const chegaram: File[] = [];
+let receber: ((l: File[]) => void) | null = null;
+const entregar = () => { if (receber && chegaram.length) receber(chegaram.splice(0)); };
+if (typeof window !== "undefined")
+  (window as Window & { launchQueue?: FilaDoSistema }).launchQueue?.setConsumer((p) => {
+    void Promise.allSettled((p.files ?? []).map((f) => f.getFile())).then((l) => {
+      for (const r of l) if (r.status === "fulfilled") chegaram.push(r.value);
+      entregar();
+    });
+  });
+function doFinder(f: (l: File[]) => void): () => void {
+  receber = f;
+  entregar();
+  return () => { if (receber === f) receber = null; };
 }
 
 /** Traz a versão nova do app, se houver. Vale na próxima abertura. false: tenta de novo depois. */
@@ -357,6 +380,7 @@ function pedidosDoLeitor(a: AppPdf, id: string, responder: Resposta, abrirPainel
         return responder(n, r?.ok ? await r.text() : null);
       }
       if (metodo === "app:abrir") { abrirPainel(); return responder(n, true); }
+      if (metodo === "app:tamanho") { passoDeTamanho(Number(p[0]) || 0); return responder(n, true); }
       if (metodo === "site:menu") return responder(n, { versao: 0 });
       if (metodo === "notify:state" || metodo === "notify:ask") return responder(n, "unsupported");
       if (metodo === "fototeca:listar") {

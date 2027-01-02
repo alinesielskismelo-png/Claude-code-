@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Situacao } from "@/lib/client/appPdf";
+import { TAMANHOS, mudarTamanho } from "@/lib/client/tamanho";
 import CodigoNovo from "./CodigoNovo";
 
 interface Botao { texto: string; ir: () => void }
@@ -124,7 +125,7 @@ const quando = (ms: number) => {
 };
 
 /** Situação da sincronização, aberta pelo botão ao lado da busca. */
-export function Painel({ s, fechar, entrar, sincronizar }: { s: Situacao; fechar: () => void; entrar: () => void; sincronizar: () => Promise<void> }) {
+export function Painel({ s, tamanho, fechar, entrar, sincronizar }: { s: Situacao; tamanho: number; fechar: () => void; entrar: () => void; sincronizar: () => Promise<void> }) {
   const janela = useRef<HTMLDialogElement>(null);
   const [indo, setIndo] = useState(false);
   useEffect(() => { janela.current?.showModal(); janela.current?.focus(); }, []);
@@ -157,6 +158,17 @@ export function Painel({ s, fechar, entrar, sincronizar }: { s: Situacao; fechar
           </div>
         </dl>
         {s.faltam.length > 0 && <ul tabIndex={0} aria-label="Ainda não abrem sem internet">{s.faltam.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+        <fieldset className="ap-tam">
+          <legend>Zoom do app</legend>
+          <div>
+            {TAMANHOS.map((t) => (
+              <label key={t}>
+                <input type="radio" name="ap-tam" checked={t === tamanho} onChange={() => mudarTamanho(t)} />
+                <span>{t}%</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {s.semEspaco && <p className="ap-nota">O Mac está com pouco espaço livre. Libere espaço para os outros arquivos abrirem sem internet.</p>}
         {s.recusou && <p className="ap-nota">O site não aceitou um dos arquivos. Ele continua neste Mac.</p>}
         {s.rede === "sem-senha"

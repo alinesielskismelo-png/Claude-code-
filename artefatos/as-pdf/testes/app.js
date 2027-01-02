@@ -1,7 +1,8 @@
 /* o app do computador (app/as-pdf) do começo ao fim, com o site de verdade rodando aqui.
    Antes: APP_ORIGIN=http://localhost:8787 NEXT_PUBLIC_RUNNER_ORIGIN=http://127.0.0.1:8787 npx opennextjs-cloudflare build; npx wrangler dev --port 8790 (APP_PASSWORD=teste123 em .dev.vars).
    Este teste abre a porta 8787 e repassa ao site: fechar a porta é ficar sem internet de verdade, até para o service worker.
-   PDFS=pasta com Direito das Sucessões.pdf, Inventário.pdf, Processo gigante.pdf, Resumo de Sucessões.docx, Aula 9.pptx e Foto da lousa.png; SAIDA=pasta das imagens. node testes/app.js */
+   PDFS=pasta com Direito das Sucessões.pdf, Inventário.pdf, Processo gigante.pdf, Resumo de Sucessões.docx, Aula 9.pptx e Foto da lousa.png; SAIDA=pasta das imagens. node testes/app.js
+   Aqui o app fica em 100%; os outros tamanhos estão em tamanho.js. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), net = require('net'), os = require('os'), crypto = require('crypto');
 const PDFS = process.env.PDFS, D = process.env.SAIDA || '.', B = 'http://localhost:8787', HTML = fs.readFileSync(path.join(__dirname, '../as-pdf.html'), 'utf8');
 let falhas = 0; const ok = (t, c, x = '') => { if (!c) falhas++; console.log(c ? 'certo ' : 'ERRADO', t, c ? '' : JSON.stringify(x)?.slice(0, 500)); };
@@ -16,7 +17,7 @@ const erros = [];
 /* no app, todo endereço de fora fica fechado; na aba do site, as bibliotecas vêm daqui */
 const PUB = path.join(__dirname, '../../../public/as-pdf-app'), LOCAL = [[/pdf\.min\.js$/, 'pdf-3.11.174.js'], [/worker\.min\.js$/, 'pdf.worker-3.11.174.js'], [/jszip/, 'jszip-3.10.1.js'], [/docx-preview/, 'docx-preview-0.4.1.js'], [/pdf-lib/, 'pdf-lib-1.17.1.js'], [/pptx/, 'pptx-renderer-1.4.0.js']];
 const prepara = async (c, site) => { c.setDefaultTimeout(20000); await c.route(/gstatic|googleapis|copyrighted\.com|cdnjs|jsdelivr|unpkg/, r => { const l = site && LOCAL.find(([x]) => x.test(r.request().url())); return l ? r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(PUB, l[1])) }) : r.abort(); }); c.on('page', p => vigia(p)); c.pages().forEach(vigia); return c; };
-const paginas = []; const vigia = p => { paginas.push(p); p.on('pageerror', e => erros.push(e.message)); p.on('console', m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && erros.push(m.text())); p.addInitScript(() => addEventListener('securitypolicyviolation', e => { if (!/gstatic|googleapis|cdnjs|unpkg|jsdelivr/.test(e.blockedURI)) console.error('regra: ' + e.violatedDirective + ' ' + e.blockedURI + ' ' + e.sourceFile + ':' + e.lineNumber); })); };
+const paginas = []; const vigia = p => { paginas.push(p); p.on('pageerror', e => erros.push(e.message)); p.on('console', m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && erros.push(m.text())); p.addInitScript(() => { try { localStorage.getItem('as-pdf-tamanho') || localStorage.setItem('as-pdf-tamanho', '100'); } catch {} }); p.addInitScript(() => addEventListener('securitypolicyviolation', e => { if (!/gstatic|googleapis|cdnjs|unpkg|jsdelivr/.test(e.blockedURI)) console.error('regra: ' + e.violatedDirective + ' ' + e.blockedURI + ' ' + e.sourceFile + ':' + e.lineNumber); })); };
 /* o mesmo perfil do Chrome, fechado e aberto de novo: janela própria, sem barra de endereço */
 const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'aspdf-'));
 const mac = async (o = {}) => { const c = await prepara(await chromium.launchPersistentContext(perfil, { channel: 'chromium', viewport: { width: 1242, height: 587 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', args: ['--app=' + (o.url || B + '/as-pdf')], ...o })); return { c, p: c.pages()[0] }; };

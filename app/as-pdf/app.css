@@ -8,8 +8,12 @@
 .ap { position: fixed; inset: 0; background: var(--ceu); color: var(--txt); }
 .ap-tudo, .ap iframe { display: block; width: 100%; height: 100%; border: 0; }
 .ap iframe { background: var(--ceu); }
+/* --f: o zoom do app, já descontado o do Chrome (lib/client/tamanho.ts) */
+html:has(.ap, .ap-tela, .ap-senha), html:has(.ap, .ap-tela, .ap-senha) body { overscroll-behavior: none; }
+.ap iframe, .ap-aviso, .ap .runner-pedido, .ap-painel, .ap-tela { zoom: var(--f, 1); }
+.ap-senha { zoom: var(--fs, 1); }
 
-.ap-tela { min-height: 100dvh; display: grid; place-items: center; padding: 32px 24px; background: linear-gradient(#1d2968, var(--ceu) 62%); color: var(--card); }
+.ap-tela { min-height: calc(100dvh / var(--f, 1)); display: grid; place-items: center; padding: 32px 24px; background: linear-gradient(#1d2968, var(--ceu) 62%); color: var(--card); }
 .ap-meio { display: grid; justify-items: center; gap: 12px; width: min(430px, 100%); text-align: center; }
 .ap-meio svg { margin-bottom: 10px; }
 .ap-meio h1 { margin: 0; font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
@@ -45,7 +49,7 @@
 .ap-painel :focus-visible, .ap-aviso :focus-visible, .ap-tela :focus-visible { outline: 3px solid var(--mag); outline-offset: 2px; }
 .ap-tela :focus-visible { outline-color: #ffb8d2; }
 
-.ap-painel { width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 18px; background: var(--card); color: var(--txt); box-shadow: 0 30px 70px -20px rgba(5, 9, 40, .6); }
+.ap-painel { width: min(400px, calc(100vw / var(--f, 1) - 32px)); max-height: calc(100dvh / var(--f, 1) - 32px); padding: 0; border: 0; border-radius: 18px; background: var(--card); color: var(--txt); box-shadow: 0 30px 70px -20px rgba(5, 9, 40, .6); }
 .ap-painel:focus { outline: 0; }
 .ap-painel::backdrop { background: rgba(12, 22, 80, .5); }
 .ap-painel > div { padding: 20px 24px 24px; }
@@ -58,6 +62,15 @@
 .ap-painel dd.bom { color: var(--ok); }
 .ap-painel ul { max-height: 148px; margin: 0; padding: 4px 14px; overflow-y: auto; list-style: none; border-radius: 12px; background: var(--bege); }
 .ap-painel li { padding: 7px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-tam { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--bor); }
+.ap-tam legend { float: left; width: 100%; margin-bottom: 8px; padding: 0; color: var(--sub); }
+.ap-tam > div { clear: both; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--bege); }
+.ap-tam label { position: relative; cursor: pointer; }
+.ap-tam input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ap-tam span { display: grid; place-items: center; height: 38px; border-radius: 9px; font-weight: 600; color: var(--tit); font-variant-numeric: tabular-nums; }
+.ap-tam label:hover span { background: #e0d6c8; }
+.ap-tam input:checked + span { background: var(--ceu); color: var(--card); }
+.ap-tam input:focus-visible + span { outline: 3px solid var(--mag); outline-offset: 2px; }
 .ap-nota { margin: 14px 0 0; text-align: justify; }
 .ap-painel .ap-bt { width: 100%; margin-top: 18px; }
 
@@ -70,19 +83,18 @@
 .ap-senha .lt-dig span { background: #fbf7ea; }
 
 /* A tela de senha do site dentro do app: cabe inteira na altura do MacBook Air. */
-@media (max-height: 760px) {
-  .ap-senha .lt, .ap-senha .lt-centro { min-height: 100dvh; }
-  .ap-senha .lt-centro { padding-block: 12px; }
-  .ap-senha .lt-card { padding: 24px 48px 14px; }
-  .ap-senha .lt-foto { width: 96px; height: 96px; }
-  .ap-senha .lt-wm { margin-top: 14px; font-size: 36px; }
-  .ap-senha .lt-fio { margin: 12px 0 14px; }
-  .ap-senha .lt-pausa { margin-bottom: 10px !important; }
-  .ap-senha .lt-depois { margin-top: 4px; }
-}
-@media (max-height: 540px) {
-  .ap-senha .lt-card { padding: 16px 48px 6px; }
-  .ap-senha .lt-foto { width: 64px; height: 64px; }
-  .ap-senha .lt-wm { margin-top: 10px; font-size: 32px; }
-  .ap-senha .lt-fio { margin: 10px 0 8px; }
-}
+.ap-senha .lt, .ap-senha .lt-centro { min-height: calc(100dvh / var(--fs, 1)); }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-centro { padding-block: 12px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-card { padding: 24px 48px 14px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-foto { width: 96px; height: 96px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-wm { margin-top: 14px; font-size: 36px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-fio { margin: 12px 0 14px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-pausa { margin-bottom: 10px !important; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-depois { margin-top: 4px; }
+[data-alt="mini"] .ap-senha .lt-card { padding: 16px 48px 6px; }
+[data-alt="mini"] .ap-senha .lt-foto { width: 64px; height: 64px; }
+[data-alt="mini"] .ap-senha .lt-wm { margin-top: 10px; font-size: 32px; }
+[data-alt="mini"] .ap-senha .lt-fio { margin: 10px 0 8px; }
+
+/* Até o tamanho ser medido, a marca não aparece: assim ela não muda de tamanho na frente dela. */
+html:not([data-alt]) .ap-meio { visibility: hidden; }

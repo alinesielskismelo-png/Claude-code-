@@ -22,6 +22,7 @@ function err(code, message){ var e = new Error(message || code); e.code = code; 
 if (port) {
   port.onmessage = function(ev){
     var m = ev.data || {};
+    if (m.type === "app:arquivos") { arquivosApp = arquivosApp.concat(m.arquivos || []); entregaArquivos(); return; }
     if (m.type === "app:estado") { estadoApp = m.estado; ouvintesApp.forEach(avisaApp); return; }
     if (m.type === "kv:conflito") { conflitos.push(m); entregaConflitos(); return; }
     if (m.type === "rpc:result" && pending[m.id]) {
@@ -32,6 +33,8 @@ if (port) {
   };
 }
 var estadoApp = null, ouvintesApp = [];
+var arquivosApp = [], recebeApp = null;
+function entregaArquivos(){ if (recebeApp && arquivosApp.length) recebeApp(arquivosApp.splice(0)); }
 function avisaApp(f){ if (estadoApp) try { f(estadoApp); } catch (e) { console.error(e); } }
 function rpc(method, args){
   return new Promise(function(resolve, reject){
@@ -324,7 +327,11 @@ var siteApi = {
 var appApi = {
   /* f({ estado: "ok" | "indo" | "sem" | "senha", novas }) agora e a cada mudança; novas: há o que buscar com db.renovar. */
   ouvir: function(f){ ouvintesApp.push(f); avisaApp(f); return function(){ ouvintesApp = ouvintesApp.filter(function(x){ return x !== f; }); }; },
-  abrir: function(){ return rpc("app:abrir", []); }
+  abrir: function(){ return rpc("app:abrir", []); },
+  /* f([File]): arquivos abertos no computador com este app. */
+  receber: function(f){ recebeApp = f; entregaArquivos(); },
+  /* 1 aumenta o app inteiro, -1 diminui, 0 volta ao padrão. */
+  tamanho: function(passo){ return rpc("app:tamanho", [passo]); }
 };
 /* Cópia no aparelho de uma biblioteca de fora: devolve um endereço local, ou null se ela não está guardada. */
 var copias = Object.create(null);
