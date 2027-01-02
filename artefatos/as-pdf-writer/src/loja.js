@@ -77,7 +77,7 @@ export const trilha = (L, i) => { const r = []; let e = L.find(x => x.id === i);
 export const ultimoUso = c => Math.max(c.criado, ...S.notas.filter(n => n.cad === c.id && !n.lixo).map(n => n.alt));
 
 /* ações que aparecem em mais de um lugar */
-export function novaNota(o) { const n = { id: id('n'), titulo: '', html: '', obs: [], tags: [], salvas: [], header: { t: 'cor', cor: '#0C1650' }, criado: Date.now(), alt: Date.now(), ...o }; muda(s => s.notas.push(n)); vai('nota/' + n.id); return n; }
+export function novaNota(o) { const n = { id: id('n'), titulo: '', html: '', obs: [], tags: [], salvas: [], header: { t: 'cor', cor: '#070D38' }, criado: Date.now(), alt: Date.now(), ...o }; muda(s => s.notas.push(n)); vai('nota/' + n.id); return n; }
 export function lixoNota(i) { muda(() => { nota(i).lixo = Date.now(); }); aviso('Nota no lixo', () => muda(() => { delete nota(i).lixo; })); }
 export function lixoCad(i) { muda(() => { cad(i).lixo = Date.now(); }); aviso('Caderno no lixo', () => muda(() => { delete cad(i).lixo; })); }
 export function some(lista, i, t) { const a = S[lista], p = a.findIndex(x => x.id === i), x = a[p]; if (p < 0) return; muda(() => a.splice(p, 1)); aviso(t, () => muda(() => S[lista].splice(Math.min(p, S[lista].length), 0, x))); }

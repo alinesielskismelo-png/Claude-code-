@@ -9,10 +9,12 @@ export const CM = 96 / 2.54, PT = 96 / 72;
 export const FL = DEITADA ? { w: 1123, h: 794, vao: 24 } : { w: 794, h: 1123, vao: 24 };
 /* margens em centímetros, na ordem do Word: superior, direita, inferior, esquerda */
 export const MODELOS = { abnt: { m: [3, 2, 2, 3], num: 'sup', entre: 1.5, pri: 1.25 }, iguais: { m: [2.5, 2.5, 2.5, 2.5], num: 'inf', entre: 1.5, pri: 0 } };
-export const LAY0 = { hd: 1, tt: 1, modelo: 'abnt', ...MODELOS.abnt, folha: '#FFFFFF', traco: 'lisa', corpo: 12, fonte: 'Arial, Helvetica, sans-serif', tit: { on: 0, h1: { s: 14, n: 1, cx: 1 }, h2: { s: 14, n: 1, cx: 0 }, h3: { s: 12, n: 1, cx: 0 } }, cab: '', rod: '' };
-/* folha só ABNT: sem header e sem título na primeira página. Desligar devolve o layout que a anotação tinha */
-export const ABNT = { modelo: 'abnt', ...MODELOS.abnt, hd: 0, tt: 0, corpo: 12, tit: { on: 1, h1: { s: 14, n: 1, cx: 1 }, h2: { s: 14, n: 1, cx: 0 }, h3: { s: 12, n: 1, cx: 0 } } };
-export const poeAbnt = (n, v, c) => { if (v) { n.antes = n.lay || null; n.lay = { ...n.lay, ...ABNT }; } else { n.lay = 'antes' in n ? n.antes || {} : { ...n.lay }; delete n.antes; if (!layDe(n, c).hd) n.lay = { ...n.lay, hd: 1, tt: 1 }; } };
+export const LAY0 = { abnt: 0, hd: 1, tt: 1, modelo: 'abnt', ...MODELOS.abnt, folha: '#FFFFFF', traco: 'lisa', corpo: 12, fonte: 'Arial, Helvetica, sans-serif', tit: { on: 0, h1: { s: 14, n: 1, cx: 1 }, h2: { s: 14, n: 1, cx: 0 }, h3: { s: 12, n: 1, cx: 0 } }, cab: '', rod: '' };
+/* ABNT e header são escolhas separadas: a folha ABNT pode ter header ou não. Sem header, a ABNT também fica sem o título solto.
+   Desligar a ABNT devolve o layout que a nota tinha */
+export const ABNT = { abnt: 1, modelo: 'abnt', ...MODELOS.abnt, corpo: 12, tit: { on: 1, h1: { s: 14, n: 1, cx: 1 }, h2: { s: 14, n: 1, cx: 0 }, h3: { s: 12, n: 1, cx: 0 } } };
+export const poeAbnt = (n, v, c) => { const hd = layDe(n, c).hd; if (v) { n.antes = n.lay || null; n.lay = { ...n.lay, ...ABNT }; } else { n.lay = { ...('antes' in n ? n.antes : n.lay) }; delete n.antes; if (layDe(n, c).abnt) n.lay.abnt = 0; } if (layDe(n, c).hd !== hd || !hd) poeHd(n, hd, c); };
+export const poeHd = (n, v, c) => { n.lay = { ...n.lay, hd: v ? 1 : 0, tt: v || !layDe(n, c).abnt ? 1 : 0 }; };
 export const layDe = (n, c) => ({ ...LAY0, ...(c?.lay || {}), ...(n?.lay || {}) });
 export const px = l => { const [t, r, b, e] = l.m.map(x => x * CM); return { t, r, b, e, L: FL.w - e - r }; };
 

@@ -4,9 +4,9 @@ import { useS, S, muda, id, cad, cadernos, janela, fecha, vai, hoje, soma, segun
 import { AVISOS, ligaAvisos, apagaPrazo } from './prazos.jsx';
 import { tarefasDoDia, tarefasDe, conclui } from './tarefas.jsx';
 import { Ic, B, Menu, Sel, MiniMes, DataBtn, Janela, Campo, Caixinha, HORAS, CorBtn, Pop, usePop, Cores, sobre } from './ui.jsx';
-export const corEv = e => e.cor || S.agendas.find(a => a.id === e.ag)?.cor || '#0C1650';
+export const corEv = e => e.cor || S.agendas.find(a => a.id === e.ag)?.cor || '#070D38';
 export const pinta = e => { const c = corEv(e); return { background: c, color: sobre(c) }; };
-export const CORESEV = ['#0C1650', '#BFD4F2', '#D6246E', '#F7A8C8', '#CDBDF0', '#7A1735'];
+export const CORESEV = ['#070D38', '#BFD4F2', '#D6246E', '#F7A8C8', '#CDBDF0', '#A4DEC5', '#7A1735'];
 const liga = e => S.agendas.find(a => a.id === e.ag)?.on;
 export const doDia = d => S.eventos.filter(e => e.dia === d && liga(e)).sort((a, b) => (a.todo ? '' : a.h0).localeCompare(b.todo ? '' : b.h0));
 export const EvLinha = ({ e }) => <button type="button" class="evl" style={pinta(e)} onClick={() => janela('evento', { e })}><time>{e.todo ? 'Dia todo' : hora(e.h0)}</time><b>{e.t}</b><small>{e.local}</small></button>;
@@ -56,4 +56,4 @@ export function JanEvento({ e, dia, cad: c0 = '', esp: e0 = '', tipo: tp0 = '', 
     <h3>Checklist</h3><div class="ckl">{x.itens.map((i, k) => <div key={k} class={i.ok ? 'ok' : ''}><Caixinha v={i.ok} rot={i.t} muda={v => p({ itens: x.itens.map((q, j) => j === k ? { ...q, ok: v ? 1 : 0 } : q) })} /><input value={i.t} aria-label="Item" onInput={v => p({ itens: x.itens.map((q, j) => j === k ? { ...q, t: v.target.value } : q) })} /><B ic="x" t={15} c="bi pq" aria-label="Excluir item" onClick={() => p({ itens: x.itens.filter((q, j) => j !== k) })} /></div>)}<div><Ic n="mais" t={17} /><input value={nv} placeholder="Item" aria-label="Adicionar item" onInput={v => snv(v.target.value)} onBlur={mais} onKeyDown={v => { if (v.key === 'Enter') { v.preventDefault(); mais(); } }} /></div></div>
     <h3>Anotação</h3><textarea class="in" rows={3} value={x.nota} placeholder="Escreva aqui" aria-label="Anotação" onInput={v => p({ nota: v.target.value })} /></Janela>;
 }
-export function JanAgenda({ a }) { const [n, sn] = useState(a?.nome || ''), [c, sc] = useState(a?.cor || '#0C1650'); return <Janela t={a ? 'Agenda' : 'Nova agenda'} c="peq" pe={<><span class="vao" /><B c="mg" disabled={!n.trim()} onClick={() => { muda(s => a ? Object.assign(a, { nome: n.trim(), cor: c }) : s.agendas.push({ id: id('g'), nome: n.trim(), cor: c, on: 1 })); fecha(); }}>Guardar</B></>}><div class="ln2"><input class="in" autofocus value={n} placeholder="Nome da agenda" aria-label="Nome da agenda" onInput={e => sn(e.target.value)} /><CorBtn rot="Cor" v={c} muda={sc} /></div></Janela>; }
+export function JanAgenda({ a }) { const [n, sn] = useState(a?.nome || ''), [c, sc] = useState(a?.cor || '#070D38'); return <Janela t={a ? 'Agenda' : 'Nova agenda'} c="peq" pe={<><span class="vao" /><B c="mg" disabled={!n.trim()} onClick={() => { muda(s => a ? Object.assign(a, { nome: n.trim(), cor: c }) : s.agendas.push({ id: id('g'), nome: n.trim(), cor: c, on: 1 })); fecha(); }}>Guardar</B></>}><div class="ln2"><input class="in" autofocus value={n} placeholder="Nome da agenda" aria-label="Nome da agenda" onInput={e => sn(e.target.value)} /><CorBtn rot="Cor" v={c} muda={sc} /></div></Janela>; }
