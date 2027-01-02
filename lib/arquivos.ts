@@ -13,9 +13,11 @@ export async function umKv(store: Store, artifactId: string, key: string): Promi
 }
 
 export async function anotarArquivo(store: Store, artifactId: string | null, id: string) {
-  if (!artifactId) return;
-  const a = await store.getArtifact(artifactId);
-  if (a?.title.trim() === LEITOR_DE_PDF) await store.setKv(a.id, ARQUIVO + id, 1);
+  if (artifactId && (await doLeitor(store, artifactId))) await store.setKv(artifactId, ARQUIVO + id, 1);
+}
+
+export async function doLeitor(store: Store, artifactId: string | null): Promise<boolean> {
+  return !!artifactId && (await store.getArtifact(artifactId))?.title.trim() === LEITOR_DE_PDF;
 }
 
 /** Apaga o arquivo e, por último, a anotação: se algo falhar no meio, o próximo envio da fila termina. */

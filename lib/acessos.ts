@@ -56,7 +56,7 @@ async function ler(db: Banco, chave: string): Promise<Acesso[]> {
 }
 
 /** Uma falha aqui nunca impede a entrada. */
-export async function registrar(db: Banco, req: Request, ip: string, resultado: Resultado, agora = Date.now()): Promise<void> {
+export async function registrar(db: Banco, req: Request, ip: string, resultado: Resultado, agora = Date.now(), noApp = false): Promise<void> {
   try {
     const chave = resultado === "entrou" ? ENTRADAS : RECUSAS;
     const antes = await ler(db, chave);
@@ -65,7 +65,7 @@ export async function registrar(db: Banco, req: Request, ip: string, resultado: 
     const novo: Acesso = {
       em: new Date(agora).toISOString(),
       resultado,
-      aparelho: nomeDoAparelho(req.headers.get("user-agent") || ""),
+      aparelho: nomeDoAparelho(req.headers.get("user-agent") || "") + (noApp ? ", app do AS PDF" : ""),
       lugar: lugarDe(req.headers),
       ip,
     };

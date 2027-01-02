@@ -113,7 +113,7 @@ export async function novasReservas(db: Banco): Promise<string[]> {
 }
 
 /* ---------- conferência ---------- */
-type Tipo = "codigo" | "reserva" | "senha" | "entrada" | "conhecido";
+type Tipo = "codigo" | "reserva" | "senha" | "entrada" | "conhecido" | "app";
 // Janela de 15 minutos por IP e no total, e total por dia. O limite total impede testar códigos trocando de IP.
 const LIMITES: Record<Tipo, { ip: number; janela: number; dia: number }> = {
   codigo: { ip: 5, janela: 10, dia: 40 },
@@ -123,6 +123,8 @@ const LIMITES: Record<Tipo, { ip: number; janela: number; dia: number }> = {
   // entrou antes conta sozinho ("conhecido"), fora do total, e o total dos desconhecidos zera a cada 15 minutos.
   entrada: { ip: 8, janela: 40, dia: Infinity },
   conhecido: { ip: 10, janela: Infinity, dia: Infinity },
+  // O código do app não muda nunca: com 30 tentativas por dia, adivinhar um entre um milhão não é viável.
+  app: { ip: 5, janela: 10, dia: 30 },
 };
 
 /** Registra a tentativa ANTES de conferir, para pedidos simultâneos não furarem o limite. */

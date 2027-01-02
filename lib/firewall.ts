@@ -82,16 +82,30 @@ export function proteger(res: Response, caminho: string): Response {
 
 /** Regras das páginas do site: só rodam os scripts que o próprio site marcou com o `nonce` deste pedido. */
 export function regrasDaPagina(nonce: string, runner: string | null, dev = false): string {
+  return montar(nonce, runner, dev, false);
+}
+
+/**
+ * Regras de /as-pdf, o app do leitor. Ele roda sem internet, então o leitor fica num quadro escrito pela própria página
+ * (srcdoc) e herda estas regras: letras e bibliotecas embutidas (data:, blob:) e imagens coladas de outros endereços.
+ * O quadro continua numa origem isolada e ainda recebe regras mais fechadas (lib/client/quadro.ts).
+ */
+export function regrasDoApp(nonce: string, dev = false): string {
+  return montar(nonce, null, dev, true);
+}
+
+function montar(nonce: string, runner: string | null, dev: boolean, app: boolean): string {
   const quadro = runner ? new URL(runner).origin : "'self' http://localhost:* http://127.0.0.1:*";
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https://static.copyrighted.com",
+    `font-src 'self' https://fonts.gstatic.com${app ? " data:" : ""}`,
+    `img-src 'self' data: blob: ${app ? "https:" : "https://static.copyrighted.com"}`,
+    ...(app ? ["media-src 'self' data: blob:"] : []),
     `connect-src 'self'${dev ? " ws:" : ""}`,
-    `frame-src ${quadro}`,
-    "worker-src 'none'",
+    `frame-src ${app ? "'none'" : quadro}`,
+    `worker-src ${app ? "'self' blob:" : "'none'"}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

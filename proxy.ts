@@ -1,10 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, authDisabled, authProblem, verifySessionToken } from "@/lib/auth";
-import { regrasDaBancada, regrasDaPagina } from "@/lib/firewall";
+import { COOKIE_APP, podeNoApp, sessaoDoApp } from "@/lib/codigoApp";
+import { regrasDaBancada, regrasDaPagina, regrasDoApp } from "@/lib/firewall";
 import { runnerHost } from "@/lib/origins";
 import { sessoesDesde } from "@/lib/sessoes";
+import { getStore } from "@/lib/store";
 
-const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/login/codigo", "/api/contato", "/api/auth/google", "/api/auth/google/callback"]);
+const PUBLIC_PATHS = new Set(["/login", "/api/login", "/api/login/codigo", "/api/login/app", "/api/contato", "/api/auth/google", "/api/auth/google/callback"]);
 
 /** Segue para a página com as regras de segurança dela (cada pedido tem o seu `nonce`; o Next o põe nos scripts). */
 function seguir(req: NextRequest) {
@@ -16,7 +18,8 @@ function seguir(req: NextRequest) {
     return res;
   }
   const nonce = btoa(crypto.randomUUID());
-  const regras = regrasDaPagina(nonce, runner, process.env.NODE_ENV === "development");
+  const dev = process.env.NODE_ENV === "development";
+  const regras = req.nextUrl.pathname === "/as-pdf" ? regrasDoApp(nonce, dev) : regrasDaPagina(nonce, runner, dev);
   const headers = new Headers(req.headers);
   headers.set("content-security-policy", regras);
   const res = NextResponse.next({ request: { headers } });
@@ -51,6 +54,11 @@ export async function proxy(req: NextRequest) {
   // Só consulta o banco quando o cookie já passou na assinatura: visitante sem sessão não gera leitura.
   if ((await verifySessionToken(cookie)) && (await verifySessionToken(cookie, await sessoesDesde()))) return seguir(req);
 
+  // O app do AS PDF tem entrada própria, que só abre o leitor.
+  const doApp = req.cookies.get(COOKIE_APP)?.value;
+  const app = doApp ? await sessaoDoApp(await getStore(), doApp, sessoesDesde).catch(() => null) : null;
+  if (app && podeNoApp(app, req.method, pathname, req.headers.get("x-artefato"))) return seguir(req);
+
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "Faça login." }, { status: 401 });
   }
@@ -64,6 +72,7 @@ export const config = {
   // Fotos (/_blob) e a página do runner não passam pelo proxy na origem da plataforma: cada pedido
   // contaria duas vezes (proxy + rota). Na origem dos artefatos a checagem de host continua valendo
   // porque o runner só é servido lá por essas mesmas duas rotas.
-  // O arquivo de verificação do Copyrighted.com (public/) precisa abrir sem senha.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|copyrighted-68a846584421b5fc.html|_blob/|run/shell).*)"],
+  // O arquivo de verificação do Copyrighted.com (public/) precisa abrir sem senha. As peças do app do AS PDF também:
+  // são o programa que guarda o app no computador, a ficha, os ícones, as letras e as bibliotecas. Nada dela está ali.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|copyrighted-68a846584421b5fc.html|as-pdf-sw.js|as-pdf.webmanifest|as-pdf-app/|_blob/|run/shell).*)"],
 };

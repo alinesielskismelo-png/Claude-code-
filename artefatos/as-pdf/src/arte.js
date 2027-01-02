@@ -25,6 +25,9 @@ function ceu() {
 
 /* céu da biblioteca: o mesmo desenho, cobrindo a faixa, a lateral e o alto do Início, sem emenda */
 function ceuCasa() {
-  const c = $('#casa'), g = $('#ceucasa'); let ult = ''; const des = () => { const b = c.getBoundingClientRect(), W = Math.round(b.width), H = Math.round(b.height); if (!W) return; const ev = [$('#logocasa'), $('#lbusca'), $('#nav').firstChild && !celular() ? { getBoundingClientRect: () => { const a = $('#nav .nv').getBoundingClientRect(), z = $('#nav .nv:last-child').getBoundingClientRect(); return { left: a.left, right: a.right, top: a.top, bottom: z.bottom }; } } : null, $('.ola'), $('.ceu1 h3')].filter(Boolean).map(e => { const r = e.getBoundingClientRect(); return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top }; }), k = JSON.stringify([W, H, !!$('.ola')]); if (k === ult) return; ult = k; g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.innerHTML = ceuLogin(W, W < 600 ? 372 : 430, H, ev, !!$('.ola')); };
+  const c = $('#casa'), g = $('#ceucasa'); let ult = ''; const des = () => { const b = c.getBoundingClientRect(), W = Math.round(b.width), H = Math.round(b.height); if (!W) return; const ev = [$('#logocasa'), $('#lbusca'), $('#nav').firstChild && !celular() ? { getBoundingClientRect: () => { const a = $('#nav .nv').getBoundingClientRect(), z = $('#nav .nv:last-child').getBoundingClientRect(); return { left: a.left, right: a.right, top: a.top, bottom: z.bottom }; } } : null, $('.ola'), $('.ceu1 h3')].filter(Boolean).map(e => { const r = e.getBoundingClientRect(); return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top }; }), k = JSON.stringify([W, H, !!$('.ola')]);
+    /* na escala do computador: o planeta não encosta na logo nem some por causa do respiro da saudação */
+    if (esc1() < 1) { ev[0].b += 14; const o = $('.ola') && ev.find(r => r.t === $('.ola').getBoundingClientRect().top - b.top); if (o) o.t += 12; }
+    if (k === ult) return; ult = k; g.setAttribute('viewBox', `0 0 ${W} ${H}`); g.innerHTML = ceuLogin(W, W < 600 ? 372 : 430, H, ev, !!$('.ola')); };
   new ResizeObserver(des).observe(c); des(); return des;
 }

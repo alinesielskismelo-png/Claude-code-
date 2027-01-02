@@ -1,0 +1,115 @@
+/* App do AS PDF: a casca em volta do leitor. Cores do próprio leitor (artefatos/as-pdf/src/estilo.css). */
+.ap, .ap-tela {
+  --ceu: #0c1650; --tit: #17224a; --txt: #2a3052; --sub: #4d5475; --card: #f7f2eb; --bege: #eee6db; --bor: #ded5c8;
+  --mag: #d6246e; --ok: #1e7f62;
+  font: 400 15px/1.5 Inter, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.ap { position: fixed; inset: 0; background: var(--ceu); color: var(--txt); }
+.ap-tudo, .ap iframe { display: block; width: 100%; height: 100%; border: 0; }
+.ap iframe { background: var(--ceu); }
+/* --f: o zoom do app, já descontado o do Chrome (lib/client/tamanho.ts) */
+html:has(.ap, .ap-tela, .ap-senha), html:has(.ap, .ap-tela, .ap-senha) body { overscroll-behavior: none; }
+.ap iframe, .ap-aviso, .ap .runner-pedido, .ap-painel, .ap-tela { zoom: var(--f, 1); }
+.ap-senha { zoom: var(--fs, 1); min-height: 0; }
+
+.ap-tela { min-height: calc(100dvh / var(--f, 1)); display: grid; place-items: center; padding: 32px 24px; background: linear-gradient(#1d2968, var(--ceu) 62%); color: var(--card); }
+.ap-meio { display: grid; justify-items: center; gap: 12px; width: min(430px, 100%); text-align: center; }
+.ap-meio svg { margin-bottom: 10px; }
+.ap-meio h1 { margin: 0; font-size: 27px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+.ap-meio p { margin: 0; font-size: 16px; color: #d5daeb; text-wrap: balance; }
+.ap-meio .ap-bt { margin-top: 12px; min-width: 200px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ap-respira { animation: ap-respira 2.4s ease-in-out infinite; }
+  @keyframes ap-respira { 50% { transform: scale(.96); opacity: .82; } }
+}
+.ap-link { min-height: 44px; padding: 0 14px; border: 0; background: none; color: #d5daeb; font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ap-link:hover { color: var(--card); }
+.ap-link:disabled { visibility: hidden; }
+.ap-passos { display: grid; gap: 10px; margin: 12px 0 0; padding: 18px 22px 18px 40px; border-radius: 14px; background: #1d2968; color: #e4e7f3; font-size: 16px; text-align: left; }
+.ap-passos b { color: var(--card); font-weight: 600; }
+.ap-passos li::marker { color: #f7a8c8; font-weight: 700; }
+
+.lg.ap-codigo { width: min(400px, 100%); min-height: 0; margin-top: 12px; padding: 26px 28px 28px; border-radius: 18px; background: var(--card); text-align: left; }
+.ap-codigo .lt-form { gap: 14px; }
+.ap-codigo .lt-erro { color: #b0164f; font-size: 15px; }
+.ap-codigo .lt-dig span { background: #fffdf7; }
+.ap-codigo .lt-btn { width: 100%; height: 50px; margin-top: 6px; }
+.ap-codigo .lt-btn:disabled { cursor: default; }
+
+.ap-bt { height: 46px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--ceu); color: var(--card); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ap-bt:hover { background: #1d2968; }
+.ap-bt.claro { background: var(--bege); color: var(--tit); font-size: 16px; }
+.ap-bt.claro:hover { background: #fbf6ec; }
+.ap-bt:disabled { cursor: default; background: #cdd2e4; color: #3d4568; }
+.ap-bt.claro:disabled { background: #35417f; color: #dfe3f2; }
+.ap-x { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--tit); cursor: pointer; }
+.ap-x:hover { background: #e6ddd0; }
+.ap-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ap-painel :focus-visible, .ap-aviso :focus-visible, .ap-tela :focus-visible { outline: 3px solid var(--mag); outline-offset: 2px; }
+.ap-tela :focus-visible { outline-color: #ffb8d2; }
+
+.ap-painel { width: min(400px, calc(100vw / var(--f, 1) - 32px)); max-height: calc(100dvh / var(--f, 1) - 32px); padding: 0; border: 0; border-radius: 18px; background: var(--card); color: var(--txt); box-shadow: 0 30px 70px -20px rgba(5, 9, 40, .6); }
+.ap-painel:focus { outline: 0; }
+.ap-painel::backdrop { background: rgba(12, 22, 80, .5); }
+.ap-painel > div { padding: 20px 24px 24px; }
+.ap-painel header { display: flex; align-items: center; justify-content: space-between; margin-right: -10px; }
+.ap-painel h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--tit); }
+.ap-painel dl { margin: 10px 0 0; }
+.ap-painel dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--bor); }
+.ap-painel dt { color: var(--sub); }
+.ap-painel dd { margin: 0; font-weight: 600; color: var(--tit); text-align: right; }
+.ap-painel dd.bom { color: var(--ok); }
+.ap-painel ul { max-height: 148px; margin: 0; padding: 4px 14px; overflow-y: auto; list-style: none; border-radius: 12px; background: var(--bege); }
+.ap-painel li { padding: 7px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-tam { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--bor); }
+.ap-tam legend { float: left; width: 100%; margin-bottom: 8px; padding: 0; color: var(--sub); }
+.ap-tam > div { clear: both; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: var(--bege); }
+.ap-tam label { position: relative; cursor: pointer; }
+.ap-tam input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ap-tam span { display: grid; place-items: center; height: 38px; border-radius: 9px; font-weight: 600; color: var(--tit); font-variant-numeric: tabular-nums; }
+.ap-tam label:hover span { background: #e0d6c8; }
+.ap-tam input:checked + span { background: var(--ceu); color: var(--card); }
+.ap-tam input:focus-visible + span { outline: 3px solid var(--mag); outline-offset: 2px; }
+.ap-nota { margin: 14px 0 0; text-align: justify; }
+.ap-painel .ap-bt { width: 100%; margin-top: 18px; }
+
+.ap-aviso { position: absolute; inset: auto 16px 16px; z-index: 2; display: flex; align-items: center; gap: 14px; width: fit-content; max-width: calc(100% - 32px); margin: 0 auto; padding: 10px 10px 10px 20px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--bor), 0 20px 44px -16px rgba(5, 9, 40, .55); }
+.ap-aviso p { margin: 0; color: var(--tit); font-weight: 500; }
+.ap-aviso > p:last-child { padding: 10px 10px 10px 0; }
+.ap-aviso .ap-bt { height: 42px; }
+
+.ap-senha .lt-links { justify-content: center; }
+.ap-senha .lt-dig span { background: #fbf7ea; }
+
+/* A tela de senha do site dentro do app: cabe inteira na altura do MacBook Air. */
+.ap-senha .lt, .ap-senha .lt-centro { min-height: calc(100dvh / var(--fs, 1) - 40px); }
+/* Rodapé curto: a faixa de 40px fecha a primeira tela, e o resto aparece ao rolar um pouco. */
+.ap-rodape { background: var(--ceu, #0c1650); }
+/* O céu é desenhado na medida da tela: aqui acompanha o zoom. O primeiro brilho cairia em cima da alça. */
+.ap-rodape .lr-ceu svg { width: 100%; height: 100%; }
+.ap-rodape .lr-ceu path:first-of-type { display: none; }
+.ap-rodape .lr-in { max-width: none; padding: 0 40px; }
+.ap-rodape .lr-topo { padding: 16px 0 14px; }
+.ap-rodape .lr-base { height: 56px; margin-bottom: 8px; border: 0; }
+.ap-rodape .lr-wm svg { width: auto; height: 30px; }
+.ap-rodape .lr-selo b { font-weight: 600; letter-spacing: .04em; color: #e3e6f5; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-centro { padding-block: 12px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-card { padding: 24px 48px 14px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-foto { width: 96px; height: 96px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-wm { margin-top: 14px; font-size: 36px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-fio { margin: 12px 0 14px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-pausa { margin-bottom: 10px !important; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-depois { margin-top: 4px; }
+[data-alt="mini"] .ap-senha .lt-card { padding: 16px 48px 6px; }
+[data-alt="mini"] .ap-senha .lt-foto { width: 64px; height: 64px; }
+[data-alt="mini"] .ap-senha .lt-wm { margin-top: 10px; font-size: 32px; }
+[data-alt="mini"] .ap-senha .lt-fio { margin: 10px 0 8px; }
+[data-alt]:not([data-alt=""]) .ap-senha .lt-card:not(:has(.lt-depois, .lt-links)) { padding-bottom: 28px; }
+/* A linha de erro cabe no mesmo quadro: os respiros acima cedem o lugar dela. */
+[data-alt="mini"] .ap-senha .lt-centro:has(.lt-erro) { padding-block: 6px; }
+[data-alt="mini"] .ap-senha :has(> .lt-wm):has(.lt-erro) .lt-wm { margin-top: 6px; }
+[data-alt="mini"] .ap-senha :has(> .lt-fio):has(.lt-erro) .lt-fio { margin: 6px 0 4px; }
+
+/* Até o tamanho ser medido, a marca não aparece: assim ela não muda de tamanho na frente dela. */
+html:not([data-alt]) .ap-meio { visibility: hidden; }

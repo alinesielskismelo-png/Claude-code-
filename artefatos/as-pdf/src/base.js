@@ -16,8 +16,8 @@ let _hora = 0; const agora = () => _hora = Math.max(Date.now(), _hora + 1);
    Duas abas ou dois aparelhos podem gravar o mesmo bloco: as listas são somadas por item, nunca trocadas inteiras.
    Vale a versão mais nova de cada item (em); o que foi apagado fica anotado em x, para não voltar. */
 const LAPIDE = 180 * 864e5;
-/* listas de marcações (m-…) guardam em a; as de arquivos (e-…), pastas e etiquetas, em itens */
-const emLista = k => /^(m-|e-|pastas$|etiquetas$)/.test(k), campo = k => k.startsWith('m-') ? 'a' : 'itens';
+/* listas de marcações (m-…) guardam em a; as de arquivos (e-…), pastas, etiquetas e anotações do Início, em itens */
+const emLista = k => /^(m-|e-|pastas$|etiquetas$|recados$)/.test(k), campo = k => k.startsWith('m-') ? 'a' : 'itens';
 const versao = i => Math.max(i.em || 0, i.aberto || 0, i.mod || 0);
 /* num arquivo, onde parou e o que ela organizou são duas histórias: abrir num aparelho não desfaz a pasta escolhida no outro */
 const ORG = ['nome', 'pasta', 'tags', 'fav', 'lixo', 'nuv', 'mod'];
@@ -111,12 +111,14 @@ async function digital(f) {
 /* ---------- motor ---------- */
 const PJS = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', 'https://unpkg.com/pdfjs-dist@3.11.174/build/'];
 let _pdfjs, _worker;
-const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); });
+/* no app do computador, a biblioteca vem da cópia guardada no aparelho; no site e no claude.ai, do endereço de sempre */
+let _cop; const fonte = async u => { try { _cop ||= window.claude && claude.use ? Promise.race([claude.use('bibliotecas'), new Promise((_, no) => setTimeout(no, 2000))]) : Promise.reject(); return await (await _cop).url(u) || u; } catch (e) { return u; } };
+const script = async u => { const src = await fonte(u); return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('Não carregou ' + u)); }; document.head.append(s); }); };
 function motor() {
   return _pdfjs ||= (async () => {
     let base; for (const b of PJS) try { await script(b + 'pdf.min.js'); base = b; break; } catch (e) {}
     if (!base) { _pdfjs = null; throw new Error('O leitor precisa de internet para abrir o primeiro PDF. Confira a conexão e tente de novo.'); }
-    const w = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(base + 'pdf.worker.min.js')})`], { type: 'text/javascript' })));
+    const w = new Worker(URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(await fonte(base + 'pdf.worker.min.js'))})`], { type: 'text/javascript' })));
     _worker = new pdfjsLib.PDFWorker({ port: w }); return pdfjsLib;
   })();
 }

@@ -15,6 +15,9 @@ export default function LoginForm({
   pendente,
   initialError,
   entrou,
+  pausa = "O site fechou por segurança. Sua página continua aqui, como você deixou.",
+  depois,
+  app,
 }: {
   google: boolean;
   password: boolean;
@@ -23,6 +26,12 @@ export default function LoginForm({
   initialError: string;
   /** Na tela trancada: em vez de abrir `next`, devolve a página que está por trás. */
   entrou?: () => void;
+  /** Frase da tela trancada. */
+  pausa?: string;
+  /** Saída sem senha (só no app do AS PDF, que também funciona sem entrar). */
+  depois?: { texto: string; ir: () => void };
+  /** Entrada do app do AS PDF: senha e o código fixo dela, numa sessão que só abre o leitor. */
+  app?: boolean;
 }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
@@ -42,7 +51,7 @@ export default function LoginForm({
     }
     setBusy(true);
     setError("");
-    const r = await fetch("/api/login", {
+    const r = await fetch(app ? "/api/login/app" : "/api/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ password: senha }),
@@ -86,6 +95,7 @@ export default function LoginForm({
             {etapaCodigo && (
               <CodigoForm
                 next={next}
+                app={app}
                 entrou={entrou}
                 voltar={(motivo) => {
                   setError(motivo || "");
@@ -94,7 +104,7 @@ export default function LoginForm({
               />
             )}
 
-            {entrou && !etapaCodigo && <p className="lt-pausa">O site fechou por segurança. Sua página continua aqui, como você deixou.</p>}
+            {entrou && !etapaCodigo && <p className="lt-pausa">{pausa}</p>}
 
             {!etapaCodigo && hasPassword && (
               <form onSubmit={submit} className="lt-form">
@@ -138,6 +148,12 @@ export default function LoginForm({
                   )}
                 </button>
               </form>
+            )}
+
+            {depois && (
+              <button type="button" className="lt-depois" onClick={depois.ir}>
+                {depois.texto}
+              </button>
             )}
 
             {!etapaCodigo && google && !hasPassword && (

@@ -3,3 +3,7 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+/as-pdf-sw.js
+  Cache-Control: no-cache
+/as-pdf.webmanifest
+  Cache-Control: no-cache

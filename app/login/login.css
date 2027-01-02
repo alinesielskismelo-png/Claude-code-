@@ -332,6 +332,22 @@ html.lp-trava {
   text-align: center;
   text-wrap: balance;
 }
+.lt-depois {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  border-radius: 14px;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.lt-depois:hover {
+  color: var(--vinho);
+}
 
 /* ---------- rodapé ---------- */
 .lr {

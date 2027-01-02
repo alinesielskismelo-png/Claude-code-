@@ -69,6 +69,7 @@ export class Fila {
   private falhas = 0;
   private semSessao = false;
   private n = 0;
+  private parada = false;
   private ouvintes = new Set<(e: Estado) => void>();
 
   constructor(id: string, deposito: Deposito, pedir: Pedido = (u, i) => fetch(u, i)) {
@@ -140,6 +141,11 @@ export class Fila {
     return this.itens.has(key);
   }
 
+  /** Tudo o que ainda não foi confirmado, também o que vai ser apagado. */
+  naFila(): string[] {
+    return [...this.itens.keys()];
+  }
+
   /** O que existe aqui e ainda não chegou (os que vão ser apagados ficam de fora). */
   chavesPendentes(): string[] {
     return [...this.itens.values()].filter((i) => i.value !== null).map((i) => i.key);
@@ -174,7 +180,7 @@ export class Fila {
     if (tamanho(item.value) > MAX_VALOR) this.recusados.add(key);
     this.foraDoDeposito.add(key);
     this.deposito.guardar(this.id, item).then(
-      () => { if (this.itens.get(key)?.marca === item.marca || !this.itens.has(key)) this.foraDoDeposito.delete(key); },
+      () => { if (this.itens.get(key)?.marca === item.marca || !this.itens.has(key)) { this.foraDoDeposito.delete(key); this.avisar(); } },
       () => {},
     );
     if (!this.falhas && !this.semSessao) this.agendar(ESPERA_MS);
@@ -182,7 +188,7 @@ export class Fila {
   }
 
   private agendar(ms: number) {
-    if (this.timer) return;
+    if (this.timer || this.parada) return;
     this.timer = setTimeout(() => {
       this.timer = null;
       void this.enviar();
@@ -299,6 +305,13 @@ export class Fila {
     }
   }
 
+  /** Não tenta mais nada sozinha. O que falta está guardado no aparelho. */
+  parar() {
+    this.parada = true;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
   /** Página fechando: manda o que cabe. O resto já está guardado no aparelho. */
   aoFechar() {
     if (this.semSessao) return;
@@ -344,7 +357,7 @@ async function comBanco(modo: IDBTransactionMode, f: (s: IDBObjectStore) => void
   });
 }
 
-const noAparelho: Deposito = {
+export const noAparelho: Deposito = {
   async ler(id) {
     let l: Item[] = [];
     await comBanco("readonly", (s) => {
@@ -359,6 +372,13 @@ const noAparelho: Deposito = {
       const r = s.get([id, key]);
       r.onsuccess = () => { if ((r.result as Item | undefined)?.marca === marca) s.delete([id, key]); };
     }),
+};
+
+/** O app do AS PDF tem a fila dele: uma aba do site não envia uma marcação antes de o app enviar o arquivo dela. */
+export const noApp: Deposito = {
+  ler: (id) => noAparelho.ler(`app:${id}`),
+  guardar: (id, item) => noAparelho.guardar(`app:${id}`, item),
+  tirar: (id, key, marca) => noAparelho.tirar(`app:${id}`, key, marca),
 };
 
 const filas = new Map<string, Fila>();

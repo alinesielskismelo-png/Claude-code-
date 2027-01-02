@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Digitos from "../login/Digitos";
 import Marca from "../login/Marca";
 import Acessos from "./Acessos";
+import CodigoApp from "./CodigoApp";
 import Google from "./Google";
 import { PONTOS } from "../login/ceu";
 
@@ -373,6 +374,7 @@ export default function Seguranca() {
 
         {tela === "inicio" && (
           <>
+            <CodigoApp />
             <Google />
             <Acessos />
           </>
