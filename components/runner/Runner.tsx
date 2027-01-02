@@ -45,7 +45,10 @@ export interface SitePonte {
   /** O artefato mostra os atalhos no próprio menu: a página pode tirar a barra de cima. */
   onMenu: () => void;
   onAbrir: (destino: DestinoDoSite) => void;
+  /** Encerra a sessão. Falha (sem internet, por exemplo) se não conseguir. */
+  onSair: () => Promise<void>;
 }
+const ESPERA_SAIR_MS = 1_200;
 
 /** O que um artefato pode pedir para usar, onde o "Permitir" é guardado e o que a pergunta diz. */
 const PEDIDOS = {
@@ -286,6 +289,16 @@ export default function Runner({ artifactId, code, kind, runKey = 0, onLog, clas
         if (!destino) return answer(id, undefined, { code: "invalid_argument", message: "Lugar desconhecido." });
         answer(id, true);
         return siteRef.current.onAbrir(destino);
+      }
+      if (method === "site:sair" && siteRef.current) {
+        try {
+          // Um instante para o artefato entregar o que acabou de ser digitado; depois a fila é esvaziada.
+          await new Promise((r) => setTimeout(r, ESPERA_SAIR_MS));
+          await siteRef.current?.onSair();
+          return answer(id, true);
+        } catch {
+          return answer(id, undefined, { code: "server_unavailable", message: "Sem conexão com o site." });
+        }
       }
       if (method === "notify:state") {
         return answer(id, typeof Notification === "undefined" ? "unsupported" : Notification.permission);
