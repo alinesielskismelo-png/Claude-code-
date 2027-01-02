@@ -7,6 +7,7 @@ import Runner, { type DestinoDoSite } from "@/components/runner/Runner";
 import type { Artifact } from "@/lib/types";
 import { claudeTag, findByTag } from "@/lib/links";
 import { loadArtifact } from "@/lib/client/artifact";
+import { sair } from "@/lib/client/sair";
 
 /** Tempo para o artefato mostrar os atalhos no menu dele. Passou disso (ex.: código quebrado), a barra volta. */
 const ESPERA_MENU_MS = 20000;
@@ -22,7 +23,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
   const { id } = use(params);
   const [data, setData] = useState<{ artifact: Artifact; code: string } | null>(null);
   const [error, setError] = useState("");
-  /** Sem a barra de cima: o artefato leva Biblioteca, Segurança e Editar no menu dele. */
+  /** Sem a barra de cima: o artefato leva Biblioteca, Segurança, Editar e Sair no menu dele. */
   const [semBarra, setSemBarra] = useState(false);
   const router = useRouter();
 
@@ -65,6 +66,7 @@ export default function ViewPage({ params }: { params: Promise<{ id: string }> }
     versao,
     onMenu: () => { setMenuPronto(true); setSemBarra(true); lembrarMenu(id, true); },
     onAbrir: (destino: DestinoDoSite) => router.push(destino === "editar" ? `/artifacts/${id}` : `/${destino}`),
+    onSair: sair,
   }), [id, router, versao]);
 
   if (error) return <main className="page"><p className="error">{error}</p><Link href="/biblioteca">Voltar</Link></main>;
